@@ -1632,7 +1632,8 @@ function showView(id) {
 // =============================================
 // LOGIN
 // =============================================
-// Login real con MetaMask: pide nonce, firma con personal_sign y hace
+// Login real con MetaMask: pide nonce, firma los datos tipados EIP-712
+// (eth_signTypedData_v4: dominio CandleClash + Polygon 137 + uri) y hace
 // login en el backend; el JWT queda guardado en localStorage.
 // Sin MetaMask (o si el login falla), entra como invitado (simulado).
 async function connectWallet() {
@@ -1641,8 +1642,8 @@ async function connectWallet() {
     try {
       const accounts = await window.ethereum.request({method:'eth_requestAccounts'});
       const wallet = accounts[0].toLowerCase();
-      const {nonce, message} = await apiFetch('/api/auth/nonce/'+wallet);
-      const signature = await window.ethereum.request({method:'personal_sign', params:[message, wallet]});
+      const {nonce, typedData} = await apiFetch('/api/auth/nonce/'+wallet);
+      const signature = await window.ethereum.request({method:'eth_signTypedData_v4', params:[wallet, JSON.stringify(typedData)]});
       const {access_token} = await apiFetch('/api/auth/login', {method:'POST',
         body: JSON.stringify({wallet_address: wallet, signature, nonce})});
       apiToken = access_token; apiWallet = wallet;
