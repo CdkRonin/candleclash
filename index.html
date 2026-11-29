@@ -476,6 +476,13 @@
   <!-- MERCADO -->
   <div id="view-market" class="hidden view p-4">
     <h2 class="font-bold text-base mb-3">Mercado</h2>
+    <!-- Auditoría externa, arreglo 4: los saldos son internos del juego,
+         no dinero real. Visible al entrar al Mercado, sin buscarlo. -->
+    <p id="internal-balances-notice" data-audit="internal-balances" class="bg-panel2 border border-yellow-600/60 rounded-xl p-3 text-[11px] text-yellow-200 mb-3">⚠️ Saldos internos del juego: no son dinero real ni se pueden retirar todavía. Los premios y retiros dependen de que la tesorería tenga fondos reales.</p>
+    <!-- Kill-switch (el servidor es la autoridad): cuando
+         GET /api/treasury/status trae value_routes_enabled=false, la
+         economía se muestra como pausada. Sin el campo, habilitada. -->
+    <div id="value-routes-paused-banner" data-audit="value-routes-paused" class="hidden bg-red-900/60 border border-red-500 rounded-xl p-3 text-[12px] font-bold text-red-100 mb-3">⏸️ Economía pausada: las compras, ventas, P2P y premios están pausados temporalmente.</div>
     <div class="flex gap-1 bg-panel2 rounded-xl p-1 mb-4">
       <button id="mkt-tab-shop" onclick="switchMarketTab('shop')" class="mkt-tab flex-1 text-[10px] font-bold py-2 rounded-lg tab-active-bull">📦 Tienda</button>
       <button id="mkt-tab-p2p"  onclick="switchMarketTab('p2p')"  class="mkt-tab flex-1 text-[10px] font-bold py-2 rounded-lg text-muted">⚔️ P2P</button>
@@ -556,6 +563,7 @@
           <p class="text-[11px] text-muted" id="tick-farm-display"></p>
           <p class="text-[11px] text-muted" id="tick-tier-display"></p>
           <p class="text-[11px] text-muted" id="tick-limits-display"></p>
+          <p class="text-[11px] text-yellow-200 mt-1">⚠️ Saldos internos del juego: no son dinero real ni se pueden retirar todavía.</p>
         </div>
       </div>
       <!-- Tesorería (solo lectura): saldo, $TICK en circulación,
@@ -3961,6 +3969,12 @@ async function loadTreasury(){
   try{
     const t=await apiFetch('/api/treasury/status');
     panel.classList.remove('hidden');
+    // Kill-switch (el servidor es la autoridad): si el campo no viene
+    // (backend viejo), se trata como habilitado (true). La UI solo
+    // refleja el estado; no bloquea nada por su cuenta.
+    const routesEnabled=(typeof t.value_routes_enabled==='boolean') ? t.value_routes_enabled : true;
+    const pausedBanner=document.getElementById('value-routes-paused-banner');
+    if(pausedBanner) pausedBanner.classList.toggle('hidden', routesEnabled);
     const set=(id,txt)=>{ const e=document.getElementById(id); if(e) e.textContent=txt; };
     set('treasury-usdt',(t.usdt_balance ?? 0).toLocaleString()+' USDT');
     set('treasury-locked',(t.tick_locked_circulating ?? 0).toLocaleString()+' $TICK');
