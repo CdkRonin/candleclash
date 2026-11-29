@@ -221,9 +221,9 @@
     <div class="bg-panel border border-gray-800 rounded-xl p-3">
       <h3 class="text-[10px] font-bold text-muted mb-2 tracking-widest">MISIONES DIARIAS</h3>
       <div class="space-y-2">
-        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">⚔️</span><div><p class="text-xs font-semibold">Ganar 3 batallas</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m1-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m1-count" class="text-[10px] font-mono text-muted">0/3</span><span class="text-xs font-mono text-tick">+10 $TICK</span></span></div>
-        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">📦</span><div><p class="text-xs font-semibold">Abrir 1 caja</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m2-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m2-count" class="text-[10px] font-mono text-muted">0/1</span><span class="text-xs font-mono text-tick">+5 $TICK</span></span></div>
-        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">🔥</span><div><p class="text-xs font-semibold">Usar la Forja</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m3-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m3-count" class="text-[10px] font-mono text-muted">0/1</span><span class="text-xs font-mono text-tick">+15 $TICK</span></span></div>
+        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">⚔️</span><div><p class="text-xs font-semibold">Ganar 3 batallas</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m1-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m1-count" class="text-[10px] font-mono text-muted">0/3</span><span id="m1-reward" class="text-xs font-mono text-purple-400">+10 XP</span></span></div>
+        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">📦</span><div><p class="text-xs font-semibold">Abrir 1 caja</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m2-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m2-count" class="text-[10px] font-mono text-muted">0/1</span><span id="m2-reward" class="text-xs font-mono text-purple-400">+5 XP</span></span></div>
+        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">🔥</span><div><p class="text-xs font-semibold">Usar la Forja</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m3-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m3-count" class="text-[10px] font-mono text-muted">0/1</span><span id="m3-reward" class="text-xs font-mono text-purple-400">+15 XP</span></span></div>
       </div>
     </div>
     <div class="bg-panel border border-tick rounded-xl p-4 relative shadow-[0_0_12px_rgba(255,215,0,.15)]">
@@ -360,6 +360,14 @@
   <div id="view-arena" class="hidden view p-4 flex flex-col">
     <div id="arena-select">
       <h2 class="font-bold text-base mb-3 text-center">⚔️ Selecciona tu Gladiador</h2>
+      <!-- Sin caja: con sesión y sin haber comprado ninguna caja, la
+           Arena es solo demo. No se bloquea nada: es una invitación
+           a comprar una caja en el Mercado para jugar de verdad. -->
+      <div id="no-box-banner" class="hidden bg-panel border-2 border-tick rounded-xl p-3 mb-3 text-center">
+        <p class="text-sm font-bold text-tick mb-1">📦 Aún no tienes caja</p>
+        <p class="text-[11px] text-muted mb-2">Estás en modo demo: para tener gladiadores reales y ganar $TICK de verdad, compra una caja en el Mercado.</p>
+        <button onclick="showView('view-market')" class="bg-tick text-black font-bold py-2 px-4 rounded-lg text-xs">COMPRAR UNA CAJA →</button>
+      </div>
       <!-- Organizador: ordenar y filtrar. Por defecto, el mejor primero (poder ↓). -->
       <div class="flex flex-wrap gap-2 mb-2">
         <select id="arena-sort" onchange="setArenaSort(this.value)" class="flex-1 min-w-[110px] bg-panel2 border border-gray-700 rounded-lg text-xs font-bold py-2 px-2">
@@ -387,6 +395,15 @@
         <button id="mode-paid" onclick="setBattleMode('paid')" class="flex-1 text-xs font-bold py-2 rounded-lg text-muted">💰 Con entrada</button>
       </div>
       <p id="mode-note" class="text-center text-[10px] text-muted mb-2">La batalla automática se simula sola en el servidor.</p>
+      <!-- Escuadrón para batallas por $TICK (duelo con entrada y
+           coliseo): 3 gladiadores propios, todos Nv 10+. Solo se ve
+           en modo "Con entrada"; el duelo gratis sigue siendo 1v1. -->
+      <div id="squad-panel" class="hidden bg-panel border border-tick rounded-xl p-3 mb-2">
+        <p class="text-[10px] font-bold text-tick tracking-widest mb-1">TU ESCUADRÓN · 3 GLADIADORES NV 10+</p>
+        <p class="text-[11px] text-muted mb-2">Toca 3 gladiadores de la lista de arriba (solo reales, Nv 10+). Las batallas por $TICK se juegan 3 combates: gana el escuadrón que gane 2.</p>
+        <div id="squad-slots" class="flex gap-2"></div>
+        <p id="squad-hint" class="text-[10px] text-muted text-center mt-2">Elige 3 gladiadores Nv 10+ para pelear por $TICK.</p>
+      </div>
       <button onclick="startBattle()" id="arena-fight-btn" class="w-full bg-bull text-black font-bold py-4 rounded-xl text-base opacity-40 cursor-not-allowed" disabled>BUSCAR OPONENTE</button>
       <!-- Coliseo táctico: evento de 24 h, cupo 50, entrada 10 $TICK.
            Cada victoria en duelo táctico suma 1 punto; al cerrar, el
@@ -419,7 +436,7 @@
            (embestida, sacudida, números flotantes, destello de
            habilidad, KO). Las imágenes las ponen runDemoBattle /
            playServerBattle. -->
-      <div class="text-center mb-2"><p id="battle-round" class="text-xs font-mono text-muted">RONDA 1</p><p id="battle-status" class="text-sm font-bold text-white mt-0.5">En combate...</p></div>
+      <div class="text-center mb-2"><p id="battle-round" class="text-xs font-mono text-muted">RONDA 1</p><p id="battle-status" class="text-sm font-bold text-white mt-0.5">En combate...</p><p id="squad-score" class="hidden text-xs font-mono font-bold text-tick mt-0.5"></p></div>
       <div class="battle-stage mb-2">
         <div class="flex justify-between items-start">
           <div id="battle-p1-fighter" class="stage-fighter">
@@ -468,25 +485,20 @@
     <!-- TIENDA -->
     <div id="mkt-panel-shop" class="space-y-3">
       <div class="bg-panel2 rounded-xl p-3 text-center text-xs text-muted">225 combinaciones · 15 razas × 15 linajes</div>
-      <p class="text-[10px] text-muted text-center">El Paquete Recluta es real (1 por cuenta). Las demás cajas siguen en modo demo: usan saldo simulado, no dinero real todavía.</p>
+      <p class="text-[10px] text-muted text-center">Las cajas se compran con $TICK y los gladiadores son reales: aparecen en tus Barracas. El $TICK con candado se gasta primero.</p>
       <div class="bg-panel border-2 border-tick rounded-xl p-4 relative shadow-[0_0_15px_rgba(255,215,0,.15)]">
         <div class="absolute top-0 right-0 bg-tick text-black text-[9px] font-bold px-2 py-1 rounded-bl-lg">PRIMERA VEZ</div>
         <div class="flex items-center gap-3 mb-3"><span class="text-3xl">🎖️</span><div><h3 class="font-bold text-tick">Paquete Recluta</h3><p class="text-xs text-muted">5 NFTs (uno en Nivel 25) + 100 $TICK</p></div></div>
         <button id="recluta-btn" onclick="openPackModal('recluta')" class="w-full bg-tick text-black font-bold py-3 rounded-xl text-sm">COMPRAR · 15 USDT</button>
         <p id="recluta-note" class="text-[10px] text-muted text-center mt-1">1 por cuenta · los 5 NFTs son reales y aparecen en tus Barracas</p>
       </div>
-      <div class="bg-panel border border-gray-800 rounded-xl p-4 flex items-center justify-between">
-        <div class="flex items-center gap-3"><span class="text-2xl">📦</span><div><h3 class="font-bold text-sm">Caja Básica</h3><p class="text-xs text-muted">1 Gladiador · RNG</p></div></div>
-        <button onclick="openPackModal('basica')" class="bg-bull text-black font-bold py-2 px-4 rounded-lg text-sm">2.50 USDT</button>
+      <!-- Cajas REALES (GET /api/market/boxes → POST /api/market/boxes/buy).
+           Se renderizan desde el servidor; sin sesión se muestra la
+           lista del modelo v2 en modo demo (comprar pide conectar). -->
+      <div id="boxes-list" class="space-y-3">
+        <p class="text-xs text-muted text-center py-4">Cargando cajas…</p>
       </div>
-      <div class="bg-panel border border-gray-800 rounded-xl p-4 flex items-center justify-between">
-        <div class="flex items-center gap-3"><span class="text-2xl">🎁</span><div><h3 class="font-bold text-sm">Escuadrón</h3><p class="text-xs text-muted">5 Gladiadores</p></div></div>
-        <button onclick="openPackModal('escuadron')" class="bg-bull text-black font-bold py-2 px-4 rounded-lg text-sm">10 USDT</button>
-      </div>
-      <div class="bg-panel border border-[#C0C0C0] rounded-xl p-4 flex items-center justify-between shadow-[0_0_10px_rgba(192,192,192,.15)]">
-        <div class="flex items-center gap-3"><span class="text-2xl">💎</span><div><h3 class="font-bold text-sm text-[#C0C0C0]">Batallón</h3><p class="text-xs text-muted">10 NFTs · 1 de rareza Plata o mejor garantizado</p></div></div>
-        <button onclick="openPackModal('batallon')" class="bg-bull text-black font-bold py-2 px-4 rounded-lg text-sm">20 USDT</button>
-      </div>
+      <p id="boxes-note" class="text-[10px] text-muted text-center"></p>
       <div class="bg-panel2 border border-gray-800 rounded-xl p-3">
         <h3 class="text-[10px] font-bold text-muted mb-2 tracking-widest">TASAS DE DROP</h3>
         <p class="text-[9px] text-muted mb-1">LINAJE · qué cripto sale</p>
@@ -534,11 +546,28 @@
     <!-- TICK EXCHANGE -->
     <div id="mkt-panel-tick" class="hidden space-y-4">
       <div class="bg-panel2 border border-gray-700 rounded-xl p-3 text-center">
-        <p class="text-xs text-muted">Tu saldo actual</p>
+        <p class="text-xs text-muted">Tu saldo total</p>
         <p class="text-2xl font-mono font-bold text-tick mt-1" id="tick-balance-display">1000 $TICK</p>
         <p class="text-xs text-muted">≈ <span id="tick-usdt-equiv">100</span> USDT en valor</p>
-        <p class="text-[11px] text-muted mt-1" id="tick-split-display">Comprado: 0 · Ganado: 0</p>
-        <p class="text-[11px] text-muted" id="tick-limits-display"></p>
+        <div class="text-left mt-2 space-y-1">
+          <p class="text-[11px]" id="tick-locked-display">🔒 $TICK con candado: 0 (farmeado, tope diario —)</p>
+          <p class="text-[11px]" id="tick-unlocked-display">🔓 $TICK sin candado: 0 (ganado en batallas, retirable sin límite)</p>
+          <p class="text-[11px] text-muted" id="tick-split-display">Comprado: 0 · Ganado: 0</p>
+          <p class="text-[11px] text-muted" id="tick-farm-display"></p>
+          <p class="text-[11px] text-muted" id="tick-tier-display"></p>
+          <p class="text-[11px] text-muted" id="tick-limits-display"></p>
+        </div>
+      </div>
+      <!-- Tesorería (solo lectura): saldo, $TICK en circulación,
+           salud y meta de fondeo. GET /api/treasury/status. -->
+      <div id="treasury-panel" class="hidden bg-panel2 border border-gray-700 rounded-xl p-3 text-xs space-y-1">
+        <p class="text-tick font-bold mb-1">🏦 TESORERÍA</p>
+        <div class="flex justify-between"><span class="text-muted">Saldo USDT</span><span class="font-mono font-bold" id="treasury-usdt">—</span></div>
+        <div class="flex justify-between"><span class="text-muted">$TICK con candado en circulación</span><span class="font-mono" id="treasury-locked">—</span></div>
+        <div class="flex justify-between"><span class="text-muted">$TICK sin candado en circulación</span><span class="font-mono" id="treasury-unlocked">—</span></div>
+        <div class="flex justify-between"><span class="text-muted">Salud</span><span class="font-mono font-bold" id="treasury-health">—</span></div>
+        <div class="flex justify-between"><span class="text-muted">Meta de fondeo</span><span class="font-mono" id="treasury-target">—</span></div>
+        <p class="text-[10px] text-muted pt-1" id="treasury-flow"></p>
       </div>
       <div class="bg-panel2 border border-gray-700 rounded-xl p-3 text-xs space-y-1">
         <p class="text-tick font-bold mb-2">💡 Precio fijo anti-inflación</p>
@@ -557,20 +586,20 @@
       <div class="bg-panel border border-gray-800 rounded-xl p-4">
         <p class="text-xs font-bold mb-3 text-bear">VENDER $TICK</p>
         <div class="flex gap-2 mb-2">
-          <input id="sell-tick-input" type="number" min="10" step="10" placeholder="$TICK a vender" class="flex-1 bg-panel2 border border-gray-600 rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-bear outline-none" oninput="updateSellPreview()"/>
+          <input id="sell-tick-input" type="number" min="20" step="1" placeholder="$TICK a vender (mín. 20)" class="flex-1 bg-panel2 border border-gray-600 rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-bear outline-none" oninput="updateSellPreview()"/>
           <button onclick="sellTick()" class="bg-bear text-white font-bold py-2 px-4 rounded-lg text-sm">VENDER</button>
         </div>
         <p id="sell-tick-preview" class="text-xs text-muted font-mono">→ Recibirás 0.00 USDT</p>
-        <p class="text-[11px] text-muted mt-1">El $TICK ganado se vende hasta 17 al día (tope duro). La ventana mensual es un proceso aparte, abajo.</p>
+        <p class="text-[11px] text-muted mt-1">Mínimo 20 $TICK por venta, sin tope diario. Se vende primero el $TICK sin candado y luego el con candado. La ventana mensual es un proceso aparte, abajo.</p>
       </div>
       <div class="bg-panel border border-gray-800 rounded-xl p-4">
         <p class="text-xs font-bold mb-3 text-tick">USAR VENTANA MENSUAL</p>
         <div class="flex gap-2 mb-2">
-          <input id="sell-window-input" type="number" min="10" step="10" placeholder="$TICK ganado a vender" class="flex-1 bg-panel2 border border-gray-600 rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-bear outline-none" oninput="updateWindowPreview()"/>
+          <input id="sell-window-input" type="number" min="10" step="10" placeholder="$TICK con candado a vender" class="flex-1 bg-panel2 border border-gray-600 rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-bear outline-none" oninput="updateWindowPreview()"/>
           <button onclick="sellTickWindow()" class="bg-tick text-black font-bold py-2 px-4 rounded-lg text-sm">USAR VENTANA</button>
         </div>
         <p id="sell-window-preview" class="text-xs text-muted font-mono">→ Recibirás 0.00 USDT</p>
-        <p class="text-[11px] text-muted mt-1">Vende solo $TICK ganado, hasta lo que te queda de ventana este mes (500). No toca el tope diario ni el $TICK comprado.</p>
+        <p class="text-[11px] text-muted mt-1">Vende solo $TICK con candado, hasta lo que te queda de ventana este mes (500). No toca el $TICK sin candado.</p>
       </div>
     </div>
   </div>
@@ -623,7 +652,21 @@
   <div class="w-full max-w-md flex flex-col items-center pt-6">
     <h2 id="pack-result-title" class="text-tick font-extrabold text-xl mb-4 animate-pulse">¡CAJA ABIERTA!</h2>
     <div id="pack-result-cards" class="flex flex-wrap justify-center gap-3 mb-6 w-full"></div>
+    <p id="pack-result-extra" class="text-xs text-muted text-center mb-4 max-w-xs"></p>
     <button onclick="closeModal('modal-pack-result');showView('view-barracks')" class="bg-bull text-black font-bold py-3 px-10 rounded-xl w-full max-w-xs mb-8">IR A BARRACAS →</button>
+  </div>
+</div>
+
+<!-- Reclamo de misión (XP): elige a qué gladiador va el XP. Si no
+     eliges, el servidor lo asigna al de menor nivel. -->
+<div id="modal-mission-xp" class="hidden fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center p-4 overflow-y-auto">
+  <div class="w-full max-w-xs bg-panel2 border border-gray-700 rounded-xl p-4">
+    <h3 class="font-bold text-center mb-1">🎯 Reclamar misión</h3>
+    <p id="mission-xp-label" class="text-xs text-muted text-center mb-3"></p>
+    <label class="text-[10px] text-muted font-bold tracking-widest">¿A QUÉ GLADIADOR VA EL XP?</label>
+    <select id="mission-xp-select" class="w-full bg-panel border border-gray-700 rounded-lg text-sm py-2.5 px-3 mt-1 mb-3"></select>
+    <button onclick="confirmClaimMission()" class="bg-bull text-black font-bold py-3 px-10 rounded-xl w-full mb-2">RECLAMAR XP</button>
+    <button onclick="closeModal('modal-mission-xp')" class="text-muted text-xs font-bold py-2 w-full">CANCELAR</button>
   </div>
 </div>
 
@@ -1038,6 +1081,16 @@ function addXP(nft, xpGained) {
 const PLAYER = {
   tick:1000, usdt:500, trophies:1250,
   wins:1, losses:1,
+  // Economía v2 (dos $TICK): con candado = farmeado en automáticas
+  // gratis (tope diario por tier); sin candado = ganado en batallas
+  // por $TICK (retirable sin límite). tickBought/tickEarned se
+  // conservan como alias (unlocked/locked). Sin sesión quedan en 0.
+  tickLocked:0, tickUnlocked:0,
+  bestBoxTier:null, farmCapToday:0, farmEarnedToday:0,
+  // null = aún sin sincronizar (o backend sin estos campos): no se
+  // muestra el aviso de "sin caja" ni se esconde el botón de reclutas
+  // hasta que el servidor lo confirme.
+  hasBox:null, freeRecruitsEligible:null, freeRecruitsClaimed:false,
   battleHistory:[
     {result:'WIN',rival:'Orco/ETH',rarity:'Cobre',reward:'+8 $TICK'},
     {result:'LOSS',rival:'Dracónido/BTC',rarity:'Bronce',reward:''},
@@ -1063,6 +1116,57 @@ let forgeSelectSlot = null;
 
 let currentRarityFilter = 'all';
 let selectedFighter = null;
+// Escuadrón para batallas por $TICK (economía v2): 3 gladiadores
+// reales, todos Nv 10+. Se guarda por id local; el duelo con entrada
+// y el coliseo envían sus token_id al servidor.
+let squadIds = [];
+const BOX_TIERS = {basica:'Básica',escuadron:'Escuadrón',batallon:'Batallón',ballena:'Ballena',ballena_plus:'Ballena+'};
+const BOX_FARM_CAPS = {basica:5,escuadron:8,batallon:12,ballena:16,ballena_plus:20};
+function boxTierLabel(t){ return t ? ('Mejor caja: '+(BOX_TIERS[t]||t)) : 'Sin caja'; }
+function squadMembers(){ return squadIds.map(id=>inventory.find(n=>n.id===id)).filter(Boolean); }
+function squadReady(){ const ms=squadMembers(); return ms.length===3 && ms.every(n=>n.fromApi && n.level>=10); }
+function toggleSquadMember(id){
+  const nft=inventory.find(n=>n.id===id); if(!nft) return;
+  if(squadIds.includes(id)){ squadIds=squadIds.filter(x=>x!==id); }
+  else {
+    if(!nft.fromApi){ alert('Ese gladiador es de demostración: el escuadrón solo acepta gladiadores reales.'); return; }
+    if(nft.level<10){ alert('El escuadrón necesita gladiadores de Nivel 10 o más.'); return; }
+    if(squadIds.length>=3){ alert('El escuadrón ya tiene 3 gladiadores. Toca uno para quitarlo.'); return; }
+    squadIds.push(id);
+  }
+  renderArenaSelect();
+}
+function renderSquadPanel(){
+  const panel=document.getElementById('squad-panel'); if(!panel) return;
+  const show = battleMode==='paid' && !!apiToken;
+  panel.classList.toggle('hidden', !show);
+  if(!show) return;
+  const slots=document.getElementById('squad-slots');
+  const ms=squadMembers();
+  if(slots){
+    slots.innerHTML=[0,1,2].map(i=>{
+      const n=ms[i];
+      return n
+        ? `<div class="flex-1 bg-panel2 border border-bull rounded-lg p-2 text-center"><p class="text-[11px] font-bold truncate">${escHtml(gladiatorName(n))}</p><p class="text-[9px] text-muted font-mono">${n.race} · Lv${n.level}</p></div>`
+        : `<div class="flex-1 bg-panel2 border border-dashed border-gray-600 rounded-lg p-2 text-center"><p class="text-[11px] text-muted">Hueco ${i+1} vacío</p></div>`;
+    }).join('');
+  }
+  const hint=document.getElementById('squad-hint');
+  if(hint) hint.textContent = ms.length===3
+    ? 'Escuadrón listo: 3 gladiadores Nv 10+ ✓'
+    : `Elige ${3-ms.length} más (Nv 10+). Solo cuentan gladiadores reales.`;
+}
+// Marcador del escuadrón durante un duelo con entrada (datos de
+// `squad` en el estado del duelo que manda el servidor).
+function renderSquadScore(squad){
+  const el=document.getElementById('squad-score'); if(!el) return;
+  if(!squad){ el.classList.add('hidden'); el.textContent=''; return; }
+  const pw=squad.player_bouts_won ?? 0, rw=squad.rival_bouts_won ?? 0;
+  const idx=Math.min((squad.bout_index ?? 0)+1, 3);
+  const bouts=(squad.bouts||[]).map(b=>b.result==='p1'?'✓':b.result==='p2'?'✗':'=').join(' ');
+  el.classList.remove('hidden');
+  el.textContent=`🏟 Escuadrón: tú ${pw} – ${rw} rival · Combate ${idx} de 3${bouts?' · '+bouts:''}`;
+}
 let battleState = null;
 let battleTimer = null;
 // La recompensa de una batalla se aplica UNA sola vez (ver showBattleResult).
@@ -1153,10 +1257,20 @@ async function syncProfileFromServer(){
     const u=await apiFetch('/api/auth/me');
     PLAYER.tick=u.tick_balance; PLAYER.usdt=u.usdt_balance; PLAYER.trophies=u.trophies;
     PLAYER.wins=u.wins; PLAYER.losses=u.losses;
-    // Separación $TICK comprado vs ganado + límites de venta
-    // (el servidor los calcula; invitados no los tienen).
-    PLAYER.tickBought=u.tick_bought||0; PLAYER.tickEarned=u.tick_earned||0;
-    PLAYER.earnedDailyRemaining=u.earned_daily_remaining;
+    // Economía v2: dos $TICK (con/sin candado), tope de farmeo del
+    // día, mejor caja, reclutas gratis. tick_bought=tick_unlocked y
+    // tick_earned=tick_locked se conservan como alias. Ya no se usa
+    // earned_daily_remaining (el retiro ya no tiene tope diario).
+    PLAYER.tickBought=u.tick_bought ?? u.tick_unlocked ?? 0;
+    PLAYER.tickEarned=u.tick_earned ?? u.tick_locked ?? 0;
+    PLAYER.tickLocked=u.tick_locked ?? u.tick_earned ?? 0;
+    PLAYER.tickUnlocked=u.tick_unlocked ?? u.tick_bought ?? 0;
+    PLAYER.bestBoxTier=u.best_box_tier ?? null;
+    PLAYER.farmCapToday=u.farm_cap_today ?? 0;
+    PLAYER.farmEarnedToday=u.farm_earned_today ?? 0;
+    PLAYER.hasBox=('has_box' in u) ? !!u.has_box : null;
+    PLAYER.freeRecruitsEligible=('free_recruits_eligible' in u) ? !!u.free_recruits_eligible : null;
+    PLAYER.freeRecruitsClaimed=('free_recruits_claimed' in u) ? !!u.free_recruits_claimed : false;
     PLAYER.windowRemaining=u.window_remaining;
     if(typeof u.energy==='number') setEnergyFromServer(u.energy, u.energy_next_in_min||0);
     starterPackClaimed=!!u.starter_pack_claimed;
@@ -1169,16 +1283,21 @@ function updateFightButton(){
   const btn=document.getElementById('arena-fight-btn');
   if(!btn) return;
   const noEnergy = energyState.energy<1;
-  // Duelo con entrada: además de energía, hacen falta 10 $TICK.
+  // Duelo con entrada: además de energía, hacen falta 10 $TICK y un
+  // escuadrón de 3 gladiadores reales Nv 10+.
   const noTick = battleMode==='paid' && apiToken && PLAYER.tick<10;
-  const canFight = !!selectedFighter && !noEnergy && !noTick;
+  const noSquad = battleMode==='paid' && apiToken && !squadReady();
+  const canFight = (battleMode==='paid' && apiToken)
+    ? squadReady() && !noEnergy && !noTick
+    : !!selectedFighter && !noEnergy && !noTick;
   btn.disabled=!canFight;
   btn.classList.toggle('opacity-40',!canFight);
   btn.classList.toggle('cursor-not-allowed',!canFight);
   btn.textContent = noEnergy
     ? 'SIN ENERGÍA · PRÓXIMA EN '+Math.max(1,energyState.nextInMin||0)+' MIN'
+    : battleMode==='paid' && noSquad ? 'ELIGE TU ESCUADRÓN (3 · NV 10+)'
     : noTick ? 'FALTAN $TICK · NECESITAS 10 PARA LA ENTRADA'
-    : battleMode==='paid' ? 'DUELO CON ENTRADA (10 $TICK)'
+    : battleMode==='paid' ? 'DUELO CON ENTRADA (10 $TICK) · ESCUADRÓN'
     : battleMode==='duel' ? 'INICIAR DUELO' : 'BUSCAR OPONENTE';
   const eEl=document.getElementById('arena-energy');
   if(eEl) eEl.textContent = energyState.energy<ENERGY_MAX
@@ -1229,10 +1348,9 @@ function generateSimulatedListings() {
 // CONEXIÓN AL BACKEND (API REAL)
 // =============================================
 // El backend vive en Render. Login con MetaMask, mis gladiadores,
-// batallas, oráculo, forja, mercado P2P y tienda de $TICK usan la
-// API real con sesión. Las cajas (salvo el Paquete Recluta) siguen
-// en demo; sin sesión todo sigue simulado en local (ver comentarios
-// en cada función).
+// batallas, oráculo, forja, mercado P2P, tienda de cajas y tienda de
+// $TICK usan la API real con sesión. Sin sesión todo sigue simulado
+// en local (ver comentarios en cada función).
 // Para desarrollo local se puede apuntar a la API local con
 // ?api=http://127.0.0.1:8000 o guardando 'cc_api_base' en localStorage.
 const API_BASE = localStorage.getItem('cc_api_base')
@@ -1573,6 +1691,9 @@ function openWallet(){
          <button onclick="copyWallet()" class="w-full bg-panel border border-gray-700 text-white font-bold py-2 rounded-lg text-xs">📋 COPIAR DIRECCIÓN COMPLETA</button>`
       : `<p class="text-xs text-yellow-300 text-center">Modo invitado (demo): sin wallet conectada.<br>Tu progreso no se guarda.</p>`}
     <div class="flex justify-between text-xs"><span class="text-muted">$TICK</span><span class="text-tick font-mono font-bold">${PLAYER.tick.toLocaleString()}</span></div>
+    <div class="flex justify-between text-xs"><span class="text-muted">🔒 con candado</span><span class="text-tick font-mono">${(PLAYER.tickLocked||0).toLocaleString()}</span></div>
+    <div class="flex justify-between text-xs"><span class="text-muted">🔓 sin candado</span><span class="text-tick font-mono">${(PLAYER.tickUnlocked||0).toLocaleString()}</span></div>
+    <div class="flex justify-between text-xs"><span class="text-muted">Farmeo hoy</span><span class="font-mono">${PLAYER.farmEarnedToday||0}/${PLAYER.farmCapToday||0} · ${boxTierLabel(PLAYER.bestBoxTier)}</span></div>
     <div class="flex justify-between text-xs"><span class="text-muted">USDT</span><span class="text-bull font-mono font-bold">${PLAYER.usdt.toLocaleString()}</span></div>
     <div class="flex justify-between text-xs"><span class="text-muted">Trofeos</span><span class="font-mono">🏆 ${PLAYER.trophies.toLocaleString()}</span></div>
     <div class="flex justify-between text-xs"><span class="text-muted">Energía</span><span class="font-mono">${energyText()}</span></div>
@@ -1591,19 +1712,17 @@ function copyWallet(){
 // =============================================
 // CON SESIÓN las misiones son REALES: el progreso y el reclamo
 // viven en el servidor (GET /api/missions/status, POST
-// /api/missions/claim) y el premio se acredita con $inc en el
-// saldo del servidor. Antes el premio se sumaba a PLAYER.tick en
-// local y el siguiente sync con /me lo sobrescribía: se perdía.
-// Ahora con sesión NUNCA se suma $TICK local por misiones.
-// 'boxes' es la excepción: las cajas siguen siendo demo, así que
-// su progreso es local y su reclamo es por confianza (beta); el
-// servidor solo garantiza "una vez al día". Sin sesión (invitado)
-// el flujo local de siempre queda intacto, con su aviso de demo.
+// /api/missions/claim) y el premio es SOLO EXPERIENCIA (reward_xp),
+// nunca $TICK. Al reclamar se puede elegir a qué gladiador va el XP;
+// si no se elige, el servidor lo asigna al de menor nivel. Las cajas
+// ya son reales, así que su progreso también lo verifica el servidor.
+// Sin sesión (invitado) el flujo local de siempre queda intacto, con
+// su aviso de demo (el XP va al gladiador elegido o al primero).
 // El día es UTC, como en el servidor.
 const MISSIONS = [
-  {key:'battles', target:3, reward:10, label:'Ganar 3 batallas'},
-  {key:'boxes',   target:1, reward:5,  label:'Abrir 1 caja'},
-  {key:'forge',   target:1, reward:15, label:'Usar la Forja'},
+  {key:'battles', target:3, reward_xp:10, label:'Ganar 3 batallas'},
+  {key:'boxes',   target:1, reward_xp:5,  label:'Abrir 1 caja'},
+  {key:'forge',   target:1, reward_xp:15, label:'Usar la Forja'},
 ];
 let missionState = {date:'', battles:0, boxes:0, forge:0, done:{}};
 let serverMissions = {}; // key -> {progress, completed, claimed, ...}
@@ -1620,15 +1739,51 @@ function refreshMissions(){
   if(apiToken) refreshServerMissions();
   else { loadMissions(); renderMissions(); }
 }
+// Reclamo de misión (XP): si el usuario tiene gladiadores reales,
+// primero elige a cuál va el XP; si no tiene, el servidor asigna.
+let pendingMissionKey=null;
 async function claimMission(key){
   if(!apiToken) return;
   const m=MISSIONS.find(x=>x.key===key); if(!m) return;
+  const s=serverMissions[key];
+  const rewardXp=(s&&typeof s.reward_xp==='number')?s.reward_xp:m.reward_xp;
+  const realGlads=inventory.filter(n=>n.fromApi);
+  if(realGlads.length===0){ doClaimMission(key,null); return; }
+  pendingMissionKey=key;
+  const label=document.getElementById('mission-xp-label');
+  if(label) label.textContent=`${m.label} · +${rewardXp} XP`;
+  const sel=document.getElementById('mission-xp-select');
+  if(sel){
+    const sorted=[...realGlads].sort((a,b)=>a.level-b.level);
+    sel.innerHTML='<option value="">Automático (el de menor nivel)</option>'
+      +sorted.map(n=>`<option value="${escHtml(n.token_id||'')}">${escHtml(gladiatorName(n))} · Lv${n.level}</option>`).join('');
+  }
+  openModal('modal-mission-xp');
+}
+async function confirmClaimMission(){
+  const key=pendingMissionKey; pendingMissionKey=null;
+  closeModal('modal-mission-xp');
+  if(!key) return;
+  const sel=document.getElementById('mission-xp-select');
+  await doClaimMission(key, sel&&sel.value?sel.value:null);
+}
+async function doClaimMission(key, gladiatorId){
+  const m=MISSIONS.find(x=>x.key===key); if(!m) return;
   try{
+    const body={mission_id:key};
+    if(gladiatorId) body.gladiator_id=gladiatorId;
     const res=await apiFetch('/api/missions/claim',{method:'POST',
-      body:JSON.stringify({mission_id:key})});
-    await syncProfileFromServer(); // el premio ya está en el saldo real
+      body:JSON.stringify(body)});
+    await syncProfileFromServer(); // el XP ya está en el servidor
     await refreshServerMissions();
-    alert(`🎯 ¡Misión completada: ${m.label}!\n+${res.tick_awarded} $TICK acreditados a tu saldo.`);
+    if(res.gladiator_id) await loadMyGladiators();
+    const xp=res.xp_awarded ?? 0;
+    let dest='';
+    if(res.gladiator_id){
+      const g=inventory.find(n=>n.token_id===res.gladiator_id);
+      dest=g?` para ${gladiatorName(g)} (Lv${res.gladiator_level ?? g.level} · ${res.gladiator_xp ?? g.xp} XP)`:'';
+    }
+    alert(`🎯 ¡Misión completada: ${m.label}!\n+${xp} XP${dest}`);
   }catch(e){
     alert('No se pudo reclamar: '+e.message);
     refreshServerMissions();
@@ -1648,24 +1803,24 @@ function renderMissions(){
   if(!missionState.date) loadMissions();
   MISSIONS.forEach((m,i)=>{
     const n=i+1;
-    let val, claimed, completed;
+    let val, claimed, completed, target=m.target, rewardXp=m.reward_xp;
     if(apiToken){
       const s=serverMissions[m.key];
       claimed=!!(s&&s.claimed);
-      if(m.key==='boxes'){ // progreso local: las cajas aún son demo
-        val=Math.min(missionState.boxes||0, m.target);
-        completed=val>=m.target;
-      } else { // progreso verificado por el servidor
-        val=Math.min((s&&s.progress)||0, m.target);
-        completed=!!(s&&s.completed);
-      }
+      // El servidor es la verdad: progreso, objetivo y premio en XP.
+      target=(s&&s.target)||m.target;
+      val=Math.min((s&&s.progress)||0, target);
+      completed=!!(s&&s.completed);
+      if(s&&typeof s.reward_xp==='number') rewardXp=s.reward_xp;
     } else {
       val=Math.min(missionState[m.key]||0, m.target);
       claimed=!!missionState.done[m.key];
       completed=claimed;
     }
     const bar=document.getElementById('m'+n+'-bar');
-    if(bar) bar.style.width=Math.round(val/m.target*100)+'%';
+    if(bar) bar.style.width=Math.round(val/target*100)+'%';
+    const rw=document.getElementById('m'+n+'-reward');
+    if(rw) rw.textContent='+'+rewardXp+' XP';
     const cnt=document.getElementById('m'+n+'-count');
     if(!cnt) return;
     if(claimed){
@@ -1674,13 +1829,13 @@ function renderMissions(){
       cnt.classList.remove('text-tick','font-bold');
       cnt.classList.add('text-muted');
     } else if(completed){ // lista para reclamar en el servidor
-      cnt.textContent='🎯 RECLAMAR +'+m.reward;
+      cnt.textContent='🎯 RECLAMAR +'+rewardXp+' XP';
       cnt.onclick=()=>claimMission(m.key);
       cnt.style.cursor='pointer';
       cnt.classList.remove('text-muted');
       cnt.classList.add('text-tick','font-bold');
     } else {
-      cnt.textContent=val+'/'+m.target;
+      cnt.textContent=val+'/'+target;
       cnt.onclick=null; cnt.style.cursor='';
       cnt.classList.remove('text-tick','font-bold');
       cnt.classList.add('text-muted');
@@ -1689,32 +1844,27 @@ function renderMissions(){
 }
 async function bumpMission(key){
   const m=MISSIONS.find(x=>x.key===key); if(!m) return;
-  // CON SESIÓN: el premio es del servidor; aquí solo se actualiza
+  // CON SESIÓN: el premio es XP del servidor; aquí solo se actualiza
   // el progreso y se avisa de que la misión está lista para reclamar.
-  // Nunca se suma $TICK local: el siguiente sync lo borraría.
+  // Nunca se suma $TICK local: las misiones ya no dan $TICK.
   if(apiToken){
-    if(key==='boxes'){
-      missionState.boxes=Math.min((missionState.boxes||0)+1, m.target);
-      saveMissions(); renderMissions();
-      const s=serverMissions.boxes;
-      if(missionState.boxes>=m.target && !(s&&s.claimed))
-        alert(`🎯 ¡Misión completada: ${m.label}!\nToca "RECLAMAR +${m.reward}" en el Lobby (Misiones).\nNota: las cajas aún son demo; el reclamo es por confianza (beta).`);
-      return;
-    }
     await refreshServerMissions();
     const s=serverMissions[key];
     if(s && s.completed && !s.claimed)
-      alert(`🎯 ¡Misión completada: ${m.label}!\nToca "RECLAMAR +${m.reward}" en el Lobby (Misiones).`);
+      alert(`🎯 ¡Misión completada: ${m.label}!\nToca "RECLAMAR +${(typeof s.reward_xp==='number'?s.reward_xp:m.reward_xp)} XP" en el Lobby (Misiones).`);
     return;
   }
-  // DEMO sin sesión: como antes, en local.
+  // DEMO sin sesión: como antes, en local, pero el premio es XP
+  // (va al gladiador elegido o al primero), nunca $TICK.
   if(missionState.done[key]) return;
   missionState[key]=Math.min((missionState[key]||0)+1, m.target);
   if(missionState[key]>=m.target){
     missionState.done[key]=true;
-    PLAYER.tick+=m.reward;
+    const target=selectedFighter||inventory[0];
+    let lvlMsg='';
+    if(target){ const gained=addXP(target,m.reward_xp); if(gained>0) lvlMsg=` · ${gladiatorName(target)} subió al Lv${target.level} 🎉`; }
     updateHeader();
-    alert(`🎯 ¡Misión completada: ${m.label}!\n+${m.reward} $TICK`);
+    alert(`🎯 ¡Misión completada: ${m.label}!\n+${m.reward_xp} XP${target?` para ${gladiatorName(target)}`:''}${lvlMsg}`);
   }
   saveMissions(); renderMissions();
 }
@@ -1785,10 +1935,18 @@ function renderBarracks() {
       apiPanel.classList.remove('hidden');
       const FREE_MINT_LIMIT = 2;
       const realCount = inventory.filter(n=>n.fromApi).length;
-      const remaining = Math.max(0, FREE_MINT_LIMIT - realCount);
-      const out = remaining <= 0;
-      apiPanel.innerHTML = `<button onclick="openCreateModal()" ${out?'disabled':''} class="w-full ${out?'bg-panel2 text-muted cursor-not-allowed':'bg-bull text-black'} font-bold py-3 rounded-xl text-sm">${out?'LÍMITE DE RECLUTAS GRATIS ALCANZADO':'＋ CREAR GLADIADOR · GRATIS'}</button>
-      <p class="text-[10px] text-muted text-center mt-1">${out?'Ya tienes tus 2 gladiadores gratis.':'Te quedan '+remaining+' de 2 reclutamientos gratis · Cobre Lv1, elige raza, linaje y nombre'}</p>`;
+      // Economía v2: los 2 reclutas gratis SOLO se desbloquean al
+      // comprar una caja desde $10 (el servidor lo dice con
+      // free_recruits_eligible). Sin caja, el botón no aparece y se
+      // explica por qué.
+      const out = PLAYER.freeRecruitsClaimed || realCount >= FREE_MINT_LIMIT;
+      if(PLAYER.freeRecruitsEligible===false && !out){
+        apiPanel.innerHTML = `<button onclick="showView('view-market')" class="w-full bg-tick text-black font-bold py-3 rounded-xl text-sm">📦 COMPRAR UNA CAJA PARA DESBLOQUEAR RECLUTAS</button>
+      <p class="text-[10px] text-muted text-center mt-1">Los 2 reclutas gratis se desbloquean al comprar una caja desde $10 (Escuadrón o mayor) · 1 vez por cuenta</p>`;
+      } else {
+        apiPanel.innerHTML = `<button onclick="openCreateModal()" ${out?'disabled':''} class="w-full ${out?'bg-panel2 text-muted cursor-not-allowed':'bg-bull text-black'} font-bold py-3 rounded-xl text-sm">${out?'LÍMITE DE RECLUTAS GRATIS ALCANZADO':'＋ CREAR GLADIADOR · GRATIS'}</button>
+      <p class="text-[10px] text-muted text-center mt-1">${out?'Ya tienes tus 2 gladiadores gratis.':'Te quedan '+Math.max(0, FREE_MINT_LIMIT - realCount)+' de 2 reclutamientos gratis · Cobre Lv1, elige raza, linaje y nombre'}</p>`;
+      }
     } else {
       apiPanel.classList.remove('hidden');
       apiPanel.innerHTML = `<button onclick="openCreateModal()" class="w-full bg-bull text-black font-bold py-3 rounded-xl text-sm">＋ CREAR GLADIADOR · DEMO</button>
@@ -2380,6 +2538,11 @@ function renderArenaSelect() {
   fillArenaControls();
   updateFightButton(); // habilita solo con luchador elegido Y energía > 0
   loadColiseum(); // refresca la tarjeta del coliseo (solo con sesión)
+  // Sin caja (sesión + has_box false confirmado por el servidor): se
+  // muestra la invitación a comprar una caja; el resto sigue usable.
+  const nb=document.getElementById('no-box-banner');
+  if(nb) nb.classList.toggle('hidden', !(apiToken && PLAYER.hasBox===false));
+  renderSquadPanel();
   // Con sesión, la arena SOLO lista gladiadores REALES (del servidor).
   // Los de las cajas simuladas no pelean batallas reales ni gastan
   // energía: antes se mezclaban con los reales y pelear con uno de
@@ -2410,8 +2573,13 @@ function renderArenaSelect() {
     const rr=RARITIES[nft.rarity]||RARITIES.Cobre;
     const s=getStats(nft);
     const sel=selectedFighter&&selectedFighter.id===nft.id;
-    return `<div id="arena-card-${nft.id}" onclick="selectFighter(${nft.id})" class="bg-panel border-2 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform relative" style="border-color:${sel?'#00C853':rr.color};${sel?'box-shadow:0 0 15px rgba(0,200,83,.5);':''}">
+    // En modo "Con entrada" la tarjeta marca su puesto en el
+    // escuadrón; los que no llegan a Nv 10 (o son demo) se atenúan.
+    const sqIdx=(battleMode==='paid'&&apiToken)?squadIds.indexOf(nft.id):-1;
+    const sqDim=(battleMode==='paid'&&apiToken)&&(!nft.fromApi||nft.level<10);
+    return `<div id="arena-card-${nft.id}" onclick="selectFighter(${nft.id})" class="bg-panel border-2 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform relative ${sqDim?'opacity-50':''}" style="border-color:${sel?'#00C853':sqIdx>=0?'#FFD700':rr.color};${sel?'box-shadow:0 0 15px rgba(0,200,83,.5);':sqIdx>=0?'box-shadow:0 0 15px rgba(255,215,0,.5);':''}">
       ${sel?'<div class="absolute top-1 left-1 z-10 bg-bull text-black text-[8px] font-bold px-1.5 py-0.5 rounded">✓ SELECCIONADO</div>':''}
+      ${sqIdx>=0?`<div class="absolute top-1 right-1 z-10 bg-tick text-black text-[8px] font-bold px-1.5 py-0.5 rounded">ESCUADRÓN ${sqIdx+1}</div>`:''}
       <img src="${raceImg(nft.race)}" class="nft-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231E2329%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2228%22>⚔️</text></svg>'"/>
       <div class="p-1.5 text-center"><p class="text-[10px] font-bold">${escHtml(gladiatorName(nft))}</p>
       <p class="text-[9px] font-mono text-muted">${nft.race} · Lv${nft.level} · ${nft.rarity}</p>
@@ -2422,11 +2590,21 @@ function renderArenaSelect() {
 }
 function updateArenaSelectedLabel(){
   const el=document.getElementById('arena-selected-label'); if(!el) return;
+  if(battleMode==='paid' && apiToken){
+    const ms=squadMembers();
+    el.textContent = ms.length===0
+      ? 'Elige 3 gladiadores Nv 10+ para tu escuadrón'
+      : `Escuadrón (${ms.length}/3): ${ms.map(n=>gladiatorName(n)+' Lv'+n.level).join(' · ')}`;
+    return;
+  }
   el.textContent = selectedFighter
     ? `Luchador: ${gladiatorName(selectedFighter)} · ${selectedFighter.rarity} · Lv${selectedFighter.level}`
     : 'Elige un gladiador para pelear';
 }
 function selectFighter(id) {
+  // En modo "Con entrada" el toque arma el escuadrón (3 · Nv 10+);
+  // en los demás modos sigue siendo selección única.
+  if(battleMode==='paid' && apiToken){ toggleSquadMember(id); return; }
   selectedFighter=inventory.find(n=>n.id===id);
   renderArenaSelect(); // re-renderiza para pintar la marca de selección
 }
@@ -2500,11 +2678,18 @@ function setBattleMode(m){
   if(note) note.textContent = m==='duel'
     ? 'Duelo táctico: eliges Atacar, Habilidad o Defender en cada ronda. 1 energía.'
     : m==='paid'
-    ? 'Duelo con entrada: pagas 10 $TICK. Ganas 18 $TICK, el empate te devuelve la entrada. 1 energía.'
+    ? 'Duelo con entrada: pagas 10 $TICK y peleas con un escuadrón de 3 gladiadores Nv 10+. Ganas 18 $TICK, el empate te devuelve la entrada. 1 energía.'
     : 'La batalla automática se simula sola en el servidor.';
+  renderSquadPanel();
   updateFightButton();
 }
 function startBattle() {
+  // Duelo con entrada: se pelea con el escuadrón (3 · Nv 10+); el
+  // primer miembro del escuadrón es el que se muestra en la escena.
+  if(battleMode==='paid' && apiToken){
+    if(!squadReady()){ alert('Elige 3 gladiadores Nv 10+ para el escuadrón.'); return; }
+    if(!selectedFighter) selectedFighter=squadMembers()[0];
+  }
   if(!selectedFighter) return;
   if(energyState.energy<1){ alert('Sin energía. Próxima energía en '+Math.max(1,energyState.nextInMin||0)+' min.'); return; }
   // Con sesión, un gladiador de demostración (de una caja simulada) no
@@ -2862,9 +3047,12 @@ async function startBattleReal() {
 let duelBattle=null;
 
 async function startDuelReal(paid) {
-  const fighter = selectedFighter;
+  // Con entrada se pelea con el escuadrón: el primer miembro es el
+  // que se ve en la escena del primer combate.
+  const fighter = (paid && squadReady()) ? squadMembers()[0] : selectedFighter;
   battleResultApplied=false;
   duelBattle=null; serverBattle=null;
+  renderSquadScore(null);
   document.getElementById('arena-select').classList.add('hidden');
   document.getElementById('arena-battle').classList.remove('hidden');
   document.getElementById('duel-actions').classList.add('hidden');
@@ -2873,8 +3061,13 @@ async function startDuelReal(paid) {
   document.getElementById('battle-status').textContent = 'Buscando oponente en el servidor...';
   document.getElementById('battle-log').innerHTML = '';
   try {
+    // Economía v2: con entrada se envía el escuadrón completo
+    // (gladiator_ids, 3 token_ids Nv 10+); sin entrada sigue 1v1.
+    const body = (paid && squadReady())
+      ? {gladiator_ids: squadMembers().map(n=>n.token_id), paid:true}
+      : {gladiator_id: fighter.token_id, paid: !!paid};
     const res = await apiFetch('/api/battle/duel/start', {method:'POST',
-      body: JSON.stringify({gladiator_id: fighter.token_id, paid: !!paid})});
+      body: JSON.stringify(body)});
     // La energía se cobra al empezar el duelo: se refleja ya. La
     // entrada (si es duelo pagado) también: se cobra al empezar.
     if(typeof res.energy==='number') setEnergyFromServer(res.energy, res.energy_next_in_min||0);
@@ -2895,11 +3088,13 @@ async function startDuelReal(paid) {
     document.getElementById('p1-bar').style.width='100%';
     document.getElementById('p2-bar').style.width='100%';
     document.getElementById('battle-round').textContent='RONDA 1';
-    document.getElementById('battle-status').textContent=`Duelo táctico${res.paid?' con entrada (10 $TICK · ganas 18)':''} · Rival: ${p2Name} · ${res.opponent.rarity} Lv${res.opponent.level} · Elige tu acción`;
+    document.getElementById('battle-status').textContent=`Duelo táctico${res.paid?' con entrada (10 $TICK · ganas 18)':''}${res.squad?' · Escuadrón 3v3':''} · Rival: ${p2Name} · ${res.opponent.rarity} Lv${res.opponent.level} · Elige tu acción`;
     stageReset();
     duelBattle={duel_id:res.duel_id,fighter,p2Name,p1Hp:s1.hp,p2Hp:p2Max,p1Max:s1.hp,p2Max,
       curRound:1,ability:res.p1.ability,cd:res.p1.cd,playing:false,done:false,paid:!!res.paid,
-      isP1Hit:e=>e.side?e.side==='p1':e.attacker===fighter.race};
+      squad:res.squad||null,boutIndex:res.squad?(res.squad.bout_index||0):0,
+      isP1Hit:e=>e.side?e.side==='p1':e.attacker===(duelBattle&&duelBattle.fighter?duelBattle.fighter.race:fighter.race)};
+    renderSquadScore(duelBattle.squad);
     document.getElementById('duel-actions').classList.remove('hidden');
     updateDuelButtons();
   } catch(e) {
@@ -2929,6 +3124,31 @@ function updateDuelButtons(){
   });
 }
 
+// Economía v2: al cambiar de combate en un duelo por escuadrón,
+// la escena pasa al siguiente miembro (el servidor manda el
+// luchador nuevo en res.p1/res.p2/res.opponent y el índice en
+// res.squad.bout_index). Sin esto la escena mostraba al primer
+// miembro durante los 3 combates.
+function maybeSwapSquadBout(db, res){
+  if(!res.squad || res.status==='finished') return;
+  const idx=res.squad.bout_index ?? 0;
+  if(idx===(db.boutIndex ?? 0)) return;
+  const next=(typeof squadMembers==='function'?squadMembers():[])[idx];
+  if(!next) return;
+  db.boutIndex=idx; db.fighter=next;
+  db.p1Max=(res.p1&&res.p1.max_hp)||getStats(next).hp;
+  db.p2Max=(res.p2&&res.p2.max_hp)||db.p2Max;
+  document.getElementById('battle-p1-art').innerHTML=buildFighterArt(next.race,'p1');
+  document.getElementById('battle-p2-art').innerHTML=buildFighterArt((res.opponent&&res.opponent.race)||'Rival','p2');
+  document.getElementById('p1-name').textContent=gladiatorName(next);
+  document.getElementById('p1-stage-name').textContent=gladiatorName(next);
+  const p2Name=(res.opponent&&res.opponent.display_name)||(res.opponent&&res.opponent.race)||'Rival';
+  document.getElementById('p2-name').textContent=p2Name;
+  document.getElementById('p2-stage-name').textContent=p2Name;
+  preloadFighterSprites(next.race);
+  if(res.opponent&&res.opponent.race) preloadFighterSprites(res.opponent.race);
+}
+
 async function duelAct(action){
   const db=duelBattle; if(!db||db.playing||db.done) return;
   db.playing=true; updateDuelButtons();
@@ -2940,6 +3160,7 @@ async function duelAct(action){
       // La vida final de la ronda la manda el servidor (autoridad):
       // corrige cualquier deriva del log.
       db.p1Hp=res.p1.hp; db.p2Hp=res.p2.hp;
+      if(res.squad){ db.squad=res.squad; renderSquadScore(db.squad); maybeSwapSquadBout(db,res); }
       const setHp=(side,hp,max)=>{ document.getElementById(side+'-hp').textContent=hp.toLocaleString(); document.getElementById(side+'-bar').style.width=Math.round(hp/max*100)+'%'; };
       setHp('p1',db.p1Hp,db.p1Max); setHp('p2',db.p2Hp,db.p2Max);
       if(res.status==='finished'){
@@ -2988,8 +3209,13 @@ function showDuelResult(db, res) {
   apiFetch('/api/auth/me').then(u=>{
     PLAYER.tick=u.tick_balance; PLAYER.trophies=u.trophies;
     PLAYER.wins=u.wins; PLAYER.losses=u.losses;
-    PLAYER.tickBought=u.tick_bought||0; PLAYER.tickEarned=u.tick_earned||0;
-    PLAYER.earnedDailyRemaining=u.earned_daily_remaining;
+    PLAYER.tickBought=u.tick_bought ?? u.tick_unlocked ?? 0; PLAYER.tickEarned=u.tick_earned ?? u.tick_locked ?? 0;
+    PLAYER.tickLocked=u.tick_locked ?? u.tick_earned ?? 0; PLAYER.tickUnlocked=u.tick_unlocked ?? u.tick_bought ?? 0;
+    PLAYER.bestBoxTier=u.best_box_tier ?? PLAYER.bestBoxTier;
+    PLAYER.farmCapToday=u.farm_cap_today ?? PLAYER.farmCapToday;
+    PLAYER.farmEarnedToday=u.farm_earned_today ?? PLAYER.farmEarnedToday;
+    PLAYER.hasBox=('has_box' in u) ? !!u.has_box : null; PLAYER.freeRecruitsEligible=('free_recruits_eligible' in u) ? !!u.free_recruits_eligible : null;
+    PLAYER.freeRecruitsClaimed=('free_recruits_claimed' in u) ? !!u.free_recruits_claimed : false;
     PLAYER.windowRemaining=u.window_remaining;
     updateHeader();
   }).catch(()=>{ // sin conexión: aplicar las recompensas del resultado localmente
@@ -3011,7 +3237,8 @@ function showDuelResult(db, res) {
   document.getElementById('result-title').textContent=win?'¡VICTORIA!':draw?'EMPATE':'DERROTA';
   document.getElementById('result-title').className=`text-2xl font-extrabold mb-1 ${win?'text-bull':draw?'text-tick':'text-bear'}`;
   const oppInfo = res.opponent ? ` · ${res.opponent.rarity} Lv${res.opponent.level}` : '';
-  document.getElementById('result-sub').textContent=`Duelo táctico${db.paid?' con entrada':''} · ${res.round} rondas · vs ${db.p2Name}${oppInfo}${rw.leveled_up?' · ¡Subiste al Lv'+rw.level_after+'! 🎉':''}`;
+  const sq=db.squad?` · Escuadrón ${db.squad.player_bouts_won ?? 0}–${db.squad.rival_bouts_won ?? 0}`:'';
+  document.getElementById('result-sub').textContent=`Duelo táctico${db.paid?' con entrada':''} · ${res.round} rondas · vs ${db.p2Name}${oppInfo}${sq}${rw.leveled_up?' · ¡Subiste al Lv'+rw.level_after+'! 🎉':''}`;
   // Duelo con entrada: desglose de la entrada y el premio (el
   // tick_reward ya es el neto: 18 si ganas, 10 si empatas, 0 si pierdes).
   const paidLine = rw.paid
@@ -3070,25 +3297,27 @@ function renderColiseum(){
     tableEl.innerHTML = rows || '<p class="text-[10px] text-muted text-center">Aún no hay puntos: gana duelos tácticos para sumar.</p>';
   }
   if(btn){
-    const canEnter = d.status==='active' && !d.enrolled && !!selectedFighter && PLAYER.tick>=10;
+    // Economía v2: la inscripción pide un escuadrón de 3 gladiadores
+    // reales Nv 10+ (se elige en la lista de la Arena, modo "Con
+    // entrada"), no un solo gladiador.
+    const canEnter = d.status==='active' && !d.enrolled && squadReady() && PLAYER.tick>=10;
     btn.disabled=!canEnter;
     btn.classList.toggle('opacity-40',!canEnter);
     btn.classList.toggle('cursor-not-allowed',!canEnter);
     btn.textContent = d.status!=='active' ? 'COLISEO CERRADO'
       : d.enrolled ? 'YA ESTÁS INSCRITO'
-      : !selectedFighter ? 'ELIGE UN GLADIADOR PARA ENTRAR'
+      : !squadReady() ? 'ELIGE TU ESCUADRÓN (3 · NV 10+)'
       : PLAYER.tick<10 ? 'FALTAN $TICK · NECESITAS 10'
       : 'ENTRAR AL COLISEO (10 $TICK)';
   }
 }
 async function enterColiseum(){
   if(!apiToken){ alert('Inicia sesión con MetaMask para entrar al coliseo.'); return; }
-  if(!selectedFighter){ alert('Elige un gladiador primero.'); return; }
-  if(!selectedFighter.fromApi){ alert('Elige uno de tus gladiadores reales.'); return; }
+  if(!squadReady()){ alert('Elige 3 gladiadores Nv 10+ para tu escuadrón (en la lista de la Arena, modo "Con entrada").'); return; }
   if(PLAYER.tick<10){ alert('Necesitas 10 $TICK para entrar al coliseo.'); return; }
   try {
     coliseumData=await apiFetch('/api/battle/coliseum/enter', {method:'POST',
-      body: JSON.stringify({gladiator_id: selectedFighter.token_id})});
+      body: JSON.stringify({gladiator_ids: squadMembers().map(n=>n.token_id)})});
     syncProfileFromServer();
     renderColiseum();
     alert(coliseumData.status==='closed'
@@ -3278,8 +3507,13 @@ function showServerBattleResult(fighter, res, p2Race) {
   apiFetch('/api/auth/me').then(u=>{
     PLAYER.tick=u.tick_balance; PLAYER.trophies=u.trophies;
     PLAYER.wins=u.wins; PLAYER.losses=u.losses;
-    PLAYER.tickBought=u.tick_bought||0; PLAYER.tickEarned=u.tick_earned||0;
-    PLAYER.earnedDailyRemaining=u.earned_daily_remaining;
+    PLAYER.tickBought=u.tick_bought ?? u.tick_unlocked ?? 0; PLAYER.tickEarned=u.tick_earned ?? u.tick_locked ?? 0;
+    PLAYER.tickLocked=u.tick_locked ?? u.tick_earned ?? 0; PLAYER.tickUnlocked=u.tick_unlocked ?? u.tick_bought ?? 0;
+    PLAYER.bestBoxTier=u.best_box_tier ?? PLAYER.bestBoxTier;
+    PLAYER.farmCapToday=u.farm_cap_today ?? PLAYER.farmCapToday;
+    PLAYER.farmEarnedToday=u.farm_earned_today ?? PLAYER.farmEarnedToday;
+    PLAYER.hasBox=('has_box' in u) ? !!u.has_box : null; PLAYER.freeRecruitsEligible=('free_recruits_eligible' in u) ? !!u.free_recruits_eligible : null;
+    PLAYER.freeRecruitsClaimed=('free_recruits_claimed' in u) ? !!u.free_recruits_claimed : false;
     PLAYER.windowRemaining=u.window_remaining;
     updateHeader();
   }).catch(()=>{ // sin conexión: aplicar las recompensas del resultado localmente
@@ -3304,9 +3538,18 @@ function showServerBattleResult(fighter, res, p2Race) {
   document.getElementById('result-title').className=`text-2xl font-extrabold mb-1 ${win?'text-bull':draw?'text-tick':'text-bear'}`;
   const oppInfo = res.opponent ? ` · ${res.opponent.rarity} Lv${res.opponent.level}` : '';
   document.getElementById('result-sub').textContent=`${res.rounds} rondas · vs ${p2Race}${oppInfo}${res.leveled_up?' · ¡Subiste al Lv'+res.level_after+'! 🎉':''}`;
+  // Economía v2: la victoria en automática da 1 $TICK con candado
+  // hasta el tope diario del tier (lo dice la respuesta de /fight).
+  if(typeof res.farm_earned_today==='number'){
+    PLAYER.farmEarnedToday=res.farm_earned_today;
+    if(typeof res.farm_cap_today==='number') PLAYER.farmCapToday=res.farm_cap_today;
+  }
+  const farmLine = (typeof res.tick_locked_earned==='number' && res.tick_locked_earned>0)
+    ? `<div class="flex justify-between text-xs"><span class="text-muted">🔒 $TICK con candado</span><span class="text-tick font-mono font-bold">+${res.tick_locked_earned} · farmeo hoy ${PLAYER.farmEarnedToday}/${PLAYER.farmCapToday}</span></div>` : '';
   document.getElementById('result-rewards').innerHTML=`
     <p class="text-[10px] text-muted font-bold tracking-widest mb-2">RECOMPENSAS (SERVIDOR)</p>
     <div class="flex justify-between text-xs"><span class="text-muted">$TICK</span><span class="text-tick font-mono font-bold">+${res.tick_reward}</span></div>
+    ${farmLine}
     <div class="flex justify-between text-xs"><span class="text-muted">XP</span><span class="text-purple-400 font-mono">+${res.xp_gained}</span></div>
     <div id="result-xp-detail"></div>
     <div class="flex justify-between text-xs"><span class="text-muted">Trofeos</span><span class="${win?'text-bull':'text-bear'} font-mono">${win?'+25':draw?'0':'-10'}</span></div>`;
@@ -3317,6 +3560,7 @@ function showServerBattleResult(fighter, res, p2Race) {
 // =============================================
 function renderMarket() {
   if(apiToken){ syncProfileFromServer(); loadRealListings().then(renderP2PListings); }
+  loadBoxes(); loadTreasury();
   renderTickDisplay(); renderP2PListings(); updateReclutaButton();
 }
 function switchMarketTab(tab) {
@@ -3328,17 +3572,92 @@ function switchMarketTab(tab) {
   document.getElementById('mkt-panel-'+tab)?.classList.remove('hidden');
   const ab=document.getElementById('mkt-tab-'+tab);
   if(ab){ab.classList.add('tab-active-bull');ab.classList.remove('text-muted');}
-  if(tab==='tick'){ if(apiToken) syncProfileFromServer(); renderTickDisplay(); }
+  if(tab==='tick'){ if(apiToken) syncProfileFromServer(); renderTickDisplay(); loadTreasury(); }
+  if(tab==='shop'){ loadBoxes(); }
   if(tab==='p2p'){ if(apiToken) loadRealListings().then(renderP2PListings); else renderP2PListings(); }
 }
 
-// Tienda — Cajas
-// SIMULADO: las cajas Básica/Escuadrón/Batallón se abren solo en local
-// y no llaman al backend. El Paquete Recluta SÍ es real con sesión
-// (POST /api/market/packs/recluta, 1 por cuenta; ver claimStarterPack).
-// La forja, el mercado P2P y la tienda de $TICK ya son REALES con
-// sesión (ver executeForge/executeFeed/executeRebirth, renderP2PListings
-// y buyTick/sellTick); sin sesión siguen simulados en local.
+// Tienda — Cajas REALES (economía v2)
+// GET /api/market/boxes → lista con precio en $TICK y contenido;
+// POST /api/market/boxes/buy {box_id} → gladiadores reales + saldos.
+// El Paquete Recluta sigue aparte (POST /api/market/packs/recluta,
+// 1 por cuenta; ver claimStarterPack). Sin sesión, la lista del
+// modelo v2 se muestra en demo y comprar pide conectar la wallet;
+// openPackModal queda solo para el demo local de invitado.
+// Lista de respaldo (modelo v2 aprobado): solo si el servidor aún no
+// sirve la lista; la compra siempre va al servidor.
+const BOXES_FALLBACK = [
+  {box_id:'basica', name:'Caja Básica', price_tick:40, price_usd:4, gladiators:1, legendary_guaranteed:0, legendary_lineages:[], free_recruits:false},
+  {box_id:'escuadron', name:'Escuadrón', price_tick:100, price_usd:10, gladiators:5, legendary_guaranteed:0, legendary_lineages:[], free_recruits:true},
+  {box_id:'batallon', name:'Batallón', price_tick:250, price_usd:25, gladiators:8, legendary_guaranteed:0, legendary_lineages:[], free_recruits:true},
+  {box_id:'ballena', name:'Ballena', price_tick:500, price_usd:50, gladiators:16, legendary_guaranteed:1, legendary_lineages:[], free_recruits:true},
+  {box_id:'ballena_plus', name:'Ballena+', price_tick:1000, price_usd:100, gladiators:32, legendary_guaranteed:2, legendary_lineages:['BTC','ETH'], free_recruits:true},
+];
+const BOX_ICONS = {basica:'📦',escuadron:'🎁',batallon:'💎',ballena:'🐋',ballena_plus:'👑'};
+let boxesCache=null, boxesFromServer=false;
+async function loadBoxes(){
+  const listEl=document.getElementById('boxes-list'); if(!listEl) return;
+  try{
+    const res=await apiFetch('/api/market/boxes');
+    boxesCache=res.boxes||[]; boxesFromServer=true;
+  }catch(e){
+    boxesCache=BOXES_FALLBACK; boxesFromServer=false;
+  }
+  renderBoxes();
+}
+function renderBoxes(){
+  const listEl=document.getElementById('boxes-list'); if(!listEl) return;
+  const note=document.getElementById('boxes-note');
+  if(note) note.textContent = boxesFromServer ? '' : 'Lista del modelo v2 (el servidor aún no confirma los precios): la compra se cobra en el servidor.';
+  listEl.innerHTML=(boxesCache||[]).map(b=>{
+    const cap=BOX_FARM_CAPS[b.box_id];
+    const leg=b.legendary_guaranteed>0
+      ? `★ ${b.legendary_guaranteed} legendario${b.legendary_guaranteed>1?'s':''} garantizado${b.legendary_guaranteed>1?'s':''}${b.legendary_lineages&&b.legendary_lineages.length?` (${b.legendary_lineages.join(' o ')})`:''}`
+      : 'Sorteo de rareza: Cobre 65% · Bronce 25% · Plata 7% · Oro 2% · Diamante 0.8% · Legendario 0.2%';
+    const extras=[`${b.gladiators} gladiador${b.gladiators>1?'es':''}`, leg];
+    if(b.free_recruits) extras.push('+ 2 reclutas gratis (1 vez por cuenta)');
+    if(cap) extras.push(`Tope de farmeo: ${cap} $TICK/día`);
+    const afford=PLAYER.tick>=(b.price_tick||0);
+    return `<div class="bg-panel border border-gray-800 rounded-xl p-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3"><span class="text-2xl">${BOX_ICONS[b.box_id]||'📦'}</span><div><h3 class="font-bold text-sm">${escHtml(b.name)}</h3><p class="text-xs text-muted">${escHtml(extras.join(' · '))}</p></div></div>
+        <button onclick="buyBox('${b.box_id}')" class="flex-none bg-bull text-black font-bold py-2 px-4 rounded-lg text-sm ${(!apiToken||afford)?'':'opacity-40'}">${(b.price_tick||0).toLocaleString()} $TICK</button>
+      </div>
+      <p class="text-[10px] text-muted mt-1">≈ $${b.price_usd} · se gasta primero el $TICK con candado</p>
+    </div>`;
+  }).join('') || '<p class="text-xs text-muted text-center py-4">No hay cajas disponibles.</p>';
+}
+async function buyBox(boxId){
+  const box=(boxesCache||[]).find(b=>b.box_id===boxId);
+  // Sin sesión: demo local (como antes), con los precios del modelo v2.
+  if(!apiToken){ openPackModal(boxId); return; }
+  if(!box) return;
+  if(PLAYER.tick<box.price_tick){ alert(`Te faltan ${(box.price_tick-PLAYER.tick).toLocaleString()} $TICK para la ${box.name}.`); return; }
+  try{
+    const res=await apiFetch('/api/market/boxes/buy',{method:'POST',body:JSON.stringify({box_id:boxId})});
+    await loadMyGladiators();      // los gladiadores reales aparecen en Barracas
+    await syncProfileFromServer(); // saldos y mejor caja actualizados
+    const container=document.getElementById('pack-result-cards');
+    container.innerHTML='';
+    (res.gladiators||[]).forEach((doc,i)=>{ container.innerHTML+=packResultCard(doc,i); });
+    setPackTitle('¡CAJA ABIERTA!');
+    const extra=document.getElementById('pack-result-extra');
+    if(extra){
+      const spent=res.tick_spent||{};
+      const parts=[];
+      if(res.free_recruits_granted) parts.push('🎉 ¡Se te concedieron los 2 reclutas gratis! Créales en Barracas.');
+      if(typeof spent.from_locked==='number' || typeof spent.from_unlocked==='number')
+        parts.push(`Pagado con $TICK: ${spent.from_locked||0} con candado + ${spent.from_unlocked||0} sin candado.`);
+      if(res.best_box_tier) parts.push(boxTierLabel(res.best_box_tier)+'.');
+      extra.textContent=parts.join(' ');
+    }
+    bumpMission('boxes');
+    openModal('modal-pack-result');
+  }catch(e){
+    alert('No se pudo comprar la caja: '+e.message);
+    syncProfileFromServer();
+  }
+}
 // Paquete Recluta — botón según el servidor (1 por cuenta, no un flag local).
 function updateReclutaButton(){
   const btn=document.getElementById('recluta-btn');
@@ -3381,6 +3700,8 @@ async function claimStarterPack(){
     container.innerHTML='';
     res.gladiators.forEach((doc,i)=>{ container.innerHTML+=packResultCard(doc,i); });
     setPackTitle('¡PAQUETE RECLUTA!');
+    const extra=document.getElementById('pack-result-extra');
+    if(extra) extra.textContent='';
     bumpMission('boxes');
     openModal('modal-pack-result');
   }catch(e){
@@ -3391,16 +3712,23 @@ async function claimStarterPack(){
 function openPackModal(type) {
   // Paquete Recluta con sesión: reclamo real en el servidor (1 por cuenta).
   if(type==='recluta' && apiToken){ claimStarterPack(); return; }
-  const counts={basica:1,escuadron:5,batallon:10,recluta:5};
-  const costs={basica:2.5,escuadron:10,batallon:20,recluta:15};
+  // DEMO sin sesión: sorteo local con los números del modelo v2.
+  // Con sesión ya no se llega aquí: buyBox compra en el servidor.
+  const counts={basica:1,escuadron:5,batallon:8,ballena:16,ballena_plus:32,recluta:5};
+  const costs={basica:4,escuadron:10,batallon:25,ballena:50,ballena_plus:100,recluta:15};
   if(PLAYER.usdt<costs[type]){alert(`Necesitas ${costs[type]} USDT`);return;}
   PLAYER.usdt-=costs[type];
   if(type==='recluta') PLAYER.tick+=100;
   const container=document.getElementById('pack-result-cards');
   container.innerHTML='';
+  const extra=document.getElementById('pack-result-extra');
+  if(extra) extra.textContent='Modo demo: gladiadores simulados, no se guardan en el servidor.';
   const newNFTs=[];
   for(let i=0;i<counts[type];i++){
     const nft=rollNFT(type==='batallon'&&i===0);
+    // Demo: legendarios garantizados de Ballena / Ballena+.
+    if(type==='ballena'&&i===0){ nft.rarity='Legendario'; }
+    if(type==='ballena_plus'&&i<2){ nft.rarity='Legendario'; nft.lineage=i===0?'BTC':'ETH'; }
     inventory.push(nft); newNFTs.push(nft);
     container.innerHTML+=packResultCard(nft,i);
   }
@@ -3595,16 +3923,51 @@ function renderTickDisplay() {
   const eq=document.getElementById('tick-usdt-equiv');
   if(el) el.textContent=PLAYER.tick.toLocaleString()+' $TICK';
   if(eq) eq.textContent=(PLAYER.tick*0.08).toFixed(2);
-  // Separación comprado vs ganado + límites de venta (solo con sesión;
-  // el invitado no tiene estos campos y la línea queda en 0).
+  // Economía v2: dos saldos. Con candado = farmeado (tope diario por
+  // tier); sin candado = ganado en batallas por $TICK (retirable sin
+  // límite). tick_bought/tick_earned se conservan como alias.
+  const locked=document.getElementById('tick-locked-display');
+  if(locked) locked.textContent=`🔒 $TICK con candado: ${(PLAYER.tickLocked||0).toLocaleString()} (farmeado, tope diario ${PLAYER.farmCapToday||'—'})`;
+  const unlocked=document.getElementById('tick-unlocked-display');
+  if(unlocked) unlocked.textContent=`🔓 $TICK sin candado: ${(PLAYER.tickUnlocked||0).toLocaleString()} (ganado en batallas, retirable sin límite)`;
   const split=document.getElementById('tick-split-display');
   if(split) split.textContent=`Comprado: ${(PLAYER.tickBought||0).toLocaleString()} · Ganado: ${(PLAYER.tickEarned||0).toLocaleString()}`;
+  const farm=document.getElementById('tick-farm-display');
+  if(farm) farm.textContent=(typeof PLAYER.farmCapToday==='number' && PLAYER.farmCapToday>0)
+    ? `Farmeo hoy: ${PLAYER.farmEarnedToday||0}/${PLAYER.farmCapToday} $TICK con candado · quedan ${Math.max(0,(PLAYER.farmCapToday||0)-(PLAYER.farmEarnedToday||0))}`
+    : '';
+  const tier=document.getElementById('tick-tier-display');
+  if(tier) tier.textContent=apiToken?boxTierLabel(PLAYER.bestBoxTier):'';
   const lim=document.getElementById('tick-limits-display');
   if(lim){
-    lim.textContent=(typeof PLAYER.earnedDailyRemaining==='number')
-      ? `Venta de ganado: quedan ${PLAYER.earnedDailyRemaining} hoy · Ventana mensual: ${PLAYER.windowRemaining} (proceso aparte)`
+    lim.textContent=(typeof PLAYER.windowRemaining==='number')
+      ? `Ventana mensual: ${PLAYER.windowRemaining} $TICK con candado (proceso aparte)`
       : '';
   }
+}
+// Tesorería (solo lectura): GET /api/treasury/status. Si el endpoint
+// aún no existe, el panel se queda oculto.
+async function loadTreasury(){
+  const panel=document.getElementById('treasury-panel'); if(!panel) return;
+  try{
+    const t=await apiFetch('/api/treasury/status');
+    panel.classList.remove('hidden');
+    const set=(id,txt)=>{ const e=document.getElementById(id); if(e) e.textContent=txt; };
+    set('treasury-usdt',(t.usdt_balance ?? 0).toLocaleString()+' USDT');
+    set('treasury-locked',(t.tick_locked_circulating ?? 0).toLocaleString()+' $TICK');
+    set('treasury-unlocked',(t.tick_unlocked_circulating ?? 0).toLocaleString()+' $TICK');
+    const healthEl=document.getElementById('treasury-health');
+    if(healthEl){
+      const h=t.health||'ok';
+      healthEl.textContent=h==='ok'?'● Saludable':h==='low'?'● Baja':'● Crítica';
+      healthEl.style.color=h==='ok'?'#00C853':h==='low'?'#FFD700':'#FF3D00';
+    }
+    set('treasury-target','Meta: '+(t.funding_target_usdt ?? 8000).toLocaleString()+' USDT');
+    const flow=document.getElementById('treasury-flow');
+    if(flow) flow.textContent=(typeof t.monthly_in_usdt==='number'&&typeof t.monthly_out_usdt==='number')
+      ? `Este mes: +${t.monthly_in_usdt.toLocaleString()} USDT entran · −${t.monthly_out_usdt.toLocaleString()} USDT salen`
+      : '';
+  }catch(e){ panel.classList.add('hidden'); }
 }
 function updateBuyPreview() {
   const usdt=parseFloat(document.getElementById('buy-tick-input').value)||0;
@@ -3641,9 +4004,10 @@ async function buyTick() {
 }
 async function sellTick() {
   const ticks=parseFloat(document.getElementById('sell-tick-input').value)||0;
-  if(ticks<10){alert('Mínimo 10 $TICK');return;}
+  if(ticks<20){alert('Mínimo 20 $TICK por venta');return;}
   // REAL con sesión: POST /api/market/tick/sell {tick_amount}.
-  // 10 $TICK = 0.80 USDT (comisión del 20% ya aplicada).
+  // 10 $TICK = 0.80 USDT (comisión del 20% ya aplicada). Sin tope
+  // diario: vende primero el $TICK sin candado y luego el con candado.
   if(apiToken){
     try{
       const res=await apiFetch('/api/market/tick/sell',{method:'POST',body:JSON.stringify({tick_amount:Math.floor(ticks)})});
@@ -3651,9 +4015,10 @@ async function sellTick() {
       renderTickDisplay();
       document.getElementById('sell-tick-input').value='';
       document.getElementById('sell-tick-preview').textContent='→ Recibirás 0.00 USDT';
-      let msg=`✅ Vendiste ${res.tick_sold.toLocaleString()} $TICK\n+${res.usdt_received} USDT (comisión del 20% ya aplicada)`;
-      if(typeof res.sold_from_bought==='number')
-        msg+=`\nComprado: ${res.sold_from_bought} · Ganado (tope diario): ${res.sold_from_earned_daily}`;
+      const sold=res.tick_sold ?? Math.floor(ticks);
+      let msg=`✅ Vendiste ${sold.toLocaleString()} $TICK\n+${res.usdt_received} USDT (comisión del 20% ya aplicada)`;
+      if(typeof res.from_unlocked==='number' || typeof res.from_locked==='number')
+        msg+=`\nSin candado: ${res.from_unlocked||0} · Con candado: ${res.from_locked||0}`;
       alert(msg);
     }catch(e){ alert('No se pudo vender $TICK: '+e.message); }
     return;
