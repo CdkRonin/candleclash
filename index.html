@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>CandleClash</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
+<link href="fonts.css" rel="stylesheet">
+<script src="tailwind-play.js"></script>
 <script>tailwind.config={theme:{extend:{colors:{main:'#0B0E11',panel:'#181A20',panel2:'#1E2329',bull:'#00C853',bear:'#FF3D00',tick:'#FFD700',textmain:'#EAECEF',muted:'#848E9C'},fontFamily:{sans:['Inter','sans-serif'],mono:['Space Mono','monospace']}}}}</script>
 <style>
 ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#181A20}::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
@@ -1361,9 +1361,11 @@ function generateSimulatedListings() {
 // en local (ver comentarios en cada función).
 // Para desarrollo local se puede apuntar a la API local con
 // ?api=http://127.0.0.1:8000 o guardando 'cc_api_base' en localStorage.
-const API_BASE = localStorage.getItem('cc_api_base')
-  || new URLSearchParams(location.search).get('api')
-  || 'https://candleclash-backend-o1df.onrender.com';
+// (Arreglo auditoría frontend 2026-11-29: solo se aceptan orígenes
+// conocidos. Un ?api= a otro dominio mandaría el Bearer a un atacante.)
+const API_BASES_PERMITIDAS = ['https://candleclash-backend-o1df.onrender.com', 'http://127.0.0.1:8000', 'http://localhost:8000'];
+const _apiPedida = localStorage.getItem('cc_api_base') || new URLSearchParams(location.search).get('api');
+const API_BASE = API_BASES_PERMITIDAS.includes(_apiPedida) ? _apiPedida : 'https://candleclash-backend-o1df.onrender.com';
 let apiToken = localStorage.getItem('cc_token') || null;
 let apiWallet = localStorage.getItem('cc_wallet') || null;
 let sessionRestored = false; // true si el JWT guardado sigue válido
@@ -1374,6 +1376,9 @@ async function apiFetch(path, opts={}) {
   if(apiToken) headers['Authorization']='Bearer '+apiToken;
   const res = await fetch(API_BASE+path, {...opts, headers});
   if(!res.ok) {
+    // (Arreglo auditoría frontend 2026-11-29: un 401 significa sesión
+    // muerta; se borra el JWT guardado para no reintentarlo siempre.)
+    if(res.status === 401) { apiToken=null; apiWallet=null; sessionRestored=false; localStorage.removeItem('cc_token'); localStorage.removeItem('cc_wallet'); }
     // Mostrar el mensaje del servidor (p. ej. "Ya tienes tus 2
     // gladiadores gratis") en vez de un genérico "API 403".
     let msg = 'API '+res.status;
@@ -1381,6 +1386,12 @@ async function apiFetch(path, opts={}) {
     throw new Error(msg);
   }
   return res.json();
+}
+
+// (Arreglo auditoría frontend 2026-11-29: el JWT dura 7 días; no
+// restaurar uno ya caducado.)
+function jwtExpirado(tok){
+  try { const p = JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return !!(p.exp && p.exp*1000 < Date.now()); } catch(e){ return true; }
 }
 
 // Oráculo real: multiplicadores según el precio de cada cripto.
@@ -1643,6 +1654,11 @@ async function connectWallet() {
       const accounts = await window.ethereum.request({method:'eth_requestAccounts'});
       const wallet = accounts[0].toLowerCase();
       const {nonce, typedData} = await apiFetch('/api/auth/nonce/'+wallet);
+      // (Arreglo auditoría frontend 2026-11-29: no firmar a ciegas.
+      // El servidor debe pedir exactamente el dominio, la cadena y la
+      // uri del juego; si algo no cuadra, es una API impostora.)
+      if(!typedData || typedData.domain?.name !== 'CandleClash' || typedData.domain?.chainId !== 137 || typedData.message?.uri !== 'https://candleclash.vercel.app')
+        throw new Error('Datos de login inesperados, no se firmó nada');
       const signature = await window.ethereum.request({method:'eth_signTypedData_v4', params:[wallet, JSON.stringify(typedData)]});
       const {access_token} = await apiFetch('/api/auth/login', {method:'POST',
         body: JSON.stringify({wallet_address: wallet, signature, nonce})});
@@ -1697,7 +1713,8 @@ function openWallet(){
     <p class="text-tick font-bold text-center mb-1">👛 MI BILLETERA</p>
     ${addr
       ? `<div class="flex justify-between text-xs"><span class="text-muted">Dirección</span><span class="font-mono">${addr.slice(0,6)}…${addr.slice(-4)}</span></div>
-         <button onclick="copyWallet()" class="w-full bg-panel border border-gray-700 text-white font-bold py-2 rounded-lg text-xs">📋 COPIAR DIRECCIÓN COMPLETA</button>`
+         <button onclick="copyWallet()" class="w-full bg-panel border border-gray-700 text-white font-bold py-2 rounded-lg text-xs">📋 COPIAR DIRECCIÓN COMPLETA</button>
+         <button onclick="logout()" class="w-full bg-panel border border-red-800 text-red-300 font-bold py-2 rounded-lg text-xs">🚪 CERRAR SESIÓN</button>`
       : `<p class="text-xs text-yellow-300 text-center">Modo invitado (demo): sin wallet conectada.<br>Tu progreso no se guarda.</p>`}
     <div class="flex justify-between text-xs"><span class="text-muted">$TICK</span><span class="text-tick font-mono font-bold">${PLAYER.tick.toLocaleString()}</span></div>
     <div class="flex justify-between text-xs"><span class="text-muted">🔒 con candado</span><span class="text-tick font-mono">${(PLAYER.tickLocked||0).toLocaleString()}</span></div>
@@ -1714,6 +1731,13 @@ function copyWallet(){
   if(!apiWallet) return;
   if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(apiWallet).then(()=>alert('Dirección copiada.')).catch(()=>alert(apiWallet)); }
   else alert(apiWallet);
+}
+// (Arreglo auditoría frontend 2026-11-29: antes no había forma de
+// cerrar sesión; el JWT quedaba en localStorage hasta caducar.)
+function logout(){
+  apiToken=null; apiWallet=null; sessionRestored=false;
+  localStorage.removeItem('cc_token'); localStorage.removeItem('cc_wallet');
+  location.reload();
 }
 
 // =============================================
@@ -4087,13 +4111,34 @@ function closeModal(id){document.getElementById(id)?.classList.add('hidden');}
 window.addEventListener('load',()=>{
   document.getElementById('app-header').classList.add('hidden');
   document.getElementById('app-nav').classList.add('hidden');
+// =============================================
+// GUARD ANTI-DOBLE-CLIC (auditoría frontend 2026-11-29)
+// =============================================
+// Las acciones con dinero no se pueden lanzar dos veces mientras la
+// petición vuela: un doble clic en "comprar $TICK" cobraba dos veces,
+// porque el backend no tiene idempotencia en $TICK, coliseo ni mercado.
+// Cajas, pack, mint y duelos ya se protegían en el servidor; esto los
+// cubre a todos por igual en el botón. Los onclick llaman al nombre
+// global, así que reasignar window[nombre] basta (sin 'use strict').
+const _enVuelo = {};
+function conGuardia(nombre, fn){
+  return async (...args) => {
+    if(_enVuelo[nombre]) return;
+    _enVuelo[nombre] = true;
+    try { return await fn(...args); } finally { _enVuelo[nombre] = false; }
+  };
+}
+for(const n of ['buyBox','claimStarterPack','buyTick','sellTick','sellTickWindow','enterColiseum','buyListedNFT','cancelListing','executeForge','executeFeed','executeRebirth']){
+  if(typeof window[n] === 'function') window[n] = conGuardia(n, window[n]);
+}
+
   loadMissions(); // misiones diarias (estado real, reinicio diario)
   renderTicker(); // "Cargando precios…" hasta que llegue el oráculo
   startEnergyTicker(); // la cuenta atrás de energía avanza sola
   showView('view-login');
   loadOracleMultipliers(); // el oráculo es público: se carga aunque no haya login
   // Restaurar sesión si hay un JWT guardado y sigue válido.
-  if(apiToken && apiWallet) {
+  if(apiToken && apiWallet && !jwtExpirado(apiToken)) {
     apiFetch('/api/auth/me').then(async ()=>{
       sessionRestored = true;
       // Si solo falla la carga de gladiadores, la sesión sigue siendo
