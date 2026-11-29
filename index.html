@@ -3249,10 +3249,19 @@ function showDuelResult(db, res) {
         ? `<div class="flex justify-between text-xs"><span class="text-muted">Premio del duelo</span><span class="text-tick font-mono font-bold">+${rw.prize_tick||0} $TICK</span></div>`
         : '')
     : '';
+  // Práctica: igual que la automática, la victoria farmea 1 $TICK
+  // con candado dentro del mismo tope diario (lo dice la respuesta).
+  if(typeof rw.farm_earned_today==='number'){
+    PLAYER.farmEarnedToday=rw.farm_earned_today;
+    if(typeof rw.farm_cap_today==='number') PLAYER.farmCapToday=rw.farm_cap_today;
+  }
+  const farmLine = (!rw.paid && typeof rw.tick_locked_earned==='number' && rw.tick_locked_earned>0)
+    ? `<div class="flex justify-between text-xs"><span class="text-muted">🔒 $TICK con candado</span><span class="text-tick font-mono font-bold">+${rw.tick_locked_earned} · farmeo hoy ${PLAYER.farmEarnedToday}/${PLAYER.farmCapToday}</span></div>` : '';
   document.getElementById('result-rewards').innerHTML=`
     <p class="text-[10px] text-muted font-bold tracking-widest mb-2">RECOMPENSAS (SERVIDOR)</p>
     ${paidLine}
     <div class="flex justify-between text-xs"><span class="text-muted">$TICK</span><span class="text-tick font-mono font-bold">+${rw.tick_reward||0}</span></div>
+    ${farmLine}
     <div class="flex justify-between text-xs"><span class="text-muted">XP</span><span class="text-purple-400 font-mono">+${rw.xp_gained||0}</span></div>
     <div id="result-xp-detail"></div>
     <div class="flex justify-between text-xs"><span class="text-muted">Trofeos</span><span class="${win?'text-bull':'text-bear'} font-mono">${(rw.trophies_delta||0)>0?'+'+rw.trophies_delta:rw.trophies_delta||0}</span></div>`;
