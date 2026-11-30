@@ -495,7 +495,7 @@
       <p class="text-[10px] text-muted text-center">Las cajas se compran con $TICK y los gladiadores son reales: aparecen en tus Barracas. El $TICK con candado se gasta primero.</p>
       <div class="bg-panel border-2 border-tick rounded-xl p-4 relative shadow-[0_0_15px_rgba(255,215,0,.15)]">
         <div class="absolute top-0 right-0 bg-tick text-black text-[9px] font-bold px-2 py-1 rounded-bl-lg">PRIMERA VEZ</div>
-        <div class="flex items-center gap-3 mb-3"><span class="text-3xl">🎖️</span><div><h3 class="font-bold text-tick">Paquete Recluta</h3><p class="text-xs text-muted">5 NFTs (uno en Nivel 25) + 100 $TICK</p></div></div>
+        <div class="flex items-center gap-3 mb-3"><span class="text-3xl">🎖️</span><div><h3 class="font-bold text-tick">Paquete Recluta</h3><p class="text-xs text-muted">5 NFTs en Nivel 1 + 100 $TICK</p></div></div>
         <button id="recluta-btn" onclick="openPackModal('recluta')" class="w-full bg-tick text-black font-bold py-3 rounded-xl text-sm">COMPRAR · 15 USDT</button>
         <p id="recluta-note" class="text-[10px] text-muted text-center mt-1">1 por cuenta · los 5 NFTs son reales y aparecen en tus Barracas</p>
       </div>
@@ -3758,7 +3758,7 @@ function packResultCard(nft,i){
   </div>`;
 }
 // Reclamo real del Paquete Recluta en el servidor: 5 NFTs en la BD con
-// sorteos reales + 100 $TICK; el primero en Lv25. Una sola vez por cuenta.
+// sorteos reales + 100 $TICK; todos en Nivel 1. Una sola vez por cuenta.
 function setPackTitle(text){ const t=document.getElementById('pack-result-title'); if(t) t.textContent=text; }
 async function claimStarterPack(){
   try{
@@ -3805,7 +3805,7 @@ function openPackModal(type) {
   }
   if(type==='recluta'&&newNFTs.length>0){
     const first=inventory.find(n=>n.id===newNFTs[0].id);
-    if(first){first.level=1;first.xp=0;} // Invitado: todos nivel 1 (el Recluta real sí da Lv25).
+    if(first){first.level=1;first.xp=0;} // Invitado: todos nivel 1.
   }
   updateHeader();
   // El título del modal decía "¡PAQUETE ABIERTO!" para cualquier caja.
