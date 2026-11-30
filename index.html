@@ -221,9 +221,9 @@
     <div class="bg-panel border border-gray-800 rounded-xl p-3">
       <h3 class="text-[10px] font-bold text-muted mb-2 tracking-widest">MISIONES DIARIAS</h3>
       <div class="space-y-2">
-        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">⚔️</span><div><p class="text-xs font-semibold">Ganar 3 batallas</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m1-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m1-count" class="text-[10px] font-mono text-muted">0/3</span><span id="m1-reward" class="text-xs font-mono text-purple-400">+10 XP</span></span></div>
-        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">📦</span><div><p class="text-xs font-semibold">Abrir 1 caja</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m2-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m2-count" class="text-[10px] font-mono text-muted">0/1</span><span id="m2-reward" class="text-xs font-mono text-purple-400">+5 XP</span></span></div>
-        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">🔥</span><div><p class="text-xs font-semibold">Usar la Forja</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m3-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m3-count" class="text-[10px] font-mono text-muted">0/1</span><span id="m3-reward" class="text-xs font-mono text-purple-400">+15 XP</span></span></div>
+        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">⚔️</span><div><p class="text-xs font-semibold">Ganar 3 batallas</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m1-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m1-count" class="text-[10px] font-mono text-muted">0/3</span><span id="m1-reward" class="text-xs font-mono text-purple-400">+120 XP</span></span></div>
+        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">📦</span><div><p class="text-xs font-semibold">Abrir 1 caja</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m2-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m2-count" class="text-[10px] font-mono text-muted">0/1</span><span id="m2-reward" class="text-xs font-mono text-purple-400">+40 XP</span></span></div>
+        <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">🔥</span><div><p class="text-xs font-semibold">Usar la Forja</p><div class="w-24 h-1.5 bg-gray-800 rounded mt-1"><div id="m3-bar" class="h-full bg-bull rounded" style="width:0%"></div></div></div></div><span class="flex flex-col items-end"><span id="m3-count" class="text-[10px] font-mono text-muted">0/1</span><span id="m3-reward" class="text-xs font-mono text-purple-400">+80 XP</span></span></div>
       </div>
     </div>
     <div class="bg-panel border border-tick rounded-xl p-4 relative shadow-[0_0_12px_rgba(255,215,0,.15)]">
@@ -1653,6 +1653,27 @@ async function connectWallet() {
     try {
       const accounts = await window.ethereum.request({method:'eth_requestAccounts'});
       const wallet = accounts[0].toLowerCase();
+      // La firma EIP-712 exige Polygon (chainId 137): si MetaMask está
+      // en otra red (p. ej. Ethereum 0x1), rechaza la firma con
+      // "active chainId is different than the one provided". Se pide
+      // el cambio de red ANTES de firmar; si Polygon no está agregada
+      // (error 4902), se agrega y luego se cambia.
+      const POLYGON_CHAIN_ID = '0x89';
+      try {
+        const currentChain = await window.ethereum.request({method:'eth_chainId'});
+        if(currentChain !== POLYGON_CHAIN_ID) {
+          try {
+            await window.ethereum.request({method:'wallet_switchEthereumChain', params:[{chainId: POLYGON_CHAIN_ID}]});
+          } catch(switchErr) {
+            if(switchErr && switchErr.code === 4902) {
+              await window.ethereum.request({method:'wallet_addEthereumChain', params:[{chainId: POLYGON_CHAIN_ID, chainName:'Polygon Mainnet', nativeCurrency:{name:'MATIC', symbol:'MATIC', decimals:18}, rpcUrls:['https://polygon-rpc.com'], blockExplorerUrls:['https://polygonscan.com']}]});
+            } else throw switchErr;
+          }
+        }
+      } catch(chainErr) {
+        if(chainErr && chainErr.code === 4001) throw new Error('Cambia tu MetaMask a la red Polygon para entrar');
+        throw chainErr;
+      }
       const {nonce, typedData} = await apiFetch('/api/auth/nonce/'+wallet);
       // (Arreglo auditoría frontend 2026-11-29: no firmar a ciegas.
       // El servidor debe pedir exactamente el dominio, la cadena y la
@@ -1753,9 +1774,9 @@ function logout(){
 // su aviso de demo (el XP va al gladiador elegido o al primero).
 // El día es UTC, como en el servidor.
 const MISSIONS = [
-  {key:'battles', target:3, reward_xp:10, label:'Ganar 3 batallas'},
-  {key:'boxes',   target:1, reward_xp:5,  label:'Abrir 1 caja'},
-  {key:'forge',   target:1, reward_xp:15, label:'Usar la Forja'},
+  {key:'battles', target:3, reward_xp:120, label:'Ganar 3 batallas'},
+  {key:'boxes',   target:1, reward_xp:40,  label:'Abrir 1 caja'},
+  {key:'forge',   target:1, reward_xp:80, label:'Usar la Forja'},
 ];
 let missionState = {date:'', battles:0, boxes:0, forge:0, done:{}};
 let serverMissions = {}; // key -> {progress, completed, claimed, ...}
