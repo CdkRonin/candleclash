@@ -201,7 +201,7 @@
         <p class="text-[11px] text-muted">📈 Cada gladiador está ligado a una cripto: sus stats cambian con el precio real.</p>
         <p class="text-[11px] text-muted">👤 Invitado = modo demo: saldo simulado y tu progreso <b class="text-white">no se guarda</b>. Conecta tu wallet para jugar de verdad.</p>
       </div>
-      <button onclick="connectWallet()" class="w-full bg-bull text-black font-bold py-4 rounded-xl text-base shadow-[0_0_20px_rgba(0,200,83,.35)] flex items-center justify-center gap-2">🦊 CONECTAR WALLET</button>
+      <button id="btn-connect" onclick="connectWallet()" class="w-full bg-bull text-black font-bold py-4 rounded-xl text-base shadow-[0_0_20px_rgba(0,200,83,.35)] flex items-center justify-center gap-2">🦊 CONECTAR WALLET</button>
       <p class="text-[10px] text-muted text-center">🔒 La firma es gratuita y no mueve fondos: solo demuestra que eres dueño de tu wallet.</p>
       <button onclick="connectGuest()" class="w-full bg-panel2 border border-gray-700 text-textmain font-semibold py-3 rounded-xl text-sm">Jugar como Invitado</button>
     </div>
@@ -1105,13 +1105,14 @@ const PLAYER = {
   ]
 };
 
+// Modo invitado: todos los gladiadores demo empiezan en nivel 1.
 let inventory = [
-  {id:1,race:'Orco',     lineage:'BTC', rarity:'Legendario',level:42,xp:650, rebirths:1,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
-  {id:2,race:'Elfo',     lineage:'SOL', rarity:'Oro',       level:28,xp:200, rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
-  {id:3,race:'Dracónido',lineage:'ETH', rarity:'Plata',     level:15,xp:80,  rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
-  {id:4,race:'Minotauro',lineage:'BNB', rarity:'Bronce',    level:8, xp:120, rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
-  {id:5,race:'Forjado',  lineage:'LINK',rarity:'Cobre',     level:1, xp:0,   rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
-  {id:6,race:'Tabaxi',   lineage:'DOGE',rarity:'Cobre',     level:1, xp:0,   rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
+  {id:1,race:'Orco',     lineage:'BTC', rarity:'Legendario',level:1,xp:0, rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
+  {id:2,race:'Elfo',     lineage:'SOL', rarity:'Oro',       level:1,xp:0, rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
+  {id:3,race:'Dracónido',lineage:'ETH', rarity:'Plata',     level:1,xp:0, rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
+  {id:4,race:'Minotauro',lineage:'BNB', rarity:'Bronce',    level:1,xp:0, rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
+  {id:5,race:'Forjado',  lineage:'LINK',rarity:'Cobre',     level:1,xp:0, rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
+  {id:6,race:'Tabaxi',   lineage:'DOGE',rarity:'Cobre',     level:1,xp:0, rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30},
 ];
 let nextId = 7;
 
@@ -1343,7 +1344,7 @@ function generateSimulatedListings() {
     const race=RACES[Math.floor(Math.random()*RACES.length)];
     const lineage=LINEAGE_KEYS[Math.floor(Math.random()*LINEAGE_KEYS.length)];
     const rar=RARITY_ORDER[Math.floor(Math.random()*4)];
-    const lvl=Math.floor(Math.random()*30)+5;
+    const lvl=1; // Invitado: todos los personajes demo en nivel 1.
     const basePrice={Cobre:1.5,Bronce:3.5,Plata:8,Oro:20,Diamante:55,Legendario:150}[rar]||2;
     const price=+(basePrice*(0.8+Math.random()*0.8)).toFixed(2);
     r.push({id:'sim'+i,seller:sellers[Math.floor(Math.random()*sellers.length)],
@@ -1650,6 +1651,10 @@ function showView(id) {
 async function connectWallet() {
   if(sessionRestored && apiToken) { enterApp(); return; }
   if(window.ethereum) {
+    // El servidor gratis tarda ~50 s en despertar tras estar inactivo:
+    // se muestra que está conectando para que no parezca congelado.
+    const btn=document.getElementById('btn-connect');
+    if(btn){btn.disabled=true;btn.textContent='⏳ CONECTANDO…';}
     try {
       const accounts = await window.ethereum.request({method:'eth_requestAccounts'});
       const wallet = accounts[0].toLowerCase();
@@ -1688,6 +1693,7 @@ async function connectWallet() {
       localStorage.setItem('cc_wallet', apiWallet);
       await loadMyGladiators();
       enterApp();
+      if(btn){btn.disabled=false;btn.textContent='🦊 CONECTAR WALLET';}
       return;
     } catch(e) {
       // Sin media sesión: si el login o la carga de gladiadores falla,
@@ -1696,6 +1702,7 @@ async function connectWallet() {
       apiToken=null; apiWallet=null; sessionRestored=false;
       localStorage.removeItem('cc_token'); localStorage.removeItem('cc_wallet');
       alert('No se pudo conectar con MetaMask ('+e.message+'). Entras como invitado.');
+      if(btn){btn.disabled=false;btn.textContent='🦊 CONECTAR WALLET';}
     }
   } else {
     alert('MetaMask no detectado. Entras como invitado (modo simulado).');
@@ -2675,7 +2682,8 @@ function generateOpponent(player){
     const oppLineage=LINEAGE_KEYS[Math.floor(Math.random()*LINEAGE_KEYS.length)];
     const rarities=['Cobre','Cobre','Bronce','Bronce','Plata','Plata','Oro'];
     const oppRarity=rarities[Math.floor(Math.random()*rarities.length)];
-    const oppLevel=Math.max(1,Math.min(MAX_LEVEL, player.level+Math.floor(Math.random()*11)-5));
+    // Invitado: el rival siempre es nivel 1 (con sesión el servidor lo calibra).
+    const oppLevel=!apiToken?1:Math.max(1,Math.min(MAX_LEVEL, player.level+Math.floor(Math.random()*11)-5));
     const opp={id:999,race:oppRace,lineage:oppLineage,rarity:oppRarity,level:oppLevel,
       xp:0,rebirths:0,baseHp:500,baseAtq:95,baseDef:45,baseVel:30};
     const gap=Math.abs(powerOf(opp)-pPower)/pPower;
@@ -3797,7 +3805,7 @@ function openPackModal(type) {
   }
   if(type==='recluta'&&newNFTs.length>0){
     const first=inventory.find(n=>n.id===newNFTs[0].id);
-    if(first){first.level=25;first.xp=0;}
+    if(first){first.level=1;first.xp=0;} // Invitado: todos nivel 1 (el Recluta real sí da Lv25).
   }
   updateHeader();
   // El título del modal decía "¡PAQUETE ABIERTO!" para cualquier caja.
