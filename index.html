@@ -154,10 +154,8 @@
    320 px de ancho para apreciar el movimiento. */
 .sprites-stage{position:relative;max-width:560px;margin:0 auto;border-radius:16px;overflow:hidden;
   border:1px solid #2b333f;background-color:#151a21;background-size:cover;background-position:center bottom;
-  padding:10px 8px 0;min-height:340px}
-.sprites-stage canvas{display:block;width:min(320px,84vw);height:auto;margin:0 auto}
-.sprites-stage::after{content:'';position:absolute;left:12%;right:12%;bottom:26px;height:14px;border-radius:50%;
-  background:radial-gradient(ellipse at center,rgba(0,0,0,.5),transparent 70%);pointer-events:none}
+  padding:10px 8px 0}
+.sprites-stage canvas{display:block;width:min(560px,96vw);height:auto;margin:0 auto}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -418,7 +416,7 @@
       <!-- Prueba de sprites 2D: los 12 personajes terminados,
            animados en vivo sobre una arena. Solo visual: no gasta
            energía, no da $TICK y no toca el servidor. -->
-      <button onclick="showView('view-sprites')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm mt-2">🎬 PROBAR SPRITES 2D · 12 personajes en vivo</button>
+      <button onclick="showView('view-sprites')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm mt-2">🥊 PELEA DE SPRITES 2D · 1v1 en vivo</button>
       <!-- Coliseo táctico: evento de 24 h, cupo 50, entrada 10 $TICK.
            Cada victoria en duelo táctico suma 1 punto; al cerrar, el
            pozo se reparte entre el top 10. Se carga desde el servidor
@@ -487,31 +485,44 @@
     </div>
   </div>
 
-  <!-- PRUEBA DE SPRITES 2D (12 personajes terminados): reproductor
-       en vivo sobre una arena, para ver el movimiento a tamaño de
-       batalla y dar el veredicto. No toca la batalla real: es solo
-       visual, sin energía, sin $TICK y sin servidor. -->
+  <!-- PELEA DE SPRITES 2D 1v1 (12 personajes terminados): dos
+       luchadores CHICOS sobre el escenario, con la arena bien
+       visible alrededor (suelo, fondo, ambiente). No toca la batalla
+       real: es solo visual, sin energía, sin $TICK y sin servidor. -->
   <div id="view-sprites" class="hidden view p-4 flex flex-col">
-    <h2 class="font-bold text-base mb-1 text-center">🎬 Prueba de sprites 2D</h2>
-    <p class="text-[11px] text-muted text-center mb-3">Los 12 personajes terminados, animados en vivo sobre la arena. Toca una acción y mira el movimiento.</p>
+    <h2 class="font-bold text-base mb-1 text-center">🥊 Pelea de sprites 2D · 1v1</h2>
+    <p class="text-[11px] text-muted text-center mb-3">Dos luchadores chicos sobre la arena. Toca ¡A PELEAR! y mira la pelea, o mueve a cada luchador con sus botones.</p>
     <div class="flex gap-2 mb-2">
-      <select id="sprites-char" onchange="spritesSetChar(this.value)" class="flex-1 min-w-[110px] bg-panel2 border border-gray-700 rounded-lg text-xs font-bold py-2 px-2"></select>
+      <select id="sprites-char-a" onchange="spritesSetFighter(0,this.value)" class="flex-1 min-w-[110px] bg-panel2 border border-gray-700 rounded-lg text-xs font-bold py-2 px-2"></select>
+      <select id="sprites-char-b" onchange="spritesSetFighter(1,this.value)" class="flex-1 min-w-[110px] bg-panel2 border border-gray-700 rounded-lg text-xs font-bold py-2 px-2"></select>
+    </div>
+    <div class="flex gap-2 mb-2">
       <select id="sprites-arena" onchange="spritesSetArena(this.value)" class="flex-1 min-w-[110px] bg-panel2 border border-gray-700 rounded-lg text-xs font-bold py-2 px-2"></select>
     </div>
     <div id="sprites-stage" class="sprites-stage mb-2">
-      <canvas id="sprites-canvas" width="280" height="560"></canvas>
+      <canvas id="sprites-canvas" width="560" height="320"></canvas>
     </div>
     <p id="sprites-info" class="text-center text-xs font-mono text-muted mb-2">Cargando…</p>
-    <div class="grid grid-cols-4 gap-2 mb-2">
-      <button onclick="spritesPlay('idle')" class="bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-xs">😴 Idle</button>
-      <button onclick="spritesPlay('walk')" class="bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-xs">🚶 Caminar</button>
-      <button onclick="spritesPlay('walk_relaxed')" class="bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-xs">🚶‍♂️ Relajado</button>
-      <button onclick="spritesPlay('attack')" class="bg-bull text-black font-bold py-3 rounded-xl text-xs">⚔️ Ataque</button>
-      <button onclick="spritesPlay('punch')" class="bg-bull text-black font-bold py-3 rounded-xl text-xs">🥊 Puñetazo</button>
-      <button onclick="spritesPlay('kick')" class="bg-bull text-black font-bold py-3 rounded-xl text-xs">🦵 Patada</button>
-      <button onclick="spritesPlay('fall')" class="bg-bear text-white font-bold py-3 rounded-xl text-xs">💥 Caída</button>
+    <button onclick="spritesFight()" class="w-full bg-bull text-black font-bold py-3 rounded-xl text-sm mb-2">🥊 ¡A PELEAR!</button>
+    <div class="grid grid-cols-2 gap-2 mb-2">
+      <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
+        <p id="sprites-name-a" class="text-[11px] font-bold text-center mb-1">🔵 Luchador azul</p>
+        <div class="grid grid-cols-3 gap-1">
+          <button onclick="spritesManual(0,'punch')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🥊 Puño</button>
+          <button onclick="spritesManual(0,'kick')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🦵 Patada</button>
+          <button onclick="spritesManual(0,'fall')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
+        </div>
+      </div>
+      <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
+        <p id="sprites-name-b" class="text-[11px] font-bold text-center mb-1">Luchador rojo 🔴</p>
+        <div class="grid grid-cols-3 gap-1">
+          <button onclick="spritesManual(1,'punch')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🥊 Puño</button>
+          <button onclick="spritesManual(1,'kick')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🦵 Patada</button>
+          <button onclick="spritesManual(1,'fall')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
+        </div>
+      </div>
     </div>
-    <p class="text-[10px] text-muted text-center mb-3">La Caída se queda en el suelo hasta que elijas otra acción. Los golpes vuelven solos a Idle.</p>
+    <p class="text-[10px] text-muted text-center mb-3">La pelea es automática: se miran, se acercan, intercambian golpes y uno cae. Los botones mueven a un solo luchador para inspeccionarlo.</p>
     <button onclick="showView('view-arena')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">← VOLVER A LA ARENA</button>
   </div>
 
@@ -1012,16 +1023,26 @@ function fighterNextMove(side){
 // 22 filas, celdas 280x560) según sprites2d/manifest.json. La hoja
 // se carga solo cuando se elige el personaje (carga perezosa: cada
 // hoja pesa ~1.4-3.5 MB, no se descargan las 12 a la vez).
-// No toca la batalla real ni el servidor: es solo visual, sin
-// energía, sin $TICK y sin sesión.
+// PELEA 1v1 DE SPRITES 2D (12 personajes terminados). No toca la
+// batalla real ni el servidor: es solo visual, sin energía, sin
+// $TICK y sin sesión.
+// Lección de las referencias de Yordi (23:07) y su aclaración
+// (23:09): personajes CHICOS con mucho espacio alrededor, pies en
+// una línea de suelo común, y la ARENA bien visible (suelo, fondo,
+// ambiente) con los dos luchadores encima. Escenario ancho 560x320;
+// cada luchador mide 80x160 px internos (~100 px en teléfono): los
+// dos caben completos y se aprecia la arena. El de la derecha va
+// espejado, mirando al de la izquierda.
 // TIMING VARIABLE (Sprite AI: "la sincronización importa más que el
 // conteo"): anticipación lenta (120-200 ms por fotograma), contacto
 // rápido (30-60 ms), seguimiento/recuperación medio (80-150 ms),
 // vuelta a idle (60-100 ms). La tabla por acción está en
-// SPRITES2D_TIMING, visible abajo.
+// SPRITES2D_TIMING. En la pelea los golpes usan un subconjunto de
+// fotogramas clave (SPRITES2D_FIGHT) para que el intercambio se
+// sienta ágil, como en las referencias (3-8 fotogramas por acción).
 // - idle: bucle ping-pong de respiración (lento, 300 ms/fotograma).
-// - walk / walk_relaxed: bucle hacia adelante, ritmo parejo.
-// - attack / punch / kick: one-shot; al terminar vuelve a idle.
+// - walk: bucle hacia adelante, ritmo parejo.
+// - punch / kick (manual): one-shot completo; al terminar vuelve a idle.
 // - fall: one-shot; se queda en el suelo hasta elegir otra acción.
 const SPRITES2D_CHARS = [
   ['humano','Humano'],['elfo','Elfo'],['enano','Enano'],['orco','Orco'],
@@ -1057,94 +1078,201 @@ const SPRITES2D_TIMING = {
   // (Infinity) se queda fijo hasta elegir otra acción (1.84 s + reposo).
   fall:[150,130,110,80,60,60,200,200,200,150,150,150,200,Infinity],
 };
+// Golpes de pelea: subconjunto de fotogramas clave (9 de 14) para un
+// intercambio ágil: guardia, anticipación, extensión, contacto y
+// recuperación (0.89 s). Los botones manuales usan la acción completa.
+const SPRITES2D_FIGHT = {
+  punch:{frames:[0,1,2,4,5,6,9,12,13],dur:[120,150,150,60,50,40,120,100,100]},
+  kick:{frames:[0,1,3,4,5,6,9,12,13],dur:[120,150,150,60,50,40,120,100,100]},
+};
 const SPRITES2D_ARENAS = [['cyberpunk','Cyberpunk'],['volcan','Volcán'],['hielo','Hielo'],['selva','Selva']];
-let s2dManifest=null, s2dSheets={}, s2dChar='humano', s2dAction='idle',
-    s2dIdx=0, s2dDir=1, s2dLastT=0, s2dRAF=0, s2dRunning=false;
-function s2dTotalMs(action){
-  return SPRITES2D_TIMING[action].filter(d=>isFinite(d)).reduce((a,b)=>a+b,0);
+// Escenario 560x320. Suelo común en y=272; luchador 80x160 px.
+const S2D_W=560, S2D_H=320, S2D_GROUND_Y=272, S2D_FW=80, S2D_FH=160;
+const S2D_HOME_X=[150,410];
+let s2dManifest=null, s2dSheets={};
+let s2dFighters=[
+  {slug:'humano',action:'idle',idx:0,dir:1,lastT:0,x:150,flip:false,keys:null,keyIdx:0,moveTo:null,flinchT:0,flinchDir:1},
+  {slug:'orco',action:'idle',idx:0,dir:1,lastT:0,x:410,flip:true,keys:null,keyIdx:0,moveTo:null,flinchT:0,flinchDir:-1},
+];
+let s2dFight=null, s2dRAF=0, s2dRunning=false, s2dLastTick=0;
+function s2dCharName(slug){
+  const c=SPRITES2D_CHARS.find(x=>x[0]===slug); return c?c[1]:slug;
 }
-function s2dInfo(){
+function s2dInfo(msg){
   const el=document.getElementById('sprites-info'); if(!el) return;
-  const ch=SPRITES2D_CHARS.find(c=>c[0]===s2dChar);
-  const a=SPRITES2D_ACTIONS[s2dAction];
-  const total=(s2dTotalMs(s2dAction)/1000).toFixed(2);
-  let modo='';
-  if(s2dAction==='idle') modo='bucle ping-pong';
-  else if(s2dAction==='walk'||s2dAction==='walk_relaxed') modo='bucle';
-  else if(s2dAction==='fall') modo='una vez · se queda en el suelo';
-  else modo='una vez · vuelve a Idle';
-  el.textContent=(ch?ch[1]:s2dChar)+' · '+a.label+' — '+a.frames+' fotogramas · '+total+' s · '+modo;
+  if(msg){ el.textContent=msg; return; }
+  el.textContent=s2dCharName(s2dFighters[0].slug)+' vs '+s2dCharName(s2dFighters[1].slug)+' · listos para pelear';
+}
+function s2dNames(){
+  const a=document.getElementById('sprites-name-a');
+  const b=document.getElementById('sprites-name-b');
+  if(a) a.textContent='🔵 '+s2dCharName(s2dFighters[0].slug);
+  if(b) b.textContent=s2dCharName(s2dFighters[1].slug)+' 🔴';
+}
+function s2dSetFighterActionF(f,action,keys){
+  f.action=action; f.idx=0; f.dir=1; f.keyIdx=0;
+  f.keys=keys||null; f.lastT=performance.now(); f.moveTo=null;
+}
+function s2dFighterAction(i,action,keys){ s2dSetFighterActionF(s2dFighters[i],action,keys); }
+function s2dAdvanceF(f,now){
+  const dur=f.keys?f.keys.dur[f.keyIdx]:SPRITES2D_TIMING[f.action][f.idx];
+  if(!isFinite(dur)) return;
+  if(now-f.lastT<dur) return;
+  f.lastT=now;
+  const n=SPRITES2D_ACTIONS[f.action].frames;
+  if(f.keys){
+    if(f.keyIdx<f.keys.frames.length-1) f.keyIdx++;
+    else s2dSetFighterActionF(f,'idle');
+    return;
+  }
+  if(f.action==='idle'){
+    f.idx+=f.dir;
+    if(f.idx>=n-1){f.idx=n-1;f.dir=-1;}
+    else if(f.idx<=0){f.idx=0;f.dir=1;}
+  } else if(f.action==='fall'){
+    if(f.idx<n-1) f.idx++;
+  } else if(f.action==='walk'||f.action==='walk_relaxed'){
+    f.idx=(f.idx+1)%n;
+  } else if(f.idx<n-1){ f.idx++; }
+  else s2dSetFighterActionF(f,'idle');
+}
+function s2dMoveF(f,dt){
+  if(f.moveTo==null||dt<=0) return;
+  const step=140*dt/1000;
+  if(Math.abs(f.moveTo-f.x)<=step){ f.x=f.moveTo; f.moveTo=null; s2dSetFighterActionF(f,'idle'); }
+  else f.x+=(f.moveTo>f.x?step:-step);
 }
 function s2dDraw(){
   const cv=document.getElementById('sprites-canvas'); if(!cv) return;
   const ctx=cv.getContext('2d'); if(!ctx) return;
-  const img=s2dSheets[s2dChar]; const man=s2dManifest;
-  if(!img||!man) return;
-  const ch=man.characters[s2dChar]; if(!ch) return;
-  const rect=ch.actions[s2dAction].frames[s2dIdx];
-  const cell=man.cell;
-  ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.drawImage(img,rect[0],rect[1],cell[0],cell[1],0,0,cv.width,cv.height);
+  const man=s2dManifest; if(!man) return;
+  ctx.clearRect(0,0,S2D_W,S2D_H);
+  const now=performance.now();
+  s2dFighters.forEach(f=>{
+    const img=s2dSheets[f.slug]; if(!img) return;
+    const ch=man.characters[f.slug]; if(!ch) return;
+    const fi=f.keys?f.keys.frames[f.keyIdx]:f.idx;
+    const rect=ch.actions[f.action].frames[fi];
+    const cell=man.cell;
+    let ox=0;
+    if(f.flinchT){ const e=now-f.flinchT; if(e<300) ox=f.flinchDir*14*(1-e/300); }
+    const cx=f.x+ox, top=S2D_GROUND_Y-S2D_FH, left=cx-S2D_FW/2;
+    ctx.fillStyle='rgba(0,0,0,0.30)';
+    ctx.beginPath(); ctx.ellipse(cx,S2D_GROUND_Y+6,S2D_FW*0.45,6,0,0,Math.PI*2); ctx.fill();
+    if(f.flip){
+      ctx.save(); ctx.translate(cx,0); ctx.scale(-1,1);
+      ctx.drawImage(img,rect[0],rect[1],cell[0],cell[1],-S2D_FW/2,top,S2D_FW,S2D_FH);
+      ctx.restore();
+    } else {
+      ctx.drawImage(img,rect[0],rect[1],cell[0],cell[1],left,top,S2D_FW,S2D_FH);
+    }
+  });
 }
-function s2dSetAction(action){
-  s2dAction=action; s2dIdx=0; s2dDir=1; s2dLastT=performance.now();
-  s2dInfo(); s2dDraw();
+function s2dStrike(att,def,kind){
+  const k=kind||'punch';
+  s2dSetFighterActionF(s2dFighters[att],k,SPRITES2D_FIGHT[k]);
+  const d=s2dFighters[def];
+  d.flinchT=performance.now();
+  d.flinchDir=def===1?1:-1;
 }
-function s2dTick(t){
-  if(!s2dRunning) return;
-  const dur=SPRITES2D_TIMING[s2dAction][s2dIdx];
-  if(isFinite(dur) && t-s2dLastT>=dur){
-    s2dLastT=t;
-    const n=SPRITES2D_ACTIONS[s2dAction].frames;
-    if(s2dAction==='idle'){
-      s2dIdx+=s2dDir;
-      if(s2dIdx>=n-1){s2dIdx=n-1;s2dDir=-1;}
-      else if(s2dIdx<=0){s2dIdx=0;s2dDir=1;}
-    } else if(s2dAction==='fall'){
-      if(s2dIdx<n-1) s2dIdx++;
-      // en el último fotograma se queda: no avanza ni vuelve a idle
-    } else if(s2dAction==='walk'||s2dAction==='walk_relaxed'){
-      s2dIdx=(s2dIdx+1)%n;
-    } else if(s2dIdx<n-1){ s2dIdx++; }
-    else { s2dSetAction('idle'); }
-    s2dDraw();
+function s2dWalkTo(i,x){
+  const f=s2dFighters[i];
+  s2dSetFighterActionF(f,'walk');
+  f.moveTo=x;
+}
+function spritesFight(){
+  if(s2dFight) return;
+  s2dFighters.forEach((f,i)=>{ f.x=S2D_HOME_X[i]; s2dSetFighterActionF(f,'idle'); });
+  s2dFight={phase:'intro',t0:performance.now(),hits:0};
+  s2dInfo('¡A pelear! Los dos se miran…');
+  s2dStart(); s2dDraw();
+}
+function s2dFightStep(now){
+  const fg=s2dFight; if(!fg) return;
+  const el=now-fg.t0;
+  if(fg.phase==='intro'&&el>1200){
+    fg.phase='approach'; fg.t0=now;
+    s2dWalkTo(0,235); s2dWalkTo(1,325);
+    s2dInfo('Se acercan…');
+  } else if(fg.phase==='approach'&&el>1100){
+    fg.phase='exchange'; fg.t0=now; fg.hits=0;
+    s2dFighterAction(0,'idle'); s2dFighterAction(1,'idle');
+    s2dInfo('¡Intercambio de golpes!');
+  } else if(fg.phase==='exchange'){
+    const step=Math.floor(el/950);
+    if(step!==fg.hits){
+      fg.hits=step;
+      if(step===1) s2dStrike(0,1,'punch');
+      else if(step===2) s2dStrike(1,0,'punch');
+      else if(step===3) s2dStrike(0,1,'kick');
+      else if(step>=4){
+        fg.phase='ko'; fg.t0=now;
+        s2dFighterAction(1,'fall'); s2dFighterAction(0,'idle');
+        s2dInfo('¡KO! Gana '+s2dCharName(s2dFighters[0].slug)+' 🏆');
+      }
+    }
+  } else if(fg.phase==='ko'&&el>2600){
+    s2dFight=null;
+    s2dInfo('Toca ¡A PELEAR! para otra pelea.');
   }
-  s2dRAF=requestAnimationFrame(s2dTick);
 }
-function s2dStart(){
-  if(s2dRunning) return; s2dRunning=true;
-  s2dLastT=performance.now();
-  s2dRAF=requestAnimationFrame(s2dTick);
+function spritesManual(i,action){
+  s2dFight=null;
+  const f=s2dFighters[i];
+  f.x=S2D_HOME_X[i];
+  s2dSetFighterActionF(f,action);
+  s2dInfo(s2dCharName(f.slug)+' · '+SPRITES2D_ACTIONS[action].label);
+  s2dStart(); s2dDraw();
 }
-function s2dStop(){
-  s2dRunning=false;
-  if(s2dRAF) cancelAnimationFrame(s2dRAF); s2dRAF=0;
-}
-function s2dLoadChar(slug){
-  s2dChar=slug;
-  const done=()=>{ s2dSetAction('idle'); s2dStart(); };
+function s2dLoadFighter(i){
+  const slug=s2dFighters[i].slug;
+  const done=()=>{ s2dSetFighterActionF(s2dFighters[i],'idle'); s2dNames(); s2dStart(); s2dDraw(); };
   if(s2dSheets[slug]){ done(); return; }
   const img=new Image();
   img.onload=()=>{ s2dSheets[slug]=img; done(); };
   img.onerror=()=>{ const el=document.getElementById('sprites-info'); if(el) el.textContent='No se pudo cargar la hoja de '+slug+' (sprites2d/'+slug+'.webp). Revisa tu conexión y vuelve a intentar.'; };
   img.src='sprites2d/'+slug+'.webp';
 }
-function spritesSetChar(slug){ s2dLoadChar(slug); }
+function spritesSetFighter(i,slug){
+  s2dFight=null;
+  s2dFighters[i].slug=slug;
+  s2dFighters[i].x=S2D_HOME_X[i];
+  s2dLoadFighter(i);
+}
 function spritesSetArena(name){
   const st=document.getElementById('sprites-stage'); if(!st) return;
   st.style.backgroundImage="url('sprites2d/arenas/"+name+".webp')";
 }
-function spritesPlay(action){ s2dSetAction(action); }
+function s2dTick(t){
+  if(!s2dRunning) return;
+  const dt=t-(s2dLastTick||t); s2dLastTick=t;
+  s2dFighters.forEach(f=>{ s2dAdvanceF(f,t); s2dMoveF(f,dt); });
+  s2dFightStep(t);
+  s2dDraw();
+  s2dRAF=requestAnimationFrame(s2dTick);
+}
+function s2dStart(){
+  if(s2dRunning) return; s2dRunning=true;
+  s2dLastTick=0;
+  s2dRAF=requestAnimationFrame(s2dTick);
+}
+function s2dStop(){
+  s2dRunning=false; s2dFight=null;
+  if(s2dRAF) cancelAnimationFrame(s2dRAF); s2dRAF=0;
+}
 function initSpritesTest(){
-  const sel=document.getElementById('sprites-char');
-  if(sel && !sel.options.length){
-    SPRITES2D_CHARS.forEach(c=>{
-      const o=document.createElement('option'); o.value=c[0]; o.textContent=c[1]; sel.appendChild(o);
-    });
-    sel.value=s2dChar;
-  }
+  const selA=document.getElementById('sprites-char-a');
+  const selB=document.getElementById('sprites-char-b');
+  [selA,selB].forEach((sel,i)=>{
+    if(sel&&!sel.options.length){
+      SPRITES2D_CHARS.forEach(c=>{
+        const o=document.createElement('option'); o.value=c[0]; o.textContent=c[1]; sel.appendChild(o);
+      });
+      sel.value=s2dFighters[i].slug;
+    }
+  });
   const asel=document.getElementById('sprites-arena');
-  if(asel && !asel.options.length){
+  if(asel&&!asel.options.length){
     SPRITES2D_ARENAS.forEach(a=>{
       const o=document.createElement('option'); o.value=a[0]; o.textContent='Arena: '+a[1]; asel.appendChild(o);
     });
@@ -1152,14 +1280,15 @@ function initSpritesTest(){
   // Precarga ligera de los fondos de arena (cada uno <250 KB).
   SPRITES2D_ARENAS.forEach(a=>{ const im=new Image(); im.src='sprites2d/arenas/'+a[0]+'.webp'; });
   spritesSetArena(asel?asel.value:'cyberpunk');
+  s2dNames(); s2dInfo();
   if(!s2dManifest){
     fetch('sprites2d/manifest.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(m=>{
-      s2dManifest=m; s2dLoadChar(s2dChar);
+      s2dManifest=m; s2dLoadFighter(0); s2dLoadFighter(1);
     }).catch(()=>{
       const el=document.getElementById('sprites-info');
       if(el) el.textContent='No se pudo cargar sprites2d/manifest.json. Revisa tu conexión y vuelve a intentar.';
     });
-  } else { s2dLoadChar(s2dChar); }
+  } else { s2dLoadFighter(0); s2dLoadFighter(1); }
 }
 // Nombre que se muestra: el elegido en el creador, o por defecto
 // "Raza · Linaje" (igual que display_name del servidor).
