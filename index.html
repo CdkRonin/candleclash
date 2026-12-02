@@ -148,6 +148,16 @@
 .fighter-hit{animation:hitShake .45s ease}
 .fighter-ability{animation:abilityGlow .9s ease}
 .fighter-ko{opacity:.35;filter:grayscale(1);transform:rotate(10deg) translateY(8px);transition:all .6s ease}
+/* Prueba de sprites 2D: escenario con la arena de fondo y el
+   personaje en canvas (la hoja empaquetada se dibuja por celdas).
+   El canvas es 280x560 (una celda); en pantalla se muestra a
+   320 px de ancho para apreciar el movimiento. */
+.sprites-stage{position:relative;max-width:560px;margin:0 auto;border-radius:16px;overflow:hidden;
+  border:1px solid #2b333f;background-color:#151a21;background-size:cover;background-position:center bottom;
+  padding:10px 8px 0;min-height:340px}
+.sprites-stage canvas{display:block;width:min(320px,84vw);height:auto;margin:0 auto}
+.sprites-stage::after{content:'';position:absolute;left:12%;right:12%;bottom:26px;height:14px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.5),transparent 70%);pointer-events:none}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -405,6 +415,10 @@
         <p id="squad-hint" class="text-[10px] text-muted text-center mt-2">Elige 3 gladiadores Nv 10+ para pelear por $TICK.</p>
       </div>
       <button onclick="startBattle()" id="arena-fight-btn" class="w-full bg-bull text-black font-bold py-4 rounded-xl text-base opacity-40 cursor-not-allowed" disabled>BUSCAR OPONENTE</button>
+      <!-- Prueba de sprites 2D: los 12 personajes terminados,
+           animados en vivo sobre una arena. Solo visual: no gasta
+           energía, no da $TICK y no toca el servidor. -->
+      <button onclick="showView('view-sprites')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm mt-2">🎬 PROBAR SPRITES 2D · 12 personajes en vivo</button>
       <!-- Coliseo táctico: evento de 24 h, cupo 50, entrada 10 $TICK.
            Cada victoria en duelo táctico suma 1 punto; al cerrar, el
            pozo se reparte entre el top 10. Se carga desde el servidor
@@ -471,6 +485,34 @@
       <div id="result-rewards" class="bg-panel2 rounded-xl p-4 w-full max-w-xs mb-4 space-y-2"></div>
       <button onclick="resetArena()" class="w-full max-w-xs bg-bull text-black font-bold py-3 rounded-xl">PELEAR DE NUEVO</button>
     </div>
+  </div>
+
+  <!-- PRUEBA DE SPRITES 2D (12 personajes terminados): reproductor
+       en vivo sobre una arena, para ver el movimiento a tamaño de
+       batalla y dar el veredicto. No toca la batalla real: es solo
+       visual, sin energía, sin $TICK y sin servidor. -->
+  <div id="view-sprites" class="hidden view p-4 flex flex-col">
+    <h2 class="font-bold text-base mb-1 text-center">🎬 Prueba de sprites 2D</h2>
+    <p class="text-[11px] text-muted text-center mb-3">Los 12 personajes terminados, animados en vivo sobre la arena. Toca una acción y mira el movimiento.</p>
+    <div class="flex gap-2 mb-2">
+      <select id="sprites-char" onchange="spritesSetChar(this.value)" class="flex-1 min-w-[110px] bg-panel2 border border-gray-700 rounded-lg text-xs font-bold py-2 px-2"></select>
+      <select id="sprites-arena" onchange="spritesSetArena(this.value)" class="flex-1 min-w-[110px] bg-panel2 border border-gray-700 rounded-lg text-xs font-bold py-2 px-2"></select>
+    </div>
+    <div id="sprites-stage" class="sprites-stage mb-2">
+      <canvas id="sprites-canvas" width="280" height="560"></canvas>
+    </div>
+    <p id="sprites-info" class="text-center text-xs font-mono text-muted mb-2">Cargando…</p>
+    <div class="grid grid-cols-4 gap-2 mb-2">
+      <button onclick="spritesPlay('idle')" class="bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-xs">😴 Idle</button>
+      <button onclick="spritesPlay('walk')" class="bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-xs">🚶 Caminar</button>
+      <button onclick="spritesPlay('walk_relaxed')" class="bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-xs">🚶‍♂️ Relajado</button>
+      <button onclick="spritesPlay('attack')" class="bg-bull text-black font-bold py-3 rounded-xl text-xs">⚔️ Ataque</button>
+      <button onclick="spritesPlay('punch')" class="bg-bull text-black font-bold py-3 rounded-xl text-xs">🥊 Puñetazo</button>
+      <button onclick="spritesPlay('kick')" class="bg-bull text-black font-bold py-3 rounded-xl text-xs">🦵 Patada</button>
+      <button onclick="spritesPlay('fall')" class="bg-bear text-white font-bold py-3 rounded-xl text-xs">💥 Caída</button>
+    </div>
+    <p class="text-[10px] text-muted text-center mb-3">La Caída se queda en el suelo hasta que elijas otra acción. Los golpes vuelven solos a Idle.</p>
+    <button onclick="showView('view-arena')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">← VOLVER A LA ARENA</button>
   </div>
 
   <!-- MERCADO -->
@@ -961,6 +1003,163 @@ function fighterPose(side,cls,ms,keep){
 function fighterNextMove(side){
   const m=fighterMoveAlt[side]%2===0?'f-punch':'f-kick';
   fighterMoveAlt[side]++; return m;
+}
+
+// =============================================
+// PRUEBA DE SPRITES 2D (12 personajes terminados)
+// Reproductor en vivo sobre una arena: dibuja en canvas las celdas
+// de la hoja empaquetada (sprites2d/<personaje>.webp, 4 columnas x
+// 22 filas, celdas 280x560) según sprites2d/manifest.json. La hoja
+// se carga solo cuando se elige el personaje (carga perezosa: cada
+// hoja pesa ~1.4-3.5 MB, no se descargan las 12 a la vez).
+// No toca la batalla real ni el servidor: es solo visual, sin
+// energía, sin $TICK y sin sesión.
+// TIMING VARIABLE (Sprite AI: "la sincronización importa más que el
+// conteo"): anticipación lenta (120-200 ms por fotograma), contacto
+// rápido (30-60 ms), seguimiento/recuperación medio (80-150 ms),
+// vuelta a idle (60-100 ms). La tabla por acción está en
+// SPRITES2D_TIMING, visible abajo.
+// - idle: bucle ping-pong de respiración (lento, 300 ms/fotograma).
+// - walk / walk_relaxed: bucle hacia adelante, ritmo parejo.
+// - attack / punch / kick: one-shot; al terminar vuelve a idle.
+// - fall: one-shot; se queda en el suelo hasta elegir otra acción.
+const SPRITES2D_CHARS = [
+  ['humano','Humano'],['elfo','Elfo'],['enano','Enano'],['orco','Orco'],
+  ['goblin','Goblin'],['gnomo','Gnomo'],['draconido','Dracónido'],
+  ['tiefling','Tiefling'],['tabaxi','Tabaxi'],['forjado','Forjado'],
+  ['ciborg','Cíborg'],['alienigena','Alienígena'],
+];
+const SPRITES2D_ACTIONS = {
+  idle:{label:'Idle',frames:6},
+  walk:{label:'Caminar',frames:12},
+  walk_relaxed:{label:'Caminata relajada',frames:18},
+  attack:{label:'Ataque',frames:8},
+  punch:{label:'Puñetazo',frames:14},
+  kick:{label:'Patada',frames:14},
+  fall:{label:'Caída',frames:14},
+};
+// Duración en ms de CADA fotograma, por acción. La suma (sin contar
+// el último Infinity de fall) es la duración total de la acción.
+const SPRITES2D_TIMING = {
+  // idle: respiración lenta y pareja (ping-pong 0-5-0, 3.0 s por ciclo).
+  idle:[300,300,300,300,300,300],
+  // walk: paso parejo, 100 ms/fotograma (1.2 s por ciclo).
+  walk:[100,100,100,100,100,100,100,100,100,100,100,100],
+  // walk_relaxed: más lento y suelto, 130 ms/fotograma (2.34 s por ciclo).
+  walk_relaxed:[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130],
+  // attack: anticipación lenta, impacto rápido, recuperación media (0.95 s).
+  attack:[150,200,150,60,50,120,120,100],
+  // punch: guardia, anticipación y hold lentos; contacto en 40 ms (1.44 s).
+  punch:[150,180,200,60,50,40,120,100,100,100,80,80,80,100],
+  // kick: rodilla arriba y cámara lentos; extensión y contacto rápidos (1.53 s).
+  kick:[150,150,200,180,60,50,40,120,100,100,100,100,80,100],
+  // fall: caída rápida, impacto y reposo lentos; el último fotograma
+  // (Infinity) se queda fijo hasta elegir otra acción (1.84 s + reposo).
+  fall:[150,130,110,80,60,60,200,200,200,150,150,150,200,Infinity],
+};
+const SPRITES2D_ARENAS = [['cyberpunk','Cyberpunk'],['volcan','Volcán'],['hielo','Hielo'],['selva','Selva']];
+let s2dManifest=null, s2dSheets={}, s2dChar='humano', s2dAction='idle',
+    s2dIdx=0, s2dDir=1, s2dLastT=0, s2dRAF=0, s2dRunning=false;
+function s2dTotalMs(action){
+  return SPRITES2D_TIMING[action].filter(d=>isFinite(d)).reduce((a,b)=>a+b,0);
+}
+function s2dInfo(){
+  const el=document.getElementById('sprites-info'); if(!el) return;
+  const ch=SPRITES2D_CHARS.find(c=>c[0]===s2dChar);
+  const a=SPRITES2D_ACTIONS[s2dAction];
+  const total=(s2dTotalMs(s2dAction)/1000).toFixed(2);
+  let modo='';
+  if(s2dAction==='idle') modo='bucle ping-pong';
+  else if(s2dAction==='walk'||s2dAction==='walk_relaxed') modo='bucle';
+  else if(s2dAction==='fall') modo='una vez · se queda en el suelo';
+  else modo='una vez · vuelve a Idle';
+  el.textContent=(ch?ch[1]:s2dChar)+' · '+a.label+' — '+a.frames+' fotogramas · '+total+' s · '+modo;
+}
+function s2dDraw(){
+  const cv=document.getElementById('sprites-canvas'); if(!cv) return;
+  const ctx=cv.getContext('2d'); if(!ctx) return;
+  const img=s2dSheets[s2dChar]; const man=s2dManifest;
+  if(!img||!man) return;
+  const ch=man.characters[s2dChar]; if(!ch) return;
+  const rect=ch.actions[s2dAction].frames[s2dIdx];
+  const cell=man.cell;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.drawImage(img,rect[0],rect[1],cell[0],cell[1],0,0,cv.width,cv.height);
+}
+function s2dSetAction(action){
+  s2dAction=action; s2dIdx=0; s2dDir=1; s2dLastT=performance.now();
+  s2dInfo(); s2dDraw();
+}
+function s2dTick(t){
+  if(!s2dRunning) return;
+  const dur=SPRITES2D_TIMING[s2dAction][s2dIdx];
+  if(isFinite(dur) && t-s2dLastT>=dur){
+    s2dLastT=t;
+    const n=SPRITES2D_ACTIONS[s2dAction].frames;
+    if(s2dAction==='idle'){
+      s2dIdx+=s2dDir;
+      if(s2dIdx>=n-1){s2dIdx=n-1;s2dDir=-1;}
+      else if(s2dIdx<=0){s2dIdx=0;s2dDir=1;}
+    } else if(s2dAction==='fall'){
+      if(s2dIdx<n-1) s2dIdx++;
+      // en el último fotograma se queda: no avanza ni vuelve a idle
+    } else if(s2dAction==='walk'||s2dAction==='walk_relaxed'){
+      s2dIdx=(s2dIdx+1)%n;
+    } else if(s2dIdx<n-1){ s2dIdx++; }
+    else { s2dSetAction('idle'); }
+    s2dDraw();
+  }
+  s2dRAF=requestAnimationFrame(s2dTick);
+}
+function s2dStart(){
+  if(s2dRunning) return; s2dRunning=true;
+  s2dLastT=performance.now();
+  s2dRAF=requestAnimationFrame(s2dTick);
+}
+function s2dStop(){
+  s2dRunning=false;
+  if(s2dRAF) cancelAnimationFrame(s2dRAF); s2dRAF=0;
+}
+function s2dLoadChar(slug){
+  s2dChar=slug;
+  const done=()=>{ s2dSetAction('idle'); s2dStart(); };
+  if(s2dSheets[slug]){ done(); return; }
+  const img=new Image();
+  img.onload=()=>{ s2dSheets[slug]=img; done(); };
+  img.onerror=()=>{ const el=document.getElementById('sprites-info'); if(el) el.textContent='No se pudo cargar la hoja de '+slug+' (sprites2d/'+slug+'.webp). Revisa tu conexión y vuelve a intentar.'; };
+  img.src='sprites2d/'+slug+'.webp';
+}
+function spritesSetChar(slug){ s2dLoadChar(slug); }
+function spritesSetArena(name){
+  const st=document.getElementById('sprites-stage'); if(!st) return;
+  st.style.backgroundImage="url('sprites2d/arenas/"+name+".webp')";
+}
+function spritesPlay(action){ s2dSetAction(action); }
+function initSpritesTest(){
+  const sel=document.getElementById('sprites-char');
+  if(sel && !sel.options.length){
+    SPRITES2D_CHARS.forEach(c=>{
+      const o=document.createElement('option'); o.value=c[0]; o.textContent=c[1]; sel.appendChild(o);
+    });
+    sel.value=s2dChar;
+  }
+  const asel=document.getElementById('sprites-arena');
+  if(asel && !asel.options.length){
+    SPRITES2D_ARENAS.forEach(a=>{
+      const o=document.createElement('option'); o.value=a[0]; o.textContent='Arena: '+a[1]; asel.appendChild(o);
+    });
+  }
+  // Precarga ligera de los fondos de arena (cada uno <250 KB).
+  SPRITES2D_ARENAS.forEach(a=>{ const im=new Image(); im.src='sprites2d/arenas/'+a[0]+'.webp'; });
+  spritesSetArena(asel?asel.value:'cyberpunk');
+  if(!s2dManifest){
+    fetch('sprites2d/manifest.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(m=>{
+      s2dManifest=m; s2dLoadChar(s2dChar);
+    }).catch(()=>{
+      const el=document.getElementById('sprites-info');
+      if(el) el.textContent='No se pudo cargar sprites2d/manifest.json. Revisa tu conexión y vuelve a intentar.';
+    });
+  } else { s2dLoadChar(s2dChar); }
 }
 // Nombre que se muestra: el elegido en el creador, o por defecto
 // "Raza · Linaje" (igual que display_name del servidor).
@@ -1615,7 +1814,7 @@ function nftCard(nft, opts={}) {
 // NAVEGACIÓN
 // =============================================
 function showView(id) {
-  ['view-login','view-lobby','view-barracks','view-forge','view-arena','view-market'].forEach(v=>{
+  ['view-login','view-lobby','view-barracks','view-forge','view-arena','view-market','view-sprites'].forEach(v=>{
     document.getElementById(v)?.classList.add('hidden');
   });
   document.getElementById(id)?.classList.remove('hidden');
@@ -1639,6 +1838,7 @@ function showView(id) {
   if(id==='view-arena')    renderArenaSelect();
   if(id==='view-forge')    resetAllForge();
   if(id==='view-market')   renderMarket();
+  if(id==='view-sprites')  initSpritesTest(); else s2dStop();
 }
 
 // =============================================
