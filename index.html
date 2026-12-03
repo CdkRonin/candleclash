@@ -499,7 +499,7 @@
        luchadores CHICOS sobre el escenario, con la arena bien
        visible alrededor (suelo, fondo, ambiente). No toca la batalla
        real: es solo visual, sin energía, sin $TICK y sin servidor. -->
-  <div id="view-sprites" class="hidden view p-4 flex flex-col">
+  <div id="view-sprites" class="hidden view px-4 pt-4 pb-28 flex flex-col">
     <h2 class="font-bold text-base mb-1 text-center">🥊 Pelea de sprites 2D · 1v1</h2>
     <p class="text-[11px] text-muted text-center mb-3">Dos luchadores chicos sobre la arena. Toca ¡A PELEAR! y mira la pelea, o mueve a cada luchador con sus botones.</p>
     <div class="flex gap-2 mb-2">
@@ -519,35 +519,35 @@
       <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
         <p id="sprites-name-a" class="text-[11px] font-bold text-center mb-1">🔵 Luchador azul</p>
         <div id="sprites-btns-a" class="grid grid-cols-3 gap-1">
-          <button onclick="spritesManual(0,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🏆 ¡Victoria!</button>
-          <button onclick="spritesManual(0,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">😞 Derrota</button>
-          <button onclick="spritesManual(0,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
-          <button onclick="spritesManual(0,'saltar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⬆️ Salto</button>
-          <button onclick="spritesManual(0,'agacharse')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⬇️ Agacharse</button>
-          <button onclick="spritesManual(0,'caminar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🚶 Caminar</button>
-          <button onclick="spritesManual(0,'caminar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">↩️ Caminar atrás</button>
-          <button onclick="spritesManual(0,'saltar_adelante')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⤴️ Salto adelante</button>
-          <button onclick="spritesManual(0,'saltar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⤵️ Salto atrás</button>
-          <button onclick="spritesManual(0,'golpear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🥊 Golpe</button>
-          <button onclick="spritesManual(0,'patear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🦵 Patada</button>
-          <button onclick="spritesManual(0,'estatico')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🧍 Estático</button>
+          <button onclick="spritesManual(0,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🏆 ¡Victoria!</button>
+          <button onclick="spritesManual(0,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">😞 Derrota</button>
+          <button onclick="spritesManual(0,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">💥 Caída</button>
+          <button onclick="spritesManual(0,'saltar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⬆️ Salto</button>
+          <button onclick="spritesManual(0,'agacharse')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⬇️ Agachar</button>
+          <button onclick="spritesManual(0,'caminar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🚶 Caminar</button>
+          <button onclick="spritesManual(0,'caminar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">↩️ Caminar atrás</button>
+          <button onclick="spritesManual(0,'saltar_adelante')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⤴️ Salto adelante</button>
+          <button onclick="spritesManual(0,'saltar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⤵️ Salto atrás</button>
+          <button onclick="spritesManual(0,'golpear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🥊 Golpe</button>
+          <button onclick="spritesManual(0,'patear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🦵 Patada</button>
+          <button onclick="spritesManual(0,'estatico')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🧍 Estático</button>
         </div>
       </div>
       <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
         <p id="sprites-name-b" class="text-[11px] font-bold text-center mb-1">Luchador rojo 🔴</p>
         <div id="sprites-btns-b" class="grid grid-cols-3 gap-1">
-          <button onclick="spritesManual(1,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🏆 ¡Victoria!</button>
-          <button onclick="spritesManual(1,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">😞 Derrota</button>
-          <button onclick="spritesManual(1,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
-          <button onclick="spritesManual(1,'saltar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⬆️ Salto</button>
-          <button onclick="spritesManual(1,'agacharse')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⬇️ Agacharse</button>
-          <button onclick="spritesManual(1,'caminar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🚶 Caminar</button>
-          <button onclick="spritesManual(1,'caminar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">↩️ Caminar atrás</button>
-          <button onclick="spritesManual(1,'saltar_adelante')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⤴️ Salto adelante</button>
-          <button onclick="spritesManual(1,'saltar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⤵️ Salto atrás</button>
-          <button onclick="spritesManual(1,'golpear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🥊 Golpe</button>
-          <button onclick="spritesManual(1,'patear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🦵 Patada</button>
-          <button onclick="spritesManual(1,'estatico')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🧍 Estático</button>
+          <button onclick="spritesManual(1,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🏆 ¡Victoria!</button>
+          <button onclick="spritesManual(1,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">😞 Derrota</button>
+          <button onclick="spritesManual(1,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">💥 Caída</button>
+          <button onclick="spritesManual(1,'saltar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⬆️ Salto</button>
+          <button onclick="spritesManual(1,'agacharse')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⬇️ Agachar</button>
+          <button onclick="spritesManual(1,'caminar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🚶 Caminar</button>
+          <button onclick="spritesManual(1,'caminar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">↩️ Caminar atrás</button>
+          <button onclick="spritesManual(1,'saltar_adelante')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⤴️ Salto adelante</button>
+          <button onclick="spritesManual(1,'saltar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⤵️ Salto atrás</button>
+          <button onclick="spritesManual(1,'golpear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🥊 Golpe</button>
+          <button onclick="spritesManual(1,'patear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🦵 Patada</button>
+          <button onclick="spritesManual(1,'estatico')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🧍 Estático</button>
         </div>
       </div>
     </div>
@@ -1084,17 +1084,17 @@ function fighterNextMove(side){
 // máx. 5 pasos por fotograma real):
 // - Gravedad subida 1800 / caída 2880 px/s²; v0 salto 600 px/s
 //   (altura 100 px, aire ~0.6 s); caída máx. 650 px/s.
-// - Caminar vmax 100 px/s, aceleración 900, fricción 1200; aire 600.
+// - Caminar vmax 60 px/s, aceleración 900, fricción 1200; aire 600.
 //   NUNCA se asigna velocidad directamente: approach(vx, obj, a*dt).
 // - Cajas: hurtbox 36x92 (agachado 36x62, tumbado 78x24), pushbox
 //   40x92. Separación mínima 40 px entre centros (se resuelve ANTES
 //   de comprobar golpes). x del centro en [30,530].
 // - Golpe: hitbox dir·18..48, y pies-67..pies-44, alcance 66 px,
-//   startup 150 / activo 67 / recovery 183 ms, daño 9, hitstun 280,
-//   hitstop 70, knockback 260 px/s (desliza ~35 px, hueco ~85 px).
+//   startup 150 / activo 67 / recovery 183 ms, daño 9, hitstun 180,
+//   hitstop 70, knockback 120 px/s (desliza ~8 px).
 // - Patada: hitbox dir·18..62, y pies-40..pies-18, alcance 80 px,
-//   startup 200 / activo 83 / recovery 217 ms, daño 13, hitstun 360,
-//   hitstop 100, knockback 340 px/s (desliza ~65 px, hueco ~130 px).
+//   startup 200 / activo 83 / recovery 217 ms, daño 13, hitstun 240,
+//   hitstop 100, knockback 180 px/s (desliza ~18 px).
 // - KO: knockback 320 px/s + vy -200, hitstop 250 ms, restitución
 //   e=0 (sin rebote), squash al tocar suelo 1.15/0.85 durante 130 ms.
 // - Hitstop congela a AMBOS (temporizador con reloj real) sin
@@ -1143,12 +1143,16 @@ const SPRITES2D_ACTIONS = {
 const SPRITES2D_ARENAS = [['cyberpunk','Cyberpunk'],['volcan','Volcán'],['hielo','Hielo'],['selva','Selva']];
 // Escenario 560x320. Suelo común en y=272; luchador 80x160 px.
 const S2D_W=560, S2D_H=320, S2D_GROUND_Y=272, S2D_FW=80, S2D_FH=160;
-const S2D_HOME_X=[150,410];
+const S2D_HOME_X=[130,430];
 // Física (constantes obligatorias, escenario 560x320).
 const S2D_STEP=1/60;
 const S2D_GRAV_UP=1800, S2D_GRAV_DOWN=2880, S2D_JUMP_V0=680, S2D_FALL_MAX=650;
 const S2D_JUMP_FWD_VX=130, S2D_JUMP_BACK_VX=-110, S2D_AIR_ACC=600;
-const S2D_WALK_VMAX=100, S2D_WALK_ACC=900, S2D_WALK_FRIC=1200;
+// Caminata lenta para que se LEA (2026-12-03, veredicto de Yordi:
+// el acercamiento duraba <1 s y la caminata no se apreciaba):
+// VMAX 60 + salida más separada (130/430) = ~2 s de caminata
+// antes del primer contacto, ~2 ciclos completos de 50 px.
+const S2D_WALK_VMAX=60, S2D_WALK_ACC=900, S2D_WALK_FRIC=1200;
 const S2D_MIN_X=30, S2D_MAX_X=530, S2D_MIN_SEP=40, S2D_STRIDE=50;
 const S2D_HP=100;
 // Ataques: ventana activa en ms lógicos dentro del estado; el
@@ -1157,8 +1161,14 @@ const S2D_HP=100;
 // golpe y 205-228 -> 44..67 px sobre los pies; patada y 232-254
 // -> 18..40 px sobre los pies.
 const S2D_ATK={
-  golpear:{startup:150,active:67,recovery:183,dmg:9,hitstun:280,hitstop:70,kb:260,x0:18,x1:48,yTop:67,yBot:44},
-  patear:{startup:200,active:83,recovery:217,dmg:13,hitstun:360,hitstop:100,kb:340,x0:18,x1:62,yTop:40,yBot:18},
+  // Retroceso MÍNIMO pero visible (2026-12-03, veredicto de Yordi:
+  // "cuando se golpean siguen retrocediendo"). El deslizamiento es
+  // kb²/(2·900): golpe 120 -> ~8 px, patada 180 -> ~18 px. El hueco
+  // grande de antes (~85-130 px) lo formaban el deslizamiento
+  // (kb 260/340) + el salto atrás de la IA tras el golpe. El KO
+  // (S2D_KO_KB=450) NO se toca.
+  golpear:{startup:150,active:67,recovery:183,dmg:9,hitstun:180,hitstop:70,kb:120,x0:18,x1:48,yTop:67,yBot:44},
+  patear:{startup:200,active:83,recovery:217,dmg:13,hitstun:240,hitstop:100,kb:180,x0:18,x1:62,yTop:40,yBot:18},
 };
 const S2D_KO_KB=450, S2D_KO_VY=-200, S2D_KO_HITSTOP=250;
 // Prioridad de interrupción: KO > dano > ataque > salto > caminar > idle.
@@ -1504,12 +1514,14 @@ function s2dApplyHit(a,d,spec,now){
   } else {
     d.hitstunT=spec.hitstun;
     d.vx=a.facing*spec.kb; // impulso, no teletransporte
-    // Pausa tras el impacto: el defensor se queda quieto hasta
-    // 150 ms DESPUÉS del hitstun y el atacante no vuelve a
-    // acercarse hasta ~300 ms DESPUÉS de terminar su ataque, para
-    // que el retroceso se vea antes de reenganchar.
-    d.holdUntil=now+spec.hitstun+150;
-    a.holdUntil=now+spec.recovery+300;
+    // Pausa CORTA tras el impacto (2026-12-03: antes el defensor
+    // esperaba 150 ms tras el hitstun y el atacante 300 ms tras
+    // su ataque, así que el hueco se quedaba abierto y se leía
+    // como "siguen retrocediendo"): el defensor se queda quieto
+    // solo 50 ms tras el hitstun y el atacante reengancha ~100 ms
+    // tras terminar su ataque.
+    d.holdUntil=now+spec.hitstun+50;
+    a.holdUntil=now+spec.recovery+100;
     // Contraataque pronto: si el golpe le cortó un ataque en
     // startup, su aiNext viejo lo dejaría esperando mientras el
     // rival vuelve a pegar (bloqueo de tempo). Al terminar el
@@ -1531,8 +1543,11 @@ function s2dApplyHit(a,d,spec,now){
 }
 // IA de la pelea (sin guion fijo): camina hacia el rival con
 // física; en alcance ataca alternando golpe/patada con pausas
-// aleatorias; a veces salta atrás para abrir distancia. El ganador
-// lo decide el combate.
+// aleatorias. SIN salto atrás: con 22% —y aun con 5%— el defensor
+// o el atacante saltaban atrás tras un golpe y el hueco se abría
+// 40-160 px, que era justo lo que Yordi reportaba ("cuando se
+// golpean siguen retrocediendo"). El salto atrás sigue como botón
+// manual. El ganador lo decide el combate.
 function s2dFightAI(now){
   const fg=s2dFight; if(!fg) return;
   if(fg.phase==='intro'){
@@ -1563,11 +1578,11 @@ function s2dFightAI(now){
       }
       if(f.action==='caminar') s2dEnterState(f,'estatico');
       if(now<f.aiNext) return;
-      if(Math.random()<0.22&&dist<70){
-        s2dDoJump(f,S2D_JUMP_BACK_VX*f.facing,'saltar_atras');
-        f.aiNext=now+500+Math.random()*400;
-        return;
-      }
+      // Sin salto atrás de la IA (2026-12-03): con 22% —y aun con 5%—
+      // el defensor o el atacante saltaban atrás tras un golpe y el
+      // hueco se abría 40-160 px, que era justo lo que Yordi
+      // reportaba ("cuando se golpean siguen retrocediendo"). El
+      // salto atrás sigue disponible como botón manual.
       f.aiAlt=!f.aiAlt;
       const kind=f.aiAlt?'patear':'golpear';
       if(s2dRequestAction(f,kind)) f.aiNext=now+350+Math.random()*450;
