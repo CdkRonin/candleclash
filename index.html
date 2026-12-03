@@ -1151,9 +1151,23 @@ const S2D_JUMP_FWD_VX=130, S2D_JUMP_BACK_VX=-110, S2D_AIR_ACC=600;
 // Caminata lenta para que se LEA (2026-12-03, veredicto de Yordi:
 // el acercamiento duraba <1 s y la caminata no se apreciaba):
 // VMAX 60 + salida más separada (130/430) = ~2 s de caminata
-// antes del primer contacto, ~2 ciclos completos de 50 px.
+// antes del primer contacto, ~2 ciclos completos de caminata.
 const S2D_WALK_VMAX=60, S2D_WALK_ACC=900, S2D_WALK_FRIC=1200;
 const S2D_MIN_X=30, S2D_MAX_X=530, S2D_MIN_SEP=40, S2D_STRIDE=50;
+// Zancada por personaje (px de escenario por ciclo de caminata,
+// 2 pasos), medida de la arte con código propio sobre las hojas
+// v4 (sprites2d-v2/stride-measure2.json: distancia entre CENTROS
+// de los pies en apoyo doble; la extensión total sobreestima
+// porque incluye el largo de la bota). La fase avanza POR
+// DISTANCIA: phase += |dx|/stride. Con S2D_STRIDE=50 para todos
+// el pie plantado patinaba hacia atrás (humano 2.6x, orco 1.36x);
+// con estos valores el deslizamiento residual por fotograma de
+// apoyo doble es |1 - paso/mediana| <= ~0.28 en la mayoría
+// (orco/minotauro tienen pasos desiguales dentro de la tira y
+// quedan en ~0.6-0.76 en su peor fotograma; la mediana equilibra
+// el promedio). S2D_STRIDE=50 queda como respaldo si falta un
+// personaje.
+const S2D_STRIDE_BY_CHAR={humano:130,elfo:111,orco:68,goblin:122,gnomo:98,draconido:126,tiefling:110,tabaxi:112,forjado:126,ciborg:118,alienigena:114,lagarto:99,mediano:102,minotauro:117,enano:108};
 const S2D_HP=100;
 // Ataques: ventana activa en ms lógicos dentro del estado; el
 // fotograma de mayor extensión es el punto de contacto. La hitbox
@@ -1184,6 +1198,7 @@ const S2D_FACE_LEFT={
 };
 function s2dNewFighter(i,slug){
   return {i:i, slug:slug, x:S2D_HOME_X[i], y:S2D_GROUND_Y, vx:0, vy:0,
+    stride:S2D_STRIDE_BY_CHAR[slug]||S2D_STRIDE,
     grounded:true, facing:i===0?1:-1, flip:i===1,
     action:'estatico', idx:0, dir:1, frameT:0, stateT:0, phase:0,
     hp:S2D_HP, ko:false, hitstunT:0, flashT:0, squashT:-1e9, airTargetVx:0,
@@ -1356,8 +1371,10 @@ function s2dDoJump(f,vx,action){
   f.vy=-S2D_JUMP_V0; f.vx=vx; f.airTargetVx=vx; f.grounded=false;
   return true;
 }
-// Avance de fotogramas por reloj real (ms). Caminar va por
-// distancia (en s2dStepF); el salto elige pose según vy.
+// Avance de fotogramas por PASO FIJO (ms por paso, 1000/60):
+// s2dTick lo llama una vez por paso dentro del bucle, nunca con
+// el dt real del frame. Caminar va por distancia (en s2dStepF);
+// el salto elige pose según vy.
 function s2dAdvanceF(f,dtMs){
   if(!s2dManifest) return;
   const n=s2dCount(f);
@@ -1430,9 +1447,10 @@ function s2dStepF(f){
   if((f.x===S2D_MIN_X&&f.vx<0)||(f.x===S2D_MAX_X&&f.vx>0)) f.vx=0;
   const dx=f.x-prevX;
   // Caminata sincronizada: la fase avanza POR DISTANCIA
-  // (ciclo 6 fotogramas = 50 px). Con vx~0 la fase se congela.
+  // (un ciclo = f.stride px, medido por personaje). Con vx~0 la
+  // fase se congela.
   if((f.action==='caminar'||f.action==='caminar_atras')&&f.grounded){
-    f.phase+=Math.abs(dx)/S2D_STRIDE;
+    f.phase+=Math.abs(dx)/(f.stride||S2D_STRIDE);
     const n=s2dCount(f)||6;
     f.idx=Math.floor(f.phase*n)%n;
     if(Math.abs(f.vx)<5&&f.walkIntent){
@@ -1698,22 +1716,29 @@ function s2dTick(t){
   try {
     const dtMs=s2dLastTick?Math.min(Math.max(t-s2dLastTick,0),250):16.7;
     s2dLastTick=t;
+    // El buffer de input corre con reloj real y NUNCA se congela
+    // en hitstop (una entrada en mitad del hitstop se guarda y se
+    // aplica al salir de él).
+    s2dFighters.forEach(f=>s2dTryBuffer(f,t));
     if(s2dHitstopT>0){
       // Hitstop: congela a AMBOS (física y animación) con reloj
       // real, sin congelar el buffer de input.
       s2dHitstopT-=dtMs;
     } else {
-      s2dFighters.forEach(f=>s2dTryBuffer(f,t));
       // Paso fijo 1/60 s con acumulador; máx. 5 pasos por frame real.
+      // La animación y los temporizadores (hitstun) avanzan DENTRO
+      // del paso fijo, una llamada por paso: con dt real se
+      // desincronizaban de la física tras un tirón (250 ms de
+      // animación contra solo 5 pasos = 83 ms de física).
       s2dAcc+=dtMs/1000;
       let n=0;
       while(s2dAcc>=S2D_STEP&&n<5){
         s2dStepF(s2dFighters[0]); s2dStepF(s2dFighters[1]);
         s2dSeparate();
+        s2dFighters.forEach(f=>{ s2dAdvanceF(f,S2D_STEP*1000); s2dUpdateTimers(f,S2D_STEP*1000); });
         s2dAcc-=S2D_STEP; n++;
       }
       if(n===5) s2dAcc=0;
-      s2dFighters.forEach(f=>{ s2dAdvanceF(f,dtMs); s2dUpdateTimers(f,dtMs); });
       s2dCheckHits(t);
       s2dFightAI(t);
     }
@@ -1735,7 +1760,12 @@ function s2dStop(){
   s2dRunning=false; s2dFight=null; s2dFightPending=false;
   if(s2dRAF) cancelAnimationFrame(s2dRAF); s2dRAF=0;
 }
-function s2dDrawFighter(ctx,f,now,alpha,ovAction,ovIdx){
+function s2dDrawShadow(ctx,f,now){
+  const hFrac=Math.max(0,Math.min(1,(S2D_GROUND_Y-f.y)/200));
+  ctx.fillStyle='rgba(0,0,0,'+(0.30*(1-hFrac*0.7)).toFixed(3)+')';
+  ctx.beginPath(); ctx.ellipse(Math.round(f.x),S2D_GROUND_Y+6,36*(1-hFrac*0.35),6,0,0,Math.PI*2); ctx.fill();
+}
+function s2dDrawFighter(ctx,f,now,alpha,ovAction,ovIdx,skipShadow){
   const img=s2dSheets[f.slug]; if(!img) return;
   const action=ovAction||(f.action==='dano'?'perder':f.action);
   const idx=ovIdx!=null?ovIdx:(f.action==='dano'?Math.min(f.idx,1):f.idx);
@@ -1754,19 +1784,19 @@ function s2dDrawFighter(ctx,f,now,alpha,ovAction,ovIdx){
   // Bobbing de cadera 1-2 px al caminar (por fase, no por reloj).
   const bob=((f.action==='caminar'||f.action==='caminar_atras')&&f.grounded&&!ovAction)
     ? Math.sin(f.phase*2*Math.PI)*1.5 : 0;
-  const feetY=f.y-bob;
-  if(!ovAction){
-    const hFrac=Math.max(0,Math.min(1,(S2D_GROUND_Y-f.y)/200));
-    ctx.fillStyle='rgba(0,0,0,'+(0.30*(1-hFrac*0.7)).toFixed(3)+')';
-    ctx.beginPath(); ctx.ellipse(f.x,S2D_GROUND_Y+6,36*(1-hFrac*0.35),6,0,0,Math.PI*2); ctx.fill();
-  }
+  // Pixel snapping: la física sigue con x fraccionario; solo el
+  // DIBUJO se redondea a píxeles enteros de pantalla (sombra y
+  // luchador con el mismo valor redondeado).
+  const feetY=Math.round(f.y-bob);
+  const drawX=Math.round(f.x);
+  if(!ovAction&&!skipShadow) s2dDrawShadow(ctx,f,now);
   ctx.save();
   if(alpha!=null) ctx.globalAlpha=alpha;
   if(!ovAction&&now<f.flashT){ try{ ctx.filter='brightness(2.4) saturate(0.5)'; }catch(e){} }
   // Ancla bottom-center en los pies: el dibujo se coloca con
   // translate(pies) + scale(espejo*squash) y el fotograma en
   // (-fx,-fy) en formato nuevo, o en caja 80x160 en formato viejo.
-  ctx.translate(f.x,feetY);
+  ctx.translate(drawX,feetY);
   ctx.scale((flip?-1:1)*sqX,sqY);
   if(frame&&typeof frame==='object'&&frame.s&&frame.d){
     const s=frame.s, d=frame.d;
@@ -1776,6 +1806,46 @@ function s2dDrawFighter(ctx,f,now,alpha,ovAction,ovIdx){
     ctx.drawImage(img,frame[0],frame[1],cell[0],cell[1],-S2D_FW/2,-S2D_FH,S2D_FW,S2D_FH);
   }
   ctx.restore();
+}
+// Crossfade premultiplicado: UN SOLO dibujo mezclado en un
+// offscreen compartido (560x320, creado perezosamente). El
+// fotograma saliente va con alpha (1-p) en source-over y el
+// entrante con alpha p en 'lighter': en espacio premultiplicado
+// eso ES la mezcla correcta (color = saliente*(1-p) +
+// entrante*p). Dibujar los dos por separado en el principal
+// dejaba un fantasma del pose anterior 200 ms. Si el mix diera
+// problemas, el fallback es QUITAR el xfade (corte duro), nunca
+// enviar un mix roto.
+let s2dXfadeCv=null;
+function s2dXfadeCtx(){
+  if(!s2dXfadeCv){
+    s2dXfadeCv=document.createElement('canvas');
+    s2dXfadeCv.width=S2D_W; s2dXfadeCv.height=S2D_H;
+  }
+  return s2dXfadeCv.getContext('2d');
+}
+// Overlay de debug de hitboxes: solo con ?s2ddebug=1 en la URL.
+// Apagado por defecto, cero efecto en el juego normal.
+const S2D_DEBUG=(typeof location!=='undefined'&&typeof location.search==='string'&&location.search.indexOf('s2ddebug=1')>=0);
+function s2dDrawDebug(ctx){
+  s2dFighters.forEach(f=>{
+    const hb=s2dHurtbox(f);
+    ctx.strokeStyle='rgba(0,255,0,0.9)'; ctx.lineWidth=1;
+    ctx.strokeRect(hb.x0,hb.y0,hb.x1-hb.x0,hb.y1-hb.y0);
+    ctx.strokeStyle='rgba(0,120,255,0.9)';
+    ctx.strokeRect(f.x-S2D_MIN_SEP/2,f.y-92,S2D_MIN_SEP,92);
+    if(f.attack){
+      const spec=S2D_ATK[f.attack.kind];
+      if(spec&&f.stateT>=spec.startup&&f.stateT<spec.startup+spec.active){
+        const at=s2dHitbox(f,spec);
+        ctx.strokeStyle='rgba(255,0,0,0.9)';
+        ctx.strokeRect(at.x0,at.y0,at.x1-at.x0,at.y1-at.y0);
+      }
+    }
+    ctx.strokeStyle='rgba(255,255,0,0.9)';
+    ctx.beginPath(); ctx.moveTo(f.x,f.y-100);
+    ctx.lineTo(f.x+f.vx*0.25,f.y-100+f.vy*0.25); ctx.stroke();
+  });
 }
 function s2dDraw(){
   const cv=document.getElementById('sprites-canvas'); if(!cv) return;
@@ -1791,15 +1861,26 @@ function s2dDraw(){
     ctx.translate((Math.random()*2-1)*m,(Math.random()*2-1)*m);
   }
   s2dFighters.forEach(f=>{
-    // Crossfade solo entre bucles: el fotograma anterior se dibuja
-    // con alpha decreciente; nunca en KO ni en el impacto.
+    // Crossfade solo entre bucles: mezcla premultiplicada en el
+    // offscreen y UN volcado al principal; nunca en KO ni en el
+    // impacto. La sombra se dibuja UNA vez en el pase principal.
     if(f.xfade&&now-f.xfade.t0<f.xfade.dur){
       const p=(now-f.xfade.t0)/f.xfade.dur;
-      s2dDrawFighter(ctx,f,now,0.55*(1-p),f.xfade.action,f.xfade.idx);
-    } else if(f.xfade){ f.xfade=null; }
-    s2dDrawFighter(ctx,f,now,null,null,null);
+      const ox=s2dXfadeCtx();
+      ox.clearRect(0,0,S2D_W,S2D_H);
+      s2dDrawFighter(ox,f,now,1-p,f.xfade.action,f.xfade.idx,true);
+      ox.globalCompositeOperation='lighter';
+      s2dDrawFighter(ox,f,now,p,null,null,true);
+      ox.globalCompositeOperation='source-over';
+      s2dDrawShadow(ctx,f,now);
+      ctx.drawImage(s2dXfadeCv,0,0);
+    } else {
+      if(f.xfade) f.xfade=null;
+      s2dDrawFighter(ctx,f,now,null,null,null);
+    }
   });
   ctx.restore();
+  if(S2D_DEBUG) s2dDrawDebug(ctx);
 }
 function initSpritesTest(){
   const selA=document.getElementById('sprites-char-a');
