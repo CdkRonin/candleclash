@@ -156,6 +156,16 @@
   border:1px solid #2b333f;background-color:#151a21;background-size:cover;background-position:center bottom;
   padding:10px 8px 0}
 .sprites-stage canvas{display:block;width:min(560px,96vw);height:auto;margin:0 auto}
+/* Cartel grande de ganador: aparece en el KO y SE QUEDA hasta la
+   siguiente pelea. pointer-events:none para no tapar el canvas. */
+.sprites-ko-banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);z-index:5;
+  display:none;align-items:center;justify-content:center;text-align:center;
+  background:rgba(0,0,0,.62);border:2px solid #f5c542;border-radius:14px;
+  color:#fff;font-weight:900;font-size:clamp(20px,5.5vw,30px);line-height:1.15;
+  padding:12px 18px;max-width:92%;pointer-events:none;text-shadow:0 2px 6px #000}
+/* Botones manuales desactivados tras un KO (la pelea terminó). */
+#sprites-btns-a.s2d-disabled button,#sprites-btns-b.s2d-disabled button{opacity:.35;cursor:not-allowed}
+#sprites-btns-a.s2d-disabled,#sprites-btns-b.s2d-disabled{pointer-events:none}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -501,13 +511,14 @@
     </div>
     <div id="sprites-stage" class="sprites-stage mb-2">
       <canvas id="sprites-canvas" width="560" height="320"></canvas>
+      <div id="sprites-ko-banner" class="sprites-ko-banner"></div>
     </div>
     <p id="sprites-info" class="text-center text-xs font-mono text-muted mb-2">Cargando…</p>
     <button onclick="spritesFight()" class="w-full bg-bull text-black font-bold py-3 rounded-xl text-sm mb-2">🥊 ¡A PELEAR!</button>
     <div class="grid grid-cols-2 gap-2 mb-2">
       <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
         <p id="sprites-name-a" class="text-[11px] font-bold text-center mb-1">🔵 Luchador azul</p>
-        <div class="grid grid-cols-3 gap-1">
+        <div id="sprites-btns-a" class="grid grid-cols-3 gap-1">
           <button onclick="spritesManual(0,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🏆 ¡Victoria!</button>
           <button onclick="spritesManual(0,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">😞 Derrota</button>
           <button onclick="spritesManual(0,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
@@ -524,7 +535,7 @@
       </div>
       <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
         <p id="sprites-name-b" class="text-[11px] font-bold text-center mb-1">Luchador rojo 🔴</p>
-        <div class="grid grid-cols-3 gap-1">
+        <div id="sprites-btns-b" class="grid grid-cols-3 gap-1">
           <button onclick="spritesManual(1,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🏆 ¡Victoria!</button>
           <button onclick="spritesManual(1,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">😞 Derrota</button>
           <button onclick="spritesManual(1,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
@@ -540,7 +551,7 @@
         </div>
       </div>
     </div>
-    <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan con física hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el combate, no un guion. Los botones mueven a un solo luchador en el lugar donde está: Caminar lo acerca al rival, Caminar atrás lo aleja, los saltos usan gravedad, y Golpe/Patada fallan si el rival está fuera de alcance. Caída es terminal (queda tumbado) y ¡Victoria!/Derrota quedan en su pose final.</p>
+    <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan con física hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el combate, no un guion. Los botones mueven a un solo luchador en el lugar donde está: Caminar lo acerca al rival, Caminar atrás lo aleja, los saltos usan gravedad, y Golpe/Patada fallan si el rival está fuera de alcance. Tras un KO los botones quedan desactivados hasta la siguiente pelea. La Caída manual se levanta con Estático, y ¡Victoria!/Derrota quedan en su pose final. Tocar un botón durante una pelea solo toma el control de ese luchador unos segundos: la pelea automática retoma sola.</p>
     <button onclick="showView('view-arena')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">← VOLVER A LA ARENA</button>
   </div>
 
@@ -1060,7 +1071,9 @@ function fighterNextMove(side){
 //   `perder` (tropiezo) + knockback + flash + hitstop.
 // - caer: TERMINAL. El último fotograma (Infinity) queda fijo para
 //   siempre; ni la IA ni la física lo interrumpen. Solo una acción
-//   manual explícita (p. ej. Estático) lo levanta.
+//   manual explícita (p. ej. Estático) lo levanta, SALVO tras un KO
+//   (0 HP): ahí los botones manuales quedan desactivados hasta la
+//   siguiente pelea y nadie revive con botones.
 // - ganar / perder: one-shot con hold en el fotograma final.
 // - Transición suave: el último fotograma de cada one-shot es (o se
 //   acerca a) la guardia; crossfade 0.2 s SOLO entre bucles
@@ -1069,8 +1082,8 @@ function fighterNextMove(side){
 //
 // FÍSICA (paso fijo 1/60 s con acumulador; dt real capado a 0.25 s;
 // máx. 5 pasos por fotograma real):
-// - Gravedad subida 1800 / caída 2880 px/s²; v0 salto 520 px/s
-//   (altura 75 px, aire ~0.52 s); caída máx. 650 px/s.
+// - Gravedad subida 1800 / caída 2880 px/s²; v0 salto 600 px/s
+//   (altura 100 px, aire ~0.6 s); caída máx. 650 px/s.
 // - Caminar vmax 100 px/s, aceleración 900, fricción 1200; aire 600.
 //   NUNCA se asigna velocidad directamente: approach(vx, obj, a*dt).
 // - Cajas: hurtbox 36x92 (agachado 36x62, tumbado 78x24), pushbox
@@ -1078,10 +1091,10 @@ function fighterNextMove(side){
 //   de comprobar golpes). x del centro en [30,530].
 // - Golpe: hitbox dir·18..48, y pies-67..pies-44, alcance 66 px,
 //   startup 150 / activo 67 / recovery 183 ms, daño 9, hitstun 200,
-//   hitstop 67, knockback 180 px/s (desliza ~18 px).
+//   hitstop 67, knockback 300 px/s (desliza ~75 px).
 // - Patada: hitbox dir·18..62, y pies-40..pies-18, alcance 80 px,
 //   startup 200 / activo 83 / recovery 217 ms, daño 13, hitstun 283,
-//   hitstop 100, knockback 280 px/s (desliza ~44 px).
+//   hitstop 100, knockback 420 px/s (desliza ~100 px).
 // - KO: knockback 320 px/s + vy -200, hitstop 250 ms, restitución
 //   e=0 (sin rebote), squash al tocar suelo 1.15/0.85 durante 130 ms.
 // - Hitstop congela a AMBOS (temporizador con reloj real) sin
@@ -1133,7 +1146,7 @@ const S2D_W=560, S2D_H=320, S2D_GROUND_Y=272, S2D_FW=80, S2D_FH=160;
 const S2D_HOME_X=[150,410];
 // Física (constantes obligatorias, escenario 560x320).
 const S2D_STEP=1/60;
-const S2D_GRAV_UP=1800, S2D_GRAV_DOWN=2880, S2D_JUMP_V0=520, S2D_FALL_MAX=650;
+const S2D_GRAV_UP=1800, S2D_GRAV_DOWN=2880, S2D_JUMP_V0=600, S2D_FALL_MAX=650;
 const S2D_JUMP_FWD_VX=130, S2D_JUMP_BACK_VX=-110, S2D_AIR_ACC=600;
 const S2D_WALK_VMAX=100, S2D_WALK_ACC=900, S2D_WALK_FRIC=1200;
 const S2D_MIN_X=30, S2D_MAX_X=530, S2D_MIN_SEP=40, S2D_STRIDE=50;
@@ -1144,8 +1157,8 @@ const S2D_HP=100;
 // golpe y 205-228 -> 44..67 px sobre los pies; patada y 232-254
 // -> 18..40 px sobre los pies.
 const S2D_ATK={
-  golpear:{startup:150,active:67,recovery:183,dmg:9,hitstun:200,hitstop:67,kb:180,x0:18,x1:48,yTop:67,yBot:44},
-  patear:{startup:200,active:83,recovery:217,dmg:13,hitstun:283,hitstop:100,kb:280,x0:18,x1:62,yTop:40,yBot:18},
+  golpear:{startup:150,active:67,recovery:183,dmg:9,hitstun:200,hitstop:67,kb:300,x0:18,x1:48,yTop:67,yBot:44},
+  patear:{startup:200,active:83,recovery:217,dmg:13,hitstun:283,hitstop:100,kb:420,x0:18,x1:62,yTop:40,yBot:18},
 };
 const S2D_KO_KB=320, S2D_KO_VY=-200, S2D_KO_HITSTOP=250;
 // Prioridad de interrupción: KO > dano > ataque > salto > caminar > idle.
@@ -1164,7 +1177,7 @@ function s2dNewFighter(i,slug){
     grounded:true, facing:i===0?1:-1, flip:i===1,
     action:'estatico', idx:0, dir:1, frameT:0, stateT:0, phase:0,
     hp:S2D_HP, ko:false, hitstunT:0, flashT:0, squashT:-1e9, airTargetVx:0,
-    attack:null, buffer:null, walkIntent:null, aiNext:0, aiAlt:false, xfade:null};
+    attack:null, buffer:null, walkIntent:null, aiNext:0, aiAlt:false, xfade:null, manualUntil:0};
 }
 function s2dResetFighter(f){ Object.assign(f, s2dNewFighter(f.i, f.slug)); }
 let s2dManifest=null, s2dSheets={};
@@ -1195,6 +1208,28 @@ function s2dNames(){
   const b=document.getElementById('sprites-name-b');
   if(a) a.textContent='🔵 '+s2dCharName(s2dFighters[0].slug);
   if(b) b.textContent=s2dCharName(s2dFighters[1].slug)+' 🔴';
+}
+// Cartel grande de ganador: aparece en el KO y SE QUEDA hasta la
+// siguiente pelea (el temporizador de la fase KO solo cambia la
+// línea pequeña de info, nunca este cartel).
+function s2dShowKOBanner(text){
+  const el=document.getElementById('sprites-ko-banner'); if(!el) return;
+  el.textContent=text; el.style.display='flex';
+}
+function s2dHideKOBanner(){
+  const el=document.getElementById('sprites-ko-banner'); if(!el) return;
+  el.style.display='none';
+}
+// Tras un KO los botones manuales de los DOS luchadores quedan
+// desactivados (la pelea terminó; solo ¡A PELEAR! empieza otra).
+// La guardia JS en spritesManual es la que manda; esto es lo visual.
+function s2dRefreshManualButtons(){
+  const ko=s2dFighters[0].ko||s2dFighters[1].ko;
+  ['sprites-btns-a','sprites-btns-b'].forEach(id=>{
+    const g=document.getElementById(id); if(!g) return;
+    g.classList.toggle('s2d-disabled',ko);
+    g.querySelectorAll('button').forEach(b=>{ b.disabled=ko; });
+  });
 }
 function s2dClamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function s2dApproach(v,target,step){
@@ -1359,7 +1394,7 @@ function s2dStepF(f){
   let targetVx=0, acc=S2D_WALK_FRIC;
   if(!f.grounded){ targetVx=f.airTargetVx||0; acc=S2D_AIR_ACC; }
   else if(f.action==='caer'){ targetVx=0; acc=600; } // fricción tumbado
-  else if(f.hitstunT>0){ targetVx=0; acc=900; }
+  else if(f.hitstunT>0){ targetVx=0; acc=600; } // deslizamiento del knockback
   else if(f.action==='caminar'||f.action==='caminar_atras'){
     const wdir=f.action==='caminar'?f.facing:-f.facing;
     targetVx=wdir*S2D_WALK_VMAX; acc=S2D_WALK_ACC;
@@ -1439,6 +1474,8 @@ function s2dCheckHits(now){
   if(s2dFighters[0].ko&&s2dFighters[1].ko&&s2dFight){
     s2dFight.phase='ko'; s2dFight.t0=now; s2dFight.winner=-1;
     s2dInfo('¡Doble KO! Empate');
+    s2dShowKOBanner('¡Doble KO! Empate');
+    s2dRefreshManualButtons();
   }
 }
 function s2dApplyHit(a,d,spec,now){
@@ -1454,7 +1491,9 @@ function s2dApplyHit(a,d,spec,now){
     if(s2dFight&&s2dFight.phase==='fight'){
       s2dFight.phase='ko'; s2dFight.t0=now; s2dFight.winner=a.i;
     }
-    s2dInfo('¡KO! Gana '+s2dCharName(s2dFighters[a.i].slug)+' 🏆');
+    s2dInfo('¡KO! Gana: '+s2dCharName(s2dFighters[a.i].slug)+' 🏆');
+    s2dShowKOBanner('¡KO! Gana: '+s2dCharName(s2dFighters[a.i].slug)+' 🏆');
+    s2dRefreshManualButtons();
   } else {
     d.hitstunT=spec.hitstun;
     d.vx=a.facing*spec.kb; // impulso, no teletransporte
@@ -1465,6 +1504,13 @@ function s2dApplyHit(a,d,spec,now){
     // dos queden con el mismo aiNext tras un intercambio y peleen
     // sincronizados para siempre (intercambios eternos y doble KO).
     d.aiNext=now+spec.hitstun+50+Math.random()*300;
+    // Pausa visible del atacante tras el impacto: no vuelve a
+    // acercarse/atacar hasta ~300 ms DESPUÉS de terminar su
+    // ataque, para que el retroceso se vea antes de reenganchar
+    // (antes aiNext se ponía al pedir el ataque y ya estaba vencido
+    // al terminar, así que reenganchaba al instante y los dos
+    // quedaban pegados cara a cara).
+    a.aiNext=Math.max(a.aiNext, now+spec.startup+spec.active+spec.recovery+300);
     s2dEnterState(d,'dano',{force:true});
     s2dHitstopT=spec.hitstop;
     s2dInfo(s2dCharName(a.slug)+' golpea: '+s2dCharName(d.slug)+' · '+d.hp+' HP');
@@ -1487,6 +1533,9 @@ function s2dFightAI(now){
   if(fg.phase==='fight'){
     s2dFighters.forEach((f,i)=>{
       if(f.ko||f.hitstunT>0) return;
+      // Control manual: tras tocar un botón, la IA no manda en
+      // este luchador 2.5 s; luego retoma sola (la pelea sigue).
+      if(now<f.manualUntil) return;
       if(f.action==='golpear'||f.action==='patear'||f.action==='caer'||f.action==='dano') return;
       if(!f.grounded) return;
       const other=s2dFighters[1-i];
@@ -1534,6 +1583,7 @@ function spritesFight(){
   s2dFightPending=false;
   s2dFighters.forEach((f)=>{ s2dResetFighter(f); f.aiAlt=Math.random()<0.5; });
   s2dFight={phase:'intro',t0:performance.now(),winner:-1};
+  s2dHideKOBanner(); s2dRefreshManualButtons();
   s2dInfo('¡A pelear! Los dos se miran…');
   s2dStart(); s2dDraw();
 }
@@ -1543,10 +1593,23 @@ function spritesFight(){
 // caminar_atras se aleja hasta la pared; los saltos usan gravedad
 // y vx; golpear/patear usan hitbox real (si el rival está fuera de
 // alcance, el ataque falla sin impacto); caer es terminal y solo
-// otra acción manual explícita lo levanta.
+// otra acción manual explícita lo levanta (SALVO tras un KO, donde
+// los botones quedan desactivados). Tocar un botón durante una
+// pelea NO la cancela: ese luchador queda en control manual 2.5 s
+// y la IA retoma sola.
 function spritesManual(i,action){
-  s2dFight=null; s2dFightPending=false;
   const f=s2dFighters[i];
+  // KO terminal: con 0 HP (de cualquiera de los dos) los botones
+  // manuales no reviven a nadie; solo ¡A PELEAR! empieza otra
+  // pelea. La guardia visual la pone s2dRefreshManualButtons.
+  if(f.ko||s2dFighters[1-i].ko){
+    s2dInfo('KO — toca ¡A PELEAR! para otra pelea.');
+    return;
+  }
+  // Intervención manual durante una pelea: ese luchador queda bajo
+  // control manual 2.5 s y la IA retoma sola después. La pelea NO
+  // se cancela (antes se anulaba y la automática ya no volvía).
+  if(s2dFight) f.manualUntil=performance.now()+2500;
   if(!s2dManifest||!s2dSheets[f.slug]){
     s2dInfo('Cargando luchadores… espera un momento y vuelve a tocar.');
     s2dStart();
@@ -1565,7 +1628,7 @@ function spritesManual(i,action){
   else if(action==='estatico'){ s2dRequestAction(f,'estatico',{force:true}); }
   else if(action==='caer'||action==='ganar'||action==='perder'){ s2dRequestAction(f,action,{force:fromCaer}); }
   else { s2dRequestAction(f,action); }
-  s2dInfo(s2dCharName(f.slug)+' · '+SPRITES2D_ACTIONS[action].label+(f.hp<S2D_HP?' · '+f.hp+' HP':''));
+  s2dInfo(s2dCharName(f.slug)+' · '+SPRITES2D_ACTIONS[action].label+(f.hp<S2D_HP?' · '+f.hp+' HP':'')+(s2dFight?' · control manual (la IA retoma sola)':''));
   s2dStart(); s2dDraw();
 }
 function s2dLoadFighter(i){
@@ -1589,6 +1652,7 @@ function spritesSetFighter(i,slug){
   s2dFight=null; s2dFightPending=false;
   s2dFighters[i].slug=slug;
   s2dResetFighter(s2dFighters[i]);
+  s2dHideKOBanner(); s2dRefreshManualButtons();
   s2dLoadFighter(i);
 }
 function spritesSetArena(name){
