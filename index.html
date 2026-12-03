@@ -1090,11 +1090,11 @@ function fighterNextMove(side){
 //   40x92. Separación mínima 40 px entre centros (se resuelve ANTES
 //   de comprobar golpes). x del centro en [30,530].
 // - Golpe: hitbox dir·18..48, y pies-67..pies-44, alcance 66 px,
-//   startup 150 / activo 67 / recovery 183 ms, daño 9, hitstun 200,
-//   hitstop 67, knockback 300 px/s (desliza ~75 px).
+//   startup 150 / activo 67 / recovery 183 ms, daño 9, hitstun 280,
+//   hitstop 70, knockback 260 px/s (desliza ~35 px, hueco ~85 px).
 // - Patada: hitbox dir·18..62, y pies-40..pies-18, alcance 80 px,
-//   startup 200 / activo 83 / recovery 217 ms, daño 13, hitstun 283,
-//   hitstop 100, knockback 420 px/s (desliza ~100 px).
+//   startup 200 / activo 83 / recovery 217 ms, daño 13, hitstun 360,
+//   hitstop 100, knockback 340 px/s (desliza ~65 px, hueco ~130 px).
 // - KO: knockback 320 px/s + vy -200, hitstop 250 ms, restitución
 //   e=0 (sin rebote), squash al tocar suelo 1.15/0.85 durante 130 ms.
 // - Hitstop congela a AMBOS (temporizador con reloj real) sin
@@ -1157,8 +1157,8 @@ const S2D_HP=100;
 // golpe y 205-228 -> 44..67 px sobre los pies; patada y 232-254
 // -> 18..40 px sobre los pies.
 const S2D_ATK={
-  golpear:{startup:150,active:67,recovery:183,dmg:9,hitstun:320,hitstop:80,kb:400,x0:18,x1:48,yTop:67,yBot:44},
-  patear:{startup:200,active:83,recovery:217,dmg:13,hitstun:420,hitstop:120,kb:480,x0:18,x1:62,yTop:40,yBot:18},
+  golpear:{startup:150,active:67,recovery:183,dmg:9,hitstun:280,hitstop:70,kb:260,x0:18,x1:48,yTop:67,yBot:44},
+  patear:{startup:200,active:83,recovery:217,dmg:13,hitstun:360,hitstop:100,kb:340,x0:18,x1:62,yTop:40,yBot:18},
 };
 const S2D_KO_KB=450, S2D_KO_VY=-200, S2D_KO_HITSTOP=250;
 // Prioridad de interrupción: KO > dano > ataque > salto > caminar > idle.
@@ -1394,7 +1394,7 @@ function s2dStepF(f){
   let targetVx=0, acc=S2D_WALK_FRIC;
   if(!f.grounded){ targetVx=f.airTargetVx||0; acc=S2D_AIR_ACC; }
   else if(f.action==='caer'){ targetVx=0; acc=600; } // fricción tumbado
-  else if(f.hitstunT>0){ targetVx=0; acc=600; } // deslizamiento del knockback
+  else if(f.hitstunT>0){ targetVx=0; acc=900; } // deslizamiento del knockback (frena antes: hueco moderado)
   else if(f.action==='caminar'||f.action==='caminar_atras'){
     const wdir=f.action==='caminar'?f.facing:-f.facing;
     targetVx=wdir*S2D_WALK_VMAX; acc=S2D_WALK_ACC;
@@ -1505,11 +1505,11 @@ function s2dApplyHit(a,d,spec,now){
     d.hitstunT=spec.hitstun;
     d.vx=a.facing*spec.kb; // impulso, no teletransporte
     // Pausa tras el impacto: el defensor se queda quieto hasta
-    // 250 ms DESPUÉS del hitstun y el atacante no vuelve a
-    // acercarse hasta ~450 ms DESPUÉS de terminar su ataque, para
+    // 150 ms DESPUÉS del hitstun y el atacante no vuelve a
+    // acercarse hasta ~300 ms DESPUÉS de terminar su ataque, para
     // que el retroceso se vea antes de reenganchar.
-    d.holdUntil=now+spec.hitstun+250;
-    a.holdUntil=now+spec.recovery+450;
+    d.holdUntil=now+spec.hitstun+150;
+    a.holdUntil=now+spec.recovery+300;
     // Contraataque pronto: si el golpe le cortó un ataque en
     // startup, su aiNext viejo lo dejaría esperando mientras el
     // rival vuelve a pegar (bloqueo de tempo). Al terminar el
@@ -1523,7 +1523,7 @@ function s2dApplyHit(a,d,spec,now){
     // (antes aiNext se ponía al pedir el ataque y ya estaba vencido
     // al terminar, así que reenganchaba al instante y los dos
     // quedaban pegados cara a cara).
-    a.aiNext=Math.max(a.aiNext, now+spec.startup+spec.active+spec.recovery+300);
+    a.aiNext=Math.max(a.aiNext, now+spec.startup+spec.active+spec.recovery+200);
     s2dEnterState(d,'dano',{force:true});
     s2dHitstopT=spec.hitstop;
     s2dInfo(s2dCharName(a.slug)+' golpea: '+s2dCharName(d.slug)+' · '+d.hp+' HP');
