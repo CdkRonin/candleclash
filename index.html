@@ -51,6 +51,13 @@
    filtros y botón a miles de px de distancia. Estas reglas propias
    cubren lo crítico aunque el CDN no haya cargado. */
 .hidden{display:none!important}
+/* Ayuda de teclas de la pelea 2D: solo escritorio. NO usar
+   `hidden sm:block` de Tailwind aquí: la regla `.hidden` de arriba
+   (display:none!important) vence a `sm:block` y la ayuda quedaba
+   oculta siempre, también en escritorio (verificación en vivo
+   2026-12-03). Esta regla propia no depende del CDN. */
+#sprites-keys-help{display:none}
+@media (min-width:640px){#sprites-keys-help{display:block}}
 #arena-fighter-grid,#barracks-grid,#p2p-my-nfts,#forge-select-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #create-race-grid,#create-lineage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 /* La cabecera también depende de Tailwind: sin el CDN, el avatar
@@ -537,6 +544,10 @@
     </div>
     <p id="sprites-info" class="text-center text-xs font-mono text-muted mb-2">Cargando…</p>
     <button onclick="spritesFight()" class="w-full bg-bull text-black font-bold py-3 rounded-xl text-sm mb-2">🥊 ¡A PELEAR!</button>
+    <div id="sprites-keys-help" class="bg-panel2 border border-gray-700 rounded-xl p-2 mb-2 text-[11px] leading-relaxed">
+      <p class="font-bold mb-1">⌨️ Teclado (PC · luchador azul)</p>
+      <p><b>←/A</b> atrás · <b>→/D</b> caminar · <b>↓/S</b> agacharse · <b>↑/W/Espacio</b> salto · <b>Q</b> salto atrás · <b>E</b> salto adelante · <b>J/Z</b> golpe · <b>K/X</b> patada · <b>Enter</b> ¡A PELEAR!</p>
+    </div>
     <div class="grid grid-cols-2 gap-2 mb-2">
       <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
         <p id="sprites-name-a" class="text-[11px] font-bold text-center mb-1">🔵 Luchador azul</p>
@@ -589,11 +600,7 @@
         </div>
       </div>
     </div>
-    <div id="sprites-keys-help" class="hidden sm:block bg-panel2 border border-gray-700 rounded-xl p-2 mb-2 text-[11px] leading-relaxed">
-      <p class="font-bold mb-1">⌨️ Teclado (PC · luchador azul)</p>
-      <p><b>←/A</b> atrás · <b>→/D</b> caminar · <b>↓/S</b> agacharse · <b>↑/W/Espacio</b> salto · <b>Q</b> salto atrás · <b>E</b> salto adelante · <b>J/Z</b> golpe · <b>K/X</b> patada · <b>Enter</b> ¡A PELEAR!</p>
-    </div>
-    <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan con física hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el combate, no un guion. Los botones mueven a un solo luchador en el lugar donde está: Caminar lo acerca al rival, Caminar atrás lo aleja, los saltos usan gravedad, y Golpe/Patada fallan si el rival está fuera de alcance. Tras un KO los botones quedan desactivados hasta la siguiente pelea. La Caída manual se levanta con Estático, y ¡Victoria!/Derrota quedan en su pose final. Tocar un botón durante una pelea solo toma el control de ese luchador unos segundos: la pelea automática retoma sola. En PC, el teclado controla al luchador azul (ver ayuda de teclas arriba).</p>
+    <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan con física hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el combate, no un guion. Los botones mueven a un solo luchador en el lugar donde está: Caminar lo acerca al rival, Caminar atrás lo aleja, los saltos usan gravedad, y Golpe/Patada fallan si el rival está fuera de alcance. Tras un KO los botones quedan desactivados hasta la siguiente pelea. La Caída manual se levanta con Estático, y ¡Victoria!/Derrota quedan en su pose final. Tocar un botón durante una pelea solo toma el control de ese luchador unos segundos: la pelea automática retoma sola. En PC, el teclado controla al luchador azul (ver el recuadro de ayuda de teclas de arriba, solo en PC).</p>
     <button onclick="showView('view-arena')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">← VOLVER A LA ARENA</button>
   </div>
 
@@ -1598,7 +1605,7 @@ function s2dApplyHit(a,d,spec,now){
     a.aiNext=Math.max(a.aiNext, now+spec.startup+spec.active+spec.recovery+200);
     s2dEnterState(d,'dano',{force:true});
     s2dHitstopT=spec.hitstop;
-    s2dInfo(s2dCharName(a.slug)+' golpea: '+s2dCharName(d.slug)+' · '+d.hp+' HP');
+    s2dInfo(s2dCharName(a.slug)+(a.attack&&a.attack.kind==='patear'?' patea: ':' golpea: ')+s2dCharName(d.slug)+' · '+d.hp+' HP');
   }
 }
 // IA de la pelea (sin guion fijo): camina hacia el rival con
