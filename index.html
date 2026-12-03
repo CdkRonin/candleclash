@@ -1146,7 +1146,7 @@ const S2D_W=560, S2D_H=320, S2D_GROUND_Y=272, S2D_FW=80, S2D_FH=160;
 const S2D_HOME_X=[150,410];
 // Física (constantes obligatorias, escenario 560x320).
 const S2D_STEP=1/60;
-const S2D_GRAV_UP=1800, S2D_GRAV_DOWN=2880, S2D_JUMP_V0=600, S2D_FALL_MAX=650;
+const S2D_GRAV_UP=1800, S2D_GRAV_DOWN=2880, S2D_JUMP_V0=680, S2D_FALL_MAX=650;
 const S2D_JUMP_FWD_VX=130, S2D_JUMP_BACK_VX=-110, S2D_AIR_ACC=600;
 const S2D_WALK_VMAX=100, S2D_WALK_ACC=900, S2D_WALK_FRIC=1200;
 const S2D_MIN_X=30, S2D_MAX_X=530, S2D_MIN_SEP=40, S2D_STRIDE=50;
@@ -1157,10 +1157,10 @@ const S2D_HP=100;
 // golpe y 205-228 -> 44..67 px sobre los pies; patada y 232-254
 // -> 18..40 px sobre los pies.
 const S2D_ATK={
-  golpear:{startup:150,active:67,recovery:183,dmg:9,hitstun:200,hitstop:67,kb:300,x0:18,x1:48,yTop:67,yBot:44},
-  patear:{startup:200,active:83,recovery:217,dmg:13,hitstun:283,hitstop:100,kb:420,x0:18,x1:62,yTop:40,yBot:18},
+  golpear:{startup:150,active:67,recovery:183,dmg:9,hitstun:320,hitstop:80,kb:400,x0:18,x1:48,yTop:67,yBot:44},
+  patear:{startup:200,active:83,recovery:217,dmg:13,hitstun:420,hitstop:120,kb:480,x0:18,x1:62,yTop:40,yBot:18},
 };
-const S2D_KO_KB=320, S2D_KO_VY=-200, S2D_KO_HITSTOP=250;
+const S2D_KO_KB=450, S2D_KO_VY=-200, S2D_KO_HITSTOP=250;
 // Prioridad de interrupción: KO > dano > ataque > salto > caminar > idle.
 const S2D_PRIO={estatico:0,caminar:1,caminar_atras:1,agacharse:1,saltar:2,saltar_adelante:2,saltar_atras:2,golpear:3,patear:3,ganar:3,perder:3,dano:4,caer:5};
 // Fotogramas que miran a la IZQUIERDA en la hoja (MEMORY.md):
@@ -1177,7 +1177,7 @@ function s2dNewFighter(i,slug){
     grounded:true, facing:i===0?1:-1, flip:i===1,
     action:'estatico', idx:0, dir:1, frameT:0, stateT:0, phase:0,
     hp:S2D_HP, ko:false, hitstunT:0, flashT:0, squashT:-1e9, airTargetVx:0,
-    attack:null, buffer:null, walkIntent:null, aiNext:0, aiAlt:false, xfade:null, manualUntil:0};
+    attack:null, buffer:null, walkIntent:null, aiNext:0, aiAlt:false, xfade:null, manualUntil:0, holdUntil:0};
 }
 function s2dResetFighter(f){ Object.assign(f, s2dNewFighter(f.i, f.slug)); }
 let s2dManifest=null, s2dSheets={};
@@ -1471,7 +1471,14 @@ function s2dCheckHits(now){
   }
   landed.forEach(([a,d,spec])=>s2dApplyHit(a,d,spec,now));
   // Doble KO en el mismo tick: empate, los dos caen y nadie celebra.
-  if(s2dFighters[0].ko&&s2dFighters[1].ko&&s2dFight){
+  // SOLO en la transición: sin esta guarda, cada tick reescribía
+  // t0=now y la salida de la fase KO (2.6 s) nunca llegaba, así que
+  // s2dFight quedaba vivo para siempre y ¡A PELEAR! no reiniciaba
+  // nunca tras un doble KO. La guarda salta solo cuando el doble KO
+  // ya está anunciado (fase 'ko' y winner -1); si el segundo KO cae
+  // en el mismo tick que el primero, el chequeo corre igual y lo
+  // corrige a empate.
+  if(s2dFighters[0].ko&&s2dFighters[1].ko&&s2dFight&&!(s2dFight.phase==='ko'&&s2dFight.winner===-1)){
     s2dFight.phase='ko'; s2dFight.t0=now; s2dFight.winner=-1;
     s2dInfo('¡Doble KO! Empate');
     s2dShowKOBanner('¡Doble KO! Empate');
@@ -1480,7 +1487,7 @@ function s2dCheckHits(now){
 }
 function s2dApplyHit(a,d,spec,now){
   d.hp=Math.max(0,d.hp-spec.dmg);
-  d.flashT=now+66; // flash blanco 1-2 fotogramas
+  d.flashT=now+120; // flash blanco ~2 fotogramas (que se lea en captura)
   s2dShakeT0=now; s2dShakeMag=spec.kind==='patear'?4:3;
   if(d.hp<=0){
     d.ko=true; d.hitstunT=0;
@@ -1497,6 +1504,12 @@ function s2dApplyHit(a,d,spec,now){
   } else {
     d.hitstunT=spec.hitstun;
     d.vx=a.facing*spec.kb; // impulso, no teletransporte
+    // Pausa tras el impacto: el defensor se queda quieto hasta
+    // 250 ms DESPUÉS del hitstun y el atacante no vuelve a
+    // acercarse hasta ~450 ms DESPUÉS de terminar su ataque, para
+    // que el retroceso se vea antes de reenganchar.
+    d.holdUntil=now+spec.hitstun+250;
+    a.holdUntil=now+spec.recovery+450;
     // Contraataque pronto: si el golpe le cortó un ataque en
     // startup, su aiNext viejo lo dejaría esperando mientras el
     // rival vuelve a pegar (bloqueo de tempo). Al terminar el
@@ -1536,6 +1549,9 @@ function s2dFightAI(now){
       // Control manual: tras tocar un botón, la IA no manda en
       // este luchador 2.5 s; luego retoma sola (la pelea sigue).
       if(now<f.manualUntil) return;
+      // Pausa tras un impacto (ver s2dApplyHit): ni caminar ni
+      // atacar hasta que pase, para que el retroceso se lea.
+      if(now<f.holdUntil) return;
       if(f.action==='golpear'||f.action==='patear'||f.action==='caer'||f.action==='dano') return;
       if(!f.grounded) return;
       const other=s2dFighters[1-i];
@@ -1547,7 +1563,7 @@ function s2dFightAI(now){
       }
       if(f.action==='caminar') s2dEnterState(f,'estatico');
       if(now<f.aiNext) return;
-      if(Math.random()<0.10&&dist<55){
+      if(Math.random()<0.22&&dist<70){
         s2dDoJump(f,S2D_JUMP_BACK_VX*f.facing,'saltar_atras');
         f.aiNext=now+500+Math.random()*400;
         return;
@@ -1571,7 +1587,10 @@ function s2dFightAI(now){
   }
 }
 function spritesFight(){
-  if(s2dFight) return;
+  // ¡A PELEAR! SIEMPRE reinicia: si la pelea anterior terminó en
+  // KO (fase 'ko'), el botón arranca otra de inmediato en vez de
+  // ignorar la pulsación hasta que la fase KO expire por sí sola.
+  if(s2dFight&&s2dFight.phase!=='ko') return;
   // Si algún luchador aún no cargó su hoja, la pelea NO empieza a
   // medias: queda en espera y arranca sola cuando estén los dos.
   if(!s2dSheetsReady()){
@@ -1723,8 +1742,8 @@ function s2dDrawFighter(ctx,f,now,alpha,ovAction,ovIdx){
   const feetY=f.y-bob;
   if(!ovAction){
     const hFrac=Math.max(0,Math.min(1,(S2D_GROUND_Y-f.y)/200));
-    ctx.fillStyle='rgba(0,0,0,'+(0.30*(1-hFrac*0.6)).toFixed(3)+')';
-    ctx.beginPath(); ctx.ellipse(f.x,S2D_GROUND_Y+6,36*(1-hFrac*0.25),6,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,'+(0.30*(1-hFrac*0.7)).toFixed(3)+')';
+    ctx.beginPath(); ctx.ellipse(f.x,S2D_GROUND_Y+6,36*(1-hFrac*0.35),6,0,0,Math.PI*2); ctx.fill();
   }
   ctx.save();
   if(alpha!=null) ctx.globalAlpha=alpha;
