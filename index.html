@@ -166,6 +166,28 @@
 /* Botones manuales desactivados tras un KO (la pelea terminó). */
 #sprites-btns-a.s2d-disabled button,#sprites-btns-b.s2d-disabled button{opacity:.35;cursor:not-allowed}
 #sprites-btns-a.s2d-disabled,#sprites-btns-b.s2d-disabled{pointer-events:none}
+/* Mando de consola (2026-12-03, pedido de Yordi): los 12 botones
+   manuales de cada luchador forman un mini-mando: cruceta de
+   movimiento, botones de acción redondos de colores y fila de
+   poses. Todo sigue dentro de #sprites-btns-a/b, así que el
+   desactivado por KO (s2d-disabled) no cambia. */
+.s2d-gamepad{display:flex;flex-direction:column;gap:8px}
+.gp-body{display:flex;flex-direction:column;align-items:center;gap:10px}
+.gp-dpad{display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px);gap:3px;grid-template-areas:". up ." "left center right" ". down ."}
+.gp-face{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:3px;grid-template-areas:". fwd ." "back . punch" ". kick ."}
+.gp-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#232c3d;border:1px solid #3a465e;color:#fff;font-weight:700;line-height:1;border-radius:10px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding:2px}
+.gp-btn:active{filter:brightness(1.4)}
+.gp-center{background:#2b3a55}
+.gp-face .gp-btn{border-radius:9999px}
+.gp-punch{background:#c62f3d;border-color:#ff6b6b}
+.gp-kick{background:#b97a18;border-color:#f5b942}
+.gp-jump{background:#2b3a55}
+.gp-ico{font-size:15px;line-height:1}
+.gp-lbl{font-size:7.5px;font-weight:700;color:#dbe4f0;white-space:nowrap}
+.s2d-key{position:absolute;top:1px;right:2px;font-size:7px;font-weight:800;background:rgba(0,0,0,.55);color:#cfe3ff;border-radius:3px;padding:1px 3px;line-height:1.3}
+.gp-poses{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.gp-pose{display:flex;align-items:center;justify-content:center;gap:2px;background:#1a2230;border:1px solid #3a465e;color:#fff;font-weight:700;font-size:9px;line-height:1.1;border-radius:8px;padding:6px 2px;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+.gp-pose:active{filter:brightness(1.4)}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -518,40 +540,60 @@
     <div class="grid grid-cols-2 gap-2 mb-2">
       <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
         <p id="sprites-name-a" class="text-[11px] font-bold text-center mb-1">🔵 Luchador azul</p>
-        <div id="sprites-btns-a" class="grid grid-cols-3 gap-1">
-          <button onclick="spritesManual(0,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🏆 ¡Victoria!</button>
-          <button onclick="spritesManual(0,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">😞 Derrota</button>
-          <button onclick="spritesManual(0,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">💥 Caída</button>
-          <button onclick="spritesManual(0,'saltar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⬆️ Salto</button>
-          <button onclick="spritesManual(0,'agacharse')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⬇️ Agachar</button>
-          <button onclick="spritesManual(0,'caminar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🚶 Caminar</button>
-          <button onclick="spritesManual(0,'caminar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">↩️ Caminar atrás</button>
-          <button onclick="spritesManual(0,'saltar_adelante')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⤴️ Salto adelante</button>
-          <button onclick="spritesManual(0,'saltar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⤵️ Salto atrás</button>
-          <button onclick="spritesManual(0,'golpear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🥊 Golpe</button>
-          <button onclick="spritesManual(0,'patear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🦵 Patada</button>
-          <button onclick="spritesManual(0,'estatico')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🧍 Estático</button>
+        <div id="sprites-btns-a" class="s2d-gamepad">
+          <div class="gp-body">
+            <div class="gp-dpad">
+              <button type="button" onclick="spritesManual(0,'saltar')" class="gp-btn" style="grid-area:up"><span class="gp-ico">⬆️</span><span class="gp-lbl">Salto</span><span class="s2d-key">W</span></button>
+              <button type="button" onclick="spritesManual(0,'caminar_atras')" class="gp-btn" style="grid-area:left"><span class="gp-ico">⬅️</span><span class="gp-lbl">Atrás</span><span class="s2d-key">A</span></button>
+              <button type="button" onclick="spritesManual(0,'estatico')" class="gp-btn gp-center" style="grid-area:center"><span class="gp-ico">🧍</span><span class="gp-lbl">Quieto</span></button>
+              <button type="button" onclick="spritesManual(0,'caminar')" class="gp-btn" style="grid-area:right"><span class="gp-ico">➡️</span><span class="gp-lbl">Adel.</span><span class="s2d-key">D</span></button>
+              <button type="button" onclick="spritesManual(0,'agacharse')" class="gp-btn" style="grid-area:down"><span class="gp-ico">⬇️</span><span class="gp-lbl">Agach.</span><span class="s2d-key">S</span></button>
+            </div>
+            <div class="gp-face">
+              <button type="button" onclick="spritesManual(0,'saltar_adelante')" class="gp-btn gp-jump" style="grid-area:fwd"><span class="gp-ico">⤴️</span><span class="gp-lbl">S. Adel.</span><span class="s2d-key">E</span></button>
+              <button type="button" onclick="spritesManual(0,'saltar_atras')" class="gp-btn gp-jump" style="grid-area:back"><span class="gp-ico">⤵️</span><span class="gp-lbl">S. Atrás</span><span class="s2d-key">Q</span></button>
+              <button type="button" onclick="spritesManual(0,'golpear')" class="gp-btn gp-punch" style="grid-area:punch"><span class="gp-ico">🥊</span><span class="gp-lbl">Golpe</span><span class="s2d-key">J</span></button>
+              <button type="button" onclick="spritesManual(0,'patear')" class="gp-btn gp-kick" style="grid-area:kick"><span class="gp-ico">🦵</span><span class="gp-lbl">Patada</span><span class="s2d-key">K</span></button>
+            </div>
+          </div>
+          <div class="gp-poses">
+            <button type="button" onclick="spritesManual(0,'ganar')" class="gp-pose">🏆 <span>¡Victoria!</span></button>
+            <button type="button" onclick="spritesManual(0,'perder')" class="gp-pose">😞 <span>Derrota</span></button>
+            <button type="button" onclick="spritesManual(0,'caer')" class="gp-pose">💥 <span>Caída</span></button>
+          </div>
         </div>
       </div>
       <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
         <p id="sprites-name-b" class="text-[11px] font-bold text-center mb-1">Luchador rojo 🔴</p>
-        <div id="sprites-btns-b" class="grid grid-cols-3 gap-1">
-          <button onclick="spritesManual(1,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🏆 ¡Victoria!</button>
-          <button onclick="spritesManual(1,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">😞 Derrota</button>
-          <button onclick="spritesManual(1,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">💥 Caída</button>
-          <button onclick="spritesManual(1,'saltar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⬆️ Salto</button>
-          <button onclick="spritesManual(1,'agacharse')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⬇️ Agachar</button>
-          <button onclick="spritesManual(1,'caminar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🚶 Caminar</button>
-          <button onclick="spritesManual(1,'caminar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">↩️ Caminar atrás</button>
-          <button onclick="spritesManual(1,'saltar_adelante')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⤴️ Salto adelante</button>
-          <button onclick="spritesManual(1,'saltar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">⤵️ Salto atrás</button>
-          <button onclick="spritesManual(1,'golpear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🥊 Golpe</button>
-          <button onclick="spritesManual(1,'patear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🦵 Patada</button>
-          <button onclick="spritesManual(1,'estatico')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[10px] leading-tight">🧍 Estático</button>
+        <div id="sprites-btns-b" class="s2d-gamepad">
+          <div class="gp-body">
+            <div class="gp-dpad">
+              <button type="button" onclick="spritesManual(1,'saltar')" class="gp-btn" style="grid-area:up"><span class="gp-ico">⬆️</span><span class="gp-lbl">Salto</span></button>
+              <button type="button" onclick="spritesManual(1,'caminar_atras')" class="gp-btn" style="grid-area:left"><span class="gp-ico">⬅️</span><span class="gp-lbl">Atrás</span></button>
+              <button type="button" onclick="spritesManual(1,'estatico')" class="gp-btn gp-center" style="grid-area:center"><span class="gp-ico">🧍</span><span class="gp-lbl">Quieto</span></button>
+              <button type="button" onclick="spritesManual(1,'caminar')" class="gp-btn" style="grid-area:right"><span class="gp-ico">➡️</span><span class="gp-lbl">Adel.</span></button>
+              <button type="button" onclick="spritesManual(1,'agacharse')" class="gp-btn" style="grid-area:down"><span class="gp-ico">⬇️</span><span class="gp-lbl">Agach.</span></button>
+            </div>
+            <div class="gp-face">
+              <button type="button" onclick="spritesManual(1,'saltar_adelante')" class="gp-btn gp-jump" style="grid-area:fwd"><span class="gp-ico">⤴️</span><span class="gp-lbl">S. Adel.</span></button>
+              <button type="button" onclick="spritesManual(1,'saltar_atras')" class="gp-btn gp-jump" style="grid-area:back"><span class="gp-ico">⤵️</span><span class="gp-lbl">S. Atrás</span></button>
+              <button type="button" onclick="spritesManual(1,'golpear')" class="gp-btn gp-punch" style="grid-area:punch"><span class="gp-ico">🥊</span><span class="gp-lbl">Golpe</span></button>
+              <button type="button" onclick="spritesManual(1,'patear')" class="gp-btn gp-kick" style="grid-area:kick"><span class="gp-ico">🦵</span><span class="gp-lbl">Patada</span></button>
+            </div>
+          </div>
+          <div class="gp-poses">
+            <button type="button" onclick="spritesManual(1,'ganar')" class="gp-pose">🏆 <span>¡Victoria!</span></button>
+            <button type="button" onclick="spritesManual(1,'perder')" class="gp-pose">😞 <span>Derrota</span></button>
+            <button type="button" onclick="spritesManual(1,'caer')" class="gp-pose">💥 <span>Caída</span></button>
+          </div>
         </div>
       </div>
     </div>
-    <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan con física hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el combate, no un guion. Los botones mueven a un solo luchador en el lugar donde está: Caminar lo acerca al rival, Caminar atrás lo aleja, los saltos usan gravedad, y Golpe/Patada fallan si el rival está fuera de alcance. Tras un KO los botones quedan desactivados hasta la siguiente pelea. La Caída manual se levanta con Estático, y ¡Victoria!/Derrota quedan en su pose final. Tocar un botón durante una pelea solo toma el control de ese luchador unos segundos: la pelea automática retoma sola.</p>
+    <div id="sprites-keys-help" class="hidden sm:block bg-panel2 border border-gray-700 rounded-xl p-2 mb-2 text-[11px] leading-relaxed">
+      <p class="font-bold mb-1">⌨️ Teclado (PC · luchador azul)</p>
+      <p><b>←/A</b> atrás · <b>→/D</b> caminar · <b>↓/S</b> agacharse · <b>↑/W/Espacio</b> salto · <b>Q</b> salto atrás · <b>E</b> salto adelante · <b>J/Z</b> golpe · <b>K/X</b> patada · <b>Enter</b> ¡A PELEAR!</p>
+    </div>
+    <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan con física hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el combate, no un guion. Los botones mueven a un solo luchador en el lugar donde está: Caminar lo acerca al rival, Caminar atrás lo aleja, los saltos usan gravedad, y Golpe/Patada fallan si el rival está fuera de alcance. Tras un KO los botones quedan desactivados hasta la siguiente pelea. La Caída manual se levanta con Estático, y ¡Victoria!/Derrota quedan en su pose final. Tocar un botón durante una pelea solo toma el control de ese luchador unos segundos: la pelea automática retoma sola. En PC, el teclado controla al luchador azul (ver ayuda de teclas arriba).</p>
     <button onclick="showView('view-arena')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">← VOLVER A LA ARENA</button>
   </div>
 
@@ -1717,6 +1759,50 @@ function spritesManual(i,action){
   s2dInfo(s2dCharName(f.slug)+' · '+SPRITES2D_ACTIONS[action].label+(f.hp<S2D_HP?' · '+f.hp+' HP':'')+(s2dFight?' · control manual (la IA retoma sola)':''));
   s2dStart(); s2dDraw();
 }
+// Teclado (PC, pedido de Yordi 2026-12-03): controla al luchador
+// azul (jugador 1, índice 0); el rojo sigue con botones y con la
+// IA. Mapa: ←/A caminar atrás, →/D caminar, ↓/S agacharse,
+// ↑/W/Espacio salto, Q salto atrás, E salto adelante, J/Z golpe,
+// K/X patada, Enter ¡A PELEAR!. Solo actúa con la vista de pelea
+// visible y fuera de campos de texto; Espacio/flechas no hacen
+// scroll mientras se juega. Con el foco en un botón, Espacio y
+// Enter quedan para el botón (comportamiento nativo) y no disparan
+// la acción del teclado.
+const S2D_KEYS={
+  ArrowLeft:'caminar_atras',KeyA:'caminar_atras',
+  ArrowRight:'caminar',KeyD:'caminar',
+  ArrowDown:'agacharse',KeyS:'agacharse',
+  ArrowUp:'saltar',KeyW:'saltar',Space:'saltar',
+  KeyQ:'saltar_atras',KeyE:'saltar_adelante',
+  KeyJ:'golpear',KeyZ:'golpear',
+  KeyK:'patear',KeyX:'patear',
+};
+// Acciones que se disparan una sola vez por pulsación: mantener la
+// tecla no re-dispara ataques ni saltos. El movimiento puede
+// repetirse (re-entrar al mismo estado es no-op en el motor y
+// refresca el control manual).
+const S2D_KEYS_ONCE={saltar:1,saltar_adelante:1,saltar_atras:1,golpear:1,patear:1};
+function s2dKeydown(e){
+  const view=document.getElementById('view-sprites');
+  if(!view||view.classList.contains('hidden')) return;
+  const t=e.target, tag=t&&t.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
+  const onButton=tag==='BUTTON';
+  const code=e.code||e.key;
+  if(code==='Enter'){
+    if(onButton) return;
+    e.preventDefault();
+    spritesFight();
+    return;
+  }
+  const action=S2D_KEYS[code];
+  if(!action) return;
+  if(onButton&&code==='Space') return;
+  if(e.repeat&&S2D_KEYS_ONCE[action]) return;
+  e.preventDefault();
+  spritesManual(0,action);
+}
+document.addEventListener('keydown',s2dKeydown);
 function s2dLoadFighter(i){
   const slug=s2dFighters[i].slug;
   const done=()=>{
