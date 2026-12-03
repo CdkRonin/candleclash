@@ -413,7 +413,7 @@
         <p id="squad-hint" class="text-[10px] text-muted text-center mt-2">Elige 3 gladiadores Nv 10+ para pelear por $TICK.</p>
       </div>
       <button onclick="startBattle()" id="arena-fight-btn" class="w-full bg-bull text-black font-bold py-4 rounded-xl text-base opacity-40 cursor-not-allowed" disabled>BUSCAR OPONENTE</button>
-      <!-- Prueba de sprites 2D: los 12 personajes terminados,
+      <!-- Prueba de sprites 2D: los 15 personajes, 12 acciones,
            animados en vivo sobre una arena. Solo visual: no gasta
            energía, no da $TICK y no toca el servidor. -->
       <button onclick="showView('view-sprites')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm mt-2">🥊 PELEA DE SPRITES 2D · 1v1 en vivo</button>
@@ -485,7 +485,7 @@
     </div>
   </div>
 
-  <!-- PELEA DE SPRITES 2D 1v1 (12 personajes terminados): dos
+  <!-- PELEA DE SPRITES 2D 1v1 (15 personajes, 12 acciones): dos
        luchadores CHICOS sobre el escenario, con la arena bien
        visible alrededor (suelo, fondo, ambiente). No toca la batalla
        real: es solo visual, sin energía, sin $TICK y sin servidor. -->
@@ -508,21 +508,39 @@
       <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
         <p id="sprites-name-a" class="text-[11px] font-bold text-center mb-1">🔵 Luchador azul</p>
         <div class="grid grid-cols-3 gap-1">
-          <button onclick="spritesManual(0,'punch')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🥊 Puño</button>
-          <button onclick="spritesManual(0,'kick')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🦵 Patada</button>
-          <button onclick="spritesManual(0,'fall')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
+          <button onclick="spritesManual(0,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🏆 ¡Victoria!</button>
+          <button onclick="spritesManual(0,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">😞 Derrota</button>
+          <button onclick="spritesManual(0,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
+          <button onclick="spritesManual(0,'saltar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⬆️ Salto</button>
+          <button onclick="spritesManual(0,'agacharse')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⬇️ Agacharse</button>
+          <button onclick="spritesManual(0,'caminar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🚶 Caminar</button>
+          <button onclick="spritesManual(0,'caminar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">↩️ Caminar atrás</button>
+          <button onclick="spritesManual(0,'saltar_adelante')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⤴️ Salto adelante</button>
+          <button onclick="spritesManual(0,'saltar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⤵️ Salto atrás</button>
+          <button onclick="spritesManual(0,'golpear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🥊 Golpe</button>
+          <button onclick="spritesManual(0,'patear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🦵 Patada</button>
+          <button onclick="spritesManual(0,'estatico')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🧍 Estático</button>
         </div>
       </div>
       <div class="bg-panel2 border border-gray-700 rounded-xl p-2">
         <p id="sprites-name-b" class="text-[11px] font-bold text-center mb-1">Luchador rojo 🔴</p>
         <div class="grid grid-cols-3 gap-1">
-          <button onclick="spritesManual(1,'punch')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🥊 Puño</button>
-          <button onclick="spritesManual(1,'kick')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🦵 Patada</button>
-          <button onclick="spritesManual(1,'fall')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
+          <button onclick="spritesManual(1,'ganar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🏆 ¡Victoria!</button>
+          <button onclick="spritesManual(1,'perder')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">😞 Derrota</button>
+          <button onclick="spritesManual(1,'caer')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">💥 Caída</button>
+          <button onclick="spritesManual(1,'saltar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⬆️ Salto</button>
+          <button onclick="spritesManual(1,'agacharse')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⬇️ Agacharse</button>
+          <button onclick="spritesManual(1,'caminar')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🚶 Caminar</button>
+          <button onclick="spritesManual(1,'caminar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">↩️ Caminar atrás</button>
+          <button onclick="spritesManual(1,'saltar_adelante')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⤴️ Salto adelante</button>
+          <button onclick="spritesManual(1,'saltar_atras')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">⤵️ Salto atrás</button>
+          <button onclick="spritesManual(1,'golpear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🥊 Golpe</button>
+          <button onclick="spritesManual(1,'patear')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🦵 Patada</button>
+          <button onclick="spritesManual(1,'estatico')" class="bg-panel border border-gray-600 text-white font-bold py-2 rounded-lg text-[11px]">🧍 Estático</button>
         </div>
       </div>
     </div>
-    <p class="text-[10px] text-muted text-center mb-3">La pelea es automática: se miran, se acercan, intercambian golpes y uno cae. Los botones mueven a un solo luchador para inspeccionarlo.</p>
+    <p class="text-[10px] text-muted text-center mb-3">La pelea es automática: se miran, se acercan, intercambian golpes y uno cae. Los botones mueven a un solo luchador: ¡Victoria!, Derrota, Caída, Salto, Agacharse, Caminar, Caminar atrás, Salto adelante, Salto atrás, Golpe, Patada y Estático. Caminar, Caminar atrás y Estático son en bucle; las demás vuelven a Estático al terminar.</p>
     <button onclick="showView('view-arena')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">← VOLVER A LA ARENA</button>
   </div>
 
@@ -1017,13 +1035,13 @@ function fighterNextMove(side){
 }
 
 // =============================================
-// PRUEBA DE SPRITES 2D (12 personajes terminados)
+// PRUEBA DE SPRITES 2D (15 personajes, 12 acciones)
 // Reproductor en vivo sobre una arena: dibuja en canvas las celdas
-// de la hoja empaquetada (sprites2d/<personaje>.webp, 4 columnas x
-// 22 filas, celdas 280x560) según sprites2d/manifest.json. La hoja
-// se carga solo cuando se elige el personaje (carga perezosa: cada
-// hoja pesa ~1.4-3.5 MB, no se descargan las 12 a la vez).
-// PELEA 1v1 DE SPRITES 2D (12 personajes terminados). No toca la
+// de la hoja empaquetada (sprites2d/v2/<personaje>.webp, 4 columnas,
+// celdas 280x560) según sprites2d/manifest-v2.json. La hoja se carga
+// solo cuando se elige el personaje (carga perezosa: cada hoja pesa
+// ~1.4-3.5 MB, no se descargan las 15 a la vez).
+// PELEA 1v1 DE SPRITES 2D (15 personajes, 12 acciones). No toca la
 // batalla real ni el servidor: es solo visual, sin energía, sin
 // $TICK y sin sesión.
 // Lección de las referencias de Yordi (23:07) y su aclaración
@@ -1036,54 +1054,108 @@ function fighterNextMove(side){
 // TIMING VARIABLE (Sprite AI: "la sincronización importa más que el
 // conteo"): anticipación lenta (120-200 ms por fotograma), contacto
 // rápido (30-60 ms), seguimiento/recuperación medio (80-150 ms),
-// vuelta a idle (60-100 ms). La tabla por acción está en
-// SPRITES2D_TIMING. En la pelea los golpes usan un subconjunto de
-// fotogramas clave (SPRITES2D_FIGHT) para que el intercambio se
-// sienta ágil, como en las referencias (3-8 fotogramas por acción).
-// - idle: bucle ping-pong de respiración (lento, 300 ms/fotograma).
-// - walk: bucle hacia adelante, ritmo parejo.
-// - punch / kick (manual): one-shot completo; al terminar vuelve a idle.
-// - fall: one-shot; se queda en el suelo hasta elegir otra acción.
+// vuelta a estatico (60-100 ms). Cada acción tiene 5, 6 o 7
+// fotogramas según el personaje: el count SIEMPRE se lee del
+// manifiesto en tiempo de ejecución (s2dCount), nunca se fija en
+// el código. La tabla base por acción está en SPRITES2D_TIMING
+// (patrones de 6 fotogramas) y s2dTimingFor la adapta al count
+// real. En la pelea los golpes usan los fotogramas clave
+// (SPRITES2D_FIGHT) para que el intercambio se sienta ágil, como
+// en las referencias.
+// - estatico: bucle ping-pong de respiración (lento, 300 ms/fotograma).
+// - caminar / caminar_atras: bucle, ritmo parejo.
+// - golpear / patear (manual): one-shot completo; al terminar vuelve a estatico.
+// - caer: one-shot; el último fotograma se queda fijo (Infinity)
+//   hasta elegir otra acción: el luchador queda tumbado.
+// - ganar: celebración one-shot; al terminar vuelve a estatico.
+// BUG DE VISTA PREVIA (2026-12-02, Yordi: "solo se ve el Orco"):
+// las dos hojas cargan en paralelo y cada una pesa ~3 MB: en una
+// conexión lenta la primera hoja tarda segundos en llegar y la
+// vista mostraba solo al luchador ya cargado, con el texto
+// "listos para pelear" aunque el otro aún no existía; al tocar
+// ¡A PELEAR! el Humano aparecía a mitad de la pelea, cuando su
+// hoja por fin terminaba de cargar. Arreglo: el bucle de dibujo
+// arranca AL ENTRAR a la vista (no espera a la primera hoja); la
+// línea de información muestra el progreso real ("Cargando
+// luchadores… (1/2)") y solo dice "listos" cuando las DOS hojas
+// están cargadas; y si se toca ¡A PELEAR! antes de tiempo, la
+// pelea queda en espera y arranca sola cuando estén los dos
+// (s2dFightPending). Además el bucle nunca muere en silencio: si
+// un fotograma falla (p. ej. una acción que falta en el
+// manifiesto), el error se registra y el bucle sigue.
 const SPRITES2D_CHARS = [
   ['humano','Humano'],['elfo','Elfo'],['enano','Enano'],['orco','Orco'],
   ['goblin','Goblin'],['gnomo','Gnomo'],['draconido','Dracónido'],
   ['tiefling','Tiefling'],['tabaxi','Tabaxi'],['forjado','Forjado'],
   ['ciborg','Cíborg'],['alienigena','Alienígena'],
+  ['lagarto','Lagarto'],['mediano','Mediano'],['minotauro','Minotauro'],
 ];
 const SPRITES2D_ACTIONS = {
-  idle:{label:'Idle',frames:6},
-  walk:{label:'Caminar',frames:12},
-  walk_relaxed:{label:'Caminata relajada',frames:18},
-  attack:{label:'Ataque',frames:8},
-  punch:{label:'Puñetazo',frames:14},
-  kick:{label:'Patada',frames:14},
-  fall:{label:'Caída',frames:14},
+  ganar:{label:'¡Victoria!'},
+  perder:{label:'Derrota'},
+  caer:{label:'Caída'},
+  saltar:{label:'Salto'},
+  agacharse:{label:'Agacharse'},
+  caminar:{label:'Caminar'},
+  caminar_atras:{label:'Caminar atrás'},
+  saltar_adelante:{label:'Salto adelante'},
+  saltar_atras:{label:'Salto atrás'},
+  golpear:{label:'Golpe'},
+  patear:{label:'Patada'},
+  estatico:{label:'Estático'},
 };
-// Duración en ms de CADA fotograma, por acción. La suma (sin contar
-// el último Infinity de fall) es la duración total de la acción.
+// Duración en ms de CADA fotograma, por acción. Patrones base de 6
+// fotogramas; s2dTimingFor los adapta al count real del personaje
+// (5, 6 o 7). La suma es la duración total de la acción (sin contar
+// el último Infinity de caer, que se queda fijo).
 const SPRITES2D_TIMING = {
-  // idle: respiración lenta y pareja (ping-pong 0-5-0, 3.0 s por ciclo).
-  idle:[300,300,300,300,300,300],
-  // walk: paso parejo, 100 ms/fotograma (1.2 s por ciclo).
-  walk:[100,100,100,100,100,100,100,100,100,100,100,100],
-  // walk_relaxed: más lento y suelto, 130 ms/fotograma (2.34 s por ciclo).
-  walk_relaxed:[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130],
-  // attack: anticipación lenta, impacto rápido, recuperación media (0.95 s).
-  attack:[150,200,150,60,50,120,120,100],
-  // punch: guardia, anticipación y hold lentos; contacto en 40 ms (1.44 s).
-  punch:[150,180,200,60,50,40,120,100,100,100,80,80,80,100],
-  // kick: rodilla arriba y cámara lentos; extensión y contacto rápidos (1.53 s).
-  kick:[150,150,200,180,60,50,40,120,100,100,100,100,80,100],
-  // fall: caída rápida, impacto y reposo lentos; el último fotograma
-  // (Infinity) se queda fijo hasta elegir otra acción (1.84 s + reposo).
-  fall:[150,130,110,80,60,60,200,200,200,150,150,150,200,Infinity],
+  // estatico: respiración lenta y pareja (ping-pong 0-5-0, 3.0 s por ciclo).
+  estatico:[300,300,300,300,300,300],
+  // caminar: paso parejo, 100 ms/fotograma (0.6 s por ciclo).
+  caminar:[100,100,100,100,100,100],
+  // caminar_atras: un poco más lento, 110 ms/fotograma.
+  caminar_atras:[110,110,110,110,110,110],
+  // ganar: celebración pareja, 250 ms/fotograma (1.5 s) y vuelve a estatico.
+  ganar:[250,250,250,250,250,250],
+  // perder: se desploma parejo, 250 ms/fotograma (1.5 s) y vuelve a estatico.
+  perder:[250,250,250,250,250,250],
+  // saltar: subida y bajada parejas, ~1 s en total.
+  saltar:[180,180,160,160,160,160],
+  // saltar_adelante: igual que saltar, ~1 s.
+  saltar_adelante:[180,180,160,160,160,160],
+  // saltar_atras: igual que saltar, ~1 s.
+  saltar_atras:[180,180,160,160,160,160],
+  // agacharse: baja, aguanta y sube, ~1 s en total.
+  agacharse:[200,180,160,160,150,150],
+  // golpear: guardia y anticipación lentas; contacto en 50/40 ms (1.36 s).
+  golpear:[280,320,320,50,40,350],
+  // patear: rodilla arriba lenta; extensión y contacto rápidos (1.36 s).
+  patear:[280,320,300,60,50,350],
+  // caer: caída rápida, impacto y reposo lentos; el último fotograma
+  // (Infinity) se queda fijo hasta elegir otra acción (1.52 s + reposo).
+  caer:[350,320,300,250,300,Infinity],
 };
-// Golpes de pelea: subconjunto de fotogramas clave (9 de 14) para un
+// Adapta un patrón base de duraciones al count real del personaje:
+// si el count es menor, se quitan fotogramas del medio (se
+// conservan el primero, el contacto y el último); si es mayor, se
+// repite el fotograma del medio. En caer, el último siempre es
+// Infinity (queda tumbado).
+function s2dTimingFor(action, n){
+  const base=SPRITES2D_TIMING[action]||SPRITES2D_TIMING.estatico;
+  if(!n||n<1) return [300];
+  if(n===base.length) return base.slice();
+  const out=[];
+  for(let i=0;i<n;i++) out.push(base[Math.min(base.length-1, Math.floor(i*base.length/n))]);
+  if(action==='caer') out[out.length-1]=Infinity;
+  return out;
+}
+// Golpes de pelea: duraciones base (6 fotogramas clave) para un
 // intercambio ágil: guardia, anticipación, extensión, contacto y
-// recuperación (0.89 s). Los botones manuales usan la acción completa.
+// recuperación (0.68 s). s2dFightKeys las adapta al count real del
+// luchador (5, 6 o 7). Los botones manuales usan la acción completa.
 const SPRITES2D_FIGHT = {
-  punch:{frames:[0,1,2,4,5,6,9,12,13],dur:[120,150,150,60,50,40,120,100,100]},
-  kick:{frames:[0,1,3,4,5,6,9,12,13],dur:[120,150,150,60,50,40,120,100,100]},
+  golpear:{dur:[120,150,150,60,50,150]},
+  patear:{dur:[120,150,150,60,50,150]},
 };
 const SPRITES2D_ARENAS = [['cyberpunk','Cyberpunk'],['volcan','Volcán'],['hielo','Hielo'],['selva','Selva']];
 // Escenario 560x320. Suelo común en y=272; luchador 80x160 px.
@@ -1091,17 +1163,28 @@ const S2D_W=560, S2D_H=320, S2D_GROUND_Y=272, S2D_FW=80, S2D_FH=160;
 const S2D_HOME_X=[150,410];
 let s2dManifest=null, s2dSheets={};
 let s2dFighters=[
-  {slug:'humano',action:'idle',idx:0,dir:1,lastT:0,x:150,flip:false,keys:null,keyIdx:0,moveTo:null,flinchT:0,flinchDir:1},
-  {slug:'orco',action:'idle',idx:0,dir:1,lastT:0,x:410,flip:true,keys:null,keyIdx:0,moveTo:null,flinchT:0,flinchDir:-1},
+  {slug:'humano',action:'estatico',idx:0,dir:1,lastT:0,x:150,flip:false,keys:null,keyIdx:0,moveTo:null,flinchT:0,flinchDir:1},
+  {slug:'orco',action:'estatico',idx:0,dir:1,lastT:0,x:410,flip:true,keys:null,keyIdx:0,moveTo:null,flinchT:0,flinchDir:-1},
 ];
-let s2dFight=null, s2dRAF=0, s2dRunning=false, s2dLastTick=0;
+let s2dFight=null, s2dRAF=0, s2dRunning=false, s2dLastTick=0, s2dLastErr='';
+let s2dFightPending=false;
 function s2dCharName(slug){
   const c=SPRITES2D_CHARS.find(x=>x[0]===slug); return c?c[1]:slug;
+}
+// ¿Están las DOS hojas de los luchadores actuales cargadas?
+function s2dSheetsReady(){
+  return !!s2dManifest && s2dFighters.every(f=>!!s2dSheets[f.slug]);
+}
+function s2dLoadingInfo(){
+  if(!s2dManifest) return 'Cargando manifiesto de sprites…';
+  const n=s2dFighters.filter(f=>s2dSheets[f.slug]).length;
+  return n>=2 ? null : 'Cargando luchadores… ('+n+'/2)';
 }
 function s2dInfo(msg){
   const el=document.getElementById('sprites-info'); if(!el) return;
   if(msg){ el.textContent=msg; return; }
-  el.textContent=s2dCharName(s2dFighters[0].slug)+' vs '+s2dCharName(s2dFighters[1].slug)+' · listos para pelear';
+  const loading=s2dLoadingInfo();
+  el.textContent=loading || (s2dCharName(s2dFighters[0].slug)+' vs '+s2dCharName(s2dFighters[1].slug)+' · listos para pelear');
 }
 function s2dNames(){
   const a=document.getElementById('sprites-name-a');
@@ -1114,32 +1197,49 @@ function s2dSetFighterActionF(f,action,keys){
   f.keys=keys||null; f.lastT=performance.now(); f.moveTo=null;
 }
 function s2dFighterAction(i,action,keys){ s2dSetFighterActionF(s2dFighters[i],action,keys); }
+// Definición de la acción en el manifiesto (frames reales). Si la
+// acción no existe para ese personaje, null: el luchador se queda
+// quieto y el dibujo usa estatico como respaldo.
+function s2dActionDef(slug,action){
+  const man=s2dManifest; if(!man) return null;
+  const ch=man.characters[slug]; if(!ch) return null;
+  return ch.actions[action]||null;
+}
+// Número REAL de fotogramas de la acción de este luchador (5, 6 o 7
+// según el personaje). Si el manifiesto no está cargado aún, 0:
+// no se avanza el fotograma.
+function s2dCount(f){
+  const def=s2dActionDef(f.slug,f.action);
+  return def?def.frames.length:0;
+}
 function s2dAdvanceF(f,now){
-  const dur=f.keys?f.keys.dur[f.keyIdx]:SPRITES2D_TIMING[f.action][f.idx];
-  if(!isFinite(dur)) return;
+  if(!s2dManifest) return;
+  const n=s2dCount(f);
+  if(!n) return;
+  const dur=f.keys?f.keys.dur[f.keyIdx]:s2dTimingFor(f.action,n)[f.idx];
+  if(dur===undefined||!isFinite(dur)) return;
   if(now-f.lastT<dur) return;
   f.lastT=now;
-  const n=SPRITES2D_ACTIONS[f.action].frames;
   if(f.keys){
     if(f.keyIdx<f.keys.frames.length-1) f.keyIdx++;
-    else s2dSetFighterActionF(f,'idle');
+    else s2dSetFighterActionF(f,'estatico');
     return;
   }
-  if(f.action==='idle'){
+  if(f.action==='estatico'){
     f.idx+=f.dir;
     if(f.idx>=n-1){f.idx=n-1;f.dir=-1;}
     else if(f.idx<=0){f.idx=0;f.dir=1;}
-  } else if(f.action==='fall'){
+  } else if(f.action==='caer'){
     if(f.idx<n-1) f.idx++;
-  } else if(f.action==='walk'||f.action==='walk_relaxed'){
+  } else if(f.action==='caminar'||f.action==='caminar_atras'){
     f.idx=(f.idx+1)%n;
   } else if(f.idx<n-1){ f.idx++; }
-  else s2dSetFighterActionF(f,'idle');
+  else s2dSetFighterActionF(f,'estatico');
 }
 function s2dMoveF(f,dt){
   if(f.moveTo==null||dt<=0) return;
   const step=140*dt/1000;
-  if(Math.abs(f.moveTo-f.x)<=step){ f.x=f.moveTo; f.moveTo=null; s2dSetFighterActionF(f,'idle'); }
+  if(Math.abs(f.moveTo-f.x)<=step){ f.x=f.moveTo; f.moveTo=null; s2dSetFighterActionF(f,'estatico'); }
   else f.x+=(f.moveTo>f.x?step:-step);
 }
 function s2dDraw(){
@@ -1151,8 +1251,13 @@ function s2dDraw(){
   s2dFighters.forEach(f=>{
     const img=s2dSheets[f.slug]; if(!img) return;
     const ch=man.characters[f.slug]; if(!ch) return;
-    const fi=f.keys?f.keys.frames[f.keyIdx]:f.idx;
-    const rect=ch.actions[f.action].frames[fi];
+    // La acción pedida puede no existir para este personaje: se usa
+    // estatico como respaldo en vez de romper el dibujo.
+    let def=ch.actions[f.action];
+    let fi=f.keys?f.keys.frames[f.keyIdx]:f.idx;
+    if(!def){ def=ch.actions.estatico; fi=0; if(!def) return; }
+    if(fi>=def.frames.length) fi=def.frames.length-1;
+    const rect=def.frames[fi];
     const cell=man.cell;
     let ox=0;
     if(f.flinchT){ const e=now-f.flinchT; if(e<300) ox=f.flinchDir*14*(1-e/300); }
@@ -1168,21 +1273,43 @@ function s2dDraw(){
     }
   });
 }
+// Fotogramas clave del golpe en la pelea, adaptados al count real
+// del luchador (5, 6 o 7): guardia, anticipación, extensión, contacto
+// y recuperación, con duraciones rápidas de pelea.
+function s2dFightKeys(slug,kind){
+  const n=(s2dActionDef(slug,kind)||{frames:[]}).frames.length||6;
+  const base=SPRITES2D_FIGHT[kind].dur;
+  const frames=[]; const dur=[];
+  for(let i=0;i<n;i++){
+    frames.push(i);
+    dur.push(base[Math.min(base.length-1, Math.floor(i*base.length/n))]);
+  }
+  return {frames:frames,dur:dur};
+}
 function s2dStrike(att,def,kind){
-  const k=kind||'punch';
-  s2dSetFighterActionF(s2dFighters[att],k,SPRITES2D_FIGHT[k]);
+  const k=kind||'golpear';
+  s2dSetFighterActionF(s2dFighters[att],k,s2dFightKeys(s2dFighters[att].slug,k));
   const d=s2dFighters[def];
   d.flinchT=performance.now();
   d.flinchDir=def===1?1:-1;
 }
 function s2dWalkTo(i,x){
   const f=s2dFighters[i];
-  s2dSetFighterActionF(f,'walk');
+  s2dSetFighterActionF(f,'caminar');
   f.moveTo=x;
 }
 function spritesFight(){
   if(s2dFight) return;
-  s2dFighters.forEach((f,i)=>{ f.x=S2D_HOME_X[i]; s2dSetFighterActionF(f,'idle'); });
+  // Si algún luchador aún no cargó su hoja, la pelea NO empieza a
+  // medias: queda en espera y arranca sola cuando estén los dos.
+  if(!s2dSheetsReady()){
+    s2dFightPending=true;
+    s2dInfo('Cargando luchadores… la pelea empieza en cuanto estén los dos.');
+    s2dStart();
+    return;
+  }
+  s2dFightPending=false;
+  s2dFighters.forEach((f,i)=>{ f.x=S2D_HOME_X[i]; s2dSetFighterActionF(f,'estatico'); });
   s2dFight={phase:'intro',t0:performance.now(),hits:0};
   s2dInfo('¡A pelear! Los dos se miran…');
   s2dStart(); s2dDraw();
@@ -1196,29 +1323,39 @@ function s2dFightStep(now){
     s2dInfo('Se acercan…');
   } else if(fg.phase==='approach'&&el>1100){
     fg.phase='exchange'; fg.t0=now; fg.hits=0;
-    s2dFighterAction(0,'idle'); s2dFighterAction(1,'idle');
+    s2dFighterAction(0,'estatico'); s2dFighterAction(1,'estatico');
     s2dInfo('¡Intercambio de golpes!');
   } else if(fg.phase==='exchange'){
     const step=Math.floor(el/950);
     if(step!==fg.hits){
       fg.hits=step;
-      if(step===1) s2dStrike(0,1,'punch');
-      else if(step===2) s2dStrike(1,0,'punch');
-      else if(step===3) s2dStrike(0,1,'kick');
+      if(step===1) s2dStrike(0,1,'golpear');
+      else if(step===2) s2dStrike(1,0,'golpear');
+      else if(step===3) s2dStrike(0,1,'patear');
       else if(step>=4){
         fg.phase='ko'; fg.t0=now;
-        s2dFighterAction(1,'fall'); s2dFighterAction(0,'idle');
+        s2dFighterAction(1,'caer'); s2dFighterAction(0,'ganar');
         s2dInfo('¡KO! Gana '+s2dCharName(s2dFighters[0].slug)+' 🏆');
       }
     }
   } else if(fg.phase==='ko'&&el>2600){
     s2dFight=null;
+    s2dSetFighterActionF(s2dFighters[0],'estatico');
     s2dInfo('Toca ¡A PELEAR! para otra pelea.');
   }
 }
 function spritesManual(i,action){
-  s2dFight=null;
+  s2dFight=null; s2dFightPending=false;
   const f=s2dFighters[i];
+  if(!s2dManifest||!s2dSheets[f.slug]){
+    s2dInfo('Cargando luchadores… espera un momento y vuelve a tocar.');
+    s2dStart();
+    return;
+  }
+  if(!s2dActionDef(f.slug,action)){
+    s2dInfo(s2dCharName(f.slug)+' no tiene la acción '+SPRITES2D_ACTIONS[action].label+'.');
+    return;
+  }
   f.x=S2D_HOME_X[i];
   s2dSetFighterActionF(f,action);
   s2dInfo(s2dCharName(f.slug)+' · '+SPRITES2D_ACTIONS[action].label);
@@ -1226,15 +1363,23 @@ function spritesManual(i,action){
 }
 function s2dLoadFighter(i){
   const slug=s2dFighters[i].slug;
-  const done=()=>{ s2dSetFighterActionF(s2dFighters[i],'idle'); s2dNames(); s2dStart(); s2dDraw(); };
+  const done=()=>{
+    s2dSetFighterActionF(s2dFighters[i],'estatico'); s2dNames(); s2dInfo();
+    s2dStart(); s2dDraw();
+    // Si ¡A PELEAR! se tocó antes de tiempo, la pelea arranca ahora
+    // que ya están los dos luchadores.
+    if(s2dFightPending&&s2dSheetsReady()) spritesFight();
+  };
   if(s2dSheets[slug]){ done(); return; }
+  const ch=s2dManifest&&s2dManifest.characters[slug];
+  const sheet=ch&&ch.sheet ? ch.sheet : 'v2/'+slug+'.webp';
   const img=new Image();
   img.onload=()=>{ s2dSheets[slug]=img; done(); };
-  img.onerror=()=>{ const el=document.getElementById('sprites-info'); if(el) el.textContent='No se pudo cargar la hoja de '+slug+' (sprites2d/'+slug+'.webp). Revisa tu conexión y vuelve a intentar.'; };
-  img.src='sprites2d/'+slug+'.webp';
+  img.onerror=()=>{ const el=document.getElementById('sprites-info'); if(el) el.textContent='No se pudo cargar la hoja de '+slug+' (sprites2d/'+sheet+'). Revisa tu conexión y vuelve a intentar.'; };
+  img.src='sprites2d/'+sheet;
 }
 function spritesSetFighter(i,slug){
-  s2dFight=null;
+  s2dFight=null; s2dFightPending=false;
   s2dFighters[i].slug=slug;
   s2dFighters[i].x=S2D_HOME_X[i];
   s2dLoadFighter(i);
@@ -1245,11 +1390,18 @@ function spritesSetArena(name){
 }
 function s2dTick(t){
   if(!s2dRunning) return;
-  const dt=t-(s2dLastTick||t); s2dLastTick=t;
-  s2dFighters.forEach(f=>{ s2dAdvanceF(f,t); s2dMoveF(f,dt); });
-  s2dFightStep(t);
-  s2dDraw();
-  s2dRAF=requestAnimationFrame(s2dTick);
+  try {
+    const dt=t-(s2dLastTick||t); s2dLastTick=t;
+    s2dFighters.forEach(f=>{ s2dAdvanceF(f,t); s2dMoveF(f,dt); });
+    s2dFightStep(t);
+    s2dDraw();
+  } catch(e){
+    // El bucle nunca muere en silencio: se registra el error (una
+    // sola vez por mensaje) y el dibujo sigue en el próximo fotograma.
+    if(e&&e.message!==s2dLastErr){ s2dLastErr=e.message; console.error('[sprites2d]', e); }
+  } finally {
+    if(s2dRunning) s2dRAF=requestAnimationFrame(s2dTick);
+  }
 }
 function s2dStart(){
   if(s2dRunning) return; s2dRunning=true;
@@ -1257,7 +1409,7 @@ function s2dStart(){
   s2dRAF=requestAnimationFrame(s2dTick);
 }
 function s2dStop(){
-  s2dRunning=false; s2dFight=null;
+  s2dRunning=false; s2dFight=null; s2dFightPending=false;
   if(s2dRAF) cancelAnimationFrame(s2dRAF); s2dRAF=0;
 }
 function initSpritesTest(){
@@ -1281,12 +1433,16 @@ function initSpritesTest(){
   SPRITES2D_ARENAS.forEach(a=>{ const im=new Image(); im.src='sprites2d/arenas/'+a[0]+'.webp'; });
   spritesSetArena(asel?asel.value:'cyberpunk');
   s2dNames(); s2dInfo();
+  // El bucle de dibujo arranca AL ENTRAR a la vista, sin esperar a
+  // la primera hoja: así el lienzo está vivo desde el primer
+  // momento y cada luchador aparece en cuanto carga su hoja.
+  s2dStart();
   if(!s2dManifest){
-    fetch('sprites2d/manifest.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(m=>{
+    fetch('sprites2d/manifest-v2.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(m=>{
       s2dManifest=m; s2dLoadFighter(0); s2dLoadFighter(1);
     }).catch(()=>{
       const el=document.getElementById('sprites-info');
-      if(el) el.textContent='No se pudo cargar sprites2d/manifest.json. Revisa tu conexión y vuelve a intentar.';
+      if(el) el.textContent='No se pudo cargar sprites2d/manifest-v2.json. Revisa tu conexión y vuelve a intentar.';
     });
   } else { s2dLoadFighter(0); s2dLoadFighter(1); }
 }
