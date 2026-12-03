@@ -1569,7 +1569,16 @@ function s2dApplyHit(a,d,spec,now){
 function s2dFightAI(now){
   const fg=s2dFight; if(!fg) return;
   if(fg.phase==='intro'){
-    if(now-fg.t0>1200){
+    // Intro de 2 s (antes 1,2 s): el arranque de la pelea se tiene
+    // que LEER — los dos de pie en su posición inicial separada,
+    // mirándose — antes de la caminata de acercamiento (~2 s).
+    // Con 1,2 s + capturas lentas, el primer vistazo tras pulsar
+    // ¡A PELEAR! ya los encontraba en contacto en el centro y
+    // parecía que habían retomado la pelea desde el KO. Total
+    // pulsar -> primer contacto: ~4 s. Los botones manuales no
+    // mueven a nadie en la intro (ver spritesManual): al pasar a
+    // 'fight' los dos siguen en S2D_HOME_X.
+    if(now-fg.t0>2000){
       fg.phase='fight'; fg.t0=now;
       s2dFighters.forEach(f=>{ f.aiNext=now+150+Math.random()*400; });
       s2dInfo('¡Pelea!');
@@ -1656,6 +1665,17 @@ function spritesManual(i,action){
   // pelea. La guardia visual la pone s2dRefreshManualButtons.
   if(f.ko||s2dFighters[1-i].ko){
     s2dInfo('KO — toca ¡A PELEAR! para otra pelea.');
+    return;
+  }
+  // Durante la intro la pelea aún no empezó: los luchadores se
+  // quedan quietos en su posición inicial. Sin esta guarda, un
+  // Caminar o un salto en la intro los desplazaba antes de
+  // «¡Pelea!» (medido: Caminar +58 px, salto adelante +95 px) y
+  // el arranque perdía el acercamiento completo desde casa.
+  // Fuera de una pelea (s2dFight null) los botones siguen siendo
+  // la demo manual de siempre.
+  if(s2dFight&&s2dFight.phase==='intro'){
+    s2dInfo('Espera a que empiece la pelea…');
     return;
   }
   // Intervención manual durante una pelea: ese luchador queda bajo
