@@ -1578,10 +1578,20 @@ function s2dFightAI(now){
     // pulsar -> primer contacto: ~4 s. Los botones manuales no
     // mueven a nadie en la intro (ver spritesManual): al pasar a
     // 'fight' los dos siguen en S2D_HOME_X.
-    if(now-fg.t0>2000){
+    const el=now-fg.t0;
+    if(el>2000){
       fg.phase='fight'; fg.t0=now;
       s2dFighters.forEach(f=>{ f.aiNext=now+150+Math.random()*400; });
       s2dInfo('¡Pelea!');
+    } else if(now>=(fg.introMsgUntil||0)){
+      // Cuenta atrás VISIBLE 3 → 2 → 1 (un número cada ~0,67 s)
+      // en la línea de estado: la intro se LEE y no parece que el
+      // juego se congeló (antes el texto era fijo 2 s y en el
+      // teléfono se veía como una pantalla parada). Solo se escribe
+      // al cambiar el número, y no mientras se muestra el aviso de
+      // botón manual en intro (introMsgUntil, ver spritesManual).
+      const n=3-Math.floor(el/667);
+      if(n!==fg.countN){ fg.countN=n; s2dInfo('¡Prepárense…! '+n); }
     }
     return;
   }
@@ -1643,9 +1653,9 @@ function spritesFight(){
   }
   s2dFightPending=false;
   s2dFighters.forEach((f)=>{ s2dResetFighter(f); f.aiAlt=Math.random()<0.5; });
-  s2dFight={phase:'intro',t0:performance.now(),winner:-1};
+  s2dFight={phase:'intro',t0:performance.now(),winner:-1,countN:3,introMsgUntil:0};
   s2dHideKOBanner(); s2dRefreshManualButtons();
-  s2dInfo('¡A pelear! Los dos se miran…');
+  s2dInfo('¡Prepárense…! 3');
   s2dStart(); s2dDraw();
 }
 // Botones manuales: cada botón dispara su estado con física EN EL
@@ -1675,6 +1685,10 @@ function spritesManual(i,action){
   // Fuera de una pelea (s2dFight null) los botones siguen siendo
   // la demo manual de siempre.
   if(s2dFight&&s2dFight.phase==='intro'){
+    // El aviso se queda ~1,2 s: la cuenta atrás no lo pisa en el
+    // siguiente tick (ver s2dFightAI, introMsgUntil); al expirar,
+    // la cuenta retoma con el número que toque.
+    s2dFight.introMsgUntil=performance.now()+1200;
     s2dInfo('Espera a que empiece la pelea…');
     return;
   }
