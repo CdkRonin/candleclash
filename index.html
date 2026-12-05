@@ -466,15 +466,11 @@
            animados en vivo sobre una arena. Solo visual: no gasta
            energía, no da $TICK y no toca el servidor. -->
       <button onclick="showView('view-sprites')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm mt-2">🥊 PELEA DE SPRITES 2D · 1v1 en vivo</button>
-      <!-- Combate 3D 1v1: los 5 personajes nuevos, pareja al azar,
-           pelean solos en automático con la lógica de la pelea 2D.
-           Solo visual: no gasta energía, no da $TICK y no toca el
-           servidor ni la pelea 2D. -->
-      <button onclick="showView('view-fight3d')" class="w-full bg-panel2 border border-yellow-600 text-white font-bold py-3 rounded-xl text-sm mt-2">🥊 COMBATE 3D 1v1 · Pareja aleatoria en vivo</button>
-      <!-- Arena 3D (prueba): los 5 personajes nuevos en 3D, con sus 6
-           movimientos. Solo visual: no gasta energía, no da $TICK y no
-           toca el servidor ni la pelea 2D. -->
-      <a href="arena-3d.html" class="block w-full bg-panel2 border border-yellow-600 text-white font-bold py-3 rounded-xl text-sm mt-2 text-center">🎮 ARENA 3D (PRUEBA) · Los 5 personajes nuevos en 3D</a>
+      <!-- COMBATE 3D: sin botón de prueba aparte (Yordi 2026-12-05:
+           la batalla de prueba en 2D y 3D se eliminó). El combate 3D
+           es el render de los duelos reales: al pelear, si las razas
+           de los dos luchadores tienen modelo 3D, la arena carga en
+           3D; si no, sigue en 2D. -->
       <!-- Coliseo táctico: evento de 24 h, cupo 50, entrada 10 $TICK.
            Cada victoria en duelo táctico suma 1 punto; al cerrar, el
            pozo se reparte entre el top 10. Se carga desde el servidor
@@ -624,14 +620,17 @@
   </div>
 
 
-  <!-- COMBATE-3D-1V1-2026-12-05 -->
-  <!-- COMBATE 3D 1v1 (5 personajes nuevos, pareja aleatoria): dos
-       luchadores 3D en la arena, pelean solos en automático con la
-       misma lógica de la pelea 2D (vida, golpes, KO). Solo visual:
-       no gasta energía, no da $TICK, no toca el servidor. -->
+  <!-- COMBATE-3D-REAL-2026-12-05 -->
+  <!-- COMBATE 3D 1v1 REAL (Yordi 2026-12-05: la batalla de prueba
+       aparte se eliminó; esta vista es el render de los duelos
+       reales). Si las razas de los DOS luchadores tienen modelo 3D
+       (Enano, Dracónido, Tiefling, Tabaxi, Minotauro), la pelea se
+       ve aquí; si no, sigue en 2D. El servidor decide el resultado:
+       el 3D solo repite su log, nunca inventa un ganador. Cámara
+       fija isométrica; el 3v3 necesitará otro encuadre más adelante. -->
   <div id="view-fight3d" class="hidden view px-4 pt-4 pb-28 flex flex-col">
     <h2 class="font-bold text-base mb-1 text-center">🥊 Combate 3D 1v1</h2>
-    <p class="text-[11px] text-muted text-center mb-3">Pareja al azar entre los 5 personajes nuevos. Toca ¡A PELEAR! y mira la pelea: se acercan caminando, golpean y patean, y el ganador lo decide el combate, no un guion.</p>
+    <p class="text-[11px] text-muted text-center mb-3">Tu gladiador contra el rival, en 3D. El resultado lo decide el servidor: aquí solo se ve la pelea.</p>
     <div class="flex justify-between items-center mb-2 gap-4">
       <div class="flex-1"><div class="flex justify-between text-xs font-mono mb-1"><span id="f3-p1-name" class="text-bull font-bold text-[10px]">TÚ</span><span id="f3-p1-hp" class="text-bull">100</span></div><div class="battle-hp"><div id="f3-p1-bar" class="hp-fill h-full bg-bull rounded" style="width:100%"></div></div></div>
       <div class="flex items-center gap-0.5"><span class="sword-green text-xl">⚔</span><span class="sword-red text-xl">⚔</span></div>
@@ -641,9 +640,15 @@
     <div id="f3-stage" class="f3d-stage mb-2">
       <div id="f3-ko-banner" class="f3d-ko-banner"></div>
     </div>
-    <button id="f3-fight-btn" onclick="f3dStartFight()" class="w-full bg-bull text-black font-bold py-3 rounded-xl text-sm mb-2 opacity-40 cursor-not-allowed" disabled>🥊 ¡A PELEAR!</button>
-    <button id="f3-pair-btn" onclick="f3dNewPair()" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm mb-2">🔄 OTRA PAREJA</button>
-    <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan con física hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el combate. Cada batalla sortea una pareja distinta entre los 5. Arrastra para girar la cámara y pellizca para acercar.</p>
+    <!-- Acciones del duelo táctico en 3D: las mismas que en 2D
+         (duelAct). Solo se ven durante un duelo táctico real. -->
+    <div id="f3-duel-actions" class="hidden mb-2 grid grid-cols-3 gap-2">
+      <button id="f3-duel-atk" onclick="duelAct('attack')" class="bg-bull text-black font-bold py-3 rounded-xl text-sm">⚔️ Atacar</button>
+      <button id="f3-duel-abi" onclick="duelAct('ability')" class="bg-purple-500 text-white font-bold py-3 rounded-xl text-sm">✨ Habilidad</button>
+      <button id="f3-duel-def" onclick="duelAct('defend')" class="bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">🛡️ Defender</button>
+    </div>
+    <button id="f3-skip-btn" onclick="skipBattle()" class="hidden w-full bg-panel2 border border-gray-700 text-muted font-bold py-2 rounded-xl text-xs mb-2">⏩ SALTAR AL RESULTADO</button>
+    <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el servidor, no un guion. Cámara fija en un solo ángulo.</p>
     <button onclick="showView('view-arena')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">← VOLVER A LA ARENA</button>
   </div>
 
@@ -4119,6 +4124,8 @@ function resetArena(){
   duelBattle=null; serverBattle=null;
   if(serverBattleTimer) clearTimeout(serverBattleTimer);
   document.getElementById('duel-actions')?.classList.add('hidden');
+  document.getElementById('f3-duel-actions')?.classList.add('hidden');
+  document.getElementById('f3-skip-btn')?.classList.add('hidden');
   document.getElementById('battle-skip-btn')?.classList.remove('hidden');
   renderArenaSelect();
 }
@@ -4283,8 +4290,24 @@ async function startDuelReal(paid) {
       squad:res.squad||null,boutIndex:res.squad?(res.squad.bout_index||0):0,
       isP1Hit:e=>e.side?e.side==='p1':e.attacker===(duelBattle&&duelBattle.fighter?duelBattle.fighter.race:fighter.race)};
     renderSquadScore(duelBattle.squad);
-    document.getElementById('duel-actions').classList.remove('hidden');
-    updateDuelButtons();
+    // Duelo REAL en 3D (gratis, 1v1): si las dos razas tienen modelo
+    // 3D, las acciones se juegan en la arena 3D; si no, en 2D como
+    // siempre. Con entrada (escuadrón 3v3) NO se conecta: sigue en 2D.
+    // El coliseo en sí no se toca (inscripción, puntos y premios son
+    // del servidor); sus duelos tácticos usan este mismo camino 1v1.
+    if(!paid && f3dBothHaveModels(fighter.race, p2Race)){
+      f3dStartRealBattle({kind:'duel', p1Race:fighter.race, p2Race,
+        p1Name:gladiatorName(fighter), p2Name, p1Max:s1.hp, p2Max}, function(){
+        if(!f3dRealActive()){
+          // El 3D falló al cargar: el duelo sigue en 2D.
+          document.getElementById('duel-actions').classList.remove('hidden');
+        }
+        updateDuelButtons();
+      });
+    } else {
+      document.getElementById('duel-actions').classList.remove('hidden');
+      updateDuelButtons();
+    }
   } catch(e) {
     alert('El duelo falló: '+e.message);
     syncProfileFromServer();
@@ -4309,6 +4332,22 @@ function updateDuelButtons(){
   ['duel-atk','duel-def'].forEach(id=>{
     const b=document.getElementById(id);
     if(b){ b.disabled=db.playing||db.done; b.classList.toggle('opacity-40', b.disabled); b.classList.toggle('cursor-not-allowed', b.disabled); }
+  });
+  // Espejo en la arena 3D (mismos botones, mismos estados). Sin la
+  // arena 3D lista, los botones tácticos 3D quedan desactivados.
+  const f3ready=f3dRealActive() && f3dReal.ready;
+  const f3abi=document.getElementById('f3-duel-abi');
+  if(f3abi){
+    f3abi.textContent = db.cd>0
+      ? `✨ ${db.ability.nombre} (${db.cd})`
+      : `✨ ${db.ability.nombre}`;
+    f3abi.disabled = db.cd>0 || db.playing || db.done || !f3ready;
+    f3abi.classList.toggle('opacity-40', f3abi.disabled);
+    f3abi.classList.toggle('cursor-not-allowed', f3abi.disabled);
+  }
+  ['f3-duel-atk','f3-duel-def'].forEach(id=>{
+    const b=document.getElementById(id);
+    if(b){ b.disabled=db.playing||db.done||!f3ready; b.classList.toggle('opacity-40', b.disabled); b.classList.toggle('cursor-not-allowed', b.disabled); }
   });
 }
 
@@ -4358,6 +4397,7 @@ async function duelAct(action){
         db.curRound=res.round; db.playing=false;
         document.getElementById('battle-round').textContent='RONDA '+db.curRound;
         document.getElementById('battle-status').textContent=`RONDA ${db.curRound} · Elige tu acción`;
+        if(f3dRealActive()){ const st=document.getElementById('f3-status'); if(st) st.textContent=`RONDA ${db.curRound} · Elige tu acción`; }
         updateDuelButtons();
       }
     });
@@ -4454,6 +4494,9 @@ function showDuelResult(db, res) {
     <div id="result-xp-detail"></div>
     <div class="flex justify-between text-xs"><span class="text-muted">Trofeos</span><span class="${win?'text-bull':'text-bear'} font-mono">${(rw.trophies_delta||0)>0?'+'+rw.trophies_delta:rw.trophies_delta||0}</span></div>`;
   loadColiseum(); // refrescar puntos del coliseo tras el duelo
+  // Arena 3D: cartel de KO con el ganador DEL SERVIDOR (res.winner)
+  // y vuelta a la Arena, donde ya está visible este resultado.
+  f3dEndReal(res.winner);
 }
 
 // Coliseo táctico: evento de 24 h, cupo 50, entrada 10 $TICK.
@@ -4609,7 +4652,17 @@ function playServerBattle(fighter, res) {
   };
   // Pausa de presentación (~1,2 s): que se vean los dos gladiadores
   // antes del primer golpe; luego ~1 s por entrada del log.
-  serverBattleTimer=setTimeout(step, 1200);
+  const startReplay=()=>{ serverBattleTimer=setTimeout(step, 1200); };
+  // Batalla REAL en 3D: si las dos razas tienen modelo 3D, la pelea
+  // se ve en la arena 3D (mismo log del servidor, mismo resultado).
+  // Sin modelo en alguna raza, o si el 3D falla al cargar, sigue en
+  // 2D. La repetición espera a que los modelos 3D estén listos.
+  if(f3dBothHaveModels(fighter.race, p2Race)){
+    f3dStartRealBattle({kind:'auto', p1Race:fighter.race, p2Race,
+      p1Name:gladiatorName(fighter), p2Name, p1Max, p2Max}, startReplay);
+  } else {
+    startReplay();
+  }
 }
 
 // Aplica UNA entrada del log del servidor: línea de texto, barras de
@@ -4671,6 +4724,9 @@ function applyServerBattleEntry(e, withStage){
     if(sb.p1Hp<=0) stageKO('p1');
     if(sb.p2Hp<=0) stageKO('p2');
   }
+  // Espejo 3D (batalla real con modelos): la entrada se repite en
+  // la arena 3D con los números del servidor. Sin 3D no hace nada.
+  if(f3dRealActive()) f3dApplyServerEntry(e, withStage);
 }
 
 // SALTAR en batalla real: aplica el resto del log de una vez (sin
@@ -4750,6 +4806,9 @@ function showServerBattleResult(fighter, res, p2Race) {
     <div class="flex justify-between text-xs"><span class="text-muted">XP</span><span class="text-purple-400 font-mono">+${res.xp_gained}</span></div>
     <div id="result-xp-detail"></div>
     <div class="flex justify-between text-xs"><span class="text-muted">Trofeos</span><span class="${win?'text-bull':'text-bear'} font-mono">${win?'+25':draw?'0':'-10'}</span></div>`;
+  // Arena 3D: cartel de KO con el ganador DEL SERVIDOR (res.result)
+  // y vuelta a la Arena, donde ya está visible este resultado.
+  f3dEndReal(res.result);
 }
 
 // =============================================
@@ -5311,13 +5370,15 @@ for(const n of ['buyBox','claimStarterPack','buyTick','sellTick','sellTickWindow
 </script>
 <script>
 // =============================================
-// COMBATE 3D 1v1 — PAREJA ALEATORIA (5 personajes nuevos)
-// Adaptación de la pelea 2D (s2d*): misma lógica de combate
-// (HP 100, golpe 9 / patada 13, hitstun, hitstop, knockback,
-// KO, IA: acercarse caminando y atacar en alcance alternando
-// golpe/patada), pero los luchadores son los GLB 3D con sus 6
-// clips de Mixamo. Solo visual: no gasta energía, no da $TICK,
-// no toca el servidor ni la pelea 2D.
+// COMBATE 3D 1v1 — RENDER DE LAS BATALLAS REALES (Yordi 2026-12-05:
+// la batalla de prueba aparte se eliminó; esta vista es el render
+// de los duelos reales). El servidor decide el resultado: el 3D
+// solo repite su log entrada a entrada (f3dApplyServerEntry) con la
+// vida y el daño reales — nunca simula ni inventa un ganador.
+// Solo las 5 razas con modelo GLB se ven en 3D; sin modelo, la
+// pelea sigue en 2D (respaldo). Cámara fija isométrica para el 1v1
+// (sin OrbitControls: la cámara no se mueve); el 3v3 necesitará
+// otro encuadre más adelante.
 // Velocidad (Yordi 2026-12-05: a 1x se veían lentos): ataques
 // y reacción a 1.5x, caminar a 1.2x, Idle 1x, Muerte 1.25x.
 // Los clips corren a 30 FPS; el timeScale se aplica sobre eso.
@@ -5329,6 +5390,21 @@ const F3D_CHARS = [
   { id: 'minotauro', name: 'Minotauro', file: 'assets-3d/minotauro.glb' },
 ];
 const F3D_HP = 100;
+// Razas con modelo 3D (5 de 15). Sin modelo → pelea 2D (respaldo).
+const F3D_RACE_TO_ID = { 'Enano': 'enano', 'Dracónido': 'draconido', 'Tiefling': 'tiefling', 'Tabaxi': 'tabaxi', 'Minotauro': 'minotauro' };
+function f3dRaceId(race) {
+  if (!race) return null;
+  const k = Object.keys(F3D_RACE_TO_ID).find(r => r.toLowerCase() === String(race).toLowerCase());
+  return k ? F3D_RACE_TO_ID[k] : null;
+}
+function f3dBothHaveModels(r1, r2) { return !!f3dRaceId(r1) && !!f3dRaceId(r2); }
+// Batalla real en curso renderizada en 3D (null = no hay): kind
+// 'auto' (batalla automática) o 'duel' (duelo táctico gratis 1v1).
+// Con entrada (escuadrón 3v3) NO se usa: sigue en 2D. El coliseo en
+// sí no se toca; sus duelos tácticos usan este mismo camino 1v1.
+let f3dReal = null;
+let f3dReturnTimer = null;
+function f3dRealActive() { return !!f3dReal; }
 const F3D_STEP = 1 / 60;
 // Arena en metros (igual que arena-3d: suelo radio 5.4).
 const F3D_HOME_X = [-1.8, 1.8];
@@ -5347,7 +5423,7 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 const F3D_TS = { Idle: 1.0, Walking: 1.2, Punching: 1.5, Kicking: 1.5, 'Hit Reaction': 1.5, Death: 1.25 };
 const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true };
 
-let f3dScene = null, f3dCamera = null, f3dRenderer = null, f3dControls = null;
+let f3dScene = null, f3dCamera = null, f3dRenderer = null;
 let f3dMixers = [];
 let f3dCache = {};
 let f3dPair = [-1, -1];
@@ -5393,13 +5469,13 @@ function f3dEnsureThree(cb) {
     const s = document.createElement('script');
     s.src = 'assets-3d/three.min.js';
     s.onload = finish;
-    s.onerror = function () { f3dInfo('No se pudo cargar el motor 3D (three.min.js).'); };
+    s.onerror = function () { f3dInfo('No se pudo cargar el motor 3D (three.min.js).'); f3dRealFail(); };
     document.head.appendChild(s);
   }
   let tries = 0;
   const t = setInterval(function () {
     if (typeof THREE !== 'undefined') { clearInterval(t); finish(); }
-    else if (++tries > 120) { clearInterval(t); f3dInfo('No se pudo cargar el motor 3D (three.min.js).'); }
+    else if (++tries > 120) { clearInterval(t); f3dInfo('No se pudo cargar el motor 3D (three.min.js).'); f3dRealFail(); }
   }, 100);
 }
 
@@ -5436,15 +5512,9 @@ function f3dBuildScene() {
       if ('environmentIntensity' in scene) scene.environmentIntensity = 0.5;
     } catch (envErr) { /* sin entorno, las luces reforzadas bastan */ }
   }, 60);
-  const controls = new THREE.OrbitControls(camera, renderer.domElement);
-  controls.target.copy(target);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.enablePan = false;
-  controls.minZoom = 0.5;
-  controls.maxZoom = 3;
-  controls.minPolarAngle = Math.PI * 0.12;
-  controls.maxPolarAngle = Math.PI * 0.55;
+  // Cámara FIJA isométrica (Yordi 2026-12-05): sin OrbitControls,
+  // la cámara no se mueve en todas las direcciones durante la pelea
+  // real 1v1. El 3v3 necesitará otro encuadre más adelante.
   scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x55432a, 1.1));
   scene.add(new THREE.AmbientLight(0xfff4e0, 0.3));
   const sun = new THREE.DirectionalLight(0xffe3b3, 2.4);
@@ -5480,7 +5550,7 @@ function f3dBuildScene() {
   const grid = new THREE.GridHelper(10.8, 22, 0x55638a, 0x333d55);
   grid.position.y = 0.005;
   scene.add(grid);
-  f3dScene = scene; f3dCamera = camera; f3dRenderer = renderer; f3dControls = controls;
+  f3dScene = scene; f3dCamera = camera; f3dRenderer = renderer;
   f3dFrameCamera();
   f3dSceneReady = true;
   return true;
@@ -5501,10 +5571,10 @@ function f3dFrameCamera() {
   if (f3dRenderer) f3dRenderer.setSize(w, h, false);
 }
 
-function f3dNewFighter(slot, def) {
+function f3dNewFighter(slot, def, maxHp) {
   return {
     slot: slot, def: def, entry: null,
-    state: 'Idle', hp: F3D_HP, ko: false, dead: false,
+    state: 'Idle', hp: maxHp || F3D_HP, maxHp: maxHp || F3D_HP, ko: false, dead: false,
     x: F3D_HOME_X[slot], vx: 0, facing: slot === 0 ? 1 : -1,
     hitstunT: 0, holdUntil: 0, aiNext: 0, aiAlt: false, attack: null,
   };
@@ -5673,7 +5743,7 @@ function f3dSetFighters() {
   f3dFighters = [0, 1].map(function (slot) {
     const def = F3D_CHARS[f3dPair[slot]];
     const entry = f3dCache[def.id];
-    const f = f3dNewFighter(slot, def);
+    const f = f3dNewFighter(slot, def, f3dReal ? (slot === 0 ? f3dReal.p1Max : f3dReal.p2Max) : F3D_HP);
     if (!entry) return f; // aún no cargó: se pone al cargar
     f.entry = entry;
     entry.fighter = f;
@@ -5681,6 +5751,16 @@ function f3dSetFighters() {
     f3dScene.add(entry.root);
     f3dFace(f);
     f3dPlayClip(f, 'Idle');
+    if (f3dReal) {
+      // Vida actual del servidor (si los modelos cargaron tarde y la
+      // repetición ya empezó, las barras no parten de 100%).
+      const sb = serverBattle, db = duelBattle;
+      if (sb) f.hp = f3dClamp(slot === 0 ? sb.p1Hp : sb.p2Hp, 0, f.maxHp);
+      else if (db) f.hp = f3dClamp(slot === 0 ? db.p1Hp : db.p2Hp, 0, f.maxHp);
+      // Se acercan caminando desde el inicio (la primera entrada del
+      // log llega ~1 s después en automática).
+      f3dPlayClip(f, 'Walking');
+    }
     return f;
   });
   f3dUpdateNames();
@@ -5690,6 +5770,11 @@ function f3dSetFighters() {
 function f3dUpdateNames() {
   const n1 = document.getElementById('f3-p1-name');
   const n2 = document.getElementById('f3-p2-name');
+  if (f3dReal) {
+    if (n1) n1.textContent = (f3dReal.p1Name || 'TÚ').toUpperCase();
+    if (n2) n2.textContent = (f3dReal.p2Name || 'RIVAL').toUpperCase();
+    return;
+  }
   if (n1) n1.textContent = f3dPair[0] >= 0 ? f3dCharName(f3dPair[0]).toUpperCase() : 'TÚ';
   if (n2) n2.textContent = f3dPair[1] >= 0 ? f3dCharName(f3dPair[1]).toUpperCase() : 'RIVAL';
 }
@@ -5698,10 +5783,11 @@ function f3dUpdateHP() {
   [0, 1].forEach(function (i) {
     const f = f3dFighters[i];
     const hp = f ? f.hp : F3D_HP;
+    const max = (f && f.maxHp) || F3D_HP;
     const bar = document.getElementById('f3-p' + (i + 1) + '-bar');
     const num = document.getElementById('f3-p' + (i + 1) + '-hp');
-    if (bar) bar.style.width = hp + '%';
-    if (num) num.textContent = hp;
+    if (bar) bar.style.width = Math.max(0, Math.min(100, hp / max * 100)) + '%';
+    if (num) num.textContent = Math.round(hp).toLocaleString();
   });
 }
 
@@ -5896,7 +5982,7 @@ function f3dFightAI(now) {
 function f3dStartIntro() {
   f3dFighters.forEach(function (f) {
     if (!f) return;
-    f.hp = F3D_HP; f.ko = false; f.dead = false; f.vx = 0;
+    f.hp = f.maxHp || F3D_HP; f.ko = false; f.dead = false; f.vx = 0;
     f.hitstunT = 0; f.holdUntil = 0; f.aiNext = 0; f.attack = null;
     f.x = F3D_HOME_X[f.slot];
     f.facing = f.slot === 0 ? 1 : -1;
@@ -5986,8 +6072,10 @@ function f3dTick(t) {
       if (n === 5) f3dAcc = 0;
       if (f3dFight && f3dFight.phase === 'fight') f3dCheckHits(t);
       f3dFightAI(t);
+      // Golpe en espera (repetición real): el atacante camina hasta
+      // el alcance y el golpe sale al llegar.
+      if (f3dReal && f3dReal.pending) f3dRealPendingStep();
     }
-    if (f3dControls) f3dControls.update();
     if (f3dRenderer && f3dScene && f3dCamera) f3dRenderer.render(f3dScene, f3dCamera);
   } catch (e) {
     if (e && e.message !== f3dLastErr) { f3dLastErr = e.message; console.error('[fight3d]', e); }
@@ -6008,25 +6096,229 @@ function f3dStop() {
   f3dFight = null; f3dFightPending = false;
   if (f3dRAF) cancelAnimationFrame(f3dRAF);
   f3dRAF = 0;
+  // Salir de la vista 3D durante una batalla real: el 3D deja de
+  // reflejar (la pelea sigue en 2D y el resultado sale en la Arena).
+  f3dReal = null;
+  if (f3dReturnTimer) { clearTimeout(f3dReturnTimer); f3dReturnTimer = null; }
+}
+
+// Batalla REAL en 3D: los dos luchadores reales (no pareja al azar).
+// onReady se llama cuando los modelos están listos para que empiece
+// la repetición del log del servidor — y también si el 3D falla, para
+// que la pelea siga en 2D sin quedarse esperando.
+function f3dStartRealBattle(opts, onReady) {
+  const i1 = F3D_CHARS.findIndex(function (c) { return c.id === f3dRaceId(opts.p1Race); });
+  const i2 = F3D_CHARS.findIndex(function (c) { return c.id === f3dRaceId(opts.p2Race); });
+  if (i1 < 0 || i2 < 0) { onReady(); return false; }
+  if (f3dReturnTimer) { clearTimeout(f3dReturnTimer); f3dReturnTimer = null; }
+  f3dReal = {
+    kind: opts.kind, p1Race: opts.p1Race, p2Race: opts.p2Race,
+    p1Name: opts.p1Name, p2Name: opts.p2Name, p1Max: opts.p1Max, p2Max: opts.p2Max,
+    ready: false, loading: false, pending: null, over: false, onReady: onReady,
+  };
+  f3dPair = [i1, i2];
+  f3dNeedNewPair = false;
+  f3dFight = null; f3dFightPending = false;
+  // Al entrar, showView llama a f3dInit, que construye la escena,
+  // carga la pareja real y avisa con onReady.
+  showView('view-fight3d');
+  f3dInfo('Cargando la arena 3D…');
+  return true;
+}
+
+// El 3D no se pudo cargar (sin WebGL, sin three.min.js o sin GLB):
+// la pelea sigue en 2D, sin cambios. Si ya estábamos en la vista 3D,
+// se vuelve a la Arena (donde está la pelea 2D).
+function f3dRealFail() {
+  const r = f3dReal; if (!r) return;
+  f3dReal = null;
+  const cb = r.onReady; r.onReady = null;
+  const v = document.getElementById('view-fight3d');
+  if (v && !v.classList.contains('hidden')) showView('view-arena');
+  if (cb) cb();
+}
+
+// Carga la pareja REAL (solo si hay una batalla real pendiente).
+// Sin batalla real no se carga nada: la entrada de prueba aparte
+// se eliminó (Yordi 2026-12-05).
+function f3dLoadRealPairIfNeeded() {
+  const r = f3dReal; if (!r || r.ready || r.loading) return;
+  r.loading = true;
+  f3dPairLoading = true;
+  f3dInfo('Cargando luchadores…');
+  f3dLoadPair(f3dPair, function () {
+    f3dPairLoading = false;
+    const d0 = F3D_CHARS[f3dPair[0]], d1 = F3D_CHARS[f3dPair[1]];
+    if (!f3dCache[d0.id] || !f3dCache[d1.id]) { f3dRealFail(); return; }
+    f3dSetFighters();
+    r.ready = true;
+    f3dShowRealUI();
+    const cb = r.onReady; r.onReady = null;
+    if (cb) cb();
+    f3dRefreshButtons();
+  });
+}
+
+// Botones de la vista 3D según la batalla real: SALTAR solo en
+// automática; acciones tácticas solo en duelo (las enciende y
+// apaga updateDuelButtons según la ronda).
+function f3dShowRealUI() {
+  const r = f3dReal; if (!r) return;
+  const skip = document.getElementById('f3-skip-btn');
+  if (skip) skip.classList.toggle('hidden', r.kind !== 'auto');
+  const da = document.getElementById('f3-duel-actions');
+  if (da) da.classList.toggle('hidden', r.kind !== 'duel');
+  f3dInfo(r.kind === 'duel'
+    ? 'Duelo táctico en 3D · Elige tu acción'
+    : 'Pelea en 3D · El resultado lo decide el servidor');
+}
+
+// Refleja UNA entrada del log del servidor en la arena 3D.
+// Solo visual: la vida, el daño y el ganador los manda el servidor
+// (applyServerBattleEntry ya aplicó los números a serverBattle;
+// aquí solo se copian a las barras 3D y se anima el golpe).
+// withStage=false (SALTAR): solo números, sin animar.
+function f3dApplyServerEntry(e, withStage) {
+  const r = f3dReal; if (!r) return;
+  const sb = serverBattle; if (!sb) return;
+  const a = f3dFighters[0], d = f3dFighters[1];
+  if (a) a.hp = Math.max(0, sb.p1Hp);
+  if (d) d.hp = Math.max(0, sb.p2Hp);
+  f3dUpdateHP();
+  if (!withStage || !r.ready || r.over || !a || !d || !a.entry || !d.entry) return;
+  const isP1 = sb.isP1Hit(e);
+  const att = isP1 ? a : d, def = isP1 ? d : a;
+  const attName = isP1 ? r.p1Name : r.p2Name;
+  const defName = isP1 ? r.p2Name : r.p1Name;
+  const rnd = (e.round != null) ? 'RONDA ' + e.round + ' · ' : '';
+  const dmgTxt = e.damage ? ' −' + Math.round(e.damage).toLocaleString() + ' HP' : '';
+  if (e.type === 'ability') {
+    if (e.healed != null && e.healed > 0) {
+      f3dInfo(rnd + '✨ ' + attName + ' usa ' + (e.ability || 'Habilidad') + ' · +' + Math.round(e.healed).toLocaleString() + ' HP');
+    } else if (e.effect === 'damage_mult' || e.effect === 'crit') {
+      f3dRealAttack(att, def, 'Punching');
+      f3dInfo(rnd + '✨ ' + attName + ' usa ' + (e.ability || 'Habilidad'));
+    } else {
+      f3dInfo(rnd + '✨ ' + attName + ' usa ' + (e.ability || 'Habilidad'));
+    }
+  } else if (e.type === 'block') {
+    f3dRealAttack(att, def, 'Punching');
+    f3dInfo(rnd + attName + ' golpea · 🛡 BLOQUEADO');
+  } else if (e.type === 'defend') {
+    f3dInfo(rnd + '🛡 ' + attName + ' se defiende');
+  } else if (e.type === 'regen') {
+    f3dInfo(rnd + '💚 ' + attName + ' regenera +' + Math.round(e.healed || 0).toLocaleString() + ' HP');
+  } else if (e.damage) {
+    // normal / crit / reflect: el golpe se ve (patada en crítico)
+    // y el que recibe reacciona, salvo que caiga (KO).
+    att.f3dAlt = !att.f3dAlt;
+    const kind = e.type === 'crit' ? 'Kicking' : (att.f3dAlt ? 'Kicking' : 'Punching');
+    f3dRealAttack(att, def, kind);
+    if (def.hp <= 0) {
+      // El KO se resuelve abajo (cae el perdedor).
+    } else {
+      f3dPlayClip(def, 'Hit Reaction');
+    }
+    if (e.type === 'crit') f3dInfo(rnd + '💥 CRÍTICO · ' + attName + ' → ' + defName + dmgTxt);
+    else if (e.type === 'reflect') f3dInfo(rnd + attName + ' → ' + defName + dmgTxt + ' · refleja −' + Math.round(e.reflected || 0).toLocaleString() + ' HP');
+    else f3dInfo(rnd + attName + ' → ' + defName + dmgTxt);
+  }
+  // KO por vida a 0: cae el perdedor. El cartel del ganador final
+  // lo pone f3dEndReal con el resultado del servidor.
+  if (a.hp <= 0 || d.hp <= 0) {
+    r.over = true;
+    if (a.hp <= 0 && d.hp <= 0) {
+      f3dPlayClip(a, 'Death'); a.ko = true;
+      f3dPlayClip(d, 'Death'); d.ko = true;
+      f3dInfo('¡Doble KO! Empate');
+      f3dShowKOBanner('¡Doble KO! Empate');
+    } else {
+      const loser = a.hp <= 0 ? a : d;
+      const winner = a.hp <= 0 ? d : a;
+      const winnerName = a.hp <= 0 ? r.p2Name : r.p1Name;
+      loser.ko = true;
+      f3dPlayClip(loser, 'Death');
+      if (!winner.dead) f3dPlayClip(winner, 'Idle');
+      f3dInfo('¡KO! Gana: ' + winnerName + ' 🏆');
+      f3dShowKOBanner('¡KO! Gana: ' + winnerName + ' 🏆');
+    }
+    f3dRefreshButtons();
+  }
+}
+
+// Golpe de la repetición real: si el rival está en alcance, el
+// clip sale ya; si no, el atacante se acerca caminando y el golpe
+// sale al llegar (f3dRealPendingStep, en f3dTick).
+function f3dRealAttack(att, def, kind) {
+  const r = f3dReal; if (!r || !att || !def) return;
+  const spec = F3D_ATK[kind];
+  if (spec && Math.abs(def.x - att.x) <= spec.range) {
+    f3dPlayClip(att, kind);
+    att.attack = { kind: kind, hitDone: true };
+    return;
+  }
+  r.pending = { att: att, def: def, kind: kind, t0: performance.now() };
+  if (att.state !== 'Walking') f3dPlayClip(att, 'Walking');
+}
+
+function f3dRealPendingStep() {
+  const r = f3dReal; if (!r || !r.pending) return;
+  const p = r.pending;
+  const att = p.att, def = p.def;
+  if (!att || !def || !att.entry || att.ko || att.dead) { r.pending = null; return; }
+  const spec = F3D_ATK[p.kind];
+  const dist = Math.abs(def.x - att.x);
+  const age = performance.now() - p.t0;
+  if ((spec && dist <= spec.range) || age > 2500) {
+    r.pending = null;
+    f3dPlayClip(att, p.kind);
+    att.attack = { kind: p.kind, hitDone: true };
+    return;
+  }
+  // Sigue acercándose (f3dStepF mueve a los que están en Walking).
+  if (att.state !== 'Walking') f3dPlayClip(att, 'Walking');
+}
+
+// Fin de una batalla real en 3D: el ganador es EL DEL SERVIDOR
+// ('p1'/'p2'/'draw'), nunca el de la simulación 3D. Se deja ver el
+// KO ~2,6 s y se vuelve a la Arena, donde ya está el resultado.
+function f3dEndReal(winner) {
+  const r = f3dReal; if (!r) return;
+  const a = f3dFighters[0], d = f3dFighters[1];
+  const winSlot = winner === 'p1' ? 0 : winner === 'p2' ? 1 : -1;
+  if (r.ready && a && d) {
+    [0, 1].forEach(function (i) {
+      const f = f3dFighters[i];
+      if (!f || !f.entry) return;
+      if (winSlot === -1) {
+        if (f.hp <= 0 && !f.dead) { f.ko = true; f3dPlayClip(f, 'Death'); }
+        return;
+      }
+      if (i === winSlot) { if (!f.dead) f3dPlayClip(f, 'Idle'); }
+      else if (!f.dead) { f.ko = true; f3dPlayClip(f, 'Death'); }
+    });
+    if (winSlot >= 0) {
+      const wn = winSlot === 0 ? r.p1Name : r.p2Name;
+      f3dShowKOBanner('¡KO! Gana: ' + wn + ' 🏆');
+      f3dInfo('¡KO! Gana: ' + wn + ' 🏆');
+    } else {
+      f3dShowKOBanner('¡Empate!');
+      f3dInfo('¡Empate!');
+    }
+  }
+  if (f3dReturnTimer) clearTimeout(f3dReturnTimer);
+  f3dReturnTimer = setTimeout(function () {
+    f3dReturnTimer = null;
+    showView('view-arena');
+  }, 2600);
 }
 
 function f3dInit() {
-  if (f3dSceneReady) { f3dStart(); return; }
+  if (f3dSceneReady) { f3dStart(); f3dLoadRealPairIfNeeded(); return; }
   f3dEnsureThree(function () {
-    if (typeof THREE === 'undefined') return;
-    if (!f3dSceneReady && !f3dBuildScene()) return;
-    if (f3dPair[0] < 0) {
-      f3dPair = f3dPickPair();
-      f3dNeedNewPair = false;
-      f3dPairLoading = true;
-      f3dInfo('Cargando luchadores…');
-      f3dLoadPair(f3dPair, function () {
-        f3dPairLoading = false;
-        f3dSetFighters();
-        f3dInfo('Pareja lista: ' + f3dCharName(f3dPair[0]) + ' vs ' + f3dCharName(f3dPair[1]) + ' · Toca ¡A PELEAR!');
-        f3dRefreshButtons();
-      });
-    }
+    if (typeof THREE === 'undefined') { f3dRealFail(); return; }
+    if (!f3dSceneReady && !f3dBuildScene()) { f3dRealFail(); return; }
+    f3dLoadRealPairIfNeeded();
     f3dStart();
   });
 }
