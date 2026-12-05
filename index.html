@@ -173,6 +173,16 @@
 /* Botones manuales desactivados tras un KO (la pelea terminó). */
 #sprites-btns-a.s2d-disabled button,#sprites-btns-b.s2d-disabled button{opacity:.35;cursor:not-allowed}
 #sprites-btns-a.s2d-disabled,#sprites-btns-b.s2d-disabled{pointer-events:none}
+/* Combate 3D 1v1: escenario WebGL con los 5 personajes nuevos. */
+.f3d-stage{position:relative;max-width:560px;margin:0 auto;border-radius:16px;overflow:hidden;
+  border:1px solid #2b333f;background:#1a2130;height:min(52vh,420px)}
+.f3d-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.f3d-ko-banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);z-index:5;
+  display:none;align-items:center;justify-content:center;text-align:center;
+  background:rgba(0,0,0,.62);border:2px solid #f5c542;border-radius:14px;
+  color:#fff;font-weight:900;font-size:clamp(20px,5.5vw,30px);line-height:1.15;
+  padding:12px 18px;max-width:92%;pointer-events:none;text-shadow:0 2px 6px #000}
+
 /* Mando de consola (2026-12-03, pedido de Yordi): los 12 botones
    manuales de cada luchador forman un mini-mando: cruceta de
    movimiento, botones de acción redondos de colores y fila de
@@ -456,6 +466,11 @@
            animados en vivo sobre una arena. Solo visual: no gasta
            energía, no da $TICK y no toca el servidor. -->
       <button onclick="showView('view-sprites')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm mt-2">🥊 PELEA DE SPRITES 2D · 1v1 en vivo</button>
+      <!-- Combate 3D 1v1: los 5 personajes nuevos, pareja al azar,
+           pelean solos en automático con la lógica de la pelea 2D.
+           Solo visual: no gasta energía, no da $TICK y no toca el
+           servidor ni la pelea 2D. -->
+      <button onclick="showView('view-fight3d')" class="w-full bg-panel2 border border-yellow-600 text-white font-bold py-3 rounded-xl text-sm mt-2">🥊 COMBATE 3D 1v1 · Pareja aleatoria en vivo</button>
       <!-- Arena 3D (prueba): los 5 personajes nuevos en 3D, con sus 6
            movimientos. Solo visual: no gasta energía, no da $TICK y no
            toca el servidor ni la pelea 2D. -->
@@ -605,6 +620,30 @@
       </div>
     </div>
     <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan con física hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el combate, no un guion. Los botones mueven a un solo luchador en el lugar donde está: Caminar lo acerca al rival, Caminar atrás lo aleja, los saltos usan gravedad, y Golpe/Patada fallan si el rival está fuera de alcance. Tras un KO los botones quedan desactivados hasta la siguiente pelea. La Caída manual se levanta con Estático, y ¡Victoria!/Derrota quedan en su pose final. Tocar un botón durante una pelea solo toma el control de ese luchador unos segundos: la pelea automática retoma sola. En PC, el teclado controla al luchador azul (ver el recuadro de ayuda de teclas de arriba, solo en PC).</p>
+    <button onclick="showView('view-arena')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">← VOLVER A LA ARENA</button>
+  </div>
+
+
+  <!-- COMBATE-3D-1V1-2026-12-05 -->
+  <!-- COMBATE 3D 1v1 (5 personajes nuevos, pareja aleatoria): dos
+       luchadores 3D en la arena, pelean solos en automático con la
+       misma lógica de la pelea 2D (vida, golpes, KO). Solo visual:
+       no gasta energía, no da $TICK, no toca el servidor. -->
+  <div id="view-fight3d" class="hidden view px-4 pt-4 pb-28 flex flex-col">
+    <h2 class="font-bold text-base mb-1 text-center">🥊 Combate 3D 1v1</h2>
+    <p class="text-[11px] text-muted text-center mb-3">Pareja al azar entre los 5 personajes nuevos. Toca ¡A PELEAR! y mira la pelea: se acercan caminando, golpean y patean, y el ganador lo decide el combate, no un guion.</p>
+    <div class="flex justify-between items-center mb-2 gap-4">
+      <div class="flex-1"><div class="flex justify-between text-xs font-mono mb-1"><span id="f3-p1-name" class="text-bull font-bold text-[10px]">TÚ</span><span id="f3-p1-hp" class="text-bull">100</span></div><div class="battle-hp"><div id="f3-p1-bar" class="hp-fill h-full bg-bull rounded" style="width:100%"></div></div></div>
+      <div class="flex items-center gap-0.5"><span class="sword-green text-xl">⚔</span><span class="sword-red text-xl">⚔</span></div>
+      <div class="flex-1"><div class="flex justify-between text-xs font-mono mb-1"><span id="f3-p2-hp" class="text-bear">100</span><span id="f3-p2-name" class="text-bear font-bold text-[10px]">RIVAL</span></div><div class="battle-hp"><div id="f3-p2-bar" class="hp-fill h-full bg-bear rounded" style="width:100%"></div></div></div>
+    </div>
+    <p id="f3-status" class="text-center text-sm font-bold text-white mb-2">Cargando la arena 3D…</p>
+    <div id="f3-stage" class="f3d-stage mb-2">
+      <div id="f3-ko-banner" class="f3d-ko-banner"></div>
+    </div>
+    <button id="f3-fight-btn" onclick="f3dStartFight()" class="w-full bg-bull text-black font-bold py-3 rounded-xl text-sm mb-2 opacity-40 cursor-not-allowed" disabled>🥊 ¡A PELEAR!</button>
+    <button id="f3-pair-btn" onclick="f3dNewPair()" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm mb-2">🔄 OTRA PAREJA</button>
+    <p class="text-[10px] text-muted text-center mb-3">La pelea es real: caminan con física hacia el rival, los golpes solo impactan dentro del alcance y el ganador lo decide el combate. Cada batalla sortea una pareja distinta entre los 5. Arrastra para girar la cámara y pellizca para acercar.</p>
     <button onclick="showView('view-arena')" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-3 rounded-xl text-sm">← VOLVER A LA ARENA</button>
   </div>
 
@@ -2700,7 +2739,7 @@ function nftCard(nft, opts={}) {
 // NAVEGACIÓN
 // =============================================
 function showView(id) {
-  ['view-login','view-lobby','view-barracks','view-forge','view-arena','view-market','view-sprites'].forEach(v=>{
+  ['view-login','view-lobby','view-barracks','view-forge','view-arena','view-market','view-sprites','view-fight3d'].forEach(v=>{
     document.getElementById(v)?.classList.add('hidden');
   });
   document.getElementById(id)?.classList.remove('hidden');
@@ -2725,6 +2764,7 @@ function showView(id) {
   if(id==='view-forge')    resetAllForge();
   if(id==='view-market')   renderMarket();
   if(id==='view-sprites')  initSpritesTest(); else s2dStop();
+  if(id==='view-fight3d') f3dInit(); else f3dStop();
 }
 
 // =============================================
@@ -5267,6 +5307,732 @@ for(const n of ['buyBox','claimStarterPack','buyTick','sellTick','sellTickWindow
       localStorage.removeItem('cc_token'); localStorage.removeItem('cc_wallet');
     });
   }
+});
+</script>
+<script>
+// =============================================
+// COMBATE 3D 1v1 — PAREJA ALEATORIA (5 personajes nuevos)
+// Adaptación de la pelea 2D (s2d*): misma lógica de combate
+// (HP 100, golpe 9 / patada 13, hitstun, hitstop, knockback,
+// KO, IA: acercarse caminando y atacar en alcance alternando
+// golpe/patada), pero los luchadores son los GLB 3D con sus 6
+// clips de Mixamo. Solo visual: no gasta energía, no da $TICK,
+// no toca el servidor ni la pelea 2D.
+// Velocidad (Yordi 2026-12-05: a 1x se veían lentos): ataques
+// y reacción a 1.5x, caminar a 1.2x, Idle 1x, Muerte 1.25x.
+// Los clips corren a 30 FPS; el timeScale se aplica sobre eso.
+const F3D_CHARS = [
+  { id: 'enano',     name: 'Enano',     file: 'assets-3d/enano.glb' },
+  { id: 'draconido', name: 'Dracónido', file: 'assets-3d/draconido.glb' },
+  { id: 'tiefling',  name: 'Tiefling',  file: 'assets-3d/tiefling.glb' },
+  { id: 'tabaxi',    name: 'Tabaxi',    file: 'assets-3d/tabaxi.glb' },
+  { id: 'minotauro', name: 'Minotauro', file: 'assets-3d/minotauro.glb' },
+];
+const F3D_HP = 100;
+const F3D_STEP = 1 / 60;
+// Arena en metros (igual que arena-3d: suelo radio 5.4).
+const F3D_HOME_X = [-1.8, 1.8];
+const F3D_MIN_SEP = 0.85;   // separación mínima entre centros (m)
+const F3D_MIN_X = -3.2, F3D_MAX_X = 3.2;
+const F3D_WALK_VMAX = 0.9;  // m/s de respaldo si el clip no mide avance
+const F3D_WALK_ACC = 9, F3D_WALK_FRIC = 12;
+// Ataques: ventana activa en TIEMPO DE CLIP (s). El contacto es
+// la máxima extensión del puño/pie (Punching 31f = 1.03 s,
+// Kicking 66f = 2.20 s, a 30 FPS).
+const F3D_ATK = {
+  Punching: { range: 1.05, startup: 0.30, active: 0.25, dmg: 9,  hitstun: 180, hitstop: 70,  kb: 1.2 },
+  Kicking:  { range: 1.30, startup: 0.70, active: 0.35, dmg: 13, hitstun: 240, hitstop: 100, kb: 1.8 },
+};
+const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
+const F3D_TS = { Idle: 1.0, Walking: 1.2, Punching: 1.5, Kicking: 1.5, 'Hit Reaction': 1.5, Death: 1.25 };
+const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true };
+
+let f3dScene = null, f3dCamera = null, f3dRenderer = null, f3dControls = null;
+let f3dMixers = [];
+let f3dCache = {};
+let f3dPair = [-1, -1];
+let f3dNeedNewPair = true;
+let f3dFighters = [null, null];
+let f3dFight = null, f3dFightPending = false;
+let f3dRunning = false, f3dRAF = 0, f3dLastTick = 0, f3dAcc = 0;
+let f3dHitstopT = 0, f3dLastErr = '';
+let f3dSceneReady = false, f3dThreeLoading = false, f3dPairLoading = false;
+
+function f3dInfo(msg) {
+  const el = document.getElementById('f3-status');
+  if (el) el.textContent = msg;
+}
+function f3dShowKOBanner(text) {
+  const el = document.getElementById('f3-ko-banner');
+  if (!el) return;
+  el.textContent = text;
+  el.style.display = 'flex';
+}
+function f3dHideKOBanner() {
+  const el = document.getElementById('f3-ko-banner');
+  if (el) el.style.display = 'none';
+}
+function f3dClamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function f3dApproach(v, target, step) {
+  if (v < target) return Math.min(v + step, target);
+  if (v > target) return Math.max(v - step, target);
+  return v;
+}
+function f3dCharName(i) { return F3D_CHARS[i] ? F3D_CHARS[i].name : '?'; }
+
+function f3dEnsureThree(cb) {
+  let done = false;
+  const finish = function () {
+    if (done) return;
+    done = true;
+    cb();
+  };
+  if (typeof THREE !== 'undefined') { finish(); return; }
+  if (!f3dThreeLoading) {
+    f3dThreeLoading = true;
+    const s = document.createElement('script');
+    s.src = 'assets-3d/three.min.js';
+    s.onload = finish;
+    s.onerror = function () { f3dInfo('No se pudo cargar el motor 3D (three.min.js).'); };
+    document.head.appendChild(s);
+  }
+  let tries = 0;
+  const t = setInterval(function () {
+    if (typeof THREE !== 'undefined') { clearInterval(t); finish(); }
+    else if (++tries > 120) { clearInterval(t); f3dInfo('No se pudo cargar el motor 3D (three.min.js).'); }
+  }, 100);
+}
+
+function f3dBuildScene() {
+  const stage = document.getElementById('f3-stage');
+  if (!stage) return false;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1a2130);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 120);
+  const target = new THREE.Vector3(0, 0.9, 0);
+  const dir = new THREE.Vector3(1, 1, 1).normalize();
+  camera.position.copy(target).addScaledVector(dir, 40);
+  camera.lookAt(target);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch (err) {
+    f3dInfo('Este navegador no pudo iniciar WebGL, necesario para ver los personajes en 3D.');
+    return false;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.35;
+  stage.appendChild(renderer.domElement);
+  // Ambiente de estudio (igual que arena-3d): sin mapa de entorno
+  // los materiales PBR se ven casi negros aunque haya luces.
+  setTimeout(function () {
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+      if ('environmentIntensity' in scene) scene.environmentIntensity = 0.5;
+    } catch (envErr) { /* sin entorno, las luces reforzadas bastan */ }
+  }, 60);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.copy(target);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.minZoom = 0.5;
+  controls.maxZoom = 3;
+  controls.minPolarAngle = Math.PI * 0.12;
+  controls.maxPolarAngle = Math.PI * 0.55;
+  scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x55432a, 1.1));
+  scene.add(new THREE.AmbientLight(0xfff4e0, 0.3));
+  const sun = new THREE.DirectionalLight(0xffe3b3, 2.4);
+  sun.position.set(3, 6, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -6.5; sun.shadow.camera.right = 6.5;
+  sun.shadow.camera.top = 6.5; sun.shadow.camera.bottom = -6.5;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xcfe0ff, 0.85);
+  fill.position.set(-4, 2.5, 5);
+  scene.add(fill);
+  const front = new THREE.DirectionalLight(0xffffff, 0.7);
+  front.position.set(0, 2.2, 7);
+  scene.add(front);
+  const rim = new THREE.DirectionalLight(0x9fc0ff, 0.7);
+  rim.position.set(0, 4, -6);
+  scene.add(rim);
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(5.4, 48),
+    new THREE.MeshStandardMaterial({ color: 0x39415a, roughness: 0.95 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(4.68, 4.78, 64),
+    new THREE.MeshBasicMaterial({ color: 0xf0a832, side: THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.01;
+  scene.add(ring);
+  const grid = new THREE.GridHelper(10.8, 22, 0x55638a, 0x333d55);
+  grid.position.y = 0.005;
+  scene.add(grid);
+  f3dScene = scene; f3dCamera = camera; f3dRenderer = renderer; f3dControls = controls;
+  f3dFrameCamera();
+  f3dSceneReady = true;
+  return true;
+}
+
+function f3dFrameCamera() {
+  if (!f3dCamera) return;
+  const stage = document.getElementById('f3-stage');
+  const w = (stage && stage.clientWidth) || 560;
+  const h = (stage && stage.clientHeight) || 320;
+  const aspect = w / h;
+  // Dos luchadores en x=±1.8: hace falta media anchura >= ~2.6 m.
+  const halfH = aspect >= 1 ? 2.4 : Math.max(2.9, 2.7 / aspect);
+  const halfW = halfH * aspect;
+  f3dCamera.left = -halfW; f3dCamera.right = halfW;
+  f3dCamera.top = halfH; f3dCamera.bottom = -halfH;
+  f3dCamera.updateProjectionMatrix();
+  if (f3dRenderer) f3dRenderer.setSize(w, h, false);
+}
+
+function f3dNewFighter(slot, def) {
+  return {
+    slot: slot, def: def, entry: null,
+    state: 'Idle', hp: F3D_HP, ko: false, dead: false,
+    x: F3D_HOME_X[slot], vx: 0, facing: slot === 0 ? 1 : -1,
+    hitstunT: 0, holdUntil: 0, aiNext: 0, aiAlt: false, attack: null,
+  };
+}
+
+// Pareja al azar: dos distintos entre los 5, y la pareja cambia
+// en cada batalla (si sale la misma que la anterior, se re-sortea).
+function f3dPickPair() {
+  const prev = f3dPair[0] >= 0 ? [Math.min(f3dPair[0], f3dPair[1]), Math.max(f3dPair[0], f3dPair[1])] : null;
+  let a, b, tries = 0;
+  do {
+    a = Math.floor(Math.random() * F3D_CHARS.length);
+    do { b = Math.floor(Math.random() * F3D_CHARS.length); } while (b === a);
+    tries++;
+  } while (prev && tries < 20 && Math.min(a, b) === prev[0] && Math.max(a, b) === prev[1]);
+  return [a, b];
+}
+
+function f3dLoadPair(pair, cb) {
+  const defs = [F3D_CHARS[pair[0]], F3D_CHARS[pair[1]]];
+  let i = 0;
+  const next = function () {
+    if (i >= defs.length) { cb(); return; }
+    const def = defs[i++];
+    if (f3dCache[def.id]) { next(); return; }
+    f3dLoadCharacter(def, next);
+  };
+  next();
+}
+
+function f3dLoadCharacter(def, done) {
+  const loader = new THREE.GLTFLoader();
+  loader.load(def.file, function (gltf) {
+    const root = gltf.scene;
+    let hips = null;
+    root.traverse(function (o) {
+      if (o.isBone && /Hips$/.test(o.name)) hips = o;
+      if (o.isMesh) {
+        o.castShadow = true; o.receiveShadow = false;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function (m) {
+          if (!m) return;
+          if (typeof m.metalness === 'number') m.metalness = Math.min(m.metalness, 0.15);
+          if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 1.0;
+        });
+      }
+    });
+    const mixer = new THREE.AnimationMixer(root);
+    f3dMixers.push(mixer);
+    const clips = {};
+    gltf.animations.forEach(function (c) { clips[c.name] = c; });
+    const entry = {
+      id: def.id, root: root, mixer: mixer, clips: clips,
+      current: null, act: null, state: 'Idle', dead: false,
+      walk: null, fighter: null,
+    };
+    if (clips.Walking) f3dSetupLocomotion(entry, hips, clips.Walking);
+    // Al terminar un clip de un solo disparo, vuelve a Idle si
+    // nadie tocó otro botón entretanto.
+    mixer.addEventListener('finished', function (e) {
+      const f = entry.fighter;
+      if (!f || f.dead) return;
+      const name = e.action.getClip().name;
+      if (f.state === name && F3D_ONESHOT[name]) {
+        f3dPlayClip(f, 'Idle');
+        f3dRefreshButtons();
+      }
+    });
+    f3dCache[def.id] = entry;
+    done();
+  }, undefined, function () {
+    f3dInfo('No se pudo cargar el modelo de ' + def.name + ' (' + def.file + ').');
+    done();
+  });
+}
+
+// Locomoción (igual que arena-3d): mide el avance real de la
+// cadera en un ciclo de Walking y quita ese avance del clip para
+// que el cuerpo no se desplace solo — el que mueve al personaje
+// es el motor. thetaFwd es la rotación que pone la marcha hacia +X.
+function f3dSetupLocomotion(entry, hips, walkClip) {
+  const dur = walkClip.duration;
+  if (!hips || !(dur > 0)) return;
+  const act = entry.mixer.clipAction(walkClip);
+  act.setLoop(THREE.LoopRepeat, Infinity);
+  act.play();
+  act.time = 0;
+  entry.mixer.update(0);
+  const p0 = new THREE.Vector3();
+  hips.getWorldPosition(p0);
+  act.time = dur;
+  entry.mixer.update(0);
+  const p1 = new THREE.Vector3();
+  hips.getWorldPosition(p1);
+  act.stop();
+  const dx = p1.x - p0.x, dz = p1.z - p0.z;
+  const dist = Math.sqrt(dx * dx + dz * dz);
+  if (dist < 0.05) return;
+  for (let t = 0; t < walkClip.tracks.length; t++) {
+    const track = walkClip.tracks[t];
+    if (track.name !== hips.name + '.position') continue;
+    const vals = track.values, times = track.times, n = times.length;
+    let axis = 0, best = -1;
+    for (let a = 0; a < 3; a++) {
+      const d = Math.abs(vals[(n - 1) * 3 + a] - vals[a]);
+      if (d > best) { best = d; axis = a; }
+    }
+    const first = vals[axis], last = vals[(n - 1) * 3 + axis];
+    for (let i = 0; i < n; i++) {
+      vals[i * 3 + axis] -= (last - first) * (times[i] / dur);
+    }
+  }
+  entry.walk = { speed: dist / dur, thetaFwd: Math.PI / 2 - Math.atan2(dx, dz) };
+}
+
+function f3dPlayClip(f, clipName) {
+  if (!f.entry) return;
+  const clip = f.entry.clips[clipName];
+  if (!clip) return;
+  const next = f.entry.mixer.clipAction(clip);
+  const prev = f.entry.act;
+  f.entry.act = next;
+  f.entry.current = next;
+  const ts = F3D_TS[clipName] || 1;
+  if (prev && prev !== next) {
+    next.reset().setEffectiveTimeScale(ts).setEffectiveWeight(1);
+    next.crossFadeFrom(prev, 0.2, true);
+  } else {
+    next.reset().setEffectiveTimeScale(ts);
+  }
+  const once = !!F3D_ONESHOT[clipName];
+  next.clampWhenFinished = once;
+  next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+  next.play();
+  f.state = clipName;
+  f.entry.state = clipName;
+  f.dead = (clipName === 'Death');
+}
+
+// Velocidad de marcha medida del clip (pies sincronizados con el
+// suelo): avance por ciclo × timeScale, acotada para que el
+// acercamiento no se haga eterno ni un sprint.
+function f3dWalkSpeed(f) {
+  if (f.entry && f.entry.walk) {
+    return Math.min(Math.max(f.entry.walk.speed * F3D_TS.Walking, 0.6), 1.2);
+  }
+  return F3D_WALK_VMAX;
+}
+
+// Siempre mirando al rival: la rotación pone la marcha (y la
+// cara) hacia el oponente.
+function f3dFace(f) {
+  if (!f.entry) return;
+  const thetaFwd = (f.entry.walk && typeof f.entry.walk.thetaFwd === 'number')
+    ? f.entry.walk.thetaFwd : Math.PI / 2;
+  f.entry.root.rotation.y = thetaFwd + (f.facing === 1 ? 0 : Math.PI);
+}
+
+function f3dSetFighters() {
+  f3dFighters.forEach(function (f) {
+    if (f && f.entry) {
+      f.entry.fighter = null;
+      if (f.entry.root.parent) f.entry.root.parent.remove(f.entry.root);
+    }
+  });
+  f3dFighters = [0, 1].map(function (slot) {
+    const def = F3D_CHARS[f3dPair[slot]];
+    const entry = f3dCache[def.id];
+    const f = f3dNewFighter(slot, def);
+    if (!entry) return f; // aún no cargó: se pone al cargar
+    f.entry = entry;
+    entry.fighter = f;
+    entry.root.position.set(f.x, 0, 0);
+    f3dScene.add(entry.root);
+    f3dFace(f);
+    f3dPlayClip(f, 'Idle');
+    return f;
+  });
+  f3dUpdateNames();
+  f3dUpdateHP();
+}
+
+function f3dUpdateNames() {
+  const n1 = document.getElementById('f3-p1-name');
+  const n2 = document.getElementById('f3-p2-name');
+  if (n1) n1.textContent = f3dPair[0] >= 0 ? f3dCharName(f3dPair[0]).toUpperCase() : 'TÚ';
+  if (n2) n2.textContent = f3dPair[1] >= 0 ? f3dCharName(f3dPair[1]).toUpperCase() : 'RIVAL';
+}
+
+function f3dUpdateHP() {
+  [0, 1].forEach(function (i) {
+    const f = f3dFighters[i];
+    const hp = f ? f.hp : F3D_HP;
+    const bar = document.getElementById('f3-p' + (i + 1) + '-bar');
+    const num = document.getElementById('f3-p' + (i + 1) + '-hp');
+    if (bar) bar.style.width = hp + '%';
+    if (num) num.textContent = hp;
+  });
+}
+
+function f3dRefreshButtons() {
+  const fb = document.getElementById('f3-fight-btn');
+  const pb = document.getElementById('f3-pair-btn');
+  if (!fb || !pb) return;
+  const busy = !!(f3dFight && f3dFight.phase !== 'ko') || f3dPairLoading || f3dFightPending;
+  const ko = !!(f3dFight && f3dFight.phase === 'ko');
+  const ready = f3dSceneReady && f3dFighters[0] && f3dFighters[0].entry && f3dFighters[1] && f3dFighters[1].entry;
+  fb.disabled = busy || !ready;
+  fb.textContent = ko ? '🔄 OTRA PELEA' : (busy ? 'En combate…' : '🥊 ¡A PELEAR!');
+  fb.classList.toggle('opacity-40', fb.disabled);
+  fb.classList.toggle('cursor-not-allowed', fb.disabled);
+  pb.disabled = busy;
+  pb.classList.toggle('opacity-40', pb.disabled);
+  pb.classList.toggle('cursor-not-allowed', pb.disabled);
+}
+
+function f3dRequestAttack(f, kind) {
+  if (f.ko || f.dead) return false;
+  if (f.hitstunT > 0) return false;
+  if (f.state === 'Punching' || f.state === 'Kicking' || f.state === 'Hit Reaction' || f.state === 'Death') return false;
+  if (!f.entry || !f.entry.clips[kind]) return false;
+  f3dPlayClip(f, kind);
+  const clip = f.entry.clips[kind];
+  const ts = F3D_TS[kind] || 1;
+  f.attack = { kind: kind, hitDone: false };
+  // Próximo ataque tras terminar este + pausa (evita que
+  // reenganche al instante y queden pegados cara a cara).
+  f.aiNext = performance.now() + (clip.duration / ts) * 1000 + 200 + Math.random() * 450;
+  return true;
+}
+
+function f3dUpdateTimers(f, dtMs) {
+  if (f.hitstunT > 0) {
+    f.hitstunT -= dtMs;
+    if (f.hitstunT <= 0) f.hitstunT = 0;
+  }
+}
+
+// Un paso fijo de física (1/60 s), igual que s2dStepF: la
+// velocidad nunca se asigna directamente, se acerca al objetivo.
+function f3dStepF(f) {
+  const dt = F3D_STEP;
+  const other = f3dFighters[1 - f.slot];
+  if (!other) return;
+  let targetVx = 0, acc = F3D_WALK_FRIC;
+  if (f.hitstunT > 0) {
+    targetVx = 0; acc = F3D_WALK_FRIC; // deslizamiento del knockback
+  } else if (f.state === 'Walking') {
+    targetVx = f.facing * f3dWalkSpeed(f);
+    acc = F3D_WALK_ACC;
+    // Caminar hacia el rival se detiene en la separación mínima.
+    if (Math.abs(other.x - f.x) <= F3D_MIN_SEP && Math.sign(other.x - f.x) === f.facing) targetVx = 0;
+  }
+  f.vx = f3dApproach(f.vx, targetVx, acc * dt);
+  f.x += f.vx * dt;
+  f.x = f3dClamp(f.x, F3D_MIN_X, F3D_MAX_X);
+  if ((f.x === F3D_MIN_X && f.vx < 0) || (f.x === F3D_MAX_X && f.vx > 0)) f.vx = 0;
+  // Al llegar a la separación mínima, deja de caminar.
+  if (f.state === 'Walking' && Math.abs(f.vx) < 0.05 && Math.abs(other.x - f.x) <= F3D_MIN_SEP + 0.02) {
+    f3dPlayClip(f, 'Idle');
+  }
+  f.facing = other.x >= f.x ? 1 : -1;
+  f3dFace(f);
+  if (f.entry) { f.entry.root.position.x = f.x; f.entry.root.position.z = 0; }
+}
+
+// Separación mínima entre centros (se resuelve ANTES de
+// comprobar golpes, igual que s2dSeparate).
+function f3dSeparate() {
+  const a = f3dFighters[0], b = f3dFighters[1];
+  if (!a || !b) return;
+  const d = b.x - a.x, min = F3D_MIN_SEP;
+  if (Math.abs(d) >= min) return;
+  const push = (min - Math.abs(d)) / 2, s = d >= 0 ? 1 : -1;
+  a.x = f3dClamp(a.x - s * push, F3D_MIN_X, F3D_MAX_X);
+  b.x = f3dClamp(b.x + s * push, F3D_MIN_X, F3D_MAX_X);
+}
+
+// El impacto solo ocurre si el rival está dentro del alcance
+// DURANTE la ventana activa del ataque. Un solo impacto por
+// ataque (hitDone). Los dos pueden impactar en el mismo tick.
+function f3dCheckHits(now) {
+  const landed = [];
+  for (let ai = 0; ai < 2; ai++) {
+    const a = f3dFighters[ai], d = f3dFighters[1 - ai];
+    if (!a || !d || !a.attack || a.attack.hitDone) continue;
+    const spec = F3D_ATK[a.attack.kind];
+    if (!spec || !a.entry || !a.entry.act) continue;
+    const t = a.entry.act.time; // tiempo de clip (s)
+    if (t < spec.startup || t >= spec.startup + spec.active) continue;
+    if (Math.abs(d.x - a.x) > spec.range) continue;
+    a.attack.hitDone = true;
+    landed.push([a, d, spec]);
+  }
+  landed.forEach(function (h) { f3dApplyHit(h[0], h[1], h[2], now); });
+  // Doble KO en el mismo tick: empate, los dos caen y nadie celebra.
+  if (f3dFighters[0] && f3dFighters[1] && f3dFighters[0].ko && f3dFighters[1].ko && f3dFight && !(f3dFight.phase === 'ko' && f3dFight.winner === -1)) {
+    f3dFight.phase = 'ko'; f3dFight.t0 = now; f3dFight.winner = -1;
+    f3dNeedNewPair = true;
+    f3dInfo('¡Doble KO! Empate');
+    f3dShowKOBanner('¡Doble KO! Empate');
+    f3dRefreshButtons();
+  }
+}
+
+function f3dApplyHit(a, d, spec, now) {
+  d.hp = Math.max(0, d.hp - spec.dmg);
+  f3dUpdateHP();
+  if (d.hp <= 0) {
+    d.ko = true; d.hitstunT = 0;
+    d.vx = a.facing * F3D_KO_KB; // impulso, no teletransporte
+    f3dPlayClip(d, 'Death');
+    f3dHitstopT = F3D_KO_HITSTOP;
+    if (f3dFight && f3dFight.phase === 'fight') {
+      f3dFight.phase = 'ko'; f3dFight.t0 = now; f3dFight.winner = a.slot;
+    }
+    f3dNeedNewPair = true; // la próxima batalla sortea otra pareja
+    f3dInfo('¡KO! Gana: ' + a.def.name + ' 🏆');
+    f3dShowKOBanner('¡KO! Gana: ' + a.def.name + ' 🏆');
+    f3dRefreshButtons();
+  } else {
+    d.hitstunT = spec.hitstun;
+    d.vx = a.facing * spec.kb;
+    d.holdUntil = now + spec.hitstun + 50;
+    const clip = a.entry.clips[a.attack.kind];
+    const ts = F3D_TS[a.attack.kind] || 1;
+    a.holdUntil = now + (clip.duration / ts) * 1000 + 100;
+    d.aiNext = now + spec.hitstun + 50 + Math.random() * 300;
+    a.aiNext = Math.max(a.aiNext, now + (clip.duration / ts) * 1000 + 200);
+    f3dPlayClip(d, 'Hit Reaction');
+    f3dHitstopT = spec.hitstop;
+    f3dInfo(a.def.name + (a.attack.kind === 'Kicking' ? ' patea: ' : ' golpea: ') + d.def.name + ' · ' + d.hp + ' HP');
+  }
+}
+
+// IA de la pelea (igual que s2dFightAI): camina hacia el rival
+// con física; en alcance ataca alternando golpe/patada con
+// pausas aleatorias. Sin salto atrás: abriría el hueco entre
+// los dos tras cada golpe. El ganador lo decide el combate.
+function f3dFightAI(now) {
+  const fg = f3dFight;
+  if (!fg) return;
+  if (fg.phase === 'intro') {
+    const el = now - fg.t0;
+    if (el > 2000) {
+      fg.phase = 'fight'; fg.t0 = now;
+      f3dFighters.forEach(function (f) { if (f) f.aiNext = now + 150 + Math.random() * 400; });
+      f3dInfo('¡Pelea!');
+    } else {
+      const n = 3 - Math.floor(el / 667);
+      if (n !== fg.countN) { fg.countN = n; f3dInfo('¡Prepárense…! ' + n); }
+    }
+    return;
+  }
+  if (fg.phase === 'fight') {
+    f3dFighters.forEach(function (f, i) {
+      if (!f || f.ko || f.hitstunT > 0) return;
+      if (now < f.holdUntil) return;
+      if (f.state === 'Punching' || f.state === 'Kicking' || f.state === 'Hit Reaction' || f.state === 'Death') return;
+      const other = f3dFighters[1 - i];
+      if (!other) return;
+      const dist = Math.abs(other.x - f.x);
+      if (dist > F3D_ATK.Punching.range) {
+        if (f.state !== 'Walking') f3dPlayClip(f, 'Walking');
+        return;
+      }
+      if (f.state === 'Walking') f3dPlayClip(f, 'Idle');
+      if (now < f.aiNext) return;
+      f.aiAlt = !f.aiAlt;
+      const kind = f.aiAlt ? 'Kicking' : 'Punching';
+      f3dRequestAttack(f, kind);
+    });
+    return;
+  }
+  if (fg.phase === 'ko') {
+    const w = fg.winner >= 0 ? f3dFighters[fg.winner] : null;
+    if (w && !w.ko && w.state !== 'Idle' && w.state !== 'Punching' && w.state !== 'Kicking' && w.hitstunT <= 0) {
+      f3dPlayClip(w, 'Idle');
+    }
+    if (now - fg.t0 > 2600) {
+      f3dFight = null;
+      f3dInfo(fg.winner >= 0 ? 'Toca 🔄 OTRA PELEA para otra pelea.' : '¡Doble KO! Empate — toca 🔄 OTRA PELEA para otra pelea.');
+      f3dRefreshButtons();
+    }
+    return;
+  }
+}
+
+function f3dStartIntro() {
+  f3dFighters.forEach(function (f) {
+    if (!f) return;
+    f.hp = F3D_HP; f.ko = false; f.dead = false; f.vx = 0;
+    f.hitstunT = 0; f.holdUntil = 0; f.aiNext = 0; f.attack = null;
+    f.x = F3D_HOME_X[f.slot];
+    f.facing = f.slot === 0 ? 1 : -1;
+    if (f.entry) {
+      f.entry.root.position.set(f.x, 0, 0);
+      f.entry.dead = false;
+    }
+    f3dPlayClip(f, 'Idle');
+  });
+  f3dUpdateHP();
+  f3dHideKOBanner();
+  f3dFight = { phase: 'intro', t0: performance.now(), winner: -1, countN: 3 };
+  f3dInfo('¡Prepárense…! 3');
+  f3dRefreshButtons();
+  f3dStart();
+}
+
+// ¡A PELEAR! SIEMPRE reinicia: si la pelea anterior terminó en
+// KO, el botón arranca otra de inmediato con una pareja nueva.
+function f3dStartFight() {
+  if (f3dFight && f3dFight.phase !== 'ko') return;
+  if (f3dPairLoading) return;
+  if (!f3dSceneReady) { f3dInfo('Cargando la arena 3D…'); f3dInit(); return; }
+  if (f3dNeedNewPair || f3dPair[0] < 0) {
+    f3dPair = f3dPickPair();
+    f3dNeedNewPair = false;
+    f3dFightPending = true;
+    f3dPairLoading = true;
+    f3dInfo('Sorteando pareja…');
+    f3dLoadPair(f3dPair, function () {
+      f3dPairLoading = false;
+      f3dSetFighters();
+      if (f3dFightPending) { f3dFightPending = false; f3dStartIntro(); }
+      f3dRefreshButtons();
+    });
+    f3dRefreshButtons();
+    return;
+  }
+  f3dStartIntro();
+}
+
+// OTRA PAREJA: re-sortea la pareja de la próxima pelea (sin
+// pelear todavía). Solo fuera de una pelea en curso.
+function f3dNewPair() {
+  if (f3dFight && f3dFight.phase !== 'ko') return;
+  if (!f3dSceneReady || f3dPairLoading) return;
+  f3dFight = null;
+  f3dPair = f3dPickPair();
+  f3dNeedNewPair = false;
+  f3dPairLoading = true;
+  f3dInfo('Sorteando pareja…');
+  f3dLoadPair(f3dPair, function () {
+    f3dPairLoading = false;
+    f3dSetFighters();
+    f3dHideKOBanner();
+    f3dInfo('Pareja lista: ' + f3dCharName(f3dPair[0]) + ' vs ' + f3dCharName(f3dPair[1]) + ' · Toca ¡A PELEAR!');
+    f3dRefreshButtons();
+  });
+  f3dRefreshButtons();
+}
+
+function f3dTick(t) {
+  if (!f3dRunning) return;
+  try {
+    const dtMs = f3dLastTick ? Math.min(Math.max(t - f3dLastTick, 0), 250) : 16.7;
+    f3dLastTick = t;
+    if (f3dHitstopT > 0) {
+      // Hitstop: congela a AMBOS (física y animación) con reloj real.
+      f3dHitstopT -= dtMs;
+    } else {
+      if (f3dMixers.length) {
+        const dt = Math.min(dtMs, 50) / 1000;
+        for (let i = 0; i < f3dMixers.length; i++) f3dMixers[i].update(dt);
+      }
+      // Paso fijo 1/60 s con acumulador; máx. 5 pasos por frame real.
+      f3dAcc += dtMs / 1000;
+      let n = 0;
+      while (f3dAcc >= F3D_STEP && n < 5) {
+        if (f3dFighters[0] && f3dFighters[1]) {
+          f3dStepF(f3dFighters[0]);
+          f3dStepF(f3dFighters[1]);
+          f3dSeparate();
+          f3dFighters.forEach(function (f) { f3dUpdateTimers(f, F3D_STEP * 1000); });
+        }
+        f3dAcc -= F3D_STEP; n++;
+      }
+      if (n === 5) f3dAcc = 0;
+      if (f3dFight && f3dFight.phase === 'fight') f3dCheckHits(t);
+      f3dFightAI(t);
+    }
+    if (f3dControls) f3dControls.update();
+    if (f3dRenderer && f3dScene && f3dCamera) f3dRenderer.render(f3dScene, f3dCamera);
+  } catch (e) {
+    if (e && e.message !== f3dLastErr) { f3dLastErr = e.message; console.error('[fight3d]', e); }
+  } finally {
+    if (f3dRunning) f3dRAF = requestAnimationFrame(f3dTick);
+  }
+}
+
+function f3dStart() {
+  if (f3dRunning) return;
+  f3dRunning = true;
+  f3dLastTick = 0; f3dAcc = 0;
+  f3dRAF = requestAnimationFrame(f3dTick);
+}
+
+function f3dStop() {
+  f3dRunning = false;
+  f3dFight = null; f3dFightPending = false;
+  if (f3dRAF) cancelAnimationFrame(f3dRAF);
+  f3dRAF = 0;
+}
+
+function f3dInit() {
+  if (f3dSceneReady) { f3dStart(); return; }
+  f3dEnsureThree(function () {
+    if (typeof THREE === 'undefined') return;
+    if (!f3dSceneReady && !f3dBuildScene()) return;
+    if (f3dPair[0] < 0) {
+      f3dPair = f3dPickPair();
+      f3dNeedNewPair = false;
+      f3dPairLoading = true;
+      f3dInfo('Cargando luchadores…');
+      f3dLoadPair(f3dPair, function () {
+        f3dPairLoading = false;
+        f3dSetFighters();
+        f3dInfo('Pareja lista: ' + f3dCharName(f3dPair[0]) + ' vs ' + f3dCharName(f3dPair[1]) + ' · Toca ¡A PELEAR!');
+        f3dRefreshButtons();
+      });
+    }
+    f3dStart();
+  });
+}
+
+window.addEventListener('resize', function () {
+  if (f3dSceneReady) f3dFrameCamera();
 });
 </script>
 </body>
