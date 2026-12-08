@@ -502,7 +502,7 @@
        Gnomo, H.Lagarto, Forjado, Cíborg), la pelea se
        ve aquí; si no, sigue en 2D. El servidor decide el resultado:
        el 3D solo repite su log, nunca inventa un ganador. Cámara
-       fija isométrica; el 3v3 necesitará otro encuadre más adelante. -->
+       fija lateral; el 3v3 necesitará otro encuadre más adelante. -->
   <div id="view-fight3d" class="hidden view px-4 pt-4 pb-28 flex flex-col">
     <h2 class="font-bold text-base mb-1 text-center">🥊 Combate 3D 1v1</h2>
     <p class="text-[11px] text-muted text-center mb-3">Tu gladiador contra el rival, en 3D. El resultado lo decide el servidor: aquí solo se ve la pelea.</p>
@@ -2862,20 +2862,20 @@ function runDemoBattle(opp) {
   if(f3dBothHaveModels(selectedFighter.race, opp.race)){
     f3dStartRealBattle({kind:'demo', p1Race:selectedFighter.race, p2Race:opp.race,
       p1Name:gladiatorName(selectedFighter), p2Name:gladiatorName(opp), p1Max:s1.hp, p2Max:s2.hp},
-      function(){ battleTimer=setTimeout(autoBattleLoop,1300); });
+      function(){ battleTimer=setTimeout(autoBattleLoop,900); });
   } else {
     f3dReal=null; // sin batalla 3D activa: no espejar a una escena vieja
-    battleTimer=setTimeout(autoBattleLoop,1300);
+    battleTimer=setTimeout(autoBattleLoop,900);
   }
 }
-// La batalla demo se reproduce ATAQUE a ATAQUE (~1 s por ataque), no
-// ronda a ronda: antes los dos golpes de una ronda caían a la vez y
-// una pelea de 3 rondas duraba 5 s sin dar tiempo a ver nada.
+// La batalla demo se reproduce ATAQUE a ATAQUE (~0,7 s por ataque),
+// no ronda a ronda: antes los dos golpes de una ronda caían a la vez
+// y una pelea de 3 rondas duraba 5 s sin dar tiempo a ver nada.
 function autoBattleLoop() {
   if(!battleState||battleState.done){setTimeout(showBattleResult,1500);return;}
   battleAttackStep();
   if(!battleState.done){
-    battleTimer=setTimeout(autoBattleLoop,1050);
+    battleTimer=setTimeout(autoBattleLoop,700);
   } else {
     setTimeout(showBattleResult,1500);
   }
@@ -3357,7 +3357,7 @@ async function duelAct(action){
 }
 
 // Reproduce las entradas de UNA ronda con la misma cadencia que la
-// batalla automática (~1 s por entrada) y llama a onDone al final.
+// batalla automática (~0,7 s por entrada) y llama a onDone al final.
 function playDuelRound(entries, onDone){
   const db=duelBattle; if(!db) return;
   serverBattle={fighter:db.fighter,res:{log:entries},p2Name:db.p2Name,p1Hp:db.p1Hp,p2Hp:db.p2Hp,p1Max:db.p1Max,p2Max:db.p2Max,i:0,curRound:db.curRound,done:false,isP1Hit:db.isP1Hit};
@@ -3365,7 +3365,7 @@ function playDuelRound(entries, onDone){
     const sb=serverBattle; if(!sb) return;
     if(sb.i>=entries.length){ db.p1Hp=sb.p1Hp; db.p2Hp=sb.p2Hp; db.curRound=sb.curRound; onDone(); return; }
     applyServerBattleEntry(entries[sb.i++], true);
-    serverBattleTimer=setTimeout(step, 1000);
+    serverBattleTimer=setTimeout(step, 700);
   };
   serverBattleTimer=setTimeout(step, 300);
 }
@@ -3597,11 +3597,11 @@ function playServerBattle(fighter, res) {
     const sb=serverBattle; if(!sb||sb.done) return;
     if(sb.i>=sb.res.log.length){ sb.done=true; showServerBattleResult(sb.fighter, sb.res, sb.p2Name); return; }
     applyServerBattleEntry(sb.res.log[sb.i++], true);
-    serverBattleTimer=setTimeout(step, 1000);
+    serverBattleTimer=setTimeout(step, 700);
   };
-  // Pausa de presentación (~1,2 s): que se vean los dos gladiadores
-  // antes del primer golpe; luego ~1 s por entrada del log.
-  const startReplay=()=>{ serverBattleTimer=setTimeout(step, 1200); };
+  // Pausa de presentación (~0,8 s): que se vean los dos gladiadores
+  // antes del primer golpe; luego ~0,7 s por entrada del log.
+  const startReplay=()=>{ serverBattleTimer=setTimeout(step, 800); };
   // Batalla REAL en 3D: si las dos razas tienen modelo 3D, la pelea
   // se ve en la arena 3D (mismo log del servidor, mismo resultado).
   // Sin modelo en alguna raza, o si el 3D falla al cargar, sigue en
@@ -4325,7 +4325,7 @@ for(const n of ['buyBox','claimStarterPack','buyTick','sellTick','sellTickWindow
 // solo repite su log entrada a entrada (f3dApplyServerEntry) con la
 // vida y el daño reales — nunca simula ni inventa un ganador.
 // Solo las 15 razas con modelo GLB se ven en 3D; sin modelo, la
-// pelea sigue en 2D (respaldo). Cámara fija isométrica para el 1v1
+// pelea sigue en 2D (respaldo). Cámara fija lateral para el 1v1
 // (sin OrbitControls: la cámara no se mueve); el 3v3 necesitará
 // otro encuadre más adelante.
 // Velocidad (Yordi 2026-12-05: a 1x se veían lentos): ataques
@@ -4366,7 +4366,10 @@ let f3dReturnTimer = null;
 function f3dRealActive() { return !!f3dReal; }
 const F3D_STEP = 1 / 60;
 // Arena en metros (igual que arena-3d: suelo radio 5.4).
-const F3D_HOME_X = [-1.8, 1.8];
+// Empiezan cerca (±1.4 m) para que el primer golpe llegue rápido:
+// a ±1.8 m el acercamiento caminando se comía ~2,5 s antes del
+// primer golpe y la pelea se sentía lenta.
+const F3D_HOME_X = [-1.4, 1.4];
 const F3D_MIN_SEP = 0.85;   // separación mínima entre centros (m)
 const F3D_MIN_X = -3.2, F3D_MAX_X = 3.2;
 const F3D_WALK_VMAX = 0.9;  // m/s de respaldo si el clip no mide avance
@@ -4439,13 +4442,18 @@ function f3dEnsureThree(cb) {
 // Arena 3D del Dracónido (modelo Hunyuan multi-imagen, legendaria):
 // el GLB mide 1.18 m de ancho y su plataforma central ~0.46 m de
 // diámetro; con escala 17 la plataforma queda de ~7.8 m para
-// peleadores de 1.9037 m. La superficie de la plataforma (z≈0.11
-// en el modelo) se pone a y=0 para que los luchadores pisen sobre
-// ella; el canal de lava y las gradas quedan por debajo y alrededor.
-// Si el GLB no carga, la pelea sigue sobre el suelo plano.
+// peleadores de 1.9037 m. La superficie de la plataforma se pone a
+// y=0 para que los luchadores pisen sobre ella; el canal de lava y
+// las gradas quedan por debajo y alrededor. Medido en el GLB
+// (2026-12-07): el medallón central es una talla 3D que subía hasta
+// z=0.167 (¡casi 1 m sobre el piso!) y ahí se hundían los pies; el
+// relieve se comprimió al 12% (piso 0.113..0.121) y TOP_Z=0.118 es el
+// punto medio: el pie se hunde 5 cm como mucho en el punto central
+// y flota 8 cm como mucho en los surcos. Si el GLB no carga, la
+// pelea sigue sobre el suelo plano.
 const F3D_ARENA_FILE = 'assets-3d/draconido-arena.glb';
 const F3D_ARENA_SCALE = 17;
-const F3D_ARENA_TOP_Z = 0.11;
+const F3D_ARENA_TOP_Z = 0.118;
 let f3dArena = null, f3dArenaFailed = false;
 function f3dLoadArena() {
   if (f3dArena || f3dArenaFailed || !f3dScene) return;
@@ -4485,8 +4493,12 @@ function f3dBuildScene() {
   scene.background = new THREE.Color(0x1a2130);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 120);
   const target = new THREE.Vector3(0, 0.9, 0);
-  const dir = new THREE.Vector3(1, 1, 1).normalize();
-  camera.position.copy(target).addScaledVector(dir, 40);
+  // Cámara LATERAL (Yordi 2026-12-07): de costado, a la altura de los
+  // luchadores, los dos en perfil mirándose de frente, como un juego
+  // de peleas. Va por el lado del puente de entrada y algo elevada
+  // (~16°) para ver por encima de las gradas (1 m de alto): a la
+  // altura de los ojos los pies quedarían tapados por la grada.
+  camera.position.set(0, 12, 38);
   camera.lookAt(target);
   let renderer;
   try {
@@ -4511,9 +4523,9 @@ function f3dBuildScene() {
       if ('environmentIntensity' in scene) scene.environmentIntensity = 0.5;
     } catch (envErr) { /* sin entorno, las luces reforzadas bastan */ }
   }, 60);
-  // Cámara FIJA isométrica (Yordi 2026-12-05): sin OrbitControls,
-  // la cámara no se mueve en todas las direcciones durante la pelea
-  // real 1v1. El 3v3 necesitará otro encuadre más adelante.
+  // Cámara FIJA lateral (Yordi 2026-12-07): sin OrbitControls, la
+  // cámara no se mueve durante la pelea real 1v1. El 3v3 necesitará
+  // otro encuadre más adelante.
   scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x55432a, 1.1));
   scene.add(new THREE.AmbientLight(0xfff4e0, 0.3));
   const sun = new THREE.DirectionalLight(0xffe3b3, 2.4);
@@ -4567,9 +4579,13 @@ function f3dFrameCamera() {
   const w = (stage && stage.clientWidth) || 560;
   const h = (stage && stage.clientHeight) || 320;
   const aspect = w / h;
-  // Dos luchadores en x=±1.8: hace falta media anchura >= ~2.6 m.
-  const halfH = aspect >= 1 ? 2.4 : Math.max(2.9, 2.7 / aspect);
-  const halfW = halfH * aspect;
+  // Encuadre lateral: los dos luchadores en x=±1.4 y la plataforma
+  // (~7.8 m) tienen que caber completos. Media altura 2.7 m (los
+  // luchadores, 1.9 m, ocupan ~1/3 del alto) y media anchura mínima
+  // 3.0 m para que en vertical no se corte la plataforma.
+  let halfH = 2.7;
+  let halfW = halfH * aspect;
+  if (halfW < 3.0) { halfW = 3.0; halfH = halfW / aspect; }
   f3dCamera.left = -halfW; f3dCamera.right = halfW;
   f3dCamera.top = halfH; f3dCamera.bottom = -halfH;
   f3dCamera.updateProjectionMatrix();
@@ -4884,6 +4900,9 @@ function f3dStop() {
   // reflejar (la pelea sigue en 2D y el resultado sale en la Arena).
   f3dReal = null;
   if (f3dReturnTimer) { clearTimeout(f3dReturnTimer); f3dReturnTimer = null; }
+  // Al salir de la vista 3D el cartel de KO tampoco queda para la
+  // proxima vez (ver f3dStartRealBattle).
+  f3dHideKOBanner();
 }
 
 // Batalla REAL en 3D: los dos luchadores reales (no pareja al azar).
@@ -4895,6 +4914,10 @@ function f3dStartRealBattle(opts, onReady) {
   const i2 = F3D_CHARS.findIndex(function (c) { return c.id === f3dRaceId(opts.p2Race); });
   if (i1 < 0 || i2 < 0) { onReady(); return false; }
   if (f3dReturnTimer) { clearTimeout(f3dReturnTimer); f3dReturnTimer = null; }
+  // El cartel de KO de la batalla ANTERIOR no debe seguir visible en
+  // la nueva: f3dHideKOBanner no tenia quien lo llamara (el piloto
+  // que lo limpiaba se quito) y el cartel quedaba pegado en la Ronda 1.
+  f3dHideKOBanner();
   f3dReal = {
     kind: opts.kind, p1Race: opts.p1Race, p2Race: opts.p2Race,
     p1Name: opts.p1Name, p2Name: opts.p2Name, p1Max: opts.p1Max, p2Max: opts.p2Max,
@@ -5074,7 +5097,7 @@ function f3dRealPendingStep() {
   const spec = F3D_ATK[p.kind];
   const dist = Math.abs(def.x - att.x);
   const age = performance.now() - p.t0;
-  if ((spec && dist <= spec.range) || age > 2500) {
+  if ((spec && dist <= spec.range) || age > 1800) {
     r.pending = null;
     f3dPlayClip(att, p.kind);
     att.attack = { kind: p.kind, hitDone: true };
