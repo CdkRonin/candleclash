@@ -4431,14 +4431,15 @@ const F3D_WALK_ACC = 9, F3D_WALK_FRIC = 12;
 const F3D_ATK = {
   // Hitstun REAL (Yordi 2026-12-08): tras un golpe con daño el que
   // recibe queda aturdido y NO puede contraatacar ni caminar hasta
-  // que se le pasa (puño 450 ms, patada 600 ms). La repetición
+  // que se le pasa (puño 300 ms, patada 400 ms, más rápido desde
+  // 2026-12-08 14:24). La repetición
   // espera solo hasta el CONTACTO (ver f3dFireAttack): el siguiente
   // ataque arranca al caer el contacto y el aturdimiento lo impone
   // la cola — el golpe en espera no sale mientras dura (ver
   // f3dRealPendingStep) —, no el ritmo. Así los dos pelean en
   // paralelo y no por turnos.
-  Punching: { range: 1.05, startup: 0.367, active: 0.25, dmg: 9,  hitstun: 450, hitstop: 70,  kb: 0.7 },
-  Kicking:  { range: 1.30, startup: 1.033, active: 0.35, dmg: 13, hitstun: 600, hitstop: 100, kb: 1.0 },
+  Punching: { range: 1.05, startup: 0.367, active: 0.25, dmg: 9,  hitstun: 300, hitstop: 70,  kb: 0.7 },
+  Kicking:  { range: 1.30, startup: 1.033, active: 0.35, dmg: 13, hitstun: 400, hitstop: 100, kb: 1.0 },
 };
 // Fotograma de impacto MEDIDO en Blender por raza (30 fps): el
 // fotograma en que el puño/pie que golpea llega a su máxima
@@ -4498,7 +4499,7 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 // Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
 // CONTACTO y la repetición espera a que termine el clip, así que
 // acelerar es subir la velocidad del clip, no cortar nada).
-const F3D_TS = { Idle: 1.0, Walking: 1.8, Punching: 2.0, Kicking: 2.0, 'Hit Reaction': 2.0, Death: 1.5, Blocking: 2.0 };
+const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0 };
 const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true };
 
 let f3dScene = null, f3dCamera = null, f3dRenderer = null;
@@ -5170,8 +5171,8 @@ function f3dShowRealUI() {
 }
 
 // Duración en ms de un clip a su velocidad de repetición
-// (Punching 31f = 1.03 s → 0.52 s a 2.0x; Kicking 66f = 2.20 s
-// → 1.10 s a 2.0x; Hit Reaction 14f → 0.23 s a 2.0x).
+// (Punching 31f = 1.03 s → 0.37 s a 2.8x; Kicking 66f = 2.20 s
+// → 0.79 s a 2.8x; Hit Reaction 14f → 0.19 s a 2.4x).
 function f3dClipMs(f, clipName) {
   if (!f || !f.entry || !f.entry.clips) return 700;
   const c = f.entry.clips[clipName];
@@ -5518,8 +5519,8 @@ function f3dFireContact(f) {
 // Dispara el clip de ataque y marca hasta cuándo esperar antes de
 // la siguiente entrada. Si hay contacto, se dispara en el momento
 // en que el puño/pie llega (startup MEDIDO por raza, ver
-// F3D_IMPACT_FRAME, a su velocidad: Patada del Enano 1.067/2.0 =
-// 533 ms, Puñetazo 0.333/2.0 = 167 ms — la vida cae en el
+// F3D_IMPACT_FRAME, a su velocidad: Patada del Enano 1.067/2.8 =
+// 381 ms, Puñetazo 0.333/2.8 = 119 ms — la vida cae en el
 // CONTACTO, por el reloj del clip, no por temporizador de pared).
 // Y la repetición ya no espera a que termine TODO el clip ni al
 // aturdimiento: espera hasta contacto + 50 ms (Yordi 2026-12-08:
@@ -5562,7 +5563,7 @@ function f3dRealPendingStep() {
   // Aturdido: el golpe NO sale y el luchador NO camina (Yordi
   // 2026-12-08); se espera a que se le pase el hitstun, que baja
   // en cada paso fijo (f3dUpdateTimers). El tope por edad (5 s)
-  // sigue siendo solo un seguro: el hitstun dura 600 ms como
+  // sigue siendo solo un seguro: el hitstun dura 400 ms como
   // máximo, así que nunca se llega a él estando aturdido.
   if (att.hitstunT > 0) return;
   const dist = Math.abs(def.x - att.x);
