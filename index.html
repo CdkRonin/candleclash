@@ -4432,8 +4432,13 @@ const F3D_WALK_ACC = 9, F3D_WALK_FRIC = 12;
 // El GLB ya viene a 1.9037 m; `h` es el factor visual: 0.68 ≈
 // 1.29 m. Sin `h` la raza queda a 1.9037 m como siempre.
 const F3D_ATK = {
-  Punching: { range: 1.05, startup: 0.367, active: 0.25, dmg: 9,  hitstun: 180, hitstop: 70,  kb: 0.7 },
-  Kicking:  { range: 1.30, startup: 1.033, active: 0.35, dmg: 13, hitstun: 240, hitstop: 100, kb: 1.0 },
+  // Hitstun REAL (Yordi 2026-12-08): tras un golpe con daño el que
+  // recibe queda aturdido y NO puede contraatacar ni caminar hasta
+  // que se le pasa (puño 450 ms, patada 600 ms). La repetición
+  // espera contacto + hitstun + 150 ms (ver f3dFireAttack) y el
+  // golpe en espera no sale mientras dura (ver f3dRealPendingStep).
+  Punching: { range: 1.05, startup: 0.367, active: 0.25, dmg: 9,  hitstun: 450, hitstop: 70,  kb: 0.7 },
+  Kicking:  { range: 1.30, startup: 1.033, active: 0.35, dmg: 13, hitstun: 600, hitstop: 100, kb: 1.0 },
 };
 // Fotograma de impacto MEDIDO en Blender por raza (30 fps): el
 // fotograma en que el puño/pie que golpea llega a su máxima
@@ -4493,8 +4498,8 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 // Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
 // CONTACTO y la repetición espera a que termine el clip, así que
 // acelerar es subir la velocidad del clip, no cortar nada).
-const F3D_TS = { Idle: 1.0, Walking: 1.8, Punching: 2.0, Kicking: 2.0, 'Hit Reaction': 2.0, Death: 1.5 };
-const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true };
+const F3D_TS = { Idle: 1.0, Walking: 1.8, Punching: 2.0, Kicking: 2.0, 'Hit Reaction': 2.0, Death: 1.5, Blocking: 2.0 };
+const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true };
 
 let f3dScene = null, f3dCamera = null, f3dRenderer = null;
 let f3dMixers = [];
@@ -5227,7 +5232,11 @@ function f3dApplyContact(ctx) {
   if (def && !def.ko && !def.dead) {
     def.hitstunT = spec.hitstun;
     const dir = (def.x - (att ? att.x : 0)) >= 0 ? 1 : -1;
-    def.vx = dir * spec.kb;
+    // Con guardia (el servidor mando guarded:true: daño a la mitad):
+    // el retroceso es la mitad, pero el aturdimiento es el mismo
+    // (la repetición espera contacto + hitstun + 150 ms, ver
+    // f3dFireAttack: si el aturdimiento cambiara, se desfasaría).
+    def.vx = dir * spec.kb * (ctx.guarded ? 0.5 : 1);
   }
   f3dFlash('hit');
   if (ctx.dmg) f3dFloat(def ? def.slot : 1, (ctx.crit ? '💥 CRÍTICO −' : '−') + Math.round(ctx.dmg).toLocaleString() + ' HP', ctx.crit ? 'dmg-crit' : 'dmg-normal');
@@ -5243,7 +5252,9 @@ function f3dApplyContact(ctx) {
   } else if (ctx.koSlot != null && ctx.koSlot >= 0) {
     f3dApplyKO(r, ctx.koSlot, ctx.reflectKill);
   } else if (def && !def.ko && !def.dead) {
-    f3dPlayClip(def, 'Hit Reaction');
+    // Con guardia (el servidor mando guarded:true, daño a la mitad):
+    // el defensor BLOQUEA en vez de tambalearse.
+    f3dPlayClip(def, ctx.guarded ? 'Blocking' : 'Hit Reaction');
   }
 }
 
@@ -5330,6 +5341,9 @@ function f3dApplyServerEntry(e, withStage) {
     // sin daño: se veía un golpe que no movía la barra y luego otro
     // que sí (2 puños por 1 ataque del log).
     f3dFlash('ability');
+    // Habilidad de bloqueo (Muro de Piedra, Escudo de Energía...):
+    // el que la dispara sube la guardia (clip Blocking, 7o clip).
+    if (e.effect === 'block' && att && !att.ko && !att.dead) f3dPlayClip(att, 'Blocking');
     if (e.healed != null && e.healed > 0) {
       f3dInfo(rnd + '✨ ' + attName + ' usa ' + (e.ability || 'Habilidad') + ' · +' + Math.round(e.healed).toLocaleString() + ' HP');
       f3dFloat(attSlot, '+' + Math.round(e.healed).toLocaleString() + ' HP', 'dmg-heal');
@@ -5340,12 +5354,19 @@ function f3dApplyServerEntry(e, withStage) {
     // (igual que antes).
     applyChanges();
   } else if (e.type === 'block') {
-    // Bloqueo: sin daño, el puño se ve y el texto sale ya.
+    // Bloqueo: el puño se ve y el DEFENSOR sube la guardia (clip
+    // Blocking): sin daño, sin hitstun, sin retroceso, sin sacudida.
+    // La guardia queda visible el clip + ~400 ms para que el
+    // defensor pueda atacar de inmediato (no se alarga el turno).
     f3dRealAttack(att, def, 'Punching');
+    if (def && !def.ko && !def.dead) f3dPlayClip(def, 'Blocking');
+    r.animBusyUntil = performance.now() + f3dClipMs(def, 'Blocking') + 400;
     f3dInfo(rnd + attName + ' golpea · 🛡 BLOQUEADO');
     f3dFloat(defSlot, '🛡 BLOQUEADO', 'dmg-block');
     applyChanges();
   } else if (e.type === 'defend') {
+    // Defensa: el que se defiende sube la guardia.
+    if (att && !att.ko && !att.dead) f3dPlayClip(att, 'Blocking');
     f3dInfo(rnd + '🛡 ' + attName + ' se defiende');
     applyChanges();
   } else if (e.type === 'regen') {
@@ -5375,7 +5396,7 @@ function f3dApplyServerEntry(e, withStage) {
         if (c.slot === attSlot && e.reflected) reflectKill = true;
       }
     });
-    const contact = { seq: seq, changes: changes, applyChanges: applyChanges, att: att, def: def, kind: kind, text: text, dmg: e.damage, reflected: e.reflected || 0, crit: e.type === 'crit', koSlot: koSlot, reflectKill: reflectKill };
+    const contact = { seq: seq, changes: changes, applyChanges: applyChanges, att: att, def: def, kind: kind, text: text, dmg: e.damage, reflected: e.reflected || 0, crit: e.type === 'crit', koSlot: koSlot, reflectKill: reflectKill, guarded: !!e.guarded };
     f3dRealAttack(att, def, kind, contact);
   } else {
     // Tipo desconocido: se aplican sus números, pero no anima nada
@@ -5404,15 +5425,19 @@ function f3dApplyServerEntry(e, withStage) {
 // el tope y el golpe salía al aire.
 function f3dRealAttack(att, def, kind, contact) {
   const r = f3dReal; if (!r || !att || !def) return false;
-  if (Math.abs(def.x - att.x) <= f3dAtkRange(kind, att, def)) {
+  // Aturdido no ataca ni camina (Yordi 2026-12-08): el golpe queda
+  // en espera hasta que se le pasa el hitstun (lo baja
+  // f3dUpdateTimers en cada paso fijo; lo dispara f3dRealPendingStep).
+  const stunned = att.hitstunT > 0;
+  if (!stunned && Math.abs(def.x - att.x) <= f3dAtkRange(kind, att, def)) {
     f3dFireAttack(att, def, kind, contact);
     return true;
   }
   const item = { att: att, def: def, kind: kind, t0: performance.now(), contact: contact || null };
   (r.pendingQ = r.pendingQ || []).push(item);
   if (!r.pending) r.pending = item;
-  if (att.state !== 'Walking') f3dPlayClip(att, 'Walking');
-  if (def.state === 'Idle' && !def.ko && !def.dead) f3dPlayClip(def, 'Walking');
+  if (!stunned && att.state !== 'Walking') f3dPlayClip(att, 'Walking');
+  if (def.state === 'Idle' && !def.ko && !def.dead && def.hitstunT <= 0) f3dPlayClip(def, 'Walking');
   return false;
 }
 
@@ -5423,17 +5448,17 @@ function f3dRealAttack(att, def, kind, contact) {
 // Patada del Enano 1.067/2.0 = 533 ms, Puñetazo 0.333/2.0 =
 // 167 ms — la vida cae en el CONTACTO). Y la repetición ya no
 // espera a que termine TODO el clip: espera hasta contacto +
-// 250 ms (puño) / 300 ms (patada), lo justo para ver el impacto y
-// la reacción del que recibe (Hit Reaction dura 233 ms a 2.0x);
-// la cola del clip se cancela con el siguiente golpe, como en
-// Mortal Kombat.
+// hitstun + 150 ms (Yordi 2026-12-08: aturdimiento REAL — el
+// defensor no puede contraatacar en caliente; la cola del clip
+// se cancela con el siguiente golpe, como en Mortal Kombat).
 function f3dFireAttack(att, def, kind, contact) {
   const r = f3dReal; if (!r) return;
   f3dPlayClip(att, kind, 0.12);
   att.attack = { kind: kind, hitDone: true };
   if (contact) {
     const delay = (f3dStartup(att, kind) / (F3D_TS[kind] || 1)) * 1000;
-    r.animBusyUntil = performance.now() + delay + (kind === 'Kicking' ? 300 : 250);
+    const spec = F3D_ATK[kind] || F3D_ATK.Punching;
+    r.animBusyUntil = performance.now() + delay + spec.hitstun + 150;
     setTimeout(function () { f3dApplyContact(contact); }, delay);
   } else {
     r.animBusyUntil = performance.now() + f3dClipMs(att, kind);
@@ -5446,6 +5471,12 @@ function f3dRealPendingStep() {
   const p = r.pendingQ[0];
   const att = p.att, def = p.def;
   if (!att || !def || !att.entry || att.ko || att.dead) { r.pendingQ.shift(); r.pending = r.pendingQ[0] || null; return; }
+  // Aturdido: el golpe NO sale y el luchador NO camina (Yordi
+  // 2026-12-08); se espera a que se le pase el hitstun, que baja
+  // en cada paso fijo (f3dUpdateTimers). El tope por edad (5 s)
+  // sigue siendo solo un seguro: el hitstun dura 600 ms como
+  // máximo, así que nunca se llega a él estando aturdido.
+  if (att.hitstunT > 0) return;
   const dist = Math.abs(def.x - att.x);
   const age = performance.now() - p.t0;
   // El golpe sale SOLO dentro del alcance. El tope por edad es solo
@@ -5459,7 +5490,7 @@ function f3dRealPendingStep() {
   }
   // Siguen acercándose (f3dStepF mueve a los que están en Walking).
   if (att.state !== 'Walking') f3dPlayClip(att, 'Walking');
-  if (def.state === 'Idle' && !def.ko && !def.dead) f3dPlayClip(def, 'Walking');
+  if (def.state === 'Idle' && !def.ko && !def.dead && def.hitstunT <= 0) f3dPlayClip(def, 'Walking');
 }
 
 // Fin de una batalla real en 3D: el ganador es EL DEL SERVIDOR
