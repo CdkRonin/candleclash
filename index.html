@@ -5400,7 +5400,7 @@ for(const n of ['buyBox','claimStarterPack','buyTick','sellTick','sellTickWindow
 // de los duelos reales). El servidor decide el resultado: el 3D
 // solo repite su log entrada a entrada (f3dApplyServerEntry) con la
 // vida y el daño reales — nunca simula ni inventa un ganador.
-// Solo las 14 razas con modelo GLB se ven en 3D; sin modelo, la
+// Solo las 15 razas con modelo GLB se ven en 3D; sin modelo, la
 // pelea sigue en 2D (respaldo). Cámara fija isométrica para el 1v1
 // (sin OrbitControls: la cámara no se mueve); el 3v3 necesitará
 // otro encuadre más adelante.
@@ -5422,10 +5422,11 @@ const F3D_CHARS = [
   { id: 'elfo',      name: 'Elfo',      file: 'assets-3d/elfo.glb' },
   { id: 'orco',      name: 'Orco',      file: 'assets-3d/orco.glb' },
   { id: 'goblin',    name: 'Goblin',    file: 'assets-3d/goblin.glb' },
+  { id: 'alienigena', name: 'Alienígena', file: 'assets-3d/alienigena.glb' },
 ];
 const F3D_HP = 100;
-// Razas con modelo 3D (14 de 15). Sin modelo → pelea 2D (respaldo).
-const F3D_RACE_TO_ID = { 'Enano': 'enano', 'Dracónido': 'draconido', 'Tiefling': 'tiefling', 'Tabaxi': 'tabaxi', 'Minotauro': 'minotauro', 'Mediano': 'mediano', 'Gnomo': 'gnomo', 'H.Lagarto': 'lagarto', 'Forjado': 'forjado', 'Cíborg': 'ciborg', 'Humano': 'humano', 'Elfo': 'elfo', 'Orco': 'orco', 'Goblin': 'goblin' };
+// Razas con modelo 3D (15 de 15). Sin modelo → pelea 2D (respaldo).
+const F3D_RACE_TO_ID = { 'Enano': 'enano', 'Dracónido': 'draconido', 'Tiefling': 'tiefling', 'Tabaxi': 'tabaxi', 'Minotauro': 'minotauro', 'Mediano': 'mediano', 'Gnomo': 'gnomo', 'H.Lagarto': 'lagarto', 'Forjado': 'forjado', 'Cíborg': 'ciborg', 'Humano': 'humano', 'Elfo': 'elfo', 'Orco': 'orco', 'Goblin': 'goblin', 'Alienígena': 'alienigena' };
 function f3dRaceId(race) {
   if (!race) return null;
   const k = Object.keys(F3D_RACE_TO_ID).find(r => r.toLowerCase() === String(race).toLowerCase());
