@@ -557,6 +557,7 @@
           <button id="f3-btn-kick" class="f3d-free-btn bg-bear text-white">🦵 Patada</button>
           <button id="f3-btn-block" class="f3d-free-btn bg-panel2 border border-gray-500 text-white">🛡️ Defender</button>
           <button id="f3-btn-ability" class="f3d-free-btn bg-purple-500 text-white">✨ Habilidad</button>
+          <button id="f3-btn-roll" class="f3d-free-btn bg-teal-500 text-white">🌀 Esquivar</button>
         </div>
       </div>
       <div id="f3-free-kb" class="hidden">
@@ -4470,6 +4471,13 @@ const F3D_MIN_SEP = 0.75;   // separación mínima entre centros (m)
 const F3D_MIN_X = -3.2, F3D_MAX_X = 3.2;
 const F3D_WALK_VMAX = 0.9;  // m/s de respaldo si el clip no mide avance
 const F3D_WALK_ACC = 9, F3D_WALK_FRIC = 12;
+// Voltereta (Roll, clip de ActionForge, 8o clip): el clip viene SIN
+// root motion — la location del Hips del FBX era basura (barre
+// -624 m en Z) y se quitó al embebarlo — y el desplazamiento lo
+// pone el motor en f3dStepF, como el caminar (ver
+// f3dSetupLocomotion, que quita el avance del clip de Walking).
+// 2.25 m en 0.75 s a 2.0x.
+const F3D_ROLL_SPEED = 3.0; // m/s hacia el rival durante la voltereta
 // Ataques: ventana activa en TIEMPO DE CLIP (s). El contacto es
 // la máxima extensión del puño/pie, MEDIDA en Blender 2026-12-08
 // (tabaxi.glb, 30 FPS): Punching pico en el fotograma 13 = 0.433 s,
@@ -4555,8 +4563,8 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 // Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
 // CONTACTO y la repetición espera a que termine el clip, así que
 // acelerar es subir la velocidad del clip, no cortar nada).
-const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0 };
-const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true };
+const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0 };
+const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true };
 
 let f3dScene = null, f3dCamera = null, f3dRenderer = null;
 let f3dMixers = [];
@@ -5013,6 +5021,13 @@ function f3dStepF(f) {
   let targetVx = 0, acc = F3D_WALK_FRIC;
   if (f.hitstunT > 0) {
     targetVx = 0; acc = F3D_WALK_FRIC; // deslizamiento del knockback
+  } else if (f.state === 'Roll') {
+    // Voltereta: avanza hacia el rival a velocidad de esquive (el
+    // clip no trae root motion: lo mueve el motor). Se detiene en
+    // la separación mínima, como el caminar: no atraviesa al rival.
+    targetVx = f.facing * F3D_ROLL_SPEED * ((f && f.scale) || 1);
+    acc = F3D_WALK_ACC;
+    if (Math.abs(other.x - f.x) <= f3dPairMinSep() && Math.sign(other.x - f.x) === f.facing) targetVx = 0;
   } else if (f.state === 'Walking') {
     // Combate libre: moveDir -1 es caminar hacia atrás (alejarse);
     // la parada en la separación mínima solo vale yendo hacia el
@@ -5308,6 +5323,14 @@ function f3dApplyContact(ctx) {
   const r = f3dReal; if (!r || !ctx || ctx.seq <= r.hpSeq) return;
   ctx.applyChanges();
   const def = ctx.def, att = ctx.att;
+  if (ctx.dodged) {
+    // El golpe llega cuando el defensor está en plena voltereta:
+    // se esquiva. Sin daño, sin aturdimiento, sin retroceso ni
+    // sacudida (como el bloqueo, pero con su propio texto).
+    f3dInfo(ctx.text);
+    f3dFloat(def ? def.slot : 1, '🌀 ESQUIVADO', 'dmg-block');
+    return;
+  }
   if (ctx.blocked) {
     // El puño llega a la guardia: el texto y el flotante caen AHORA,
     // en el contacto, no al procesar la entrada (antes salían antes
@@ -5737,7 +5760,7 @@ function f3dEndReal(winner) {
 // que se cargan solos al entrar desde el teléfono; en PC, teclado
 // con teclas configurables (botón ⚙ Configurar, se guardan en
 // localStorage). La detección es automática, sin elegir nada.
-const F3D_FREE_CD = { Punching: 500, Kicking: 900 }; // ms entre golpes
+const F3D_FREE_CD = { Punching: 500, Kicking: 900, Roll: 1500 }; // ms entre golpes (y entre volteretas)
 const F3D_FREE_AI_CD = { Punching: 650, Kicking: 1100 };
 let f3dFree = null;
 let f3dFreeBound = false;
@@ -5803,14 +5826,18 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
       if (this._blocked !== undefined) return this._blocked;
       return f3dFreeIsBlocking(def);
     },
-    get dmg() { return this.blocked ? 0 : dmg; },
+    // Esquivado: el defensor está en plena voltereta cuando el
+    // golpe llega. Se resuelve en el contacto, como el bloqueo.
+    get dodged() { return f3dFreeIsRolling(def); },
+    get dmg() { return (this.blocked || this.dodged) ? 0 : dmg; },
     get text() {
       const an = att.slot === 0 ? r.p1Name : r.p2Name;
       const dn = def.slot === 0 ? r.p1Name : r.p2Name;
+      if (this.dodged) return an + ' golpea · 🌀 ESQUIVADO';
       if (this.blocked) return an + ' golpea · 🛡 BLOQUEADO';
       return (this.crit ? '💥 CRÍTICO · ' : '') + an + ' → ' + dn + ' −' + Math.round(this.dmg).toLocaleString() + ' HP';
     },
-    get koSlot() { return (!this.blocked && def.hp <= 0) ? def.slot : null; },
+    get koSlot() { return (!this.blocked && !this.dodged && def.hp <= 0) ? def.slot : null; },
     applyChanges: function () {
       if (f3dReal !== r || ctx._applied) return;
       ctx._applied = true;
@@ -5819,7 +5846,7 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
       ctx._blocked = f3dFreeIsBlocking(def);
       if (ctx._blocked) {
         if (fr.flags[def.slot].blockNext) fr.flags[def.slot].blockNext = false;
-      } else if (dmg > 0) {
+      } else if (dmg > 0 && !f3dFreeIsRolling(def)) {
         def.hp = Math.max(0, def.hp - dmg);
       }
       f3dUpdateHP();
@@ -5839,6 +5866,7 @@ function f3dFreeAttack(slot, kind, force) {
   const att = f3dFighters[slot], def = f3dFighters[1 - slot];
   if (!att || !def || att.ko || att.dead || def.ko) return false;
   if (att.hitstunT > 0) return false; // aturdido: no ataca
+  if (att.state === 'Roll') return false; // rodando: no ataca
   if (slot === 0 && fr.blockHeld) return false; // con la guardia arriba no se pega
   if (slot === 1 && fr.aiGuard) return false;
   const now = performance.now();
@@ -5864,6 +5892,7 @@ function f3dFreeAbility(slot) {
   if (!r || !fr || r.over || fr.ended || fr.paused) return false;
   const f = f3dFighters[slot];
   if (!f || f.ko || f.dead || f.hitstunT > 0) return false;
+  if (f.state === 'Roll') return false; // rodando: no se usa habilidad
   const now = performance.now();
   if (now < fr.cd[slot].Ability) return false;
   const race = slot === 0 ? r.p1Race : r.p2Race;
@@ -5883,6 +5912,35 @@ function f3dFreeAbility(slot) {
   return true;
 }
 
+// ¿Está el luchador en plena voltereta? Durante el Roll los
+// golpes que le llegan se esquivan (se resuelve en el contacto,
+// como el bloqueo) y él no puede pegar ni cubrirse.
+function f3dFreeIsRolling(f) {
+  return !!f && f.state === 'Roll' && !f.ko && !f.dead;
+}
+
+// Voltereta evasiva (clip Roll de ActionForge, 8o clip): avanza
+// hacia el rival mientras rueda y esquiva los golpes que le llegan
+// en ese momento. Con enfriamiento; no se rueda aturdido, en pleno
+// golpe ni con la guardia arriba (la guardia baja al rodar).
+function f3dFreeRoll(slot) {
+  const r = f3dReal, fr = f3dFree;
+  if (!r || !fr || r.over || fr.ended || fr.paused) return false;
+  const f = f3dFighters[slot];
+  if (!f || f.ko || f.dead || f.hitstunT > 0) return false;
+  if (f.state === 'Roll') return false;
+  if (f.attack && !f.attack.hitDone) return false; // en pleno golpe no se rueda
+  if (!f.entry || !f.entry.clips || !f.entry.clips.Roll) return false; // GLB viejo sin Roll
+  const now = performance.now();
+  if (now < fr.cd[slot].Roll) return false; // enfriamiento
+  if (slot === 0) fr.blockHeld = false;
+  if (slot === 1) fr.aiGuard = false;
+  f3dFreeCancelQueued(slot);
+  fr.cd[slot].Roll = now + F3D_FREE_CD.Roll;
+  f3dPlayClip(f, 'Roll');
+  return true;
+}
+
 // Guardia mantenida del jugador (botón Defender o L/S). En pleno
 // golpe no se cubre: el puño ya salió.
 function f3dFreeSetBlock(on) {
@@ -5890,6 +5948,7 @@ function f3dFreeSetBlock(on) {
   if (!fr || fr.ended || fr.paused) return;
   const pf = f3dFighters[0];
   if (!pf || pf.ko || pf.dead) return;
+  if (pf.state === 'Roll') return; // rodando: no se cubre
   if (on && pf.attack && !pf.attack.hitDone) return;
   if (on) f3dFreeCancelQueued(0);
   fr.blockHeld = on;
@@ -5910,14 +5969,14 @@ function f3dFreeCancelQueued(slot) {
 // Teclas de PC (configurables, botón ⚙): una tecla por acción.
 // Las flechas ←/→ siempre son alias de moverse. Se guardan en
 // localStorage ('cc_free_keys') para que persistan.
-function f3dFreeDefaultKeys() { return { forward: 'KeyD', back: 'KeyA', punch: 'KeyJ', kick: 'KeyK', block: 'KeyL', ability: 'Space' }; }
+function f3dFreeDefaultKeys() { return { forward: 'KeyD', back: 'KeyA', punch: 'KeyJ', kick: 'KeyK', block: 'KeyL', ability: 'Space', roll: 'ShiftLeft' }; }
 function f3dFreeLoadKeys() {
   const d = f3dFreeDefaultKeys();
   try {
     const raw = localStorage.getItem('cc_free_keys');
     if (!raw) return d;
     const o = JSON.parse(raw);
-    ['forward', 'back', 'punch', 'kick', 'block', 'ability'].forEach(function (k) { if (typeof o[k] === 'string' && o[k]) d[k] = o[k]; });
+    ['forward', 'back', 'punch', 'kick', 'block', 'ability', 'roll'].forEach(function (k) { if (typeof o[k] === 'string' && o[k]) d[k] = o[k]; });
   } catch (e) {}
   return d;
 }
@@ -5951,7 +6010,7 @@ function f3dFreeStart() {
   f3dFree = {
     stats: [s1, s2],
     flags: [{}, {}],
-    cd: [{ Punching: 0, Kicking: 0, Ability: 0 }, { Punching: 0, Kicking: 0, Ability: 0 }],
+    cd: [{ Punching: 0, Kicking: 0, Ability: 0, Roll: 0 }, { Punching: 0, Kicking: 0, Ability: 0, Roll: 0 }],
     move: 0, blockHeld: false, keys: {}, joyActive: false,
     ai: { nextAtk: performance.now() + 1200, retreatUntil: 0, guardUntil: 0, abilityAt: 0 },
     aiGuard: false, ended: false, returnTimer: 0,
@@ -6006,6 +6065,7 @@ function f3dFreeBind() {
     else if (c === b.punch) { if (!e.repeat) f3dFreeAttack(0, 'Punching'); e.preventDefault(); }
     else if (c === b.kick) { if (!e.repeat) f3dFreeAttack(0, 'Kicking'); e.preventDefault(); }
     else if (c === b.block) { if (!e.repeat) f3dFreeSetBlock(true); e.preventDefault(); }
+    else if (c === b.roll) { if (!e.repeat) f3dFreeRoll(0); e.preventDefault(); }
     else if (c === b.ability) { if (!e.repeat) f3dFreeAbility(0); e.preventDefault(); }
   };
   f3dFreeKeyUp = function (e) {
@@ -6052,6 +6112,7 @@ function f3dFreeBind() {
   bindBtn('f3-btn-kick', function () { f3dFreeAttack(0, 'Kicking'); });
   bindBtn('f3-btn-block', function () { f3dFreeSetBlock(true); }, function () { f3dFreeSetBlock(false); });
   bindBtn('f3-btn-ability', function () { f3dFreeAbility(0); });
+  bindBtn('f3-btn-roll', function () { f3dFreeRoll(0); });
 }
 
 function f3dFreeJoyMove(clientX) {
@@ -6102,7 +6163,7 @@ function f3dFreeTick() {
   let mv = fr.move;
   if (fr.keys.left) mv = -1; else if (fr.keys.right) mv = 1;
   const hasQueued = r.pendingQ && r.pendingQ.some(function (p) { return p.att === pf; });
-  if (pf.hitstunT <= 0 && !pf.ko && !pf.dead) {
+  if (pf.hitstunT <= 0 && !pf.ko && !pf.dead && pf.state !== 'Roll') {
     if (fr.blockHeld) {
       // Con la guardia arriba no se camina; se refresca la pose.
       pf.moveDir = 1;
@@ -6131,6 +6192,8 @@ function f3dFreeTick() {
   if (kb) kb.classList.toggle('cd', now < fr.cd[0].Kicking);
   const ab = document.getElementById('f3-btn-ability');
   if (ab) ab.classList.toggle('cd', now < fr.cd[0].Ability);
+  const rb = document.getElementById('f3-btn-roll');
+  if (rb) rb.classList.toggle('cd', now < fr.cd[0].Roll);
 }
 
 // IA simple: acercarse, pegar en alcance, cubrirse a veces del
@@ -6204,7 +6267,7 @@ function f3dFreeAI(now) {
 }
 
 // ---- Configuración de teclas (PC) ----
-const F3D_FREE_KEY_LABELS = { forward: 'Adelante', back: 'Atrás', punch: 'Puño', kick: 'Patada', block: 'Defender', ability: 'Habilidad' };
+const F3D_FREE_KEY_LABELS = { forward: 'Adelante', back: 'Atrás', punch: 'Puño', kick: 'Patada', block: 'Defender', ability: 'Habilidad', roll: 'Esquivar' };
 
 // Texto de ayuda en PC con las teclas actuales.
 function f3dFreeUpdateKbHints() {
@@ -6212,7 +6275,7 @@ function f3dFreeUpdateKbHints() {
   const el = document.getElementById('f3-free-kb-hint');
   if (!el) return;
   const b = fr.bind, n = f3dFreeKeyName;
-  el.textContent = n(b.back) + '/' + n(b.forward) + ' o ←/→ moverse · ' + n(b.punch) + ' puño · ' + n(b.kick) + ' patada · ' + n(b.block) + ' defender · ' + n(b.ability) + ' habilidad';
+  el.textContent = n(b.back) + '/' + n(b.forward) + ' o ←/→ moverse · ' + n(b.punch) + ' puño · ' + n(b.kick) + ' patada · ' + n(b.block) + ' defender · ' + n(b.roll) + ' esquivar · ' + n(b.ability) + ' habilidad';
 }
 
 // Filas del modal de teclas (una por acción, con su tecla actual).
@@ -6277,7 +6340,7 @@ function f3dFreeCloseKeys() {
     if (shift > 0) {
       fr.ai.nextAtk += shift; fr.ai.retreatUntil += shift; fr.ai.guardUntil += shift; fr.ai.abilityAt += shift;
       [0, 1].forEach(function (s) {
-        ['Punching', 'Kicking', 'Ability'].forEach(function (k) { if (fr.cd[s][k]) fr.cd[s][k] += shift; });
+        ['Punching', 'Kicking', 'Ability', 'Roll'].forEach(function (k) { if (fr.cd[s][k]) fr.cd[s][k] += shift; });
       });
     }
     fr.paused = false;
