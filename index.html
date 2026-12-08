@@ -3929,7 +3929,20 @@ function runDemoBattle(opp) {
   if(battleTimer) clearTimeout(battleTimer);
   // Pausa de presentación: que se vean los dos gladiadores y el
   // "¡Que comience!" antes del primer golpe.
-  battleTimer=setTimeout(autoBattleLoop,1300);
+  // Batalla DEMO en 3D: si las dos razas tienen modelo 3D, la pelea
+  // se ve en la arena 3D (la simulación local se espeja golpe a
+  // golpe en battleAtk); si no, o si el 3D falla al cargar, sigue
+  // en 2D como siempre. El 2D queda solo como respaldo (hoy solo el
+  // Alienígena no tiene modelo). Si el 3D falla, f3dRealFail vuelve
+  // a la Arena y el onReady arranca la demo en 2D.
+  if(f3dBothHaveModels(selectedFighter.race, opp.race)){
+    f3dStartRealBattle({kind:'demo', p1Race:selectedFighter.race, p2Race:opp.race,
+      p1Name:gladiatorName(selectedFighter), p2Name:gladiatorName(opp), p1Max:s1.hp, p2Max:s2.hp},
+      function(){ battleTimer=setTimeout(autoBattleLoop,1300); });
+  } else {
+    f3dReal=null; // sin batalla 3D activa: no espejar a una escena vieja
+    battleTimer=setTimeout(autoBattleLoop,1300);
+  }
 }
 // La batalla demo se reproduce ATAQUE a ATAQUE (~1 s por ataque), no
 // ronda a ronda: antes los dos golpes de una ronda caían a la vez y
@@ -3990,6 +4003,9 @@ function battleAtk(att,def,isP1,allowAbility=true){
       stageAbility(isP1?'p1':'p2', ab.nombre, ab.kind==='heal');
       if(ab.kind==='heal' && entry.healed>0){ fighterPose(isP1?'p1':'p2','f-heal',900); stageFloat(isP1?'p1':'p2', '+'+entry.healed.toLocaleString()+' HP', 'dmg-heal'); }
       else if(ab.kind==='block'||ab.kind==='reduce') fighterPose(isP1?'p1':'p2','f-guard',900);
+      // Espejo 3D de la habilidad (mismo formato que el log del
+      // servidor): la demo se ve en la arena 3D. Sin 3D no hace nada.
+      if(f3dRealActive() && f3dReal.kind==='demo') f3dApplyServerEntry({...entry, side:isP1?'p1':'p2'}, !stageSkip);
     }
     // El bloqueo por habilidad protege del próximo ataque (sin sorteo);
     // el sorteo actual de crítico/bloqueo se queda como está y la
@@ -4032,6 +4048,10 @@ function battleAtk(att,def,isP1,allowAbility=true){
       stageShake(isP1?'p2':'p1');
       stageFloat(isP1?'p2':'p1',(crit?'💥 CRÍTICO −':'−')+dmg.toLocaleString()+' HP', crit?'dmg-crit':'dmg-normal');
     }
+    // Espejo 3D del golpe (mismo formato que el log del servidor):
+    // la demo se repite en la arena 3D con Puñetazo/Patada y
+    // reacción al golpe. En SALTAR (stageSkip) solo números.
+    if(f3dRealActive() && f3dReal.kind==='demo') f3dApplyServerEntry({round:battleState.round, type:blocked?'block':(crit?'crit':'normal'), side:isP1?'p1':'p2', attacker:att.race, damage:blocked?0:dmg}, !stageSkip);
     if(def.curHp<=0) stageKO(isP1?'p2':'p1');
     // Segundo golpe en la misma ronda (habilidad extra_attack): sin
     // volver a disparar la habilidad y sin crítico forzado.
@@ -4120,6 +4140,10 @@ function showBattleResult() {
     <div class="flex justify-between text-xs"><span class="text-muted">XP</span><span class="text-purple-400 font-mono">+${xpGained}</span></div>
     ${fighter?`<div class="mt-1"><div class="flex justify-between text-[10px]"><span class="text-muted">${escHtml(gladiatorName(fighter))} · Lv${fighter.level}</span><span class="font-mono">${fighter.xp}/${xpNeed} XP</span></div><div class="xp-bar mt-0.5"><div class="xp-fill" style="width:${xpPct}%"></div></div></div>`:''}
     <div class="flex justify-between text-xs"><span class="text-muted">Trofeos</span><span class="${win?'text-bull':'text-bear'} font-mono">${win?'+25':'-10'}</span></div>`;
+  // Arena 3D (demo de invitado): cartel de KO con el ganador de la
+  // simulación local y vuelta a la Arena, donde ya está visible este
+  // resultado. Sin 3D no hace nada.
+  if (f3dRealActive() && f3dReal.kind === 'demo') f3dEndReal(win ? 'p1' : draw ? 'draw' : 'p2');
 }
 function resetArena(){
   duelBattle=null; serverBattle=null;
@@ -5489,6 +5513,48 @@ function f3dEnsureThree(cb) {
   }, 100);
 }
 
+// Arena 3D del Dracónido (modelo Hunyuan multi-imagen, legendaria):
+// el GLB mide 1.18 m de ancho y su plataforma central ~0.46 m de
+// diámetro; con escala 17 la plataforma queda de ~7.8 m para
+// peleadores de 1.9037 m. La superficie de la plataforma (z≈0.11
+// en el modelo) se pone a y=0 para que los luchadores pisen sobre
+// ella; el canal de lava y las gradas quedan por debajo y alrededor.
+// Si el GLB no carga, la pelea sigue sobre el suelo plano.
+const F3D_ARENA_FILE = 'assets-3d/draconido-arena.glb';
+const F3D_ARENA_SCALE = 17;
+const F3D_ARENA_TOP_Z = 0.11;
+let f3dArena = null, f3dArenaFailed = false;
+function f3dLoadArena() {
+  if (f3dArena || f3dArenaFailed || !f3dScene) return;
+  try {
+    const loader = new THREE.GLTFLoader();
+    loader.load(F3D_ARENA_FILE, function (gltf) {
+      const root = gltf.scene;
+      root.traverse(function (o) {
+        if (o.isMesh) {
+          o.castShadow = false; o.receiveShadow = true;
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach(function (m) {
+            if (!m) return;
+            if (typeof m.metalness === 'number') m.metalness = Math.min(m.metalness, 0.15);
+            if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 1.0;
+          });
+        }
+      });
+      root.scale.setScalar(F3D_ARENA_SCALE);
+      root.position.y = -F3D_ARENA_TOP_Z * F3D_ARENA_SCALE;
+      f3dScene.add(root);
+      f3dArena = root;
+      // El suelo plano queda debajo de la arena: se oculta para que
+      // no corte la plataforma ni las gradas.
+      ['f3d-ground', 'f3d-ring', 'f3d-grid'].forEach(function (n) {
+        const o = f3dScene.getObjectByName(n);
+        if (o) o.visible = false;
+      });
+    }, undefined, function () { f3dArenaFailed = true; });
+  } catch (err) { f3dArenaFailed = true; }
+}
+
 function f3dBuildScene() {
   const stage = document.getElementById('f3-stage');
   if (!stage) return false;
@@ -5547,6 +5613,7 @@ function f3dBuildScene() {
     new THREE.CircleGeometry(5.4, 48),
     new THREE.MeshStandardMaterial({ color: 0x39415a, roughness: 0.95 })
   );
+  ground.name = 'f3d-ground';
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -5554,14 +5621,19 @@ function f3dBuildScene() {
     new THREE.RingGeometry(4.68, 4.78, 64),
     new THREE.MeshBasicMaterial({ color: 0xf0a832, side: THREE.DoubleSide })
   );
+  ring.name = 'f3d-ring';
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.01;
   scene.add(ring);
   const grid = new THREE.GridHelper(10.8, 22, 0x55638a, 0x333d55);
+  grid.name = 'f3d-grid';
   grid.position.y = 0.005;
   scene.add(grid);
   f3dScene = scene; f3dCamera = camera; f3dRenderer = renderer;
   f3dFrameCamera();
+  // Arena 3D del Dracónido (modelo Hunyuan): reemplaza el suelo
+  // plano cuando carga; si falla, queda el suelo plano.
+  f3dLoadArena();
   f3dSceneReady = true;
   return true;
 }
@@ -6175,11 +6247,13 @@ function f3dLoadRealPairIfNeeded() {
 function f3dShowRealUI() {
   const r = f3dReal; if (!r) return;
   const skip = document.getElementById('f3-skip-btn');
-  if (skip) skip.classList.toggle('hidden', r.kind !== 'auto');
+  if (skip) skip.classList.toggle('hidden', !(r.kind === 'auto' || r.kind === 'demo'));
   const da = document.getElementById('f3-duel-actions');
   if (da) da.classList.toggle('hidden', r.kind !== 'duel');
   f3dInfo(r.kind === 'duel'
     ? 'Duelo táctico en 3D · Elige tu acción'
+    : r.kind === 'demo'
+    ? 'Pelea demo en 3D · ¡Que comience!'
     : 'Pelea en 3D · El resultado lo decide el servidor');
 }
 
@@ -6190,7 +6264,11 @@ function f3dShowRealUI() {
 // withStage=false (SALTAR): solo números, sin animar.
 function f3dApplyServerEntry(e, withStage) {
   const r = f3dReal; if (!r) return;
-  const sb = serverBattle; if (!sb) return;
+  // Fuente de vida: la batalla real (serverBattle) o la demo de
+  // invitado (battleState, que battleAtk ya actualizó). Sin ninguna,
+  // no hay nada que espejar. La demo trae su bando en e.side.
+  const sb = serverBattle || (battleState ? { p1Hp: battleState.p1.curHp, p2Hp: battleState.p2.curHp, isP1Hit: function (ev) { return ev.side === 'p1'; } } : null);
+  if (!sb) return;
   const a = f3dFighters[0], d = f3dFighters[1];
   if (a) a.hp = Math.max(0, sb.p1Hp);
   if (d) d.hp = Math.max(0, sb.p2Hp);
