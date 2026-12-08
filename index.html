@@ -4570,8 +4570,8 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 // Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
 // CONTACTO y la repetición espera a que termine el clip, así que
 // acelerar es subir la velocidad del clip, no cortar nada).
-const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8 };
-const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true, Hook: true, HookLeft: true };
+const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8, SwordA: 2.8 };
+const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true, Hook: true, HookLeft: true, SwordA: true };
 
 let f3dScene = null, f3dCamera = null, f3dRenderer = null;
 let f3dMixers = [];
@@ -5913,12 +5913,17 @@ function f3dFreeAttack(slot, kind, force) {
 
 // Habilidad de la raza (tabla espejo RACE_ABILITIES). El
 // enfriamiento viene en "rondas" en la demo: aquí 1 ronda ≈ 2 s.
+// El tajo: al usarla, el jugador hace el tajo de espada 'SwordA'
+// (clip 11 de ActionForge, 13f, impacto f7; Yordi 2026-12-08:
+// el botón de Habilidad reproduce el tajo para probar cómo se
+// ve). Solo el jugador: la IA sigue con el efecto sin tajo.
 function f3dFreeAbility(slot) {
   const r = f3dReal, fr = f3dFree;
   if (!r || !fr || r.over || fr.ended || fr.paused) return false;
   const f = f3dFighters[slot];
   if (!f || f.ko || f.dead || f.hitstunT > 0) return false;
   if (f.state === 'Roll') return false; // rodando: no se usa habilidad
+  if (f.attack && !f.attack.hitDone) return false; // en pleno golpe no se usa habilidad (no romper el contacto pendiente)
   const now = performance.now();
   if (now < fr.cd[slot].Ability) return false;
   const race = slot === 0 ? r.p1Race : r.p2Race;
@@ -5927,10 +5932,17 @@ function f3dFreeAbility(slot) {
   const fl = fr.flags[slot];
   f3dFlash('ability');
   f3dInfo('✨ ' + (slot === 0 ? r.p1Name : r.p2Name) + ' usa ' + ab.nombre);
+  // Tajo de espada (jugador, GLB con SwordA): la habilidad se VE
+  // como un tajo. En las razas de bloqueo ('block') el tajo
+  // sustituye a la pose de guardia; el efecto (blockNext) sigue
+  // funcionando igual. Sin el clip (GLB viejo), la habilidad
+  // sigue con su efecto y su pose de siempre.
+  const hasSwordA = slot === 0 && f.entry && f.entry.clips && !!f.entry.clips.SwordA;
+  if (hasSwordA) f3dPlayClip(f, 'SwordA');
   if (ab.kind === 'heal') {
     const amount = Math.min(Math.floor(f.maxHp * ab.value), f.maxHp - f.hp);
     if (amount > 0) { f.hp += amount; f3dUpdateHP(); f3dFloat(slot, '+' + amount.toLocaleString() + ' HP', 'dmg-heal'); }
-  } else if (ab.kind === 'block') { fl.blockNext = true; if (!f.ko && !f.dead) f3dPlayClip(f, 'Blocking'); }
+  } else if (ab.kind === 'block') { fl.blockNext = true; if (!hasSwordA && !f.ko && !f.dead) f3dPlayClip(f, 'Blocking'); }
   else if (ab.kind === 'reduce') { fl.reduceNext = ab.value || 0.5; }
   else if (ab.kind === 'crit') { fl.critNext = true; }
   else if (ab.kind === 'damage_mult') { fl.dmgMult = ab.value || 1.4; }
