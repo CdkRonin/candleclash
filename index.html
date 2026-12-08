@@ -1705,7 +1705,10 @@ function showView(id) {
   if(id==='view-arena')    renderArenaSelect();
   if(id==='view-forge')    resetAllForge();
   if(id==='view-market')   renderMarket();
-  if(id==='view-fight3d') f3dInit(); else f3dStop();
+  // Al entrar a la pelea 3D, subir arriba del todo: si la página
+  // venía bajada (p. ej. desde la Arena), las barras de vida
+  // quedaban cortadas por la cabecera, como en la captura de Yordi.
+  if(id==='view-fight3d') { window.scrollTo(0, 0); f3dInit(); } else f3dStop();
 }
 
 // =============================================
@@ -2893,10 +2896,11 @@ function autoBattleLoop() {
   if(battleState.done){setTimeout(showBattleResult,1500);return;}
   battleAttackStep();
   if(!battleState.done){
-    // Ritmo base de la demo en 3D: 400 ms entre ataques (en 2D
+    // Ritmo base de la demo en 3D: 120 ms entre ataques (en 2D
     // queda en 700 ms como siempre); el clip nunca se corta porque
-    // f3dReplayDelay espera a que termine antes del siguiente.
-    battleTimer=setTimeout(autoBattleLoop, f3dReal ? 400 : 700);
+    // f3dReplayDelay espera al contacto + reacción antes del
+    // siguiente.
+    battleTimer=setTimeout(autoBattleLoop, f3dReal ? 120 : 700);
   } else {
     setTimeout(showBattleResult,1500);
   }
@@ -3391,7 +3395,7 @@ function playDuelRound(entries, onDone){
     if (wait > 0) { serverBattleTimer = setTimeout(step, wait); return; }
     if(sb.i>=entries.length){ db.p1Hp=sb.p1Hp; db.p2Hp=sb.p2Hp; db.curRound=sb.curRound; onDone(); return; }
     applyServerBattleEntry(entries[sb.i++], true);
-    serverBattleTimer=setTimeout(step, f3dReal ? 400 : 700);
+    serverBattleTimer=setTimeout(step, f3dReal ? 120 : 700);
   };
   serverBattleTimer=setTimeout(step, 300);
 }
@@ -3629,7 +3633,7 @@ function playServerBattle(fighter, res) {
     if (wait > 0) { serverBattleTimer = setTimeout(step, wait); return; }
     if(sb.i>=sb.res.log.length){ sb.done=true; showServerBattleResult(sb.fighter, sb.res, sb.p2Name); return; }
     applyServerBattleEntry(sb.res.log[sb.i++], true);
-    serverBattleTimer=setTimeout(step, f3dReal ? 400 : 700);
+    serverBattleTimer=setTimeout(step, f3dReal ? 120 : 700);
   };
   // Pausa de presentación (~0,5 s): que se vean los dos gladiadores
   // antes del primer golpe; luego ~0,4 s por entrada del log.
@@ -4398,24 +4402,31 @@ let f3dReturnTimer = null;
 function f3dRealActive() { return !!f3dReal; }
 const F3D_STEP = 1 / 60;
 // Arena en metros (igual que arena-3d: suelo radio 5.4).
-// Empiezan cerca (±1.4 m) para que el primer golpe llegue rápido:
+// Empiezan cerca (±1.2 m) para que el primer golpe llegue rápido:
 // a ±1.8 m el acercamiento caminando se comía ~2,5 s antes del
 // primer golpe y la pelea se sentía lenta.
-const F3D_HOME_X = [-1.4, 1.4];
-const F3D_MIN_SEP = 0.85;   // separación mínima entre centros (m)
+const F3D_HOME_X = [-1.2, 1.2];
+const F3D_MIN_SEP = 0.75;   // separación mínima entre centros (m)
 const F3D_MIN_X = -3.2, F3D_MAX_X = 3.2;
 const F3D_WALK_VMAX = 0.9;  // m/s de respaldo si el clip no mide avance
 const F3D_WALK_ACC = 9, F3D_WALK_FRIC = 12;
 // Ataques: ventana activa en TIEMPO DE CLIP (s). El contacto es
-// la máxima extensión del puño/pie (Punching 31f = 1.03 s,
-// Kicking 66f = 2.20 s, a 30 FPS).
+// la máxima extensión del puño/pie, MEDIDA en Blender 2026-12-08
+// (tabaxi.glb, 30 FPS): Punching pico en el fotograma 13 = 0.433 s,
+// Kicking pico en el fotograma 38 = 1.267 s (Punching 31f = 1.03 s,
+// Kicking 66f = 2.20 s en total). Antes se asumía 0.30 / 0.70 y la
+// vida caía 67 ms (puño) y 283 ms (patada) ANTES de que el golpe se
+// viera llegar — el desfase que reportó Yordi. La vida baja en el
+// CONTACTO, no antes. kb bajo (2026-12-08): el retroceso alejaba
+// tanto al defensor que el siguiente golpe tardaba en llegar
+// caminando; ahora se quedan cerca y la pelea no se para.
 // Altura por raza (Yordi 2026-12-07): Enano, Mediano, Gnomo y Goblin
 // son razas PEQUEÑAS y se ven claramente más bajas que las altas.
 // El GLB ya viene a 1.9037 m; `h` es el factor visual: 0.68 ≈
 // 1.29 m. Sin `h` la raza queda a 1.9037 m como siempre.
 const F3D_ATK = {
-  Punching: { range: 1.05, startup: 0.30, active: 0.25, dmg: 9,  hitstun: 180, hitstop: 70,  kb: 1.2 },
-  Kicking:  { range: 1.30, startup: 0.70, active: 0.35, dmg: 13, hitstun: 240, hitstop: 100, kb: 1.8 },
+  Punching: { range: 1.05, startup: 0.433, active: 0.25, dmg: 9,  hitstun: 180, hitstop: 70,  kb: 0.7 },
+  Kicking:  { range: 1.30, startup: 1.267, active: 0.35, dmg: 13, hitstun: 240, hitstop: 100, kb: 1.0 },
 };
 // Alcance REAL del golpe (medido en Blender 2026-12-07): el puño
 // llega a 0.73 m del centro y el pie a 0.75 m (el más corto de las
@@ -4440,7 +4451,7 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 // Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
 // CONTACTO y la repetición espera a que termine el clip, así que
 // acelerar es subir la velocidad del clip, no cortar nada).
-const F3D_TS = { Idle: 1.0, Walking: 1.5, Punching: 2.0, Kicking: 2.0, 'Hit Reaction': 2.0, Death: 1.5 };
+const F3D_TS = { Idle: 1.0, Walking: 1.8, Punching: 2.0, Kicking: 2.0, 'Hit Reaction': 2.0, Death: 1.5 };
 const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true };
 
 let f3dScene = null, f3dCamera = null, f3dRenderer = null;
@@ -4765,7 +4776,7 @@ function f3dSetupLocomotion(entry, hips, walkClip) {
   entry.walk = { speed: dist / dur, thetaFwd: Math.PI / 2 - Math.atan2(dx, dz) };
 }
 
-function f3dPlayClip(f, clipName) {
+function f3dPlayClip(f, clipName, fade) {
   if (!f.entry) return;
   const clip = f.entry.clips[clipName];
   if (!clip) return;
@@ -4774,9 +4785,13 @@ function f3dPlayClip(f, clipName) {
   f.entry.act = next;
   f.entry.current = next;
   const ts = F3D_TS[clipName] || 1;
+  // Transición: 0.2 s por defecto; los golpes usan 0.12 s para que
+  // el ataque se lea antes (el impacto medido no cambia: el reloj
+  // del clip es independiente del fundido).
+  const fd = (typeof fade === 'number') ? fade : 0.2;
   if (prev && prev !== next) {
     next.reset().setEffectiveTimeScale(ts).setEffectiveWeight(1);
-    next.crossFadeFrom(prev, 0.2, true);
+    next.crossFadeFrom(prev, fd, true);
   } else {
     next.reset().setEffectiveTimeScale(ts);
   }
@@ -4799,7 +4814,7 @@ function f3dWalkSpeed(f) {
   // escala o los pies patinan.
   const s = (f && f.scale) || 1;
   if (f.entry && f.entry.walk) {
-    return Math.min(Math.max(f.entry.walk.speed * F3D_TS.Walking * s, 0.6 * s), 1.2 * s);
+    return Math.min(Math.max(f.entry.walk.speed * F3D_TS.Walking * s, 0.6 * s), 1.5 * s);
   }
   return F3D_WALK_VMAX * s;
 }
@@ -5109,11 +5124,11 @@ function f3dClipMs(f, clipName) {
 
 // Cuánto debe esperar el bucle de repetición antes de aplicar la
 // siguiente entrada del log (ms). 0 = seguir al ritmo base del
-// bucle (400 ms en 3D, 700 ms en 2D). En 2D (sin f3dReal) siempre 0.
+// bucle (120 ms en 3D, 700 ms en 2D). En 2D (sin f3dReal) siempre 0.
 // Si el atacante aún camina hacia el alcance, 250 ms para
-// re-comprobar. Si suena un ataque, hasta que termine el clip +
-// 50 ms de respiro: antes la Patada (1.47 s) se cortaba a la mitad
-// porque la siguiente entrada llegaba a los 700 ms.
+// re-comprobar. Si suena un ataque, hasta contacto + 250/300 ms
+// (ver f3dFireAttack) + 50 ms de respiro: el impacto y la reacción
+// se ven completos, pero la cola del clip no frena la pelea.
 function f3dReplayDelay() {
   const r = f3dReal; if (!r || !r.ready || r.over) return 0;
   if (r.pendingQ && r.pendingQ.length) return 250;
@@ -5362,17 +5377,25 @@ function f3dRealAttack(att, def, kind, contact) {
 // Dispara el clip de ataque y marca hasta cuándo sigue sonando,
 // para que la repetición no corte el golpe a la mitad. Si hay
 // contacto, se programa para el momento en que el puño/pie llega
-// (startup del clip a su velocidad: Puñetazo 0.30/2.0 = 150 ms,
-// Patada 0.70/2.0 = 350 ms).
+// (startup MEDIDO del clip a su velocidad: Puñetazo 0.433/2.0 =
+// 217 ms, Patada 1.267/2.0 = 633 ms — la vida cae en el CONTACTO).
+// Y la repetición ya no espera a que termine TODO el clip: espera
+// hasta contacto + 250 ms (puño) / 300 ms (patada), lo justo para
+// ver el impacto y la reacción del que recibe (Hit Reaction dura
+// 233 ms a 2.0x); la cola del clip se cancela con el siguiente
+// golpe, como en Mortal Kombat. Antes la Patada (1.10 s) bloqueaba
+// la repetición 1.15 s por golpe.
 function f3dFireAttack(att, def, kind, contact) {
   const r = f3dReal; if (!r) return;
-  f3dPlayClip(att, kind);
+  f3dPlayClip(att, kind, 0.12);
   att.attack = { kind: kind, hitDone: true };
-  r.animBusyUntil = performance.now() + f3dClipMs(att, kind);
   if (contact) {
     const spec = F3D_ATK[kind];
     const delay = spec ? (spec.startup / (F3D_TS[kind] || 1)) * 1000 : 200;
+    r.animBusyUntil = performance.now() + delay + (kind === 'Kicking' ? 300 : 250);
     setTimeout(function () { f3dApplyContact(contact); }, delay);
+  } else {
+    r.animBusyUntil = performance.now() + f3dClipMs(att, kind);
   }
 }
 
