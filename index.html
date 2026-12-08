@@ -157,7 +157,16 @@
   background:rgba(0,0,0,.62);border:2px solid #f5c542;border-radius:14px;
   color:#fff;font-weight:900;font-size:clamp(20px,5.5vw,30px);line-height:1.15;
   padding:12px 18px;max-width:92%;pointer-events:none;text-shadow:0 2px 6px #000}
+/* Destello de impacto en 3D (amarillo, corto): el golpe SE VE llegar.
+   El div base es .stage-flash (morado, para habilidades); con
+   .f3d-flash-hit el fondo es el del impacto. */
+.f3d-flash-hit{background:radial-gradient(ellipse at center,rgba(255,240,180,.7) 0%,rgba(255,200,60,.25) 55%,transparent 78%)}
+.f3d-flash-hit-on{animation:f3dHitFlash .35s ease}
+@keyframes f3dHitFlash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 
+@media (max-width:400px){
+  #app-header .ticker-wrap{max-width:84px}
+}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -166,15 +175,15 @@
 <header id="app-header" class="hidden fixed top-0 w-full h-16 bg-panel border-b border-gray-800/60 z-50 flex items-center justify-between px-3 flex-none">
   <div class="flex items-center gap-2">
     <div class="w-10 h-10 rounded-full border border-gray-600 overflow-hidden bg-gray-800 flex-none">
-      <img id="hdr-avatar-img" src="" class="w-full h-full object-cover"/>
+      <img id="hdr-avatar-img" src="assets-3d/cards/humano.png" class="w-full h-full object-cover"/>
     </div>
     <div class="flex flex-col leading-tight">
-      <span class="text-[10px] text-muted font-bold">LIGA PLATA</span>
+      <span class="text-[10px] text-muted font-bold">🏆 TROFEOS</span>
       <span id="hdr-trophies" class="text-xs font-mono font-bold text-white">🏆 1,250</span>
     </div>
   </div>
   <div class="flex-1 mx-3 ticker-wrap text-[10px] font-mono font-bold bg-black/30 rounded px-2 py-1">
-    <div id="ticker-inner" class="ticker-inner text-gray-300">Cargando precios en vivo…</div>
+    <div id="ticker-inner" class="ticker-inner text-gray-300">Cargando precios…</div>
   </div>
   <div class="flex flex-col items-end leading-tight">
     <div class="flex items-center gap-2">
@@ -192,11 +201,11 @@
 <main class="flex-1 overflow-y-auto" id="main-content" style="margin-top:64px;margin-bottom:80px;-webkit-overflow-scrolling:touch">
 
   <!-- LOGIN -->
-  <div id="view-login" class="view login-bg flex flex-col items-center justify-between py-10 px-6" style="min-height:calc(100vh - 0px)">
+  <div id="view-login" class="view login-bg flex flex-col items-center justify-between py-10 px-6" style="min-height:100dvh;min-height:100vh">
     <div class="flex flex-col items-center mt-8">
       <div class="text-5xl mb-3">⚔️</div>
       <h1 class="text-4xl font-extrabold tracking-tight" style="background:linear-gradient(135deg,#00C853,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent">CandleClash</h1>
-      <p class="text-muted text-xs font-mono mt-1 tracking-widest">WEB3 AUTO-BATTLER</p>
+      <p class="text-muted text-xs font-mono mt-1 tracking-widest">BATALLA AUTOMÁTICA WEB3</p>
     </div>
     <div class="w-full max-w-xs flex flex-col gap-3">
       <div class="bg-panel2 border border-gray-700 rounded-xl p-4 text-center">
@@ -221,8 +230,8 @@
   <!-- LOBBY -->
   <div id="view-lobby" class="hidden view p-4 space-y-4">
     <div class="bg-panel2 rounded-xl p-3 flex items-center gap-3">
-      <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-bull flex-none"><img id="lobby-avatar-img" src="" class="w-full h-full object-cover"/></div>
-      <div><p id="lobby-player-name" class="font-bold text-sm">Jugador_001</p><p class="text-xs text-muted font-mono">Liga Plata · <span id="lobby-trophies">1,250</span> 🏆</p></div>
+      <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-bull flex-none"><img id="lobby-avatar-img" src="assets-3d/cards/humano.png" class="w-full h-full object-cover"/></div>
+      <div><p id="lobby-player-name" class="font-bold text-sm">Jugador_001</p><p class="text-xs text-muted font-mono"><span id="lobby-trophies">1,250</span> 🏆 trofeos</p></div>
       <div class="ml-auto text-right">
         <p class="text-xs font-mono text-tick font-bold" id="lobby-tick">1000 $TICK</p>
         <p class="text-xs font-mono text-bull font-bold" id="lobby-usdt">500 USDT</p>
@@ -285,7 +294,7 @@
     <div class="flex gap-1 bg-panel2 rounded-xl p-1 mb-4">
       <button id="forge-tab-asc" onclick="switchForgeTab('asc')" class="forge-tab flex-1 text-[10px] font-bold py-2 rounded-lg tab-active">🔥 Ascender</button>
       <button id="forge-tab-lvl" onclick="switchForgeTab('lvl')" class="forge-tab flex-1 text-[10px] font-bold py-2 rounded-lg text-muted">⬆ Nivel</button>
-      <button id="forge-tab-ren" onclick="switchForgeTab('ren')" class="forge-tab flex-1 text-[10px] font-bold py-2 rounded-lg text-muted">🔄 Renac.</button>
+      <button id="forge-tab-ren" onclick="switchForgeTab('ren')" class="forge-tab flex-1 text-[10px] font-bold py-2 rounded-lg text-muted">🔄 Renacer</button>
     </div>
 
     <!-- PANEL: ASCENDER RAREZA -->
@@ -488,19 +497,11 @@
     </div>
   </div>
 
-  <!-- PELEA DE SPRITES 2D 1v1 (15 personajes, 12 acciones): dos
-       luchadores CHICOS sobre el escenario, con la arena bien
-       visible alrededor (suelo, fondo, ambiente). No toca la batalla
-       real: es solo visual, sin energía, sin $TICK y sin servidor. -->
-
-
-  <!-- COMBATE-3D-REAL-2026-12-05 -->
   <!-- COMBATE 3D 1v1 REAL (Yordi 2026-12-05: la batalla de prueba
        aparte se eliminó; esta vista es el render de los duelos
-       reales). Si las razas de los DOS luchadores tienen modelo 3D
-       (Enano, Dracónido, Tiefling, Tabaxi, Minotauro, Mediano,
-       Gnomo, H.Lagarto, Forjado, Cíborg), la pelea se
-       ve aquí; si no, sigue en 2D. El servidor decide el resultado:
+       reales). Las 15 razas tienen modelo 3D: la pelea se ve aquí
+       siempre; solo si el 3D falla al cargar en el teléfono se
+       sigue en 2D. El servidor decide el resultado:
        el 3D solo repite su log, nunca inventa un ganador. Cámara
        fija lateral; el 3v3 necesitará otro encuadre más adelante. -->
   <div id="view-fight3d" class="hidden view px-4 pt-4 pb-28 flex flex-col">
@@ -514,6 +515,8 @@
     <p id="f3-status" class="text-center text-sm font-bold text-white mb-2">Cargando la arena 3D…</p>
     <div id="f3-stage" class="f3d-stage mb-2">
       <div id="f3-ko-banner" class="f3d-ko-banner"></div>
+      <div id="f3-impact" class="stage-flash"></div>
+      <div id="f3-floats" class="float-layer"></div>
     </div>
     <!-- Acciones del duelo táctico en 3D: las mismas que en 2D
          (duelAct). Solo se ven durante un duelo táctico real. -->
@@ -671,7 +674,7 @@
 <!-- NAV -->
 <nav id="app-nav" class="hidden fixed bottom-0 w-full h-20 bg-panel border-t border-gray-800/80 z-50 px-2 pb-2 flex-none">
   <ul class="flex justify-around items-center h-full">
-    <li onclick="showView('view-lobby')"    id="nav-lobby"    class="nav-item flex-1 flex flex-col items-center justify-center text-muted cursor-pointer"><span class="text-2xl mb-0.5">🏠</span><span class="text-[10px] font-bold">LOBBY</span></li>
+    <li onclick="showView('view-lobby')"    id="nav-lobby"    class="nav-item flex-1 flex flex-col items-center justify-center text-muted cursor-pointer"><span class="text-2xl mb-0.5">🏠</span><span class="text-[10px] font-bold">INICIO</span></li>
     <li onclick="showView('view-barracks')" id="nav-barracks" class="nav-item flex-1 flex flex-col items-center justify-center text-muted cursor-pointer"><span class="text-2xl mb-0.5">🛡️</span><span class="text-[10px] font-bold">BARRACAS</span></li>
     <li onclick="showView('view-forge')"    id="nav-forge"    class="nav-item flex-1 flex flex-col items-center justify-center text-muted cursor-pointer"><span class="text-2xl mb-0.5">🔥</span><span class="text-[10px] font-bold">FORJA</span></li>
     <li onclick="showView('view-arena')"    id="nav-arena"    class="nav-item flex-1 flex flex-col items-center justify-center text-muted cursor-pointer -translate-y-2">
@@ -753,13 +756,13 @@
 // CONSTANTES
 // =============================================
 const RACE_IMAGES = {
-  'Humano':'/nfts/humano.png','Elfo':'/nfts/elfo.png','Enano':'/nfts/enano.png',
-  'Orco':'/nfts/orco.png','Goblin':'/nfts/goblin.png','Mediano':'/nfts/halflings.png',
-  'Gnomo':'/nfts/gnomo.png','Dracónido':'/nfts/dragonborn.png','Tiefling':'/nfts/tieflings.png',
-  'H.Lagarto':'/nfts/argoniano.png','Tabaxi':'/nfts/tabaxi.png','Minotauro':'/nfts/minotauro.png',
-  'Forjado':'/nfts/warforged.png','Cíborg':'/nfts/ciborg.png','Alienígena':'/nfts/alien.png',
+  'Humano':'assets-3d/cards/humano.png','Elfo':'assets-3d/cards/elfo.png','Enano':'assets-3d/cards/enano.png',
+  'Orco':'assets-3d/cards/orco.png','Goblin':'assets-3d/cards/goblin.png','Mediano':'assets-3d/cards/mediano.png',
+  'Gnomo':'assets-3d/cards/gnomo.png','Dracónido':'assets-3d/cards/draconido.png','Tiefling':'assets-3d/cards/tiefling.png',
+  'H.Lagarto':'assets-3d/cards/lagarto.png','Tabaxi':'assets-3d/cards/tabaxi.png','Minotauro':'assets-3d/cards/minotauro.png',
+  'Forjado':'assets-3d/cards/forjado.png','Cíborg':'assets-3d/cards/ciborg.png','Alienígena':'assets-3d/cards/alienigena.png',
 };
-function raceImg(r){return RACE_IMAGES[r]||'/nfts/humano.png';}
+function raceImg(r){return RACE_IMAGES[r]||'assets-3d/cards/humano.png';}
 
 const LINEAGES = {
   BTC:{color:'#F7931A',tier:'Legendario',attr:'Ataque Físico'},ETH:{color:'#627EEA',tier:'Legendario',attr:'Vida'},
@@ -832,6 +835,14 @@ const STATS_META = [
 // los gladiadores de demostración no traen stats del servidor, así que
 // la tarjeta los calcula con estos valores, igual que hace el mint.
 const BASE_DEFAULTS = {vida:500, atq_fisico:95, defensa:45, vel_ataque:30, recuperacion:25, vel_recup:20, prioridad:15, critico:10, prob_critico:0.15, reflejo:8, prob_reflejo:0.08, atq_magico:30, def_magica:25, bloqueo:20, prob_bloqueo:0.10};
+// Factor de equilibrio de ataque (MISMO que ATK_BALANCE_FACTOR en
+// backend/models/gladiator.py): el servidor multiplica atq_fisico y
+// atq_magico por 0.70 en compute_stats. La demo local calcula sus
+// stats en JS: sin este factor pegaba 1.43x más fuerte que el servidor
+// y el KO llegaba en ~5 golpes en vez de ~7. Solo se aplica a los
+// stats CALCULADOS aquí; los que vienen del servidor (nft.stats) ya
+// lo traen y no se vuelven a tocar.
+const ATK_BALANCE_FACTOR = 0.70;
 const PROB_CAPS = {prob_critico:0.80, prob_reflejo:0.60, prob_bloqueo:0.50};
 // Habilidades por raza: MISMA TABLA que RACE_ABILITIES en
 // backend/config.py. SOLO para mostrarla y para la batalla demo de
@@ -1080,7 +1091,7 @@ function getStats(nft) {
   const m = rMult * lMult * rebBonus;
   return {
     hp:  Math.round((nft.baseHp  || 500) * raceMult(nft.race, 'vida') * m),
-    atq: Math.round((nft.baseAtq || 95)  * raceMult(nft.race, 'atq_fisico') * m),
+    atq: Math.round((nft.baseAtq || 95)  * raceMult(nft.race, 'atq_fisico') * m * ATK_BALANCE_FACTOR),
     def: nft.level >= 10 ? Math.round((nft.baseDef || 45) * raceMult(nft.race, 'defensa') * m) : 0,
     vel: nft.level >= 25 ? Math.round((nft.baseVel || 30) * raceMult(nft.race, 'vel_ataque') * m) : 0,
   };
@@ -1099,7 +1110,7 @@ function fullStats(nft) {
     const base = k==='vida' ? (nft.baseHp||500) : k==='atq_fisico' ? (nft.baseAtq||95)
       : k==='defensa' ? (nft.baseDef||45) : k==='vel_ataque' ? (nft.baseVel||30) : BASE_DEFAULTS[k];
     if(meta.prob) out[k] = Math.round(Math.min(PROB_CAPS[k], base * raceMult(nft.race, k)) * 1000) / 1000;
-    else out[k] = Math.max(1, Math.round(base * raceMult(nft.race, k) * m));
+    else out[k] = Math.max(1, Math.round(base * raceMult(nft.race, k) * m * ((k==='atq_fisico' || k==='atq_magico') ? ATK_BALANCE_FACTOR : 1)));
   }
   return out;
 }
@@ -1475,7 +1486,7 @@ function renderTicker(){
       }).join('');
     }
   } else {
-    if(el) el.textContent='Cargando precios en vivo…';
+    if(el) el.textContent='Cargando precios…';
     if(loginEl) loginEl.innerHTML='<span class="text-muted">Cargando precios…</span>';
   }
 }
@@ -1570,7 +1581,7 @@ function renderCreateSelectors() {
     const ab = RACE_ABILITIES[r];
     const sel = r === createRace;
     return `<button onclick="setCreateRace('${r}')" class="rounded-xl overflow-hidden border-2 text-left ${sel ? 'border-bull' : 'border-gray-700'}" style="${sel ? 'box-shadow:0 0 10px rgba(0,200,83,.5);' : ''}">
-      <img src="${raceImg(r)}" class="w-full h-14 object-cover"/>
+      <img src="${raceImg(r)}" class="w-full h-14 object-contain"/>
       <p class="text-[9px] font-bold px-1 py-0.5 truncate ${sel ? 'text-bull' : ''}">${r}</p>
       <p class="text-[8px] text-purple-300 px-1 pb-1 truncate">✨ ${ab.nombre}</p>
     </button>`;
@@ -1643,7 +1654,7 @@ function nftCard(nft, opts={}) {
         <div class="absolute top-1 right-1 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold" style="background:#0B0E11CC;color:${rr.color}">Lv${nft.level}</div>
         ${nft.rebirths?`<div class="absolute bottom-1 left-1 bg-purple-900/80 text-purple-300 text-[7px] font-bold px-1 rounded">🔄×${nft.rebirths}</div>`:''}
         ${nft.is_listed?'<div class="absolute top-8 left-1 bg-tick text-black text-[7px] font-bold px-1 rounded">EN VENTA</div>':''}
-        ${nft.level>=25?'<div class="absolute bottom-1 right-1 bg-bull text-black text-[7px] font-bold px-1 rounded">TORNEO ✓</div>':''}
+        ${nft.level>=25?'<div class="absolute bottom-1 right-1 bg-bull text-black text-[7px] font-bold px-1 rounded">Nv25+ ✓</div>':''}
       </div>
       <div class="p-2">
         <div class="mb-1">
@@ -2021,8 +2032,8 @@ function renderLobby() {
   renderTournaments();
   document.getElementById('lobby-history').innerHTML = PLAYER.battleHistory.map(b=>`
     <div class="flex items-center justify-between text-xs">
-      <span class="${b.result==='WIN'?'text-bull':'text-bear'} font-bold font-mono">${b.result==='WIN'?'✓ WIN':'✗ LOSS'}</span>
-      <span class="text-muted">vs ${b.rival}</span>
+      <span class="${b.result==='WIN'?'text-bull':'text-bear'} font-bold font-mono">${b.result==='WIN'?'✓ VICTORIA':'✗ DERROTA'}</span>
+      <span class="text-muted">vs ${escHtml(b.rival)}</span>
       <span class="text-tick font-mono">${b.reward||'-'}</span>
     </div>`).join('');
 }
@@ -2089,11 +2100,11 @@ function openNFTDetail(id) {
   const lg=LINEAGES[nft.lineage]||LINEAGES.BTC, rr=RARITIES[nft.rarity]||RARITIES.Cobre;
   const s=getStats(nft);
   const ab=abilityOf(nft);
-  const xpNeed=nft.level>=MAX_LEVEL?'MAX':xpToNextLevel(nft.level);
+  const xpNeed=nft.level>=MAX_LEVEL?'MÁX':xpToNextLevel(nft.level);
   const xpPct=nft.level>=MAX_LEVEL?100:Math.round(nft.xp/xpToNextLevel(nft.level)*100);
   document.getElementById('nft-detail-content').innerHTML=`
     <div class="border-2 rounded-xl overflow-hidden mb-3" style="border-color:${rr.color}">
-      <img src="${raceImg(nft.race)}" class="w-full object-cover" style="max-height:220px"/>
+      <img src="${raceImg(nft.race)}" class="w-full object-contain" style="max-height:220px;background:#181A20"/>
     </div>
     <div class="bg-panel2 rounded-xl p-3 space-y-1.5 mb-3">
       <div class="flex justify-between"><span class="text-xs text-muted">Nombre</span><span class="text-xs font-bold">${escHtml(gladiatorName(nft))}</span></div>
@@ -2411,7 +2422,7 @@ function updateLvlMainInfo(){
   const mainNFT=lvlSlots['lvl-main'];
   if(!info) return;
   if(!mainNFT){ info.classList.add('hidden'); return; }
-  const xpNeed=mainNFT.level>=MAX_LEVEL?'MAX':xpToNextLevel(mainNFT.level);
+  const xpNeed=mainNFT.level>=MAX_LEVEL?'MÁX':xpToNextLevel(mainNFT.level);
   info.innerHTML=`<p class="text-[11px] font-bold">${mainNFT.race} · ${mainNFT.rarity} · Lv${mainNFT.level}</p><p class="text-[10px] font-mono text-muted">${mainNFT.xp}/${xpNeed} XP</p>`;
   info.classList.remove('hidden');
 }
@@ -3066,7 +3077,7 @@ function showBattleResult() {
   document.getElementById('result-sub').textContent=`${round} rondas · vs ${p2.race}/${p2.lineage}${levelMsg}`;
   // La XP ahora tiene destino visible: barra de XP del gladiador.
   const fighter=inventory.find(n=>n.id===p1.id);
-  const xpNeed=fighter?(fighter.level>=MAX_LEVEL?'MAX':xpToNextLevel(fighter.level)):0;
+  const xpNeed=fighter?(fighter.level>=MAX_LEVEL?'MÁX':xpToNextLevel(fighter.level)):0;
   const xpPct=fighter?(fighter.level>=MAX_LEVEL?100:Math.round(fighter.xp/xpToNextLevel(fighter.level)*100)):0;
   document.getElementById('result-rewards').innerHTML=`
     <p class="text-[10px] text-muted font-bold tracking-widest mb-2">RECOMPENSAS</p>
@@ -3418,7 +3429,7 @@ function showDuelResult(db, res) {
   refreshFighterFromServer(fighter).then(()=>{
     const el=document.getElementById('result-xp-detail');
     if(!el) return;
-    const xpNeed=fighter.level>=MAX_LEVEL?'MAX':xpToNextLevel(fighter.level);
+    const xpNeed=fighter.level>=MAX_LEVEL?'MÁX':xpToNextLevel(fighter.level);
     const pct=fighter.level>=MAX_LEVEL?100:Math.min(100,Math.round(fighter.xp/xpNeed*100));
     el.innerHTML=`<div class="flex justify-between text-[10px]"><span class="text-muted">${escHtml(gladiatorName(fighter))} · Lv${fighter.level}</span><span class="font-mono">${fighter.xp}/${xpNeed} XP</span></div><div class="xp-bar mt-0.5"><div class="xp-fill" style="width:${pct}%"></div></div>`;
   });
@@ -3450,7 +3461,7 @@ function showDuelResult(db, res) {
   const farmLine = (!rw.paid && typeof rw.tick_locked_earned==='number' && rw.tick_locked_earned>0)
     ? `<div class="flex justify-between text-xs"><span class="text-muted">🔒 $TICK con candado</span><span class="text-tick font-mono font-bold">+${rw.tick_locked_earned} · farmeo hoy ${PLAYER.farmEarnedToday}/${PLAYER.farmCapToday}</span></div>` : '';
   document.getElementById('result-rewards').innerHTML=`
-    <p class="text-[10px] text-muted font-bold tracking-widest mb-2">RECOMPENSAS (SERVIDOR)</p>
+    <p class="text-[10px] text-muted font-bold tracking-widest mb-2">RECOMPENSAS</p>
     ${paidLine}
     <div class="flex justify-between text-xs"><span class="text-muted">$TICK</span><span class="text-tick font-mono font-bold">+${rw.tick_reward||0}</span></div>
     ${farmLine}
@@ -3747,9 +3758,9 @@ function showServerBattleResult(fighter, res, p2Race) {
   refreshFighterFromServer(fighter).then(()=>{
     // La XP tiene destino visible: barra de XP del gladiador, con sus
     // stats ya sincronizados desde el servidor.
-    const el=document.getElementById('result-xp-detail');
+    const el=document.getElementById('result-xp-detail-auto');
     if(!el) return;
-    const xpNeed=fighter.level>=MAX_LEVEL?'MAX':xpToNextLevel(fighter.level);
+    const xpNeed=fighter.level>=MAX_LEVEL?'MÁX':xpToNextLevel(fighter.level);
     const pct=fighter.level>=MAX_LEVEL?100:Math.min(100,Math.round(fighter.xp/xpNeed*100));
     el.innerHTML=`<div class="flex justify-between text-[10px]"><span class="text-muted">${escHtml(gladiatorName(fighter))} · Lv${fighter.level}</span><span class="font-mono">${fighter.xp}/${xpNeed} XP</span></div><div class="xp-bar mt-0.5"><div class="xp-fill" style="width:${pct}%"></div></div>`;
   });
@@ -3770,11 +3781,11 @@ function showServerBattleResult(fighter, res, p2Race) {
   const farmLine = (typeof res.tick_locked_earned==='number' && res.tick_locked_earned>0)
     ? `<div class="flex justify-between text-xs"><span class="text-muted">🔒 $TICK con candado</span><span class="text-tick font-mono font-bold">+${res.tick_locked_earned} · farmeo hoy ${PLAYER.farmEarnedToday}/${PLAYER.farmCapToday}</span></div>` : '';
   document.getElementById('result-rewards').innerHTML=`
-    <p class="text-[10px] text-muted font-bold tracking-widest mb-2">RECOMPENSAS (SERVIDOR)</p>
+    <p class="text-[10px] text-muted font-bold tracking-widest mb-2">RECOMPENSAS</p>
     <div class="flex justify-between text-xs"><span class="text-muted">$TICK</span><span class="text-tick font-mono font-bold">+${res.tick_reward}</span></div>
     ${farmLine}
     <div class="flex justify-between text-xs"><span class="text-muted">XP</span><span class="text-purple-400 font-mono">+${res.xp_gained}</span></div>
-    <div id="result-xp-detail"></div>
+    <div id="result-xp-detail-auto"></div>
     <div class="flex justify-between text-xs"><span class="text-muted">Trofeos</span><span class="${win?'text-bull':'text-bear'} font-mono">${win?'+25':draw?'0':'-10'}</span></div>`;
   // Arena 3D: cartel de KO con el ganador DEL SERVIDOR (res.result)
   // y vuelta a la Arena, donde ya está visible este resultado.
@@ -4439,6 +4450,10 @@ let f3dPair = [-1, -1];
 let f3dFighters = [null, null];
 let f3dRunning = false, f3dRAF = 0, f3dLastTick = 0, f3dAcc = 0;
 let f3dHitstopT = 0, f3dLastErr = '';
+// Sacudida de cámara al impacto: cuánto queda y la posición base
+// (la cámara es fija lateral; solo se mueve unas décimas al golpear).
+let f3dShakeT = 0;
+let f3dCamBase = { x: 0, y: 12, z: 38 };
 let f3dSceneReady = false, f3dThreeLoading = false, f3dPairLoading = false;
 
 function f3dInfo(msg) {
@@ -4546,6 +4561,7 @@ function f3dBuildScene() {
   // (~16°) para ver por encima de las gradas (1 m de alto): a la
   // altura de los ojos los pies quedarían tapados por la grada.
   camera.position.set(0, 12, 38);
+  f3dCamBase = { x: 0, y: 12, z: 38 };
   camera.lookAt(target);
   let renderer;
   try {
@@ -4937,7 +4953,19 @@ function f3dTick(t) {
       if (n === 5) f3dAcc = 0;
       // Golpe en espera (repetición real): el atacante camina hasta
       // el alcance y el golpe sale al llegar.
-      if (f3dReal && f3dReal.pending) f3dRealPendingStep();
+      if (f3dReal && f3dReal.pendingQ && f3dReal.pendingQ.length) f3dRealPendingStep();
+    }
+    // Sacudida de cámara al impacto (ver f3dApplyContact): unas
+    // décimas alrededor de la posición base, luego vuelve sola.
+    if (f3dCamera) {
+      if (f3dShakeT > 0) {
+        f3dShakeT -= dtMs;
+        f3dCamera.position.x = f3dCamBase.x + (Math.random() - 0.5) * 0.3;
+        f3dCamera.position.y = f3dCamBase.y + (Math.random() - 0.5) * 0.22;
+      } else if (f3dCamera.position.x !== f3dCamBase.x || f3dCamera.position.y !== f3dCamBase.y) {
+        f3dCamera.position.x = f3dCamBase.x;
+        f3dCamera.position.y = f3dCamBase.y;
+      }
     }
     if (f3dRenderer && f3dScene && f3dCamera) f3dRenderer.render(f3dScene, f3dCamera);
   } catch (e) {
@@ -4989,7 +5017,10 @@ function f3dStartRealBattle(opts, onReady) {
     // CONTACTO del golpe (ver f3dApplyServerEntry), y animBusyUntil
     // marca hasta cuándo sigue sonando el clip de ataque actual
     // para que la siguiente entrada no lo corte a la mitad.
-    seq: 0, hpSeq: 0, animBusyUntil: 0,
+    // pendingQ: cola de golpes en espera (ver f3dRealAttack). `pending`
+    // es solo la cabeza de la cola, para que el bucle sepa que hay
+    // un golpe caminando hacia el alcance.
+    seq: 0, hpSeq: 0, animBusyUntil: 0, pendingQ: [],
   };
   f3dPair = [i1, i2];
   // Al entrar, showView llama a f3dInit, que construye la escena,
@@ -5085,47 +5116,104 @@ function f3dClipMs(f, clipName) {
 // porque la siguiente entrada llegaba a los 700 ms.
 function f3dReplayDelay() {
   const r = f3dReal; if (!r || !r.ready || r.over) return 0;
-  if (r.pending) return 250;
+  if (r.pendingQ && r.pendingQ.length) return 250;
   const left = r.animBusyUntil - performance.now();
   return left > 0 ? Math.min(2000, left + 50) : 0;
+}
+
+// Destello sobre la arena 3D: 'hit' (amarillo, impacto) o 'ability'
+// (morado, habilidad). Mismo patrón que stageAnim: se quita y se
+// vuelve a poner la clase para reiniciar la animación.
+function f3dFlash(kind) {
+  const el = document.getElementById('f3-impact'); if (!el) return;
+  const on = kind === 'hit' ? 'f3d-flash-hit-on' : 'stage-flash-on';
+  el.classList.remove('stage-flash-on', 'f3d-flash-hit-on');
+  void el.offsetWidth;
+  if (kind === 'hit') el.classList.add('f3d-flash-hit'); else el.classList.remove('f3d-flash-hit');
+  el.classList.add(on);
+  setTimeout(function () { el.classList.remove(on); }, kind === 'hit' ? 400 : 950);
+}
+
+// Número de daño flotando en 3D, del lado del luchador que lo recibe
+// (slot 0 a la izquierda, 1 a la derecha). Reusa .dmg-num y sus
+// colores de la escena 2D.
+function f3dFloat(slot, text, cls) {
+  const layer = document.getElementById('f3-floats'); if (!layer) return;
+  const s = document.createElement('span');
+  s.className = 'dmg-num ' + cls; s.textContent = text;
+  s.style.left = slot === 0 ? '25%' : '75%';
+  layer.appendChild(s);
+  setTimeout(function () { s.remove(); }, 1420);
 }
 
 // El golpe LLEGA: aquí baja la vida, reacciona el que recibe y, si
 // la foto marca KO, cae. Solo vale si su foto sigue siendo la más
 // nueva (un SALTAR ya aplicó fotos posteriores: entonces no hace
-// nada, para no pisar el KO que f3dEndReal ya mostró).
+// nada, para no pisar el KO que f3dEndReal ya mostró). El contacto
+// aplica SOLO los cambios de vida de SU entrada (ver
+// f3dApplyServerEntry): la barra del atacante nunca baja en su
+// propio golpe, salvo el reflejo, que se ve aparte.
 function f3dApplyContact(ctx) {
-  const r = f3dReal; if (!r || !ctx || !ctx.snap || ctx.snap.seq <= r.hpSeq) return;
-  ctx.applySnap();
-  const def = ctx.def;
+  const r = f3dReal; if (!r || !ctx || ctx.seq <= r.hpSeq) return;
+  ctx.applyChanges();
+  const def = ctx.def, att = ctx.att;
   f3dInfo(ctx.text);
-  if (ctx.ko) {
-    f3dApplyKO(r);
+  // Colisión visible: el impacto SE VE y SE SIENTE — hitstop breve
+  // (congela a ambos), sacudida de cámara, retroceso del que recibe
+  // (hitstun + velocidad de knockback, que f3dStepF frena con
+  // fricción), destello en el punto de contacto y número flotante.
+  // Antes hitstop/hitstun/kb estaban en F3D_ATK pero nadie los usaba:
+  // el puño atravesaba al rival sin que nada marcara el impacto.
+  const spec = F3D_ATK[ctx.kind] || F3D_ATK.Punching;
+  f3dHitstopT = spec.hitstop;
+  f3dShakeT = 130;
+  if (def && !def.ko && !def.dead) {
+    def.hitstunT = spec.hitstun;
+    const dir = (def.x - (att ? att.x : 0)) >= 0 ? 1 : -1;
+    def.vx = dir * spec.kb;
+  }
+  f3dFlash('hit');
+  if (ctx.dmg) f3dFloat(def ? def.slot : 1, (ctx.crit ? '💥 CRÍTICO −' : '−') + Math.round(ctx.dmg).toLocaleString() + ' HP', ctx.crit ? 'dmg-crit' : 'dmg-normal');
+  if (ctx.reflected) {
+    // El reflejo duele al ATACANTE y se ve sobre él, no sobre el
+    // defensor: si el reflejo mata, el que cae es el atacante y el
+    // cartel lo dice (ver f3dApplyKO).
+    f3dFloat(att ? att.slot : 0, '−' + Math.round(ctx.reflected).toLocaleString() + ' HP · REFLEJO', 'dmg-reflect');
+    if (att && !att.ko && !att.dead && ctx.koSlot !== (att ? att.slot : -1)) f3dPlayClip(att, 'Hit Reaction');
+  }
+  if (ctx.koSlot === -1) {
+    f3dApplyKO(r, -1, false);
+  } else if (ctx.koSlot != null && ctx.koSlot >= 0) {
+    f3dApplyKO(r, ctx.koSlot, ctx.reflectKill);
   } else if (def && !def.ko && !def.dead) {
     f3dPlayClip(def, 'Hit Reaction');
   }
 }
 
-// KO por vida a 0: cae el perdedor. El cartel del ganador final
-// lo pone f3dEndReal con el resultado del servidor.
-function f3dApplyKO(r) {
+// KO por vida a 0: cae el perdedor. `loserSlot` es el que recibió el
+// golpe mortal (lo decide el contacto, no un escaneo de la vida: el
+// que muere es el defensor de esa entrada, o el atacante si lo mató
+// el reflejo). Sin loserSlot se usa el escaneo de antes como respaldo.
+// El cartel del ganador final lo pone f3dEndReal con el resultado del servidor.
+function f3dApplyKO(r, loserSlot, byReflect) {
   const a = f3dFighters[0], d = f3dFighters[1];
   if (!a || !d) return;
   r.over = true;
-  if (a.hp <= 0 && d.hp <= 0) {
+  if (loserSlot === -1 || (a.hp <= 0 && d.hp <= 0)) {
     f3dPlayClip(a, 'Death'); a.ko = true;
     f3dPlayClip(d, 'Death'); d.ko = true;
     f3dInfo('¡Doble KO! Empate');
     f3dShowKOBanner('¡Doble KO! Empate');
   } else {
-    const loser = a.hp <= 0 ? a : d;
-    const winner = a.hp <= 0 ? d : a;
-    const winnerName = a.hp <= 0 ? r.p2Name : r.p1Name;
+    const loser = loserSlot === 0 ? a : loserSlot === 1 ? d : (a.hp <= 0 ? a : d);
+    const winner = loser === a ? d : a;
+    const winnerName = loser === a ? r.p2Name : r.p1Name;
     loser.ko = true;
     f3dPlayClip(loser, 'Death');
     if (!winner.dead) f3dPlayClip(winner, 'Idle');
-    f3dInfo('¡KO! Gana: ' + winnerName + ' 🏆');
-    f3dShowKOBanner('¡KO! Gana: ' + winnerName + ' 🏆');
+    const msg = '¡KO! Gana: ' + winnerName + ' 🏆' + (byReflect ? ' · ¡por reflejo!' : '');
+    f3dInfo(msg);
+    f3dShowKOBanner(msg);
   }
 }
 
@@ -5134,6 +5222,16 @@ function f3dApplyKO(r) {
 // (applyServerBattleEntry ya aplicó los números a serverBattle;
 // aquí solo se copian a las barras 3D y se anima el golpe).
 // withStage=false (SALTAR): solo números, sin animar.
+// UNA sola fuente de verdad: cada entrada es UNA acción visible y
+// lleva sus PROPIOS cambios de vida — a qué luchador y a cuánto —
+// calculados de los números que applyServerBattleEntry / battleAtk
+// ya aplicaron. Antes la "foto" era la vida acumulada de AMBOS: si
+// el contacto de una entrada se perdía (un golpe en espera sustituía
+// al anterior), el contacto siguiente bajaba las DOS barras a la vez
+// y la del atacante caía en su propio puñetazo — el que moría parecía
+// morir por su propio golpe. Ahora cada contacto aplica solo los
+// cambios de SU entrada, y el que muere es el defensor de esa
+// entrada (o el atacante, solo si lo mató el reflejo).
 function f3dApplyServerEntry(e, withStage) {
   const r = f3dReal; if (!r) return;
   // Fuente de vida: la batalla real (serverBattle) o la demo de
@@ -5142,52 +5240,61 @@ function f3dApplyServerEntry(e, withStage) {
   const sb = serverBattle || (battleState ? { p1Hp: battleState.p1.curHp, p2Hp: battleState.p2.curHp, isP1Hit: function (ev) { return ev.side === 'p1'; } } : null);
   if (!sb) return;
   const a = f3dFighters[0], d = f3dFighters[1];
-  // Foto de la vida DESPUÉS de esta entrada (applyServerBattleEntry
-  // / battleAtk ya la aplicó a serverBattle / battleState): es el
-  // destino, pero NO se copia todavía a las barras 3D. En un golpe,
-  // la vida baja en el CONTACTO del puño/pie, no al empezar la
-  // entrada: antes bajaba al instante y el golpe se veía después
-  // (o nunca, porque el ritmo de 700 ms cortaba la Patada). La
-  // secuencia (seq/hpSeq) evita que un contacto viejo pise una
-  // foto más nueva (SALTAR o batalla nueva).
-  const snap = { p1: Math.max(0, sb.p1Hp), p2: Math.max(0, sb.p2Hp), seq: ++r.seq };
-  const applySnap = function () {
-    if (f3dReal !== r || snap.seq <= r.hpSeq) return;
-    r.hpSeq = snap.seq;
-    if (a) a.hp = snap.p1;
-    if (d) d.hp = snap.p2;
-    f3dUpdateHP();
-  };
-  if (!withStage || !r.ready || r.over || !a || !d || !a.entry || !d.entry) { applySnap(); return; }
+  const seq = ++r.seq;
   const isP1 = sb.isP1Hit(e);
   const att = isP1 ? a : d, def = isP1 ? d : a;
+  const attSlot = isP1 ? 0 : 1, defSlot = isP1 ? 1 : 0;
+  // Cambios de vida de ESTA entrada (la vida en sb ya es la de
+  // después de aplicarla, y es acumulada: si un contacto viejo se
+  // salta, el cambio siguiente ya incluye su daño, así que no se
+  // pierde nada). Curar es al atacante; el daño, al defensor; el
+  // reflejo, al atacante.
+  const changes = [];
+  if (e.healed != null) changes.push({ slot: attSlot, hp: Math.max(0, isP1 ? sb.p1Hp : sb.p2Hp) });
+  if (e.damage) changes.push({ slot: defSlot, hp: Math.max(0, isP1 ? sb.p2Hp : sb.p1Hp) });
+  if (e.reflected) changes.push({ slot: attSlot, hp: Math.max(0, isP1 ? sb.p1Hp : sb.p2Hp) });
+  const applyChanges = function () {
+    if (f3dReal !== r || seq <= r.hpSeq) return;
+    r.hpSeq = seq;
+    changes.forEach(function (c) {
+      const f = f3dFighters[c.slot];
+      if (f) f.hp = c.hp;
+    });
+    f3dUpdateHP();
+  };
+  if (!withStage || !r.ready || r.over || !a || !d || !a.entry || !d.entry) { applyChanges(); return; }
   const attName = isP1 ? r.p1Name : r.p2Name;
   const defName = isP1 ? r.p2Name : r.p1Name;
   const rnd = (e.round != null) ? 'RONDA ' + e.round + ' · ' : '';
   const dmgTxt = e.damage ? ' −' + Math.round(e.damage).toLocaleString() + ' HP' : '';
   if (e.type === 'ability') {
+    // Habilidad: destello + texto, SIN puñetazo fantasma. Antes las
+    // habilidades de daño/crítico jugaban un Punching sin contacto y
+    // sin daño: se veía un golpe que no movía la barra y luego otro
+    // que sí (2 puños por 1 ataque del log).
+    f3dFlash('ability');
     if (e.healed != null && e.healed > 0) {
       f3dInfo(rnd + '✨ ' + attName + ' usa ' + (e.ability || 'Habilidad') + ' · +' + Math.round(e.healed).toLocaleString() + ' HP');
-    } else if (e.effect === 'damage_mult' || e.effect === 'crit') {
-      f3dRealAttack(att, def, 'Punching');
-      f3dInfo(rnd + '✨ ' + attName + ' usa ' + (e.ability || 'Habilidad'));
+      f3dFloat(attSlot, '+' + Math.round(e.healed).toLocaleString() + ' HP', 'dmg-heal');
     } else {
       f3dInfo(rnd + '✨ ' + attName + ' usa ' + (e.ability || 'Habilidad'));
     }
     // Habilidad/cura: sin golpe con contacto, la vida se aplica ya
     // (igual que antes).
-    applySnap();
+    applyChanges();
   } else if (e.type === 'block') {
     // Bloqueo: sin daño, el puño se ve y el texto sale ya.
     f3dRealAttack(att, def, 'Punching');
     f3dInfo(rnd + attName + ' golpea · 🛡 BLOQUEADO');
-    applySnap();
+    f3dFloat(defSlot, '🛡 BLOQUEADO', 'dmg-block');
+    applyChanges();
   } else if (e.type === 'defend') {
     f3dInfo(rnd + '🛡 ' + attName + ' se defiende');
-    applySnap();
+    applyChanges();
   } else if (e.type === 'regen') {
     f3dInfo(rnd + '💚 ' + attName + ' regenera +' + Math.round(e.healed || 0).toLocaleString() + ' HP');
-    applySnap();
+    f3dFloat(attSlot, '+' + Math.round(e.healed || 0).toLocaleString() + ' HP', 'dmg-heal');
+    applyChanges();
   } else if (e.damage) {
     // normal / crit / reflect: el golpe se ve (patada en crítico)
     // y el que recibe reacciona, salvo que caiga (KO). La vida y el
@@ -5200,12 +5307,23 @@ function f3dApplyServerEntry(e, withStage) {
     const text = e.type === 'crit' ? rnd + '💥 CRÍTICO · ' + attName + ' → ' + defName + dmgTxt
       : e.type === 'reflect' ? rnd + attName + ' → ' + defName + dmgTxt + ' · refleja −' + Math.round(e.reflected || 0).toLocaleString() + ' HP'
       : rnd + attName + ' → ' + defName + dmgTxt;
-    const contact = { snap: snap, applySnap: applySnap, att: att, def: def, text: text, ko: snap.p1 <= 0 || snap.p2 <= 0 };
+    // Quién muere con ESTA entrada: el que llega a 0 en sus cambios.
+    // Normalmente el defensor; si el reflejo mata al atacante, él.
+    // -1 si caen los dos a la vez.
+    let koSlot = null, reflectKill = false;
+    changes.forEach(function (c) {
+      if (c.hp <= 0) {
+        if (koSlot === null) koSlot = c.slot;
+        else if (koSlot !== c.slot) koSlot = -1;
+        if (c.slot === attSlot && e.reflected) reflectKill = true;
+      }
+    });
+    const contact = { seq: seq, changes: changes, applyChanges: applyChanges, att: att, def: def, kind: kind, text: text, dmg: e.damage, reflected: e.reflected || 0, crit: e.type === 'crit', koSlot: koSlot, reflectKill: reflectKill };
     f3dRealAttack(att, def, kind, contact);
   } else {
     // Tipo desconocido: se aplican sus números, pero no anima nada
     // (la escena nunca se rompe por un tipo nuevo).
-    applySnap();
+    applyChanges();
   }
   // KO por vida a 0: ya no se resuelve aquí, sino en el CONTACTO
   // (f3dApplyContact → f3dApplyKO), cuando el golpe llega de verdad.
@@ -5219,16 +5337,25 @@ function f3dApplyServerEntry(e, withStage) {
 // dispara el temporizador de contacto de f3dFireAttack, o el paso
 // en espera si el golpe sale al llegar. El alcance es el real por
 // raza (f3dAtkRange), no el fijo de F3D_ATK.
+// COLA, no sustitución: antes un golpe en espera se sustituía por
+// el nuevo y el contacto del anterior se perdía — su daño caía
+// después, de golpe, en el puño del rival (la barra del atacante
+// bajaba en su propio ataque). Ahora cada golpe en espera se
+// encola y su contacto dispara en orden, con sus propios cambios
+// de vida. El defensor también se acerca (en Idle): con razas
+// pequeñas el acercamiento de uno solo a 0.6 m/s tardaba más que
+// el tope y el golpe salía al aire.
 function f3dRealAttack(att, def, kind, contact) {
   const r = f3dReal; if (!r || !att || !def) return false;
   if (Math.abs(def.x - att.x) <= f3dAtkRange(kind, att, def)) {
     f3dFireAttack(att, def, kind, contact);
     return true;
   }
-  // Un golpe en espera se sustituye por el nuevo: el contacto del
-  // anterior queda descartado (su foto ya no es la más nueva).
-  r.pending = { att: att, def: def, kind: kind, t0: performance.now(), contact: contact || null };
+  const item = { att: att, def: def, kind: kind, t0: performance.now(), contact: contact || null };
+  (r.pendingQ = r.pendingQ || []).push(item);
+  if (!r.pending) r.pending = item;
   if (att.state !== 'Walking') f3dPlayClip(att, 'Walking');
+  if (def.state === 'Idle' && !def.ko && !def.dead) f3dPlayClip(def, 'Walking');
   return false;
 }
 
@@ -5250,19 +5377,25 @@ function f3dFireAttack(att, def, kind, contact) {
 }
 
 function f3dRealPendingStep() {
-  const r = f3dReal; if (!r || !r.pending) return;
-  const p = r.pending;
+  const r = f3dReal; if (!r) return;
+  if (!r.pendingQ || !r.pendingQ.length) { r.pending = null; return; }
+  const p = r.pendingQ[0];
   const att = p.att, def = p.def;
-  if (!att || !def || !att.entry || att.ko || att.dead) { r.pending = null; return; }
+  if (!att || !def || !att.entry || att.ko || att.dead) { r.pendingQ.shift(); r.pending = r.pendingQ[0] || null; return; }
   const dist = Math.abs(def.x - att.x);
   const age = performance.now() - p.t0;
-  if (dist <= f3dAtkRange(p.kind, att, def) || age > 1200) {
-    r.pending = null;
+  // El golpe sale SOLO dentro del alcance. El tope por edad es solo
+  // un seguro (5 s, no 1.2 s: con razas pequeñas el acercamiento
+  // tarda más y a 1.2 s el puño salía al aire a 0.8 m del rival).
+  if (dist <= f3dAtkRange(p.kind, att, def) || age > 5000) {
+    r.pendingQ.shift();
+    r.pending = r.pendingQ[0] || null;
     f3dFireAttack(att, def, p.kind, p.contact);
     return;
   }
-  // Sigue acercándose (f3dStepF mueve a los que están en Walking).
+  // Siguen acercándose (f3dStepF mueve a los que están en Walking).
   if (att.state !== 'Walking') f3dPlayClip(att, 'Walking');
+  if (def.state === 'Idle' && !def.ko && !def.dead) f3dPlayClip(def, 'Walking');
 }
 
 // Fin de una batalla real en 3D: el ganador es EL DEL SERVIDOR
@@ -5272,6 +5405,17 @@ function f3dEndReal(winner) {
   const r = f3dReal; if (!r) return;
   const a = f3dFighters[0], d = f3dFighters[1];
   const winSlot = winner === 'p1' ? 0 : winner === 'p2' ? 1 : -1;
+  // Sincroniza las barras 3D con la vida final real: si un contacto
+  // llegó tarde o se saltó (SALTAR), la barra no queda vieja detrás
+  // del cartel de KO. La fuente es la misma que la repetición
+  // (serverBattle, duelBattle o battleState en demo).
+  if (a && d) {
+    const sb = serverBattle, db = duelBattle;
+    if (sb) { a.hp = f3dClamp(sb.p1Hp, 0, a.maxHp); d.hp = f3dClamp(sb.p2Hp, 0, d.maxHp); }
+    else if (db) { a.hp = f3dClamp(db.p1Hp, 0, a.maxHp); d.hp = f3dClamp(db.p2Hp, 0, d.maxHp); }
+    else if (battleState) { a.hp = f3dClamp(battleState.p1.curHp, 0, a.maxHp); d.hp = f3dClamp(battleState.p2.curHp, 0, d.maxHp); }
+    f3dUpdateHP();
+  }
   if (r.ready && a && d) {
     [0, 1].forEach(function (i) {
       const f = f3dFighters[i];
