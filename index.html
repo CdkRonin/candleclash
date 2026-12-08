@@ -2902,15 +2902,12 @@ function autoBattleLoop() {
   if (wait > 0) { battleTimer = setTimeout(autoBattleLoop, wait); return; }
   if(battleState.done){setTimeout(showBattleResult,1500);return;}
   battleAttackStep();
-  if(!battleState.done){
-    // Ritmo base de la demo en 3D: 120 ms entre ataques (en 2D
-    // queda en 700 ms como siempre); el clip nunca se corta porque
-    // f3dReplayDelay espera al contacto + reacción antes del
-    // siguiente.
-    battleTimer=setTimeout(autoBattleLoop, f3dReal ? 120 : 700);
-  } else {
-    setTimeout(showBattleResult,1500);
-  }
+  // El resultado lo programa el bucle cuando battleState.done y la
+  // repetición ya se vació (ver arriba): si se programara aquí a
+  // plazo fijo (1500 ms), el KO podía salir antes que el golpe
+  // mortal cuando este iba en espera (caminando) o el teléfono iba
+  // lento. En 2D el retraso es 0 y el resultado sale igual.
+  battleTimer=setTimeout(autoBattleLoop, f3dReal ? 120 : 700);
 }
 function skipBattle() {
   // Batalla real en curso: el salto lo maneja skipServerBattle (el
@@ -4435,8 +4432,11 @@ const F3D_ATK = {
   // Hitstun REAL (Yordi 2026-12-08): tras un golpe con daño el que
   // recibe queda aturdido y NO puede contraatacar ni caminar hasta
   // que se le pasa (puño 450 ms, patada 600 ms). La repetición
-  // espera contacto + hitstun + 150 ms (ver f3dFireAttack) y el
-  // golpe en espera no sale mientras dura (ver f3dRealPendingStep).
+  // espera solo hasta el CONTACTO (ver f3dFireAttack): el siguiente
+  // ataque arranca al caer el contacto y el aturdimiento lo impone
+  // la cola — el golpe en espera no sale mientras dura (ver
+  // f3dRealPendingStep) —, no el ritmo. Así los dos pelean en
+  // paralelo y no por turnos.
   Punching: { range: 1.05, startup: 0.367, active: 0.25, dmg: 9,  hitstun: 450, hitstop: 70,  kb: 0.7 },
   Kicking:  { range: 1.30, startup: 1.033, active: 0.35, dmg: 13, hitstun: 600, hitstop: 100, kb: 1.0 },
 };
@@ -5000,6 +5000,13 @@ function f3dTick(t) {
         const dt = Math.min(dtMs, 50) / 1000;
         for (let i = 0; i < f3dMixers.length; i++) f3dMixers[i].update(dt);
       }
+      // Contacto por reloj del clip (ver f3dFireAttack): tras
+      // actualizar los mezcladores, el tiempo de cada acción es el
+      // de la pose visible, así que el daño cae en el fotograma de
+      // impacto aunque el teléfono vaya lento.
+      if (f3dFighters[0] && f3dFighters[1]) {
+        f3dFighters.forEach(function (f) { f3dCheckClipContact(f); });
+      }
       // Paso fijo 1/60 s con acumulador; máx. 5 pasos por frame real.
       f3dAcc += dtMs / 1000;
       let n = 0;
@@ -5077,12 +5084,15 @@ function f3dStartRealBattle(opts, onReady) {
     // Ritmo de la repetición (2026-12-07): cada entrada del log
     // tiene su número de secuencia; la vida solo se aplica en el
     // CONTACTO del golpe (ver f3dApplyServerEntry), y animBusyUntil
-    // marca hasta cuándo sigue sonando el clip de ataque actual
-    // para que la siguiente entrada no lo corte a la mitad.
+    // marca hasta cuándo esperar antes de la siguiente entrada: el
+    // contacto + 50 ms (ver f3dFireAttack). El aturdimiento lo
+    // impone la cola, no el ritmo. contactsPending cuenta los
+    // contactos programados sin caer: mientras quede uno, la
+    // repetición y el resultado esperan (ver f3dReplayDelay).
     // pendingQ: cola de golpes en espera (ver f3dRealAttack). `pending`
     // es solo la cabeza de la cola, para que el bucle sepa que hay
     // un golpe caminando hacia el alcance.
-    seq: 0, hpSeq: 0, animBusyUntil: 0, pendingQ: [],
+    seq: 0, hpSeq: 0, animBusyUntil: 0, pendingQ: [], contactsPending: 0,
   };
   f3dPair = [i1, i2];
   // Al entrar, showView llama a f3dInit, que construye la escena,
@@ -5173,12 +5183,16 @@ function f3dClipMs(f, clipName) {
 // siguiente entrada del log (ms). 0 = seguir al ritmo base del
 // bucle (120 ms en 3D, 700 ms en 2D). En 2D (sin f3dReal) siempre 0.
 // Si el atacante aún camina hacia el alcance, 250 ms para
-// re-comprobar. Si suena un ataque, hasta contacto + 250/300 ms
-// (ver f3dFireAttack) + 50 ms de respiro: el impacto y la reacción
-// se ven completos, pero la cola del clip no frena la pelea.
+// re-comprobar. Si hay un contacto pendiente (golpe en el aire o
+// esperando a que el clip llegue al impacto), 250 ms: la siguiente
+// entrada y el resultado esperan a que caiga. Si no, hasta
+// contacto + 50 ms + 50 ms de respiro: el impacto se ve completo,
+// pero la cola del clip no frena la pelea — el siguiente ataque
+// arranca al caer el contacto y el aturdimiento lo impone la cola.
 function f3dReplayDelay() {
   const r = f3dReal; if (!r || !r.ready || r.over) return 0;
   if (r.pendingQ && r.pendingQ.length) return 250;
+  if ((r.contactsPending || 0) > 0) return 250;
   const left = r.animBusyUntil - performance.now();
   return left > 0 ? Math.min(2000, left + 50) : 0;
 }
@@ -5219,6 +5233,17 @@ function f3dApplyContact(ctx) {
   const r = f3dReal; if (!r || !ctx || ctx.seq <= r.hpSeq) return;
   ctx.applyChanges();
   const def = ctx.def, att = ctx.att;
+  if (ctx.blocked) {
+    // El puño llega a la guardia: el texto y el flotante caen AHORA,
+    // en el contacto, no al procesar la entrada (antes salían antes
+    // de que el puño llegara). Sin daño, sin aturdimiento, sin
+    // retroceso ni sacudida: el defensor ya subió la guardia y aquí
+    // se refresca la pose en el momento del impacto.
+    f3dInfo(ctx.text);
+    f3dFloat(def ? def.slot : 1, '🛡 BLOQUEADO', 'dmg-block');
+    if (def && !def.ko && !def.dead) f3dPlayClip(def, 'Blocking');
+    return;
+  }
   f3dInfo(ctx.text);
   // Colisión visible: el impacto SE VE y SE SIENTE — hitstop breve
   // (congela a ambos), sacudida de cámara, retroceso del que recibe
@@ -5233,9 +5258,9 @@ function f3dApplyContact(ctx) {
     def.hitstunT = spec.hitstun;
     const dir = (def.x - (att ? att.x : 0)) >= 0 ? 1 : -1;
     // Con guardia (el servidor mando guarded:true: daño a la mitad):
-    // el retroceso es la mitad, pero el aturdimiento es el mismo
-    // (la repetición espera contacto + hitstun + 150 ms, ver
-    // f3dFireAttack: si el aturdimiento cambiara, se desfasaría).
+    // el retroceso es la mitad; el aturdimiento es el mismo y lo
+    // impone la cola (el golpe en espera no sale mientras dura),
+    // no el ritmo de la repetición (ver f3dFireAttack).
     def.vx = dir * spec.kb * (ctx.guarded ? 0.5 : 1);
   }
   f3dFlash('hit');
@@ -5278,7 +5303,16 @@ function f3dApplyKO(r, loserSlot, byReflect) {
     const winnerName = loser === a ? r.p2Name : r.p1Name;
     loser.ko = true;
     f3dPlayClip(loser, 'Death');
-    if (!winner.dead) f3dPlayClip(winner, 'Idle');
+    // El ganador NO se pone en Idle aquí: acaba de dar el golpe
+    // mortal y cortarlo es lo que hacía invisible el KO (el puño o
+    // el pie se recogían en el instante del impacto). Su clip
+    // termina solo y a los ~1 s se relaja a Idle. El guarda
+    // f3dReal===r evita tocar la entrada compartida si ya empezó
+    // otra batalla con la misma raza.
+    if (!winner.dead) {
+      const wr = r, wf = winner;
+      setTimeout(function () { if (f3dReal === wr && !wf.dead && !wf.ko) f3dPlayClip(wf, 'Idle'); }, 1000);
+    }
     const msg = '¡KO! Gana: ' + winnerName + ' 🏆' + (byReflect ? ' · ¡por reflejo!' : '');
     f3dInfo(msg);
     f3dShowKOBanner(msg);
@@ -5356,14 +5390,15 @@ function f3dApplyServerEntry(e, withStage) {
   } else if (e.type === 'block') {
     // Bloqueo: el puño se ve y el DEFENSOR sube la guardia (clip
     // Blocking): sin daño, sin hitstun, sin retroceso, sin sacudida.
-    // La guardia queda visible el clip + ~400 ms para que el
-    // defensor pueda atacar de inmediato (no se alarga el turno).
-    f3dRealAttack(att, def, 'Punching');
+    // El texto y el flotante caen en el CONTACTO del puño (ver
+    // f3dApplyContact, rama blocked), no al procesar la entrada:
+    // antes salían antes de que el puño llegara. La guardia sube ya
+    // (el defensor la levanta mientras viene el puño) y se refresca
+    // en el contacto. La vida no cambia (changes vacío), pero su
+    // secuencia avanza en el contacto para no pisar fotos nuevas.
+    const contact = { seq: seq, changes: changes, applyChanges: applyChanges, att: att, def: def, kind: 'Punching', text: rnd + attName + ' golpea · 🛡 BLOQUEADO', dmg: 0, reflected: 0, crit: false, koSlot: null, reflectKill: false, guarded: false, blocked: true };
+    f3dRealAttack(att, def, 'Punching', contact);
     if (def && !def.ko && !def.dead) f3dPlayClip(def, 'Blocking');
-    r.animBusyUntil = performance.now() + f3dClipMs(def, 'Blocking') + 400;
-    f3dInfo(rnd + attName + ' golpea · 🛡 BLOQUEADO');
-    f3dFloat(defSlot, '🛡 BLOQUEADO', 'dmg-block');
-    applyChanges();
   } else if (e.type === 'defend') {
     // Defensa: el que se defiende sube la guardia.
     if (att && !att.ko && !att.dead) f3dPlayClip(att, 'Blocking');
@@ -5441,26 +5476,79 @@ function f3dRealAttack(att, def, kind, contact) {
   return false;
 }
 
-// Dispara el clip de ataque y marca hasta cuándo sigue sonando,
-// para que la repetición no corte el golpe a la mitad. Si hay
-// contacto, se programa para el momento en que el puño/pie llega
-// (startup MEDIDO por raza, ver F3D_IMPACT_FRAME, a su velocidad:
-// Patada del Enano 1.067/2.0 = 533 ms, Puñetazo 0.333/2.0 =
-// 167 ms — la vida cae en el CONTACTO). Y la repetición ya no
-// espera a que termine TODO el clip: espera hasta contacto +
-// hitstun + 150 ms (Yordi 2026-12-08: aturdimiento REAL — el
-// defensor no puede contraatacar en caliente; la cola del clip
-// se cancela con el siguiente golpe, como en Mortal Kombat).
+// El contacto lo dispara el RELOJ DEL CLIP, no un temporizador de
+// pared. En un teléfono lento (A05) el mezclador avanza más despacio
+// que el reloj real (f3dTick recorta dt a 50 ms): el temporizador
+// disparaba el daño mientras el puño todavía viajaba y la barra
+// bajaba antes de que se viera el golpe. Aquí el contacto cae cuando
+// la pose VISIBLE llega al fotograma de impacto (f3dStartup):
+// action.time es el tiempo del clip, así que va al ritmo de la
+// animación a cualquier velocidad de fotogramas. Si el clip se
+// interrumpe o el mezclador se atasca, la red de seguridad de
+// f3dFireAttack dispara el contacto por temporizador.
+function f3dCheckClipContact(f) {
+  const atk = f && f.attack;
+  if (!atk || !atk.contact || atk.hitDone) return;
+  if (!f.entry || !f.entry.act) return;
+  // Solo vale si el clip actual sigue siendo el golpe: si otra
+  // animación lo interrumpió, la red de seguridad se encarga.
+  if (f.state !== atk.kind) return;
+  const t = f.entry.act.time;
+  if (typeof t === 'number' && t >= atk.impactT) f3dFireContact(f);
+}
+
+// Dispara el contacto de un golpe (una sola vez): aquí bajan la
+// barra, el texto de ronda y el número flotante, nunca antes. Lo
+// llama el reloj del clip (f3dCheckClipContact), el temporizador de
+// seguridad o el siguiente golpe si este se interrumpió.
+function f3dFireContact(f) {
+  const atk = f && f.attack;
+  if (!atk || !atk.contact || atk.hitDone) return;
+  atk.hitDone = true;
+  if (atk.fallbackTo) { clearTimeout(atk.fallbackTo); atk.fallbackTo = null; }
+  // El contacto es de otra batalla (el usuario saltó o empezó otra):
+  // no se aplica nada, ni flotante ni texto, y no se toca el
+  // contador de la batalla nueva.
+  if (atk.battle && f3dReal !== atk.battle) return;
+  const r = f3dReal;
+  if (r && r.contactsPending) r.contactsPending = Math.max(0, r.contactsPending - 1);
+  f3dApplyContact(atk.contact);
+}
+
+// Dispara el clip de ataque y marca hasta cuándo esperar antes de
+// la siguiente entrada. Si hay contacto, se dispara en el momento
+// en que el puño/pie llega (startup MEDIDO por raza, ver
+// F3D_IMPACT_FRAME, a su velocidad: Patada del Enano 1.067/2.0 =
+// 533 ms, Puñetazo 0.333/2.0 = 167 ms — la vida cae en el
+// CONTACTO, por el reloj del clip, no por temporizador de pared).
+// Y la repetición ya no espera a que termine TODO el clip ni al
+// aturdimiento: espera hasta contacto + 50 ms (Yordi 2026-12-08:
+// que no se vea por turnos — el defensor se recupera y se acerca
+// mientras el atacante termina su animación, y el siguiente ataque
+// arranca en cuanto el aturdimiento expira). El aturdimiento lo
+// impone la cola (el golpe en espera no sale mientras dura, ver
+// f3dRealPendingStep), no el ritmo: la cola del clip se cancela con
+// el siguiente golpe, como en Mortal Kombat.
 function f3dFireAttack(att, def, kind, contact) {
   const r = f3dReal; if (!r) return;
+  // Si el golpe anterior aún no había llegado a su contacto (lo
+  // interrumpió algo), que caiga ya antes de empezar el nuevo: el
+  // daño del log nunca se pierde por un cambio de clip.
+  if (att.attack && att.attack.contact && !att.attack.hitDone) f3dFireContact(att);
   f3dPlayClip(att, kind, 0.12);
-  att.attack = { kind: kind, hitDone: true };
   if (contact) {
     const delay = (f3dStartup(att, kind) / (F3D_TS[kind] || 1)) * 1000;
-    const spec = F3D_ATK[kind] || F3D_ATK.Punching;
-    r.animBusyUntil = performance.now() + delay + spec.hitstun + 150;
-    setTimeout(function () { f3dApplyContact(contact); }, delay);
+    r.animBusyUntil = performance.now() + delay + 50;
+    att.attack = { kind: kind, contact: contact, hitDone: false, impactT: f3dStartup(att, kind), fallbackTo: null, battle: r };
+    r.contactsPending = (r.contactsPending || 0) + 1;
+    // Red de seguridad por temporizador: si el clip se interrumpe
+    // (fin de batalla, cambio de clip) o el mezclador se atasca
+    // mucho, el contacto cae igual, tarde pero cae. El margen es
+    // amplio para que en un teléfono lento gane el reloj del clip.
+    const to = setTimeout(function () { f3dFireContact(att); }, delay + 600);
+    att.attack.fallbackTo = to;
   } else {
+    att.attack = { kind: kind, contact: null, hitDone: true, impactT: 0, fallbackTo: null, battle: r };
     r.animBusyUntil = performance.now() + f3dClipMs(att, kind);
   }
 }
@@ -5498,6 +5586,19 @@ function f3dRealPendingStep() {
 // KO ~2,6 s y se vuelve a la Arena, donde ya está el resultado.
 function f3dEndReal(winner) {
   const r = f3dReal; if (!r) return;
+  // El resultado NO se muestra antes de que caiga el último
+  // contacto: si el golpe mortal aún no llegó a su impacto, el
+  // cartel KO y la caída salían antes que el golpe (el perdedor
+  // moría sin que se viera recibirlo). Se espera al contacto (tiene
+  // red de seguridad por temporizador, así que no se cuelga; a los
+  // 3 s se sigue de todos modos).
+  if ((r.contactsPending || 0) > 0) {
+    r.endRealRetry = (r.endRealRetry || 0) + 1;
+    if (r.endRealRetry <= 20) {
+      setTimeout(function () { if (f3dReal === r) f3dEndReal(winner); }, 150);
+      return;
+    }
+  }
   const a = f3dFighters[0], d = f3dFighters[1];
   const winSlot = winner === 'p1' ? 0 : winner === 'p2' ? 1 : -1;
   // Sincroniza las barras 3D con la vida final real: si un contacto
@@ -5519,7 +5620,15 @@ function f3dEndReal(winner) {
         if (f.hp <= 0 && !f.dead) { f.ko = true; f3dPlayClip(f, 'Death'); }
         return;
       }
-      if (i === winSlot) { if (!f.dead) f3dPlayClip(f, 'Idle'); }
+      if (i === winSlot) {
+        // No se corta el clip del ganador (ver f3dApplyKO): si acaba
+        // de dar el golpe mortal, su animación termina sola y se
+        // relaja a Idle a los ~1 s.
+        if (!f.dead) {
+          const wr = r, wf = f;
+          setTimeout(function () { if (f3dReal === wr && !wf.dead && !wf.ko) f3dPlayClip(wf, 'Idle'); }, 1000);
+        }
+      }
       else if (!f.dead) { f.ko = true; f3dPlayClip(f, 'Death'); }
     });
     if (winSlot >= 0) {
