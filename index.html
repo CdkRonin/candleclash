@@ -2862,15 +2862,16 @@ function runDemoBattle(opp) {
   if(f3dBothHaveModels(selectedFighter.race, opp.race)){
     f3dStartRealBattle({kind:'demo', p1Race:selectedFighter.race, p2Race:opp.race,
       p1Name:gladiatorName(selectedFighter), p2Name:gladiatorName(opp), p1Max:s1.hp, p2Max:s2.hp},
-      function(){ battleTimer=setTimeout(autoBattleLoop,900); });
+      function(){ battleTimer=setTimeout(autoBattleLoop,600); });
   } else {
     f3dReal=null; // sin batalla 3D activa: no espejar a una escena vieja
     battleTimer=setTimeout(autoBattleLoop,900);
   }
 }
-// La batalla demo se reproduce ATAQUE a ATAQUE (~0,7 s por ataque),
-// no ronda a ronda: antes los dos golpes de una ronda caían a la vez
-// y una pelea de 3 rondas duraba 5 s sin dar tiempo a ver nada.
+// La batalla demo se reproduce ATAQUE a ATAQUE (~0,5 s por golpe
+// normal en 3D), no ronda a ronda: antes los dos golpes de una
+// ronda caían a la vez y una pelea de 3 rondas duraba 5 s sin dar
+// tiempo a ver nada.
 function autoBattleLoop() {
   if(!battleState) return;
   // En 3D (demo), esperar a que termine el golpe anterior (o a que
@@ -2881,7 +2882,10 @@ function autoBattleLoop() {
   if(battleState.done){setTimeout(showBattleResult,1500);return;}
   battleAttackStep();
   if(!battleState.done){
-    battleTimer=setTimeout(autoBattleLoop,700);
+    // Ritmo base de la demo en 3D: 400 ms entre ataques (en 2D
+    // queda en 700 ms como siempre); el clip nunca se corta porque
+    // f3dReplayDelay espera a que termine antes del siguiente.
+    battleTimer=setTimeout(autoBattleLoop, f3dReal ? 400 : 700);
   } else {
     setTimeout(showBattleResult,1500);
   }
@@ -3363,7 +3367,7 @@ async function duelAct(action){
 }
 
 // Reproduce las entradas de UNA ronda con la misma cadencia que la
-// batalla automática (~0,7 s por entrada) y llama a onDone al final.
+// batalla automática (~0,4 s por entrada en 3D) y llama a onDone al final.
 function playDuelRound(entries, onDone){
   const db=duelBattle; if(!db) return;
   serverBattle={fighter:db.fighter,res:{log:entries},p2Name:db.p2Name,p1Hp:db.p1Hp,p2Hp:db.p2Hp,p1Max:db.p1Max,p2Max:db.p2Max,i:0,curRound:db.curRound,done:false,isP1Hit:db.isP1Hit};
@@ -3376,7 +3380,7 @@ function playDuelRound(entries, onDone){
     if (wait > 0) { serverBattleTimer = setTimeout(step, wait); return; }
     if(sb.i>=entries.length){ db.p1Hp=sb.p1Hp; db.p2Hp=sb.p2Hp; db.curRound=sb.curRound; onDone(); return; }
     applyServerBattleEntry(entries[sb.i++], true);
-    serverBattleTimer=setTimeout(step, 700);
+    serverBattleTimer=setTimeout(step, f3dReal ? 400 : 700);
   };
   serverBattleTimer=setTimeout(step, 300);
 }
@@ -3614,11 +3618,11 @@ function playServerBattle(fighter, res) {
     if (wait > 0) { serverBattleTimer = setTimeout(step, wait); return; }
     if(sb.i>=sb.res.log.length){ sb.done=true; showServerBattleResult(sb.fighter, sb.res, sb.p2Name); return; }
     applyServerBattleEntry(sb.res.log[sb.i++], true);
-    serverBattleTimer=setTimeout(step, 700);
+    serverBattleTimer=setTimeout(step, f3dReal ? 400 : 700);
   };
-  // Pausa de presentación (~0,8 s): que se vean los dos gladiadores
-  // antes del primer golpe; luego ~0,7 s por entrada del log.
-  const startReplay=()=>{ serverBattleTimer=setTimeout(step, 800); };
+  // Pausa de presentación (~0,5 s): que se vean los dos gladiadores
+  // antes del primer golpe; luego ~0,4 s por entrada del log.
+  const startReplay=()=>{ serverBattleTimer=setTimeout(step, 500); };
   // Batalla REAL en 3D: si las dos razas tienen modelo 3D, la pelea
   // se ve en la arena 3D (mismo log del servidor, mismo resultado).
   // Sin modelo en alguna raza, o si el 3D falla al cargar, sigue en
@@ -4362,7 +4366,7 @@ const F3D_CHARS = [
   { id: 'humano',    name: 'Humano',    file: 'assets-3d/humano.glb' },
   { id: 'elfo',      name: 'Elfo',      file: 'assets-3d/elfo.glb' },
   { id: 'orco',      name: 'Orco',      file: 'assets-3d/orco.glb' },
-  { id: 'goblin',    name: 'Goblin',    file: 'assets-3d/goblin.glb' },
+  { id: 'goblin',    name: 'Goblin',    file: 'assets-3d/goblin.glb',    h: 0.68 },
   { id: 'alienigena', name: 'Alienígena', file: 'assets-3d/alienigena.glb' },
 ];
 const F3D_HP = 100;
@@ -4394,8 +4398,8 @@ const F3D_WALK_ACC = 9, F3D_WALK_FRIC = 12;
 // Ataques: ventana activa en TIEMPO DE CLIP (s). El contacto es
 // la máxima extensión del puño/pie (Punching 31f = 1.03 s,
 // Kicking 66f = 2.20 s, a 30 FPS).
-// Altura por raza (Yordi 2026-12-07): Enano, Mediano y Gnomo son
-// razas PEQUEÑAS y se ven claramente más bajas que las altas.
+// Altura por raza (Yordi 2026-12-07): Enano, Mediano, Gnomo y Goblin
+// son razas PEQUEÑAS y se ven claramente más bajas que las altas.
 // El GLB ya viene a 1.9037 m; `h` es el factor visual: 0.68 ≈
 // 1.29 m. Sin `h` la raza queda a 1.9037 m como siempre.
 const F3D_ATK = {
@@ -4421,7 +4425,11 @@ function f3dPairMinSep() {
   return F3D_MIN_SEP * Math.min(a.scale || 1, b.scale || 1);
 }
 const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
-const F3D_TS = { Idle: 1.0, Walking: 1.2, Punching: 1.5, Kicking: 1.5, 'Hit Reaction': 1.5, Death: 1.25 };
+// Velocidades de los clips 3D (Yordi 2026-12-07: ritmo Mortal
+// Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
+// CONTACTO y la repetición espera a que termine el clip, así que
+// acelerar es subir la velocidad del clip, no cortar nada).
+const F3D_TS = { Idle: 1.0, Walking: 1.5, Punching: 2.0, Kicking: 2.0, 'Hit Reaction': 2.0, Death: 1.5 };
 const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true };
 
 let f3dScene = null, f3dCamera = null, f3dRenderer = null;
@@ -5059,8 +5067,8 @@ function f3dShowRealUI() {
 }
 
 // Duración en ms de un clip a su velocidad de repetición
-// (Punching 31f = 1.03 s → 0.69 s a 1.5x; Kicking 66f = 2.20 s
-// → 1.47 s a 1.5x; Hit Reaction 14f → 0.31 s a 1.5x).
+// (Punching 31f = 1.03 s → 0.52 s a 2.0x; Kicking 66f = 2.20 s
+// → 1.10 s a 2.0x; Hit Reaction 14f → 0.23 s a 2.0x).
 function f3dClipMs(f, clipName) {
   if (!f || !f.entry || !f.entry.clips) return 700;
   const c = f.entry.clips[clipName];
@@ -5069,17 +5077,17 @@ function f3dClipMs(f, clipName) {
 }
 
 // Cuánto debe esperar el bucle de repetición antes de aplicar la
-// siguiente entrada del log (ms). 0 = seguir al ritmo normal de
-// 700 ms. En 2D (sin f3dReal) siempre 0. Si el atacante aún camina
-// hacia el alcance, 250 ms para re-comprobar. Si suena un ataque,
-// hasta que termine el clip + 150 ms de respiro: antes la Patada
-// (1.47 s) se cortaba a la mitad porque la siguiente entrada
-// llegaba a los 700 ms.
+// siguiente entrada del log (ms). 0 = seguir al ritmo base del
+// bucle (400 ms en 3D, 700 ms en 2D). En 2D (sin f3dReal) siempre 0.
+// Si el atacante aún camina hacia el alcance, 250 ms para
+// re-comprobar. Si suena un ataque, hasta que termine el clip +
+// 50 ms de respiro: antes la Patada (1.47 s) se cortaba a la mitad
+// porque la siguiente entrada llegaba a los 700 ms.
 function f3dReplayDelay() {
   const r = f3dReal; if (!r || !r.ready || r.over) return 0;
   if (r.pending) return 250;
   const left = r.animBusyUntil - performance.now();
-  return left > 0 ? Math.min(2000, left + 150) : 0;
+  return left > 0 ? Math.min(2000, left + 50) : 0;
 }
 
 // El golpe LLEGA: aquí baja la vida, reacciona el que recibe y, si
@@ -5227,8 +5235,8 @@ function f3dRealAttack(att, def, kind, contact) {
 // Dispara el clip de ataque y marca hasta cuándo sigue sonando,
 // para que la repetición no corte el golpe a la mitad. Si hay
 // contacto, se programa para el momento en que el puño/pie llega
-// (startup del clip a su velocidad: Puñetazo 0.30/1.5 = 200 ms,
-// Patada 0.70/1.5 = 467 ms).
+// (startup del clip a su velocidad: Puñetazo 0.30/2.0 = 150 ms,
+// Patada 0.70/2.0 = 350 ms).
 function f3dFireAttack(att, def, kind, contact) {
   const r = f3dReal; if (!r) return;
   f3dPlayClip(att, kind);
@@ -5248,7 +5256,7 @@ function f3dRealPendingStep() {
   if (!att || !def || !att.entry || att.ko || att.dead) { r.pending = null; return; }
   const dist = Math.abs(def.x - att.x);
   const age = performance.now() - p.t0;
-  if (dist <= f3dAtkRange(p.kind, att, def) || age > 1800) {
+  if (dist <= f3dAtkRange(p.kind, att, def) || age > 1200) {
     r.pending = null;
     f3dFireAttack(att, def, p.kind, p.contact);
     return;
