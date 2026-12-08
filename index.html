@@ -4504,6 +4504,13 @@ const F3D_ATK = {
   // paralelo y no por turnos.
   Punching: { range: 1.05, startup: 0.367, active: 0.25, dmg: 9,  hitstun: 300, hitstop: 70,  kb: 0.7 },
   Kicking:  { range: 1.30, startup: 1.033, active: 0.35, dmg: 13, hitstun: 400, hitstop: 100, kb: 1.0 },
+  // Gancho rapido de ActionForge (Melee Hook, 15f) y su espejo de
+  // izquierda: el puño del combate libre (Yordi 2026-12-08: los
+  // puñetazos ALTERNAN de brazo). Contacto f9 medido en Blender
+  // (mano que golpea en maxima extension). Mismo daño, aturdimiento
+  // y alcance que el Punching de Mixamo; solo cambia el clip.
+  Hook:     { range: 1.05, startup: 0.3, active: 0.25, dmg: 9,  hitstun: 300, hitstop: 70,  kb: 0.7 },
+  HookLeft: { range: 1.05, startup: 0.3, active: 0.25, dmg: 9,  hitstun: 300, hitstop: 70,  kb: 0.7 },
 };
 // Fotograma de impacto MEDIDO en Blender por raza (30 fps): el
 // fotograma en que el puño/pie que golpea llega a su máxima
@@ -4517,21 +4524,21 @@ const F3D_ATK = {
 // comunes); el contacto real usa f3dStartup con la raza del que
 // golpea (f.def.id).
 const F3D_IMPACT_FRAME = {
-  humano:     { Punching: 14, Kicking: 31 },
-  elfo:       { Punching: 15, Kicking: 31 },
-  orco:       { Punching: 14, Kicking: 31 },
-  goblin:     { Punching: 14, Kicking: 32 },
-  enano:      { Punching: 10, Kicking: 32 },
-  tabaxi:     { Punching: 11, Kicking: 31 },
-  minotauro:  { Punching: 11, Kicking: 31 },
-  draconido:  { Punching: 11, Kicking: 32 },
-  tiefling:   { Punching: 11, Kicking: 31 },
-  lagarto:    { Punching: 10, Kicking: 31 },
-  mediano:    { Punching: 11, Kicking: 32 },
-  gnomo:      { Punching: 10, Kicking: 32 },
-  forjado:    { Punching: 10, Kicking: 31 },
-  ciborg:     { Punching: 10, Kicking: 31 },
-  alienigena: { Punching: 11, Kicking: 31 },
+  humano:     { Punching: 14, Kicking: 31, Hook: 9, HookLeft: 9 },
+  elfo:       { Punching: 15, Kicking: 31, Hook: 9, HookLeft: 9 },
+  orco:       { Punching: 14, Kicking: 31, Hook: 9, HookLeft: 9 },
+  goblin:     { Punching: 14, Kicking: 32, Hook: 9, HookLeft: 9 },
+  enano:      { Punching: 10, Kicking: 32, Hook: 9, HookLeft: 9 },
+  tabaxi:     { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9 },
+  minotauro:  { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9 },
+  draconido:  { Punching: 11, Kicking: 32, Hook: 9, HookLeft: 9 },
+  tiefling:   { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9 },
+  lagarto:    { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9 },
+  mediano:    { Punching: 11, Kicking: 32, Hook: 9, HookLeft: 9 },
+  gnomo:      { Punching: 10, Kicking: 32, Hook: 9, HookLeft: 9 },
+  forjado:    { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9 },
+  ciborg:     { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9 },
+  alienigena: { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9 },
 };
 function f3dStartup(f, kind) {
   const id = f && f.def && f.def.id;
@@ -4563,8 +4570,8 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 // Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
 // CONTACTO y la repetición espera a que termine el clip, así que
 // acelerar es subir la velocidad del clip, no cortar nada).
-const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0 };
-const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true };
+const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8 };
+const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true, Hook: true, HookLeft: true };
 
 let f3dScene = null, f3dCamera = null, f3dRenderer = null;
 let f3dMixers = [];
@@ -5760,8 +5767,8 @@ function f3dEndReal(winner) {
 // que se cargan solos al entrar desde el teléfono; en PC, teclado
 // con teclas configurables (botón ⚙ Configurar, se guardan en
 // localStorage). La detección es automática, sin elegir nada.
-const F3D_FREE_CD = { Punching: 500, Kicking: 900, Roll: 1500 }; // ms entre golpes (y entre volteretas)
-const F3D_FREE_AI_CD = { Punching: 650, Kicking: 1100 };
+const F3D_FREE_CD = { Punching: 250, Kicking: 900, Roll: 1500 }; // ms entre golpes (y entre volteretas). El puño libre es el gancho rapido (15f a 2.8x = 179 ms): el boton se libera a los 250 ms, la mitad que antes (500 ms con el Punching de Mixamo). La tecla 'Punching' es el enfriamiento COMPARTIDO del puño; el clip alterna Hook/HookLeft dentro de f3dFreeAttack.
+const F3D_FREE_AI_CD = { Punching: 350, Kicking: 1100 };
 let f3dFree = null;
 let f3dFreeBound = false;
 let f3dFreeKeyDown = null, f3dFreeKeyUp = null;
@@ -5855,6 +5862,19 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
   return ctx;
 }
 
+// Alternancia de brazos del puño libre (Yordi 2026-12-08): cada
+// puñetazo cambia de brazo — Hook (gancho de derecha) y HookLeft
+// (el mismo gancho espejado). Se llama SOLO dentro de
+// f3dFreeAttack, cuando el golpe sale de verdad: si se resolviera
+// en el boton, cada pulsacion en enfriamiento cambiaria de brazo
+// y la alternancia se perderia al machacar el boton.
+function f3dFreePunchKind(slot) {
+  const fr = f3dFree; if (!fr) return 'Hook';
+  const k = fr.punchAlt[slot] ? 'HookLeft' : 'Hook';
+  fr.punchAlt[slot] = fr.punchAlt[slot] ? 0 : 1;
+  return k;
+}
+
 // Un golpe (jugador o IA): con enfriamiento, sin atacar aturdido
 // ni con la guardia arriba, y un solo golpe en espera por
 // luchador. Si el rival está lejos, el golpe queda en espera y el
@@ -5879,6 +5899,12 @@ function f3dFreeAttack(slot, kind, force) {
   if (slot === 0) fr.blockHeld = false;
   if (slot === 1) fr.aiGuard = false;
   fr.cd[slot][kind] = now + cd[kind];
+  // Alternancia de brazos (Yordi 2026-12-08): el puño alterna
+  // Hook (derecha) y HookLeft (izquierda). Se resuelve AQUI, solo
+  // cuando el golpe sale de verdad: si se resolviera en el boton,
+  // cada pulsacion en enfriamiento cambiaria de brazo y la
+  // alternancia se perderia al machacar el boton.
+  if (kind === 'Punching') kind = f3dFreePunchKind(slot);
   const res = f3dFreeDamage(slot, 1 - slot, kind);
   const contact = f3dFreeContact(att, def, kind, res.dmg, res.crit);
   f3dRealAttack(att, def, kind, contact);
@@ -6011,6 +6037,7 @@ function f3dFreeStart() {
     stats: [s1, s2],
     flags: [{}, {}],
     cd: [{ Punching: 0, Kicking: 0, Ability: 0, Roll: 0 }, { Punching: 0, Kicking: 0, Ability: 0, Roll: 0 }],
+    punchAlt: [0, 0], // alternancia de brazos (Yordi 2026-12-08): 0 = Hook (derecha), 1 = HookLeft (izquierda)
     move: 0, blockHeld: false, keys: {}, joyActive: false,
     ai: { nextAtk: performance.now() + 1200, retreatUntil: 0, guardUntil: 0, abilityAt: 0 },
     aiGuard: false, ended: false, returnTimer: 0,
