@@ -34,6 +34,13 @@
 .log-entry{animation:fadeUp .25s ease}
 .login-bg{background:radial-gradient(ellipse at 30% 40%,rgba(0,200,83,.07) 0%,transparent 55%),radial-gradient(ellipse at 70% 60%,rgba(255,61,0,.06) 0%,transparent 55%),#0B0E11}
 .hp-fill{transition:width .6s ease}
+/* Barras 3D: sin la transición lenta de 0.6 s — en 3D el golpe
+   cae en el contacto y la barra tiene que bajar CON él, no
+   seguir drenando 0.6 s después (con golpes cada ~0.5 s la barra
+   iba siempre por detrás del contador y se veía desfasada). 120 ms
+   es lo justo para que la caída se lea sin retraso visible. La
+   barra 2D conserva su 0.6 s (su ritmo es de 700 ms por entrada). */
+#f3-p1-bar,#f3-p2-bar{transition:width .12s linear}
 .forge-slot{transition:all .2s}
 .forge-slot:hover{border-color:#FF3D00!important}
 .battle-hp{background:#1E2329;height:8px;border-radius:4px;overflow:hidden}
@@ -4425,9 +4432,44 @@ const F3D_WALK_ACC = 9, F3D_WALK_FRIC = 12;
 // El GLB ya viene a 1.9037 m; `h` es el factor visual: 0.68 ≈
 // 1.29 m. Sin `h` la raza queda a 1.9037 m como siempre.
 const F3D_ATK = {
-  Punching: { range: 1.05, startup: 0.433, active: 0.25, dmg: 9,  hitstun: 180, hitstop: 70,  kb: 0.7 },
-  Kicking:  { range: 1.30, startup: 1.267, active: 0.35, dmg: 13, hitstun: 240, hitstop: 100, kb: 1.0 },
+  Punching: { range: 1.05, startup: 0.367, active: 0.25, dmg: 9,  hitstun: 180, hitstop: 70,  kb: 0.7 },
+  Kicking:  { range: 1.30, startup: 1.033, active: 0.35, dmg: 13, hitstun: 240, hitstop: 100, kb: 1.0 },
 };
+// Fotograma de impacto MEDIDO en Blender por raza (30 fps): el
+// fotograma en que el puño/pie que golpea llega a su máxima
+// extensión hacia adelante (posición Z del puño/pie en el espacio
+// de la armadura, con el movimiento de la cadera incluido). El
+// pase anterior midió solo Tabaxi (puño f13, patada f38): la
+// patada estaba ~7 fotogramas tarde (el pie ya se había recogido
+// cuando caía la vida) y el puño varía de f10 a f15 según la raza
+// — por eso quedaba "algo" de desfase (Yordi 2026-12-08 09:46).
+// El `startup` de F3D_ATK es solo el respaldo (f11/f31, los más
+// comunes); el contacto real usa f3dStartup con la raza del que
+// golpea (f.def.id).
+const F3D_IMPACT_FRAME = {
+  humano:     { Punching: 14, Kicking: 31 },
+  elfo:       { Punching: 15, Kicking: 31 },
+  orco:       { Punching: 14, Kicking: 31 },
+  goblin:     { Punching: 14, Kicking: 32 },
+  enano:      { Punching: 10, Kicking: 32 },
+  tabaxi:     { Punching: 11, Kicking: 31 },
+  minotauro:  { Punching: 11, Kicking: 31 },
+  draconido:  { Punching: 11, Kicking: 32 },
+  tiefling:   { Punching: 11, Kicking: 31 },
+  lagarto:    { Punching: 10, Kicking: 31 },
+  mediano:    { Punching: 11, Kicking: 32 },
+  gnomo:      { Punching: 10, Kicking: 32 },
+  forjado:    { Punching: 10, Kicking: 31 },
+  ciborg:     { Punching: 10, Kicking: 31 },
+  alienigena: { Punching: 11, Kicking: 31 },
+};
+function f3dStartup(f, kind) {
+  const id = f && f.def && f.def.id;
+  const row = id && F3D_IMPACT_FRAME[id];
+  if (row && row[kind]) return row[kind] / 30;
+  const spec = F3D_ATK[kind];
+  return spec ? spec.startup : 0.367;
+}
 // Alcance REAL del golpe (medido en Blender 2026-12-07): el puño
 // llega a 0.73 m del centro y el pie a 0.75 m (el más corto de las
 // razas); el pecho del defensor está a ~0.25 m de su centro. El
@@ -5377,21 +5419,20 @@ function f3dRealAttack(att, def, kind, contact) {
 // Dispara el clip de ataque y marca hasta cuándo sigue sonando,
 // para que la repetición no corte el golpe a la mitad. Si hay
 // contacto, se programa para el momento en que el puño/pie llega
-// (startup MEDIDO del clip a su velocidad: Puñetazo 0.433/2.0 =
-// 217 ms, Patada 1.267/2.0 = 633 ms — la vida cae en el CONTACTO).
-// Y la repetición ya no espera a que termine TODO el clip: espera
-// hasta contacto + 250 ms (puño) / 300 ms (patada), lo justo para
-// ver el impacto y la reacción del que recibe (Hit Reaction dura
-// 233 ms a 2.0x); la cola del clip se cancela con el siguiente
-// golpe, como en Mortal Kombat. Antes la Patada (1.10 s) bloqueaba
-// la repetición 1.15 s por golpe.
+// (startup MEDIDO por raza, ver F3D_IMPACT_FRAME, a su velocidad:
+// Patada del Enano 1.067/2.0 = 533 ms, Puñetazo 0.333/2.0 =
+// 167 ms — la vida cae en el CONTACTO). Y la repetición ya no
+// espera a que termine TODO el clip: espera hasta contacto +
+// 250 ms (puño) / 300 ms (patada), lo justo para ver el impacto y
+// la reacción del que recibe (Hit Reaction dura 233 ms a 2.0x);
+// la cola del clip se cancela con el siguiente golpe, como en
+// Mortal Kombat.
 function f3dFireAttack(att, def, kind, contact) {
   const r = f3dReal; if (!r) return;
   f3dPlayClip(att, kind, 0.12);
   att.attack = { kind: kind, hitDone: true };
   if (contact) {
-    const spec = F3D_ATK[kind];
-    const delay = spec ? (spec.startup / (F3D_TS[kind] || 1)) * 1000 : 200;
+    const delay = (f3dStartup(att, kind) / (F3D_TS[kind] || 1)) * 1000;
     r.animBusyUntil = performance.now() + delay + (kind === 'Kicking' ? 300 : 250);
     setTimeout(function () { f3dApplyContact(contact); }, delay);
   } else {
