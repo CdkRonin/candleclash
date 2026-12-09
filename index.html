@@ -5521,8 +5521,9 @@ function f3dApplyServerEntry(e, withStage) {
     // (el defensor la levanta mientras viene el puño) y se refresca
     // en el contacto. La vida no cambia (changes vacío), pero su
     // secuencia avanza en el contacto para no pisar fotos nuevas.
-    const contact = { seq: seq, changes: changes, applyChanges: applyChanges, att: att, def: def, kind: 'Punching', text: rnd + attName + ' golpea · 🛡 BLOQUEADO', dmg: 0, reflected: 0, crit: false, koSlot: null, reflectKill: false, guarded: false, blocked: true };
-    f3dRealAttack(att, def, 'Punching', contact);
+    const kind = f3dReplayPunchKind(att);
+    const contact = { seq: seq, changes: changes, applyChanges: applyChanges, att: att, def: def, kind: kind, text: rnd + attName + ' golpea · 🛡 BLOQUEADO', dmg: 0, reflected: 0, crit: false, koSlot: null, reflectKill: false, guarded: false, blocked: true };
+    f3dRealAttack(att, def, kind, contact);
     if (def && !def.ko && !def.dead) f3dPlayClip(def, 'Blocking');
   } else if (e.type === 'defend') {
     // Defensa: el que se defiende sube la guardia.
@@ -5541,7 +5542,7 @@ function f3dApplyServerEntry(e, withStage) {
     // la vida. Si el atacante está lejos, el contacto espera a que
     // llegue (el golpe en espera lo dispara f3dRealPendingStep).
     att.f3dAlt = !att.f3dAlt;
-    const kind = e.type === 'crit' ? 'Kicking' : (att.f3dAlt ? 'Kicking' : 'Punching');
+    const kind = e.type === 'crit' ? 'Kicking' : (att.f3dAlt ? 'Kicking' : f3dReplayPunchKind(att));
     const text = e.type === 'crit' ? rnd + '💥 CRÍTICO · ' + attName + ' → ' + defName + dmgTxt
       : e.type === 'reflect' ? rnd + attName + ' → ' + defName + dmgTxt + ' · refleja −' + Math.round(e.reflected || 0).toLocaleString() + ' HP'
       : rnd + attName + ' → ' + defName + dmgTxt;
@@ -5980,6 +5981,21 @@ function f3dFreePunchKind(slot) {
   const fr = f3dFree; if (!fr) return 'CrossFlowLeft';
   const k = fr.punchAlt[slot] ? 'CrossFlow' : 'CrossFlowLeft';
   fr.punchAlt[slot] = fr.punchAlt[slot] ? 0 : 1;
+  return k;
+}
+
+// Alternancia de brazos del puño del REPLAY (2026-12-09): igual que
+// el libre, cada puño del servidor alterna CrossFlowLeft/CrossFlow,
+// pero el estado vive en el LUCHADOR (att.f3dPunchAlt), no en
+// f3dFree: el replay no tiene f3dFree y cada luchador lleva su
+// propia alternancia, independiente del otro. JabFlow NUNCA: se ve
+// como pistola de dedos en las razas de mano abierta. Se llama solo
+// cuando el puño sale de verdad (rama de daño con hueco de puño y
+// rama de bloqueo), así la alternancia no se pierde con entradas
+// que no llegan a golpe.
+function f3dReplayPunchKind(att) {
+  const k = att.f3dPunchAlt ? 'CrossFlow' : 'CrossFlowLeft';
+  att.f3dPunchAlt = !att.f3dPunchAlt;
   return k;
 }
 
