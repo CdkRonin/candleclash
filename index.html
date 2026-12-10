@@ -5687,7 +5687,9 @@ function f3dApplyContact(ctx) {
   // Antes hitstop/hitstun/kb estaban en F3D_ATK pero nadie los usaba:
   // el puño atravesaba al rival sin que nada marcara el impacto.
   const spec = F3D_ATK[ctx.kind] || F3D_ATK.Punching;
-  f3dHitstopT = spec.hitstop;
+  // En Libre el puño congela menos (30 ms, no 70 ms): a ~6 puños/s, 70 ms de congelado por golpe es casi la mitad del ciclo y el puño se ve trabado. La repetición y las patadas siguen a 70/100 ms.
+  const isFreePunch = r && r.kind === 'free' && (ctx.kind === 'CrossFlow' || ctx.kind === 'CrossFlowLeft');
+  f3dHitstopT = isFreePunch ? 30 : spec.hitstop;
   f3dShakeT = 130;
   if (def && !def.ko && !def.dead) {
     def.hitstunT = spec.hitstun;
@@ -5980,7 +5982,9 @@ function f3dFireAttack(att, def, kind, contact) {
   // con esa misma velocidad, así que el daño sigue cayendo en el
   // fotograma de impacto aunque el clip vaya más rápido o lento.
   const tsMul = att.chainTsMul || 1;
-  f3dPlayClip(att, kind, 0.12, tsMul);
+  // En Libre el puño entra con fundido corto (0.04 s, no 0.12 s): con el puño a 150 ms de enfriamiento, un fundido de 120 ms se comería casi todo el ciclo y el brazo no llegaría a extenderse. La repetición y las patadas siguen a 0.12 s.
+  const isFreePunch = r.kind === 'free' && (kind === 'CrossFlow' || kind === 'CrossFlowLeft');
+  f3dPlayClip(att, kind, isFreePunch ? 0.04 : 0.12, tsMul);
   // Paso del remate / de la patada (combate libre, ver
   // f3dFreeAttack): el impulso se pone al salir el golpe y f3dStepF
   // lo frena con fricción, como el knockback (3.5 m/s ≈ 0.5 m,
@@ -6113,7 +6117,9 @@ function f3dEndReal(winner) {
 // que se cargan solos al entrar desde el teléfono; en PC, teclado
 // con teclas configurables (botón ⚙ Configurar, se guardan en
 // localStorage). La detección es automática, sin elegir nada.
-const F3D_FREE_CD = { Punching: 250, Kicking: 900, Roll: 1500 }; // ms entre golpes (y entre volteretas). El puño libre es el cross corto (13f a 2.8x = 155 ms): el boton se libera a los 250 ms. La tecla 'Punching' es el enfriamiento COMPARTIDO del puño; el clip alterna CrossFlowLeft/CrossFlow dentro de f3dFreeAttack.
+const F3D_FREE_CD = { Punching: 150, Kicking: 900, Roll: 1500 }; // ms entre golpes (y entre volteretas). El puño libre a 150 ms sigue el toque (machacar en el teléfono son ~5-7 toques/s): el contacto del puño más lento (CrossFlow pesado, 79 ms al nuevo TS) ya cayó antes de que el siguiente corte el clip. La tecla 'Punching' es el enfriamiento COMPARTIDO del puño; el clip alterna CrossFlowLeft/CrossFlow dentro de f3dFreeAttack.
+// Velocidad del puño en combate libre (Yordi 2026-12-09 22:42: el puño debe ir a la velocidad del toque): el clip del puño corre 1.5x más rápido SOLO en Libre (jugador e IA), sobre la velocidad de cadena por raza. CrossFlow 1.000 s y CrossFlowLeft 0.867 s (medidos en el GLB piloto) a TS 2.8x1.5 = 4.2x tardan 238/206 ms (normal) y el contacto cae a 71/40 ms. La repetición NO usa esto (F3D_TS intacto, 2.8x) ni las patadas.
+const F3D_FREE_PUNCH_TS = 1.5;
 const F3D_FREE_AI_CD = { Punching: 350, Kicking: 1100 };
 let f3dFree = null;
 let f3dFreeBound = false;
@@ -6258,10 +6264,10 @@ function f3dFreePunchChain(slot, att) {
   if (stage === 0) kind = 'CrossFlowLeft';
   else if (stage === 1) kind = 'CrossFlow';
   else { kind = 'CrossFlowLeft'; step = spec.finStep; }
-  const ts = (F3D_TS[kind] || 1) * spec.speed;
+  const ts = (F3D_TS[kind] || 1) * spec.speed * F3D_FREE_PUNCH_TS;
   fr.punchChain[slot] = stage;
   fr.punchChainAt[slot] = now + (f3dStartup(att, kind) / ts) * 1000;
-  return { kind: kind, step: step, tsMul: spec.speed };
+  return { kind: kind, step: step, tsMul: spec.speed * F3D_FREE_PUNCH_TS };
 }
 
 // Cadena de patadas del jugador: Kicking (izquierda) → KickRight
@@ -6321,7 +6327,10 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
   if (!r || !fr || r.over || fr.ended || fr.paused) return false;
   const att = f3dFighters[slot], def = f3dFighters[1 - slot];
   if (!att || !def || att.ko || att.dead || def.ko) return false;
-  if (att.hitstunT > 0) return false; // aturdido: no ataca
+  if (att.hitstunT > 0) { // aturdido: no ataca, pero el toque del jugador se encola (el aturdimiento dura 300 ms y la cola caduca a 600 ms): machacar mientras te pegan ya no pierde toques
+    if (slot === 0) f3dFreeQueueInput(kind);
+    return false;
+  }
   if (att.state === 'Roll') return false; // rodando: no ataca
   if (slot === 0 && fr.blockHeld) return false; // con la guardia arriba no se pega
   if (slot === 1 && fr.aiGuard) return false;
@@ -6359,6 +6368,7 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
     kind = c.kind; stepVx = f3dStepSpeed(c.step); tsMul = c.tsMul;
   } else if (kind === 'Punching') {
     kind = f3dFreePunchKind(slot);
+    tsMul = F3D_FREE_PUNCH_TS; // la IA pega a la misma velocidad de clip que el jugador (su ritmo sigue en F3D_FREE_AI_CD, 350 ms)
   }
   att.stepVx = stepVx || 0;
   att.chainTsMul = tsMul || 1;
@@ -6432,7 +6442,7 @@ function f3dFreeIsMidAttack(f) {
 // que cae en enfriamiento o con golpe en espera no se descarta —
 // se guarda y f3dFreeDrainQueue lo dispara al terminar la acción
 // en curso. Sin esto, al machacar el botón se perdían toques: el
-// puño tiene 250 ms de enfriamiento (el clip dura 155 ms) y fuera
+// puño tiene 150 ms de enfriamiento (el clip dura 206-238 ms a la velocidad nueva) y fuera
 // de alcance solo cabe un golpe en espera, así que el jugador daba
 // más golpes que los que salían. La cola no cambia el ritmo: cada
 // golpe sigue respetando su enfriamiento; solo no se pierde el toque.
