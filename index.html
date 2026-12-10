@@ -474,11 +474,23 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 #app-header .rounded-full{border-color:var(--cc-lilac)!important;box-shadow:0 0 0 2px rgba(156,123,224,.22),0 0 14px rgba(156,123,224,.45)!important}
 #app-nav{border-top-color:rgba(156,123,224,.35)!important}
 #nav-arena-circle{background:var(--cc-grad)!important}
-/* Videos de puno en las tarjetas: el video cubre la imagen; si falla
+/* Videos de Consume en las tarjetas: el video cubre la imagen; si falla
    (404) se elimina solo con onerror y queda la imagen estatica. */
 .cc-card-video{position:absolute!important;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:#0e0e0e}
 #barracks-grid .cc-taunt-card .cc-card-video{transition:transform .35s ease}
 #barracks-grid .cc-taunt-card.cc-taunt-in .cc-card-video{transform:translateY(-3px) scale(1.05)}
+/* Tarjetas: las insignias (linaje/Nv) y el padding del cuerpo NO pueden
+   depender solo de Tailwind: el CDN Play genera las clases de forma
+   asincrona y al abrir Barracas las tarjetas ya inyectadas se vieron con
+   las insignias fuera de sitio (encima del nombre, tapandolo) y el titulo
+   recortado en el borde de la tarjeta. Estas reglas propias cubren lo
+   critico aunque el CDN no haya cargado (mismo patron que la cuadricula). */
+.cc-card-chip{position:absolute;top:4px;z-index:10;border-radius:4px;padding:2px 6px;font-size:8px;line-height:1.4;font-family:monospace,monospace;font-weight:700}
+.cc-card-chip-l{left:4px}
+.cc-card-chip-r{right:4px}
+.cc-card-body{padding:8px}
+.cc-card-body-sm{padding:6px;text-align:center}
+.cc-card-body-lg{padding:12px;text-align:center}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -1224,9 +1236,11 @@ const RACE_IMAGES = {
   'Forjado':'assets-3d/cards/forjado.png','Cíborg':'assets-3d/cards/ciborg.png','Alienígena':'assets-3d/cards/alienigena.png',
 };
 function raceImg(r){return RACE_IMAGES[r]||'assets-3d/cards/humano.png';}
-// Video corto del puno por raza (assets-3d/hero-punch/<id>.mp4, ~25 KB,
-// 480x320, 1 s en bucle). Si el archivo no existe, la tarjeta cae a la
-// imagen estatica: el <video> se elimina solo con onerror.
+// Video corto por raza: el heroe usa el puno (assets-3d/hero-punch/<id>.mp4,
+// 480x320, 1 s en bucle) y las tarjetas usan Consume
+// (assets-3d/card-consume/<id>.mp4, 480x320, 1.37 s en bucle). Si el
+// archivo no existe, la tarjeta cae a la imagen estatica: el <video>
+// se elimina solo con onerror.
 const RACE_VIDEO={'Humano':'humano','Elfo':'elfo','Enano':'enano','Orco':'orco','Goblin':'goblin','Mediano':'mediano','Gnomo':'gnomo','Dracónido':'draconido','Tiefling':'tiefling','H.Lagarto':'lagarto','Tabaxi':'tabaxi','Minotauro':'minotauro','Forjado':'forjado','Cíborg':'ciborg','Alienígena':'alienigena'};
 function raceVideo(r){return RACE_VIDEO[r]||'humano';}
 
@@ -2116,15 +2130,15 @@ function nftCard(nft, opts={}) {
   return `
     <div ${onclick} class="bg-panel border-2 rarity-${nft.rarity} rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform ${opts.extraClass||''}">
       <div class="relative">
-        <video class="nft-img cc-card-video" src="assets-3d/hero-punch/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
+        <video class="nft-img cc-card-video" src="assets-3d/card-consume/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
         <img src="${img}" class="nft-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231E2329%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2228%22>⚔️</text></svg>'"/>
-        <div class="absolute top-1 left-1 z-10 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold ${isLegLine?'lineage-leg':''}" style="background:#0B0E11CC;color:${isLegLine?'#FFD700':lg.color}">${nft.lineage}${isLegLine?' ★':''}</div>
-        <div class="absolute top-1 right-1 z-10 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold" style="background:#0B0E11CC;color:${rr.color}">Lv${nft.level}</div>
+        <div class="absolute top-1 left-1 z-10 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold cc-card-chip cc-card-chip-l ${isLegLine?'lineage-leg':''}" style="background:#0B0E11CC;color:${isLegLine?'#FFD700':lg.color}">${nft.lineage}${isLegLine?' ★':''}</div>
+        <div class="absolute top-1 right-1 z-10 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold cc-card-chip cc-card-chip-r" style="background:#0B0E11CC;color:${rr.color}">Lv${nft.level}</div>
         ${nft.rebirths?`<div class="absolute bottom-1 left-1 z-10 bg-purple-900/80 text-purple-300 text-[7px] font-bold px-1 rounded">🔄×${nft.rebirths}</div>`:''}
         ${nft.is_listed?'<div class="absolute top-8 left-1 z-10 bg-tick text-black text-[7px] font-bold px-1 rounded">EN VENTA</div>':''}
         ${nft.level>=25?'<div class="absolute bottom-1 right-1 z-10 bg-bull text-black text-[7px] font-bold px-1 rounded">Nv25+ ✓</div>':''}
       </div>
-      <div class="p-2">
+      <div class="p-2 cc-card-body">
         <div class="mb-1">
           <p class="text-[11px] font-bold text-white truncate leading-tight">${escHtml(gladiatorName(nft))}</p>
           <p class="text-[8px] font-mono font-bold leading-tight" style="color:${rr.color}">${nft.race} · ${nft.rarity.toUpperCase()}</p>
@@ -3179,9 +3193,9 @@ function renderArenaSelect() {
     return `<div id="arena-card-${nft.id}" onclick="selectFighter(${nft.id})" class="bg-panel border-2 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform relative ${sqDim?'opacity-50':''}" style="border-color:${sel?'#00C853':sqIdx>=0?'#FFD700':rr.color};${sel?'box-shadow:0 0 15px rgba(0,200,83,.5);':sqIdx>=0?'box-shadow:0 0 15px rgba(255,215,0,.5);':''}">
       ${sel?'<div class="absolute top-1 left-1 z-10 bg-bull text-black text-[8px] font-bold px-1.5 py-0.5 rounded">✓ SELECCIONADO</div>':''}
       ${sqIdx>=0?`<div class="absolute top-1 right-1 z-10 bg-tick text-black text-[8px] font-bold px-1.5 py-0.5 rounded">ESCUADRÓN ${sqIdx+1}</div>`:''}
-      <video class="nft-img cc-card-video" src="assets-3d/hero-punch/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
+      <video class="nft-img cc-card-video" src="assets-3d/card-consume/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
       <img src="${raceImg(nft.race)}" class="nft-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231E2329%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2228%22>⚔️</text></svg>'"/>
-      <div class="p-1.5 text-center"><p class="text-[10px] font-bold">${escHtml(gladiatorName(nft))}</p>
+      <div class="p-1.5 text-center cc-card-body-sm"><p class="text-[10px] font-bold">${escHtml(gladiatorName(nft))}</p>
       <p class="text-[9px] font-mono text-muted">${nft.race} · Lv${nft.level} · ${nft.rarity}</p>
       <p class="text-[9px] font-mono text-bear">ATQ ${s.atq.toLocaleString()}</p></div>
     </div>`;
@@ -3242,9 +3256,9 @@ function previewOpponent(){
   const rr=RARITIES[opp.rarity]||RARITIES.Cobre;
   document.getElementById('preview-card').innerHTML=`
     <div class="bg-panel border-2 rounded-xl overflow-hidden" style="border-color:${rr.color};position:relative">
-      <video class="nft-img cc-card-video" src="assets-3d/hero-punch/${raceVideo(opp.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
+      <video class="nft-img cc-card-video" src="assets-3d/card-consume/${raceVideo(opp.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
       <img src="${raceImg(opp.race)}" class="nft-img" onerror="this.src='${FALLBACK_IMG}'"/>
-      <div class="p-3 text-center">
+      <div class="p-3 text-center cc-card-body-lg">
         <p class="font-bold">${opp.race} · <span style="color:${rr.color}">${opp.rarity}</span></p>
         <p class="text-[11px] text-muted font-mono">${opp.lineage} · Lv${opp.level}</p>
         <p class="text-[11px] font-mono mt-1">HP ${s.hp.toLocaleString()} · ATQ ${s.atq.toLocaleString()}</p>
