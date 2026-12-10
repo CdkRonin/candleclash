@@ -491,6 +491,14 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 .cc-card-body{padding:8px}
 .cc-card-body-sm{padding:6px;text-align:center}
 .cc-card-body-lg{padding:12px;text-align:center}
+
+/* Modal de tarjeta (detalle del gladiador): antes usaba justify-center
+   en un contenedor con scroll y la parte de arriba quedaba cortada
+   (el personaje no se veía) y el botón CERRAR quedaba abajo del todo.
+   Ahora el contenido usa min-height:100% (se centra si cabe y empieza
+   arriba con scroll si no) y la X queda fija arriba a la derecha. */
+.cc-modal-nft-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.cc-modal-x{position:fixed;top:12px;right:12px;z-index:110;width:44px;height:44px;border-radius:9999px;background:rgba(20,20,28,.92);border:1px solid #666;color:#fff;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -499,7 +507,7 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 <header id="app-header" class="hidden fixed top-0 w-full h-16 bg-panel border-b border-gray-800/60 z-50 flex items-center justify-between px-3 flex-none">
   <div class="flex items-center gap-2">
     <div class="w-10 h-10 rounded-full border border-gray-600 overflow-hidden bg-gray-800 flex-none">
-      <img id="hdr-avatar-img" src="assets-3d/cards/humano.png" class="w-full h-full object-cover"/>
+      <img id="hdr-avatar-img" src="assets-3d/cards/humano.png?v=2" class="w-full h-full object-cover"/>
     </div>
     <div class="flex flex-col leading-tight">
       <span class="text-[10px] text-muted font-bold">🏆 TROFEOS</span>
@@ -597,53 +605,6 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
         <div class="cc-tile"><span class="kicker">📦 Mercado</span><span class="big" style="display:block">Cajas de $4 a $100</span><span class="sub" style="display:block">Gladiadores de todas las rarezas</span></div>
         <div class="cc-tile"><span class="kicker">📈 Precios en vivo</span><span class="big" style="display:block">BTC · ETH · SOL</span><span class="sub" style="display:block">Tus stats siguen a tu moneda</span></div>
         <div class="cc-tile"><span class="kicker">⚔️ 225 combinaciones</span><span class="big" style="display:block">15 razas × 15 linajes</span><span class="sub" style="display:block">Cada gladiador es único en la Arena</span></div>
-      <div class="mt-6">
-        <h2 class="cc-sec-title">Las arenas</h2>
-        <p class="cc-sec-sub">La del Dracónido es real y jugable · las demás llegan pronto</p>
-        <div class="cc-arena-scroll" id="arena-carousel">
-          <article class="cc-arena-card">
-            <span class="cc-arena-tag">🏟️ EN VIVO · 3D</span>
-            <img src="assets-3d/arenas/draconido-legendario-arena.jpg" alt="Arena Dracónido legendaria" />
-            <div class="cc-arena-body">
-              <h3>ARENA DRACÓNIDO</h3>
-              <p>Plataforma sobre lava, gradas llenas y dragones en el cielo. La arena que Yordi aprobó.</p>
-              <button onclick="showView('view-arena')" class="w-full mt-3 font-bold py-2 rounded-xl text-sm" style="background:var(--cc-grad);color:#fff">⚔️ PELEAR AQUÍ</button>
-            </div>
-          </article>
-          <article class="cc-arena-card soon">
-            <span class="cc-arena-tag soon">PRÓXIMAMENTE</span>
-            <img src="assets-3d/arenas/cyberpunk.webp" alt="Arena Cyberpunk, próximamente" loading="lazy" />
-            <div class="cc-arena-body">
-              <h3>ARENA CYBERPUNK</h3>
-              <p>Neón, acero y lluvia ácida. La ciudad que nunca duerme, lista para pelear. PRÓXIMAMENTE.</p>
-            </div>
-          </article>
-          <article class="cc-arena-card soon">
-            <span class="cc-arena-tag soon">PRÓXIMAMENTE</span>
-            <img src="assets-3d/arenas/hielo.webp" alt="Arena de Hielo, próximamente" loading="lazy" />
-            <div class="cc-arena-body">
-              <h3>ARENA DE HIELO</h3>
-              <p>Tormenta blanca y suelo resbaladizo. Cada paso cuenta. PRÓXIMAMENTE.</p>
-            </div>
-          </article>
-          <article class="cc-arena-card soon">
-            <span class="cc-arena-tag soon">PRÓXIMAMENTE</span>
-            <img src="assets-3d/arenas/selva.webp" alt="Arena de la Selva, próximamente" loading="lazy" />
-            <div class="cc-arena-body">
-              <h3>ARENA DE LA SELVA</h3>
-              <p>Ruinas verdes, niebla y rugidos entre los árboles. PRÓXIMAMENTE.</p>
-            </div>
-          </article>
-          <article class="cc-arena-card soon">
-            <span class="cc-arena-tag soon">PRÓXIMAMENTE</span>
-            <img src="assets-3d/arenas/volcan.webp" alt="Arena del Volcán, próximamente" loading="lazy" />
-            <div class="cc-arena-body">
-              <h3>ARENA DEL VOLCÁN</h3>
-              <p>Roca fundida y ceniza en el aire. Solo los duros sobreviven. PRÓXIMAMENTE.</p>
-            </div>
-          </article>
-        </div>
-      </div>
     </div>
     </div>
     <footer class="cc-sitefoot w-full max-w-md">
@@ -658,7 +619,7 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
     <p class="cc-view-eyebrow">INICIO · TU ESCUADRÓN</p>
     <h2 class="cc-view-title">INICIO</h2>
     <div class="bg-panel2 rounded-xl p-3 flex items-center gap-3">
-      <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-bull flex-none"><img id="lobby-avatar-img" src="assets-3d/cards/humano.png" class="w-full h-full object-cover"/></div>
+      <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-bull flex-none"><img id="lobby-avatar-img" src="assets-3d/cards/humano.png?v=2" class="w-full h-full object-cover"/></div>
       <div><p id="lobby-player-name" class="font-bold text-sm">Jugador_001</p><p class="text-xs text-muted font-mono"><span id="lobby-trophies">1,250</span> 🏆 trofeos</p></div>
       <div class="ml-auto text-right">
         <p class="text-xs font-mono text-tick font-bold" id="lobby-tick">1000 $TICK</p>
@@ -1166,9 +1127,12 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
   </div>
 </div>
 
-<div id="modal-nft" class="hidden fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center p-4 overflow-y-auto">
-  <div id="nft-detail-content" class="w-full max-w-xs"></div>
-  <button onclick="closeModal('modal-nft')" class="mt-4 bg-panel2 border border-gray-700 text-white font-bold py-3 px-10 rounded-xl w-full max-w-xs">CERRAR</button>
+<div id="modal-nft" class="hidden fixed inset-0 z-[100] bg-black/95 overflow-y-auto" style="max-height:100dvh">
+  <button onclick="closeModal('modal-nft')" class="cc-modal-x" aria-label="Cerrar">×</button>
+  <div class="cc-modal-nft-wrap">
+    <div id="nft-detail-content" class="w-full max-w-xs"></div>
+    <button onclick="closeModal('modal-nft')" class="mt-4 bg-panel2 border border-gray-700 text-white font-bold py-3 px-10 rounded-xl w-full max-w-xs flex-none">CERRAR</button>
+  </div>
 </div>
 
 <div id="modal-forge-select" class="hidden fixed inset-0 z-[100] bg-black/95 flex flex-col p-4 overflow-y-auto">
@@ -1235,7 +1199,11 @@ const RACE_IMAGES = {
   'H.Lagarto':'assets-3d/cards/lagarto.png','Tabaxi':'assets-3d/cards/tabaxi.png','Minotauro':'assets-3d/cards/minotauro.png',
   'Forjado':'assets-3d/cards/forjado.png','Cíborg':'assets-3d/cards/ciborg.png','Alienígena':'assets-3d/cards/alienigena.png',
 };
-function raceImg(r){return RACE_IMAGES[r]||'assets-3d/cards/humano.png';}
+// Cache-bust v2: en algunos teléfonos quedó guardada una copia vieja de
+// orco.png (solo su silueta blanca, sin color) y el navegador la seguía
+// mostrando aunque el archivo en el servidor ya es a color. El ?v=2
+// obliga a descargar de nuevo todas las imágenes de raza.
+function raceImg(r){return (RACE_IMAGES[r]||'assets-3d/cards/humano.png')+'?v=2';}
 // Video corto por raza: el heroe usa el puno (assets-3d/hero-punch/<id>.mp4,
 // 480x320, 1 s en bucle) y las tarjetas usan Consume
 // (assets-3d/card-consume/<id>.mp4, 480x320, 1.37 s en bucle). Si el
