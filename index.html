@@ -3141,7 +3141,7 @@ function runDemoBattle(opp) {
     // la demo automática en 2D (mismo respaldo que el modo auto).
     if (battleMode === 'free') {
       f3dStartRealBattle({kind:'free', p1Race:selectedFighter.race, p2Race:opp.race,
-        p1Name:gladiatorName(selectedFighter), p2Name:gladiatorName(opp), p1Max:s1.hp, p2Max:s2.hp},
+        p1Name:gladiatorName(selectedFighter), p2Name:gladiatorName(opp), p1Max:Math.round(s1.hp*F3D_FREE_HP_MUL), p2Max:Math.round(s2.hp*F3D_FREE_HP_MUL)},
         function(){ if (f3dRealActive() && f3dReal.kind === 'free' && f3dReal.ready) f3dFreeStart(); else battleTimer=setTimeout(autoBattleLoop,900); });
     } else {
       f3dStartRealBattle({kind:'demo', p1Race:selectedFighter.race, p2Race:opp.race,
@@ -6118,6 +6118,9 @@ function f3dEndReal(winner) {
 // con teclas configurables (botón ⚙ Configurar, se guardan en
 // localStorage). La detección es automática, sin elegir nada.
 const F3D_FREE_CD = { Punching: 150, Kicking: 900, Roll: 1500 }; // ms entre golpes (y entre volteretas). El puño libre a 150 ms sigue el toque (machacar en el teléfono son ~5-7 toques/s): el contacto del puño más lento (CrossFlow pesado, 79 ms al nuevo TS) ya cayó antes de que el siguiente corte el clip. La tecla 'Punching' es el enfriamiento COMPARTIDO del puño; el clip alterna CrossFlowLeft/CrossFlow dentro de f3dFreeAttack.
+// Solo Libre (Yordi 2026-12-09): con el puño rápido las peleas machacando duraban 7–13 s; para que duren ~el doble, la vida se duplica y el ataque baja un 15% (golpes para noquear ×2.35). Los stats base globales y battleState NO se tocan: la vida se escala al pasar p1Max/p2Max en la rama libre de runDemoBattle y el ataque al copiar los stats en f3dFreeStart. Auto, duelo, demo y replay no cambian.
+const F3D_FREE_HP_MUL = 2.0;
+const F3D_FREE_ATK_MUL = 0.85;
 // Velocidad del puño en combate libre (Yordi 2026-12-09 22:42: el puño debe ir a la velocidad del toque): el clip del puño corre 1.5x más rápido SOLO en Libre (jugador e IA), sobre la velocidad de cadena por raza. CrossFlow 1.000 s y CrossFlowLeft 0.867 s (medidos en el GLB piloto) a TS 2.8x1.5 = 4.2x tardan 238/206 ms (normal) y el contacto cae a 71/40 ms. La repetición NO usa esto (F3D_TS intacto, 2.8x) ni las patadas.
 const F3D_FREE_PUNCH_TS = 1.5;
 const F3D_FREE_AI_CD = { Punching: 350, Kicking: 1100 };
@@ -6582,8 +6585,11 @@ function f3dFreeStart() {
   if (!r || r.kind !== 'free' || !r.ready) return;
   const s1 = (battleState && battleState.p1) ? battleState.p1.stats : { atq: 100, def: 0 };
   const s2 = (battleState && battleState.p2) ? battleState.p2.stats : { atq: 100, def: 0 };
+  // Solo Libre: ataque ×0.85 (ver F3D_FREE_ATK_MUL). Se COPIAN los stats: battleState y los stats base globales no se tocan (la demo 2D de respaldo y los demás modos usan los reales).
+  const fs1 = Object.assign({}, s1, { atq: Math.round(s1.atq * F3D_FREE_ATK_MUL) });
+  const fs2 = Object.assign({}, s2, { atq: Math.round(s2.atq * F3D_FREE_ATK_MUL) });
   f3dFree = {
-    stats: [s1, s2],
+    stats: [fs1, fs2],
     flags: [{}, {}],
     cd: [{ Punching: 0, Kicking: 0, Ability: 0, Roll: 0 }, { Punching: 0, Kicking: 0, Ability: 0, Roll: 0 }],
     punchAlt: [0, 0], // alternancia de brazos (Yordi 2026-12-08): 0 = CrossFlowLeft (izquierda), 1 = CrossFlow (derecha)
