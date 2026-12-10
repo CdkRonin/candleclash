@@ -310,6 +310,24 @@
 }
 @media (min-width:1280px){
   /* Monitor: todo crece más allá de los 1100 px de la fase 2 */
+  /* Portada: la columna central se ensancha con la pantalla (antes
+     quedaba en 720 px con negro a los lados). A 2 columnas: la cinta
+     de precios a todo lo ancho, la caja y el CTA lado a lado, y los
+     dos botones lado a lado. En móvil no cambia nada: estas reglas
+     solo viven dentro de este tramo. */
+  #view-login>.w-full.max-w-xs{max-width:min(92vw,1400px);display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:start}
+  #view-login>.w-full.max-w-xs>*:nth-child(1){grid-column:1/-1}
+  #view-login>.w-full.max-w-xs>*:nth-child(2){grid-column:1;grid-row:2}
+  #view-login>.w-full.max-w-xs>*:nth-child(3){grid-column:2;grid-row:2}
+  #view-login>.w-full.max-w-xs>*:nth-child(4){grid-column:2;grid-row:3}
+  #view-login>.w-full.max-w-xs>*:nth-child(5){grid-column:2;grid-row:4}
+  #view-login>.w-full.max-w-xs>*:nth-child(6){grid-column:1;grid-row:3}
+  #view-login>.w-full.max-w-md{max-width:min(92vw,1400px)}
+  #view-login footer.cc-sitefoot{max-width:min(92vw,1400px)}
+  /* Pantalla del rival (VS): tarjeta y botones dejan de ser una
+     columna angosta y pasan a 560 px, con la imagen cuadrada. */
+  #arena-preview #preview-card{max-width:560px}
+  #arena-preview button.w-full.max-w-xs{max-width:560px}
   #view-fight3d{max-width:min(92vw,1400px);margin-left:auto;margin-right:auto}
   .f3d-stage{max-width:min(92vw,1400px);height:min(72vh,720px)}
   #view-arena{max-width:min(92vw,1400px);margin-left:auto;margin-right:auto}
@@ -318,10 +336,10 @@
 }
 @media (min-width:1920px){
   /* TV: el lienzo 3D sigue creciendo, sin bandas negras a los lados */
-  #view-login>.w-full.max-w-xs{max-width:800px}
-  #view-login>.w-full.max-w-md{max-width:1240px}
+  #view-login>.w-full.max-w-xs{max-width:min(94vw,1800px)}
+  #view-login>.w-full.max-w-md{max-width:min(94vw,1800px)}
   #view-login .cc-bento{grid-template-columns:repeat(4,minmax(0,1fr))}
-  #view-login footer.cc-sitefoot{max-width:1240px}
+  #view-login footer.cc-sitefoot{max-width:min(94vw,1800px)}
   #arena-fighter-grid,#barracks-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
   #view-fight3d{max-width:min(94vw,1800px);margin-left:auto;margin-right:auto}
   .f3d-stage{max-width:min(94vw,1800px);height:min(80vh,960px)}
