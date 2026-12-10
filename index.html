@@ -347,6 +347,86 @@
   #view-arena{max-width:min(94vw,1800px);margin-left:auto;margin-right:auto}
   .battle-stage{max-width:min(94vw,1800px)}
 }
+
+/* ============ DISENO COMBINADO (2026-12-10, 7 cambios aprobados) ============
+   Paleta Wisteria x Portfolio. Variables para todas las secciones tocadas. */
+:root{--cc-bg:#0E0E0E;--cc-cream:#f5efe2;--cc-ink:#151510;--cc-lilac:#9c7be0;--cc-lilac2:#dcc8ff;
+--cc-violet:#6e4fc8;--cc-rose:#d8466e;--cc-pink:#ff7fb0;--cc-pink2:#ffc2de;--cc-peach:#f0a060;
+--cc-peach2:#ffd8a8;--cc-grad:linear-gradient(90deg,#C084FC,#F472B6);--cc-line:rgba(245,239,226,.16);
+--cc-mut:rgba(245,239,226,.72)}
+/* --- Hero: personaje destacado con carrusel --- */
+.cc-hero-showcase{margin-top:18px;text-align:center;max-width:560px}
+.cc-hero-badge{display:inline-block;padding:7px 16px;border:1px solid var(--cc-lilac);color:var(--cc-lilac2);
+border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.22em;background:rgba(156,123,224,.10)}
+.cc-hero-stage{position:relative;width:min(380px,78vw);height:250px;margin:14px auto 0}
+.cc-hero-stage img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 34px rgba(192,132,252,.55))}
+.cc-hero-3d{position:absolute;inset:0}
+.cc-hero-3d canvas{display:block;width:100%!important;height:100%!important}
+.cc-hero-stage.cc-3d-on img{display:none}
+.cc-hero-name{font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:clamp(38px,10vw,58px);
+line-height:1.02;color:var(--cc-cream);margin-top:10px;letter-spacing:.01em}
+.cc-hero-sub{font-weight:800;font-size:clamp(22px,6vw,32px);line-height:1.05;margin-top:4px;
+background:var(--cc-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cc-hero-desc{max-width:480px;margin:10px auto 0;font-size:13px;line-height:1.6;color:var(--cc-mut)}
+.cc-hero-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.cc-hero-nav>button{width:36px;height:36px;border-radius:50%;border:1px solid var(--cc-line);
+background:rgba(255,255,255,.06);color:var(--cc-cream);font-size:20px;line-height:1;flex:none}
+.cc-hero-dots{display:flex;gap:8px}
+.cc-hero-dots button{width:9px;height:9px;border-radius:50%;border:0;background:rgba(245,239,226,.30);padding:0}
+.cc-hero-dots button.on{background:var(--cc-grad);box-shadow:0 0 10px rgba(244,114,182,.8)}
+.cc-hero-hint{margin-top:12px;font-size:10px;letter-spacing:.22em;font-weight:700;color:var(--cc-peach2);text-transform:uppercase;opacity:.9}
+/* --- Carrusel de arenas --- */
+.cc-arena-scroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;
+-webkit-overflow-scrolling:touch;margin-top:12px}
+.cc-arena-card{flex:0 0 78%;scroll-snap-align:start;position:relative;border:1px solid var(--cc-line);
+border-radius:20px;overflow:hidden;background:linear-gradient(165deg,#17121f,#0e0e0e);text-align:left}
+@media(min-width:768px){.cc-arena-card{flex-basis:46%}}
+.cc-arena-card img{width:100%;height:150px;object-fit:cover;display:block}
+.cc-arena-card .cc-arena-body{padding:12px 14px 14px}
+.cc-arena-card h3{font-family:'Cinzel',Georgia,serif;font-size:18px;color:var(--cc-cream)}
+.cc-arena-card p{font-size:12px;color:var(--cc-mut);line-height:1.5;margin-top:4px}
+.cc-arena-tag{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:99px;font-size:10px;
+font-weight:800;letter-spacing:.12em;background:rgba(0,0,0,.65);color:#fff;border:1px solid var(--cc-lilac)}
+.cc-arena-tag.soon{border-color:var(--cc-peach);color:var(--cc-peach2)}
+.cc-arena-card.soon img{filter:saturate(.75) brightness(.85)}
+.cc-arena-card.soon h3{color:var(--cc-mut)}
+/* --- Modos: botones con degradado combinado --- */
+#arena-select .tab-active-bull{background:var(--cc-grad)!important;color:#fff!important;
+box-shadow:0 6px 18px rgba(236,72,153,.4)}
+#mode-paid.tab-active-bull{box-shadow:0 6px 18px rgba(236,72,153,.45)}
+#squad-panel{border-color:rgba(192,132,252,.55)!important}
+#squad-panel .text-tick{color:var(--cc-pink2)!important}
+#coliseum-card{border-color:rgba(192,132,252,.55)!important}
+#coliseum-enter-btn{background:var(--cc-grad)!important;color:#fff!important}
+/* --- Combate: barras, KO y botones con la paleta combinada --- */
+#f3-p1-bar,#f3-p2-bar,#p1-bar,#p2-bar{background:var(--cc-grad)!important}
+#f3-p1-bar.low,#f3-p2-bar.low,#p1-bar.low,#p2-bar.low{background:linear-gradient(90deg,#ff5f6d,#ffc371)!important}
+.f3d-stage{border-color:rgba(156,123,224,.45)!important;box-shadow:0 0 34px rgba(156,123,224,.22)}
+.battle-stage{border-color:rgba(156,123,224,.45)!important;box-shadow:0 0 34px rgba(156,123,224,.20)}
+#f3-ko-banner,.f3d-ko-banner{border-color:#F472B6!important;background:rgba(14,14,14,.85)!important;
+box-shadow:0 0 30px rgba(244,114,182,.55)}
+#f3-btn-punch{background:var(--cc-grad)!important;color:#fff!important}
+#f3-btn-kick{background:linear-gradient(90deg,#d8466e,#f0a060)!important;color:#fff!important}
+#f3-btn-ability,#f3-duel-abi{background:linear-gradient(90deg,#6e4fc8,#c084fc)!important}
+#duel-atk,#f3-duel-atk{background:var(--cc-grad)!important;color:#fff!important}
+#battle-log{background:linear-gradient(165deg,#17121f,#0e0e0e)!important;border:1px solid var(--cc-line)}
+/* --- Chispas de choque --- */
+.cc-spark-layer{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:6}
+.cc-spark{position:absolute;left:50%;top:45%;width:4px;height:14px;border-radius:2px;
+background:linear-gradient(#FFF3C4,#FF9E3D);box-shadow:0 0 10px #FFD166;
+animation:ccSparkFly .6s ease-out forwards;pointer-events:none}
+@keyframes ccSparkFly{from{opacity:1;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) translateY(0)}
+to{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) translateY(-38px)}}
+/* --- Tarjetas de barracas: provocacion --- */
+#barracks-grid .cc-taunt-card{transition:transform .35s ease}
+#barracks-grid .cc-taunt-card.cc-taunt-in{transform:translateY(-4px)}
+#barracks-grid .cc-taunt-card.cc-taunt-in .nft-img{transform:translateY(-3px) scale(1.05)}
+#barracks-grid .cc-taunt-card .nft-img{transition:transform .35s ease}
+.cc-taunt-bubble{position:absolute;right:6px;bottom:6px;z-index:3;background:var(--cc-cream);color:var(--cc-ink);
+font-size:10px;font-weight:800;padding:4px 9px;border-radius:12px 12px 2px 12px;opacity:0;
+transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#barracks-grid .cc-taunt-card.cc-taunt-in .cc-taunt-bubble,
+#barracks-grid .cc-taunt-card:active .cc-taunt-bubble{opacity:1;transform:scale(1)}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -388,6 +468,27 @@
       <h1 class="cc-hero-title">CANDLE<br>CLASH</h1>
       <div class="cc-hero-rule"></div>
       <p class="text-muted text-xs font-mono mt-3 tracking-widest">BATALLA AUTOMÁTICA WEB3</p>
+      <!-- Personaje destacado: carrusel automatico (7 cambios, 2026-12-10).
+           La insignia dice RAZA · RANGO y cambia con cada personaje.
+           En escritorio el luchador se ve en 3D (GLB ActionForge) con su
+           clip de puno; en telefono, imagen estatica (ver hero3d). -->
+      <div id="hero-showcase" class="cc-hero-showcase">
+        <span id="hero-badge" class="cc-hero-badge">✦ DRACÓNIDO · LEGENDARIO ✦</span>
+        <div id="hero-stage" class="cc-hero-stage">
+          <img id="hero-fighter-img" src="assets-3d/cards/draconido.png" alt="Dracónido" />
+          <div id="hero-3d" class="cc-hero-3d hidden"></div>
+          <div id="hero-sparks" class="cc-spark-layer"></div>
+        </div>
+        <h2 id="hero-name" class="cc-hero-name">DRACÓNIDO</h2>
+        <p id="hero-sub" class="cc-hero-sub">EN LLAMAS · SOL</p>
+        <p id="hero-desc" class="cc-hero-desc">Alas, cola y fuego: 150 de ataque y la entrada más espectacular de la arena.</p>
+        <div class="cc-hero-nav">
+          <button type="button" onclick="heroPrev()" aria-label="Personaje anterior">‹</button>
+          <div id="hero-dots" class="cc-hero-dots"></div>
+          <button type="button" onclick="heroNext()" aria-label="Personaje siguiente">›</button>
+        </div>
+        <p class="cc-hero-hint">✦ Toca al luchador · sus puños sueltan chispas ✦</p>
+      </div>
     </div>
     <div class="w-full max-w-xs flex flex-col gap-3">
       <div class="bg-panel2 border border-gray-700 rounded-xl p-4 text-center">
@@ -417,7 +518,7 @@
       <p class="cc-sec-sub">Todo lo que trae CandleClash, en un solo lugar</p>
       <div class="cc-bento mt-3">
         <div class="cc-tile hero" style="min-height:138px">
-          <img class="cc-tile-bg" src="../arenas/draconido-legendario-arena.jpg" alt="Arena Dracónido" onerror="this.style.display='none'">
+          <img class="cc-tile-bg" src="assets-3d/arenas/draconido-legendario-arena.jpg" alt="Arena Dracónido" onerror="this.style.display='none'">
           <span class="cc-tile-hero-content">
             <span class="kicker" style="color:#FFD700">🏟️ Coliseo de 50</span>
             <span class="big" style="display:block">50 entran. Uno sale campeón.</span>
@@ -425,12 +526,58 @@
             <span class="stat-row"><span><b>50</b><span>gladiadores</span></span><span><b>10</b><span>premiados</span></span><span><b>24 h</b><span>de batalla</span></span></span>
           </span>
         </div>
-        <div class="cc-tile"><span class="kicker">🆚 Duelo con entrada</span><span class="big" style="display:block">10 $TICK entran</span><span class="sub" style="display:block">El ganador se lleva 18</span></div>
+        <div class="cc-tile"><span class="kicker">🆚 Duelo por TICK</span><span class="big" style="display:block">10 $TICK entran</span><span class="sub" style="display:block">El ganador se lleva 18</span></div>
         <div class="cc-tile"><span class="kicker">🎲 Combate libre</span><span class="big" style="display:block">Sin turnos</span><span class="sub" style="display:block">Combos, esquiva y joystick</span></div>
         <div class="cc-tile"><span class="kicker">🔥 Forja</span><span class="big" style="display:block">Funde y renace</span><span class="sub" style="display:block">Asciende rarezas con sacrificios. Renacer da +50% de stats.</span></div>
         <div class="cc-tile"><span class="kicker">📦 Mercado</span><span class="big" style="display:block">Cajas de $4 a $100</span><span class="sub" style="display:block">Gladiadores de todas las rarezas</span></div>
         <div class="cc-tile"><span class="kicker">📈 Precios en vivo</span><span class="big" style="display:block">BTC · ETH · SOL</span><span class="sub" style="display:block">Tus stats siguen a tu moneda</span></div>
         <div class="cc-tile"><span class="kicker">⚔️ 225 combinaciones</span><span class="big" style="display:block">15 razas × 15 linajes</span><span class="sub" style="display:block">Cada gladiador es único en la Arena</span></div>
+      <div class="mt-6">
+        <h2 class="cc-sec-title">Las arenas</h2>
+        <p class="cc-sec-sub">La del Dracónido es real y jugable · las demás llegan pronto</p>
+        <div class="cc-arena-scroll" id="arena-carousel">
+          <article class="cc-arena-card">
+            <span class="cc-arena-tag">🏟️ EN VIVO · 3D</span>
+            <img src="assets-3d/arenas/draconido-legendario-arena.jpg" alt="Arena Dracónido legendaria" />
+            <div class="cc-arena-body">
+              <h3>ARENA DRACÓNIDO</h3>
+              <p>Plataforma sobre lava, gradas llenas y dragones en el cielo. La arena que Yordi aprobó.</p>
+              <button onclick="showView('view-arena')" class="w-full mt-3 font-bold py-2 rounded-xl text-sm" style="background:var(--cc-grad);color:#fff">⚔️ PELEAR AQUÍ</button>
+            </div>
+          </article>
+          <article class="cc-arena-card soon">
+            <span class="cc-arena-tag soon">PRÓXIMAMENTE</span>
+            <img src="assets-3d/arenas/cyberpunk.webp" alt="Arena Cyberpunk, próximamente" loading="lazy" />
+            <div class="cc-arena-body">
+              <h3>ARENA CYBERPUNK</h3>
+              <p>Neón, acero y lluvia ácida. La ciudad que nunca duerme, lista para pelear. PRÓXIMAMENTE.</p>
+            </div>
+          </article>
+          <article class="cc-arena-card soon">
+            <span class="cc-arena-tag soon">PRÓXIMAMENTE</span>
+            <img src="assets-3d/arenas/hielo.webp" alt="Arena de Hielo, próximamente" loading="lazy" />
+            <div class="cc-arena-body">
+              <h3>ARENA DE HIELO</h3>
+              <p>Tormenta blanca y suelo resbaladizo. Cada paso cuenta. PRÓXIMAMENTE.</p>
+            </div>
+          </article>
+          <article class="cc-arena-card soon">
+            <span class="cc-arena-tag soon">PRÓXIMAMENTE</span>
+            <img src="assets-3d/arenas/selva.webp" alt="Arena de la Selva, próximamente" loading="lazy" />
+            <div class="cc-arena-body">
+              <h3>ARENA DE LA SELVA</h3>
+              <p>Ruinas verdes, niebla y rugidos entre los árboles. PRÓXIMAMENTE.</p>
+            </div>
+          </article>
+          <article class="cc-arena-card soon">
+            <span class="cc-arena-tag soon">PRÓXIMAMENTE</span>
+            <img src="assets-3d/arenas/volcan.webp" alt="Arena del Volcán, próximamente" loading="lazy" />
+            <div class="cc-arena-body">
+              <h3>ARENA DEL VOLCÁN</h3>
+              <p>Roca fundida y ceniza en el aire. Solo los duros sobreviven. PRÓXIMAMENTE.</p>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
     <footer class="cc-sitefoot w-full max-w-md">
@@ -635,7 +782,7 @@
       <div class="flex gap-1 bg-panel2 rounded-xl p-1 mb-2">
         <button id="mode-auto" onclick="setBattleMode('auto')" class="flex-1 text-xs font-bold py-2 rounded-lg tab-active-bull">🤖 Automática</button>
         <button id="mode-duel" onclick="setBattleMode('duel')" class="flex-1 text-xs font-bold py-2 rounded-lg text-muted">🎮 Duelo táctico</button>
-        <button id="mode-paid" onclick="setBattleMode('paid')" class="flex-1 text-xs font-bold py-2 rounded-lg text-muted">💰 Con entrada</button>
+        <button id="mode-paid" onclick="setBattleMode('paid')" class="flex-1 text-xs font-bold py-2 rounded-lg text-muted">💰 Duelo por TICK</button>
         <button id="mode-free" onclick="setBattleMode('free')" class="flex-1 text-xs font-bold py-2 rounded-lg text-muted">⚔ Libre</button>
       </div>
       <p id="mode-note" class="text-center text-[10px] text-muted mb-2">La batalla automática se simula sola en el servidor.</p>
@@ -3066,7 +3213,7 @@ function setBattleMode(m){
   if(note) note.textContent = m==='duel'
     ? 'Duelo táctico: eliges Atacar, Habilidad o Defender en cada ronda. 1 energía.'
     : m==='paid'
-    ? 'Duelo con entrada: pagas 10 $TICK y peleas con un escuadrón de 3 gladiadores Nv 10+. Ganas 18 $TICK, el empate te devuelve la entrada. 1 energía.'
+    ? 'Duelo por TICK: pagas 10 $TICK y peleas con un escuadrón de 3 gladiadores Nv 10+. Ganas 18 $TICK, el empate te devuelve la entrada. 1 energía.'
     : m==='free'
     ? 'Combate libre: te mueves y pegas cuando quieras, sin rondas ni esperar al rival. Solo en la demo, sin recompensa. 1 energía.'
     : 'La batalla automática se simula sola en el servidor.';
@@ -6986,6 +7133,236 @@ window.addEventListener('resize', function () {
   if (f3dSceneReady) f3dFrameCamera();
 });
 </script>
+
+<script>
+// =============================================
+// DISENO COMBINADO (2026-12-10): heroe, chispas y provocacion
+// =============================================
+// --- Chispas de choque: estallido de lineas doradas/rosas en un contenedor ---
+function ccSparkBurst(container){
+  if(!container) return;
+  var colors=['#FFD166','#FFC48C','#FFF3C4','#FFFFFF','#FF9E3D','#FF7FB0'];
+  for(var i=0;i<12;i++){
+    var sp=document.createElement('span');
+    sp.className='cc-spark';
+    sp.style.setProperty('--rot', Math.floor(Math.random()*360)+'deg');
+    sp.style.left=(30+Math.random()*40)+'%';
+    sp.style.top=(25+Math.random()*45)+'%';
+    sp.style.background='linear-gradient(#FFF3C4,'+colors[i%colors.length]+')';
+    container.appendChild(sp);
+    (function(el){ setTimeout(function(){ el.remove(); }, 650); })(sp);
+  }
+}
+// Enganche a los destellos que YA existen (sin tocar la logica de dano):
+// 3D: f3dFlash('hit') = impacto; 2D: stageShake = el que recibe el golpe.
+if(typeof f3dFlash==='function'){
+  var _ccF3dFlash=f3dFlash;
+  f3dFlash=function(kind){ _ccF3dFlash(kind); if(kind==='hit') ccSparkBurst(document.getElementById('f3-stage')); };
+}
+if(typeof stageShake==='function'){
+  var _ccStageShake=stageShake;
+  stageShake=function(side){ _ccStageShake(side); ccSparkBurst(document.querySelector('.battle-stage')); };
+}
+if(typeof stageAbility==='function'){
+  var _ccStageAbility=stageAbility;
+  stageAbility=function(side,name,heal){ _ccStageAbility(side,name,heal); ccSparkBurst(document.querySelector('.battle-stage')); };
+}
+
+// --- Heroe: carrusel automatico (datos de luchadores del archivo combinado) ---
+var HERO_FIGHTERS=[
+  {race:'Dracónido', id:'draconido', rar:'Legendario', sub:'EN LLAMAS · SOL', d:'Alas, cola y fuego: 150 de ataque y la entrada más espectacular de la arena.'},
+  {race:'Elfo', id:'elfo', rar:'Oro', sub:'VELOZ · ETH', d:'Veloz y preciso. Su linaje ETH sube con el mercado y su puño llega antes que el tuyo.'},
+  {race:'Orco', id:'orco', rar:'Plata', sub:'EL BRUTO · BTC', d:'El bruto favorito de la arena. 138 de ataque y un gancho que se siente hasta en el teléfono.'},
+  {race:'Humano', id:'humano', rar:'Plata', sub:'EQUILIBRADO · SOL', d:'Equilibrado y constante. El luchador para quien empieza: sin sorpresas, puro oficio.'},
+  {race:'Minotauro', id:'minotauro', rar:'Oro', sub:'CARGA TOTAL · DOGE', d:'Carga como un tren. Su cornada abre la guardia de cualquiera.'},
+  {race:'Goblin', id:'goblin', rar:'Cobre', sub:'RÁPIDO · SHIB', d:'Pequeño, rápido y tramposo. Entra por los lados, pega y se va.'}
+];
+var heroIdx=0, heroTimer=null;
+function heroDots(){
+  var d=document.getElementById('hero-dots'); if(!d) return;
+  d.innerHTML=HERO_FIGHTERS.map(function(f,i){
+    return '<button type="button" aria-label="'+f.race+'" class="'+(i===heroIdx?'on':'')+'" onclick="heroShow('+i+',true)"></button>';
+  }).join('');
+}
+function heroShow(i, manual){
+  heroIdx=((i%HERO_FIGHTERS.length)+HERO_FIGHTERS.length)%HERO_FIGHTERS.length;
+  var f=HERO_FIGHTERS[heroIdx];
+  var badge=document.getElementById('hero-badge');
+  if(badge) badge.textContent='✦ '+f.race.toUpperCase()+' · '+f.rar.toUpperCase()+' ✦';
+  var nm=document.getElementById('hero-name'); if(nm) nm.textContent=f.race.toUpperCase();
+  var sb=document.getElementById('hero-sub'); if(sb) sb.textContent=f.sub;
+  var ds=document.getElementById('hero-desc'); if(ds) ds.textContent=f.d;
+  var img=document.getElementById('hero-fighter-img');
+  if(img){ img.src=raceImg(f.race); img.alt=f.race; }
+  heroDots();
+  hero3dLoad(f.id);
+  if(manual) heroRestart();
+}
+function heroNext(){ heroShow(heroIdx+1, true); }
+function heroPrev(){ heroShow(heroIdx-1, true); }
+function heroRestart(){
+  if(heroTimer) clearInterval(heroTimer);
+  heroTimer=setInterval(function(){ if(!document.hidden) heroShow(heroIdx+1, false); }, 4000);
+}
+
+// --- Visor 3D del heroe: GLB ActionForge del personaje visible ---
+// DESVIACION REPORTADA: en telefono el visor queda DESACTIVADO (GLB ~6.7 MB
+// por personaje + three.js; en datos moviles es demasiado peso) y el heroe
+// usa la imagen estatica. En escritorio/tablet con puntero fino si carga.
+// Si WebGL, three.min.js o el GLB fallan, cae a la imagen sin romperse.
+var hero3d={disabled:false, renderer:null, scene:null, camera:null, mixer:null,
+  root:null, clips:{}, raf:0, loading:false, token:0, curId:null, punchTimer:0};
+function hero3dCan(){
+  return !hero3d.disabled && window.matchMedia('(pointer:fine)').matches && window.innerWidth>=768;
+}
+function hero3dFail(){
+  hero3d.disabled=true;
+  if(hero3d.raf) cancelAnimationFrame(hero3d.raf); hero3d.raf=0;
+  var box=document.getElementById('hero-3d'); if(box) box.classList.add('hidden');
+  var st=document.getElementById('hero-stage'); if(st) st.classList.remove('cc-3d-on');
+}
+function hero3dEnsure(){
+  if(!hero3dCan() || hero3d.renderer || hero3d.loading) return;
+  if(typeof THREE==='undefined'){
+    hero3d.loading=true;
+    var sc=document.createElement('script');
+    sc.src='assets-3d/three.min.js';
+    sc.onload=function(){ hero3d.loading=false; hero3dBuild(); };
+    sc.onerror=function(){ hero3d.loading=false; hero3dFail(); };
+    document.head.appendChild(sc);
+    return;
+  }
+  hero3dBuild();
+}
+function hero3dBuild(){
+  try{
+    var box=document.getElementById('hero-3d'); if(!box) return;
+    var w=box.clientWidth||360, h=box.clientHeight||250;
+    var renderer=new THREE.WebGLRenderer({antialias:true, alpha:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+    renderer.setSize(w, h);
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    box.appendChild(renderer.domElement);
+    var scene=new THREE.Scene();
+    var camera=new THREE.PerspectiveCamera(38, w/h, 0.1, 100);
+    camera.position.set(0, 1.15, 3.4); camera.lookAt(0, 0.95, 0);
+    scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x55432a, 1.2));
+    var sun=new THREE.DirectionalLight(0xffe3b3, 2.2); sun.position.set(2, 4, 3); scene.add(sun);
+    var rim=new THREE.DirectionalLight(0x9fc0ff, 0.9); rim.position.set(-2, 2, -2); scene.add(rim);
+    hero3d.renderer=renderer; hero3d.scene=scene; hero3d.camera=camera;
+    var clock=new THREE.Clock();
+    var loop=function(){
+      hero3d.raf=requestAnimationFrame(loop);
+      var login=document.getElementById('view-login');
+      if(document.hidden || !login || login.classList.contains('hidden')) return;
+      var dt=Math.min(clock.getDelta(), 0.05);
+      if(hero3d.mixer) hero3d.mixer.update(dt);
+      if(hero3d.mixer && hero3d.clips.Punching && Date.now()>hero3d.punchTimer) hero3dPunch();
+      renderer.render(scene, camera);
+    };
+    loop();
+    if(hero3d.curId) hero3dLoadGLB(hero3d.curId);
+  }catch(e){ hero3dFail(); }
+}
+function hero3dPunch(){
+  try{
+    hero3d.punchTimer=Date.now()+3600;
+    var mixer=hero3d.mixer; if(!mixer || !hero3d.clips.Punching) return;
+    var idle=hero3d.clips.Idle ? mixer.clipAction(hero3d.clips.Idle) : null;
+    var punch=mixer.clipAction(hero3d.clips.Punching);
+    punch.reset().setLoop(THREE.LoopOnce, 1).setEffectiveTimeScale(2.2);
+    if(idle) idle.fadeOut(0.15);
+    punch.fadeIn(0.15).play();
+    setTimeout(function(){ ccSparkBurst(document.getElementById('hero-stage')); }, 320);
+    setTimeout(function(){
+      if(!hero3d.mixer || hero3d.mixer!==mixer) return;
+      punch.fadeOut(0.2);
+      if(idle) idle.reset().fadeIn(0.2).play();
+    }, 950);
+  }catch(e){ /* el puno es decorativo: nunca rompe el heroe */ }
+}
+function hero3dLoad(id){
+  hero3d.curId=id;
+  if(!hero3dCan()) return; // telefono: imagen estatica
+  if(!hero3d.renderer){ hero3dEnsure(); return; }
+  hero3dLoadGLB(id);
+}
+function hero3dLoadGLB(id){
+  if(!hero3d.renderer || !hero3d.scene) return;
+  var token=++hero3d.token;
+  var url='assets-3d/af/'+id+'.glb';
+  try{
+    var loader=new THREE.GLTFLoader();
+    loader.load(url, function(gltf){
+      if(token!==hero3d.token) return;
+      try{
+        if(hero3d.root){ hero3d.scene.remove(hero3d.root); }
+        var root=gltf.scene;
+        var bbox=new THREE.Box3().setFromObject(root);
+        var size=new THREE.Vector3(); bbox.getSize(size);
+        var center=new THREE.Vector3(); bbox.getCenter(center);
+        if(size.y>0.01){ var k=1.9/size.y; root.scale.setScalar(k); }
+        root.position.x=-center.x*(root.scale.x||1);
+        root.position.z=-center.z*(root.scale.x||1);
+        root.position.y=-bbox.min.y*(root.scale.x||1);
+        root.traverse(function(o){ if(o.isMesh){ o.castShadow=false; } });
+        hero3d.scene.add(root);
+        hero3d.root=root;
+        hero3d.clips={};
+        gltf.animations.forEach(function(c){ hero3d.clips[c.name]=c; });
+        hero3d.mixer=new THREE.AnimationMixer(root);
+        if(hero3d.clips.Idle){
+          hero3d.mixer.clipAction(hero3d.clips.Idle).play();
+        }
+        hero3d.punchTimer=Date.now()+1400;
+        var box=document.getElementById('hero-3d'); if(box) box.classList.remove('hidden');
+        var st=document.getElementById('hero-stage'); if(st) st.classList.add('cc-3d-on');
+        // Precarga del siguiente (solo calienta la cache HTTP, no se instancian 2 GLB).
+        var next=HERO_FIGHTERS[(heroIdx+1)%HERO_FIGHTERS.length];
+        if(next && next.id!==id){ try{ fetch('assets-3d/af/'+next.id+'.glb').catch(function(){}); }catch(e){} }
+      }catch(e){ hero3dFail(); }
+    }, undefined, function(){ hero3dFail(); });
+  }catch(e){ hero3dFail(); }
+}
+document.getElementById('hero-stage')?.addEventListener('click', function(){
+  ccSparkBurst(document.getElementById('hero-stage'));
+  if(hero3d.mixer && hero3d.clips.Punching) hero3d.punchTimer=0;
+});
+heroDots();
+heroShow(0, false);
+heroRestart();
+
+// --- Tarjetas de barracas: provocacion al entrar en vista o al tocar ---
+var ccTauntObs=null;
+function ccTauntInit(){
+  var grid=document.getElementById('barracks-grid'); if(!grid) return;
+  if(!ccTauntObs && 'IntersectionObserver' in window){
+    ccTauntObs=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('cc-taunt-in'); ccTauntObs.unobserve(en.target); }
+      });
+    }, {threshold:0.35});
+  }
+  grid.querySelectorAll(':scope > div').forEach(function(card){
+    if(card.classList.contains('cc-taunt-card')) return;
+    card.classList.add('cc-taunt-card');
+    var wrap=card.querySelector('.relative');
+    if(wrap && !wrap.querySelector('.cc-taunt-bubble')){
+      var b=document.createElement('span');
+      b.className='cc-taunt-bubble';
+      b.textContent='¡Ven a pelear!';
+      wrap.appendChild(b);
+    }
+    if(ccTauntObs) ccTauntObs.observe(card);
+  });
+}
+if('MutationObserver' in window){
+  var _ccGrid=document.getElementById('barracks-grid');
+  if(_ccGrid) new MutationObserver(function(){ ccTauntInit(); }).observe(_ccGrid, {childList:true});
+}
+ccTauntInit();
+</script>
+
 </body>
 </html>
 
