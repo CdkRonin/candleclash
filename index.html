@@ -178,6 +178,7 @@
 .f3d-free-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;max-width:300px}
 .f3d-free-btn{font-weight:800;padding:14px 6px;border-radius:14px;font-size:14px;touch-action:none;user-select:none;-webkit-user-select:none}
 .f3d-free-btn.cd{opacity:.4}
+.f3d-free-btn.q{outline:2px solid #FFD700;box-shadow:0 0 14px rgba(255,215,0,.55)}
 
 @media (max-width:400px){
   #app-header .ticker-wrap{max-width:84px}
@@ -266,7 +267,7 @@
 /* Pie de página (v2: palabra fantasma + legal) */
 .cc-sitefoot{position:relative;margin-top:36px;padding:28px 18px 8px;text-align:center;overflow:hidden}
 .cc-sitefoot::before{content:'';position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,0,.6),transparent)}
-.cc-foot-ghost{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(40px,12vw,84px);line-height:1;margin-top:8px;color:transparent;-webkit-text-stroke:1px rgba(255,215,0,.18);letter-spacing:.04em;white-space:nowrap}
+.cc-foot-ghost{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(26px,8vw,84px);line-height:1;margin-top:8px;color:transparent;-webkit-text-stroke:1px rgba(255,215,0,.18);letter-spacing:.04em;white-space:nowrap}
 .cc-foot-legal{font-size:11px;color:#848E9C;margin-top:12px;line-height:1.8}
 /* ============ RESPONSIVO (fase 3, 2026-12-09) ============
    La app es de teléfono: en móvil (<768 px) todo queda
@@ -6315,7 +6316,7 @@ function f3dReplayPunchKind(att) {
 // luchador. Si el rival está lejos, el golpe queda en espera y el
 // luchador camina hasta el alcance (lo hace f3dRealAttack). `force`
 // salta el enfriamiento (golpe extra de habilidad).
-function f3dFreeAttack(slot, kind, force) {
+function f3dFreeAttack(slot, kind, force, fromQueue) {
   const r = f3dReal, fr = f3dFree;
   if (!r || !fr || r.over || fr.ended || fr.paused) return false;
   const att = f3dFighters[slot], def = f3dFighters[1 - slot];
@@ -6326,10 +6327,17 @@ function f3dFreeAttack(slot, kind, force) {
   if (slot === 1 && fr.aiGuard) return false;
   const now = performance.now();
   const cd = slot === 0 ? F3D_FREE_CD : F3D_FREE_AI_CD;
-  if (!force && now < fr.cd[slot][kind]) return false; // enfriamiento
+  if (!force && now < fr.cd[slot][kind]) { // enfriamiento: el toque del jugador se encola, no se pierde
+    if (slot === 0 && !fromQueue) f3dFreeQueueInput(kind);
+    return false;
+  }
   // Un solo golpe en espera por luchador: si ya camina hacia el
-  // alcance, no se encola otro.
-  if (r.pendingQ && r.pendingQ.some(function (p) { return p.att === att; })) return false;
+  // alcance, no se encola otro. El toque del jugador no se pierde:
+  // va a la cola de entradas y sale al llegar al alcance.
+  if (r.pendingQ && r.pendingQ.some(function (p) { return p.att === att; })) {
+    if (slot === 0 && !fromQueue) f3dFreeQueueInput(kind);
+    return false;
+  }
   // La guardia baja al atacar.
   if (slot === 0) fr.blockHeld = false;
   if (slot === 1) fr.aiGuard = false;
@@ -6406,6 +6414,67 @@ function f3dFreeIsRolling(f) {
   return !!f && f.state === 'Roll' && !f.ko && !f.dead;
 }
 
+// ¿Está el luchador en pleno golpe (el clip de ataque sigue
+// sonando)? El reloj es el del clip, no el de pared: en un teléfono
+// lento el mezclador avanza más despacio, así que se mide con
+// act.time contra la duración del clip. Cuando el clip termina (o
+// lo interrumpe otra cosa: reacción al golpe, KO), ya no está en
+// pleno golpe y la marcha puede retomar.
+function f3dFreeIsMidAttack(f) {
+  if (!f || !f.attack || f.state !== f.attack.kind) return false;
+  if (!f.entry || !f.entry.act) return false;
+  const clip = f.entry.clips && f.entry.clips[f.state];
+  if (!clip || !(clip.duration > 0)) return false;
+  return f.entry.act.time < clip.duration;
+}
+
+// Cola de entradas del jugador (máx. 2): un toque de puño/patada
+// que cae en enfriamiento o con golpe en espera no se descarta —
+// se guarda y f3dFreeDrainQueue lo dispara al terminar la acción
+// en curso. Sin esto, al machacar el botón se perdían toques: el
+// puño tiene 250 ms de enfriamiento (el clip dura 155 ms) y fuera
+// de alcance solo cabe un golpe en espera, así que el jugador daba
+// más golpes que los que salían. La cola no cambia el ritmo: cada
+// golpe sigue respetando su enfriamiento; solo no se pierde el toque.
+function f3dFreeQueueInput(kind) {
+  const fr = f3dFree; if (!fr) return;
+  if (fr.inputQ.length >= 2) return;
+  fr.inputQ.push({ kind: kind, at: performance.now() });
+  f3dFreeShowQueued();
+}
+
+// Vacía la cola de entradas (lo llama f3dFreeTick cada cuadro).
+// Solo se dispara si el luchador puede pegar ahora; si no, la
+// entrada se queda en cola hasta que caduque (600 ms, la ventana
+// de cadena): un toque viejo no sale de sorpresa después de
+// caminar, cubrirse o rodar. Solo se saca de la cola el toque que
+// salió de verdad; si f3dFreeAttack lo rechaza (enfriamiento o
+// golpe en espera), se reintenta en el cuadro siguiente.
+function f3dFreeDrainQueue(now) {
+  const fr = f3dFree; if (!fr || !fr.inputQ.length) return;
+  const r = f3dReal;
+  if (!r || r.over || fr.ended || fr.paused) { fr.inputQ.length = 0; f3dFreeShowQueued(); return; }
+  while (fr.inputQ.length && now - fr.inputQ[0].at > 600) fr.inputQ.shift();
+  if (!fr.inputQ.length) { f3dFreeShowQueued(); return; }
+  const pf = f3dFighters[0];
+  if (!pf || pf.ko || pf.dead || pf.hitstunT > 0 || pf.state === 'Roll' || fr.blockHeld) return;
+  const next = fr.inputQ[0];
+  if (f3dFreeAttack(0, next.kind, false, true)) fr.inputQ.shift();
+  f3dFreeShowQueued();
+}
+
+// Feedback visual de la cola: el botón del golpe en espera lleva
+// borde dorado (.q) mientras su toque está guardado, así el toque
+// se ve registrado aunque el golpe aún no haya salido.
+function f3dFreeShowQueued() {
+  const fr = f3dFree;
+  const q = fr ? fr.inputQ : [];
+  const pb = document.getElementById('f3-btn-punch');
+  if (pb) pb.classList.toggle('q', q.some(function (e) { return e.kind === 'Punching'; }));
+  const kb = document.getElementById('f3-btn-kick');
+  if (kb) kb.classList.toggle('q', q.some(function (e) { return e.kind === 'Kicking'; }));
+}
+
 // Voltereta evasiva (clip Roll de ActionForge, 8o clip): avanza
 // hacia el rival mientras rueda y esquiva los golpes que le llegan
 // en ese momento. Con enfriamiento; no se rueda aturdido, en pleno
@@ -6423,6 +6492,8 @@ function f3dFreeRoll(slot) {
   if (slot === 0) fr.blockHeld = false;
   if (slot === 1) fr.aiGuard = false;
   f3dFreeCancelQueued(slot);
+  // Al rodar se descarta la cola de entradas del jugador.
+  if (slot === 0 && fr.inputQ) { fr.inputQ.length = 0; f3dFreeShowQueued(); }
   fr.cd[slot].Roll = now + F3D_FREE_CD.Roll;
   f3dPlayClip(f, 'Roll');
   return true;
@@ -6438,6 +6509,9 @@ function f3dFreeSetBlock(on) {
   if (pf.state === 'Roll') return; // rodando: no se cubre
   if (on && pf.attack && !pf.attack.hitDone) return;
   if (on) f3dFreeCancelQueued(0);
+  // Al cubrirse se descarta la cola de entradas: el puño guardado
+  // no sale de sorpresa al bajar la guardia.
+  if (on && fr.inputQ) { fr.inputQ.length = 0; f3dFreeShowQueued(); }
   fr.blockHeld = on;
   if (on && pf.hitstunT <= 0 && pf.state !== 'Blocking') f3dPlayClip(pf, 'Blocking');
   if (!on && pf.state === 'Blocking') f3dPlayClip(pf, 'Idle');
@@ -6506,6 +6580,7 @@ function f3dFreeStart() {
     punchChain: [0, 0], punchChainAt: [0, 0], // cadena de puños (Yordi 2026-12-09): etapa 0..2 y contacto esperado del último golpe
     kickChain: [0, 0], kickChainAt: [0, 0], // cadena de patadas: etapa 0..2 y contacto esperado del último golpe
     move: 0, blockHeld: false, keys: {}, joyActive: false,
+    inputQ: [], // cola de entradas del jugador (máx. 2): el toque que cae en enfriamiento o con golpe en espera sale al terminar la acción en curso, no se pierde (ver f3dFreeQueueInput/f3dFreeDrainQueue)
     ai: { nextAtk: performance.now() + 1200, retreatUntil: 0, guardUntil: 0, abilityAt: 0 },
     aiGuard: false, ended: false, returnTimer: 0,
     // Controles: teclas de PC (localStorage o valores por defecto),
@@ -6670,7 +6745,12 @@ function f3dFreeTick() {
       // En la separación mínima no se vuelve a poner Walking (el
       // paso fijo ya lo pasa a Idle): así no parpadea la animación.
       if (mv < 0 || dist > f3dPairMinSep() + 0.05) {
-        if (pf.state !== 'Walking') f3dPlayClip(pf, 'Walking');
+        // En pleno golpe no se cambia a Walking: el clip del puño
+        // se cortaba a 1 cuadro de salir (el daño caía igual por
+        // la red de seguridad del contacto) y el personaje se veía
+        // caminar en vez de pegar — el jugador daba más golpes que
+        // los que se veían. Al terminar el clip, la marcha retoma sola.
+        if (pf.state !== 'Walking' && !f3dFreeIsMidAttack(pf)) f3dPlayClip(pf, 'Walking');
       }
     } else if (!hasQueued && pf.state === 'Walking') {
       pf.moveDir = 1;
@@ -6679,6 +6759,9 @@ function f3dFreeTick() {
   }
   // ---- IA ----
   f3dFreeAI(now);
+  // ---- Entradas en cola (jugador): el toque que cayó en
+  // enfriamiento o con golpe en espera sale ahora, sin perderse.
+  f3dFreeDrainQueue(now);
   // ---- Enfriamientos en los botones ----
   const pb = document.getElementById('f3-btn-punch');
   if (pb) pb.classList.toggle('cd', now < fr.cd[0].Punching);
@@ -6715,7 +6798,7 @@ function f3dFreeAI(now) {
   if (now < ai.retreatUntil) {
     af.moveDir = -1;
     f3dFreeCancelQueued(1);
-    if (af.state !== 'Walking') f3dPlayClip(af, 'Walking');
+    if (af.state !== 'Walking' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'Walking');
     return;
   }
   // Lejos: acercarse. Si el jugador está en pleno golpe y cerca,
@@ -6726,7 +6809,7 @@ function f3dFreeAI(now) {
       ai.guardUntil = now + 500;
       return;
     }
-    if (af.state !== 'Walking') f3dPlayClip(af, 'Walking');
+    if (af.state !== 'Walking' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'Walking');
     return;
   }
   // En alcance: atacar, cubrirse o retroceder.
@@ -6811,6 +6894,7 @@ function f3dFreeOpenKeys() {
   fr.keys.left = false; fr.keys.right = false;
   f3dFreeCancelQueued(0);
   f3dFreeCancelQueued(1);
+  if (fr.inputQ) { fr.inputQ.length = 0; f3dFreeShowQueued(); }
   [0, 1].forEach(function (i) {
     const f = f3dFighters[i];
     if (f && f.attack && !f.attack.hitDone) f3dFireContact(f);
@@ -6864,6 +6948,7 @@ function f3dFreeStop() {
   const fr = f3dFree;
   f3dFree = null;
   if (fr && fr.returnTimer) clearTimeout(fr.returnTimer);
+  f3dFreeShowQueued(); // quita el borde dorado de la cola si quedó
   f3dFreeHideControls();
   const m = document.getElementById('f3-keys-modal');
   if (m) m.classList.add('hidden');
