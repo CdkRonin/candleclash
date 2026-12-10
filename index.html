@@ -429,6 +429,56 @@ font-size:10px;font-weight:800;padding:4px 9px;border-radius:12px 12px 2px 12px;
 transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 #barracks-grid .cc-taunt-card.cc-taunt-in .cc-taunt-bubble,
 #barracks-grid .cc-taunt-card:active .cc-taunt-bubble{opacity:1;transform:scale(1)}
+
+/* ============ DISENO COMBINADO v3 (2026-12-10, aplicacion completa) ============
+   La portada dorada vieja se quito: view-login es ahora el inicio
+   combinado (topbar + heroe + ticker). Las vistas internas usan la
+   paleta Wisteria x Portfolio. Solo CSS/HTML: ningun id ni onclick
+   cambia; la economia y la logica de combate no se tocan. */
+body{background:#0E0E0E!important;color:var(--cc-cream)}
+#main-content{background:#0E0E0E}
+.login-bg{background:radial-gradient(ellipse at 50% 0%,rgba(156,123,224,.28) 0%,transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(216,70,110,.20) 0%,transparent 50%),#0E0E0E}
+/* Barra superior del inicio combinado */
+.cc-topbar{width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px}
+.cc-topbar-logo{font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:20px;letter-spacing:.06em;color:var(--cc-cream)}
+.cc-topbar-logo b{background:var(--cc-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cc-topbar-cta{background:var(--cc-grad);color:#fff;border:0;padding:10px 18px;border-radius:99px;font-weight:800;font-size:13px;box-shadow:0 8px 22px rgba(236,72,153,.45);cursor:pointer}
+/* Titulos de vista interna: grandes, mayusculas, crema + eyebrow lila */
+.cc-view-eyebrow{font-size:10px;letter-spacing:.28em;color:var(--cc-lilac2);font-weight:700;font-family:'Space Mono',monospace;text-transform:uppercase}
+.cc-view-title{font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:clamp(24px,6vw,34px);line-height:1.05;letter-spacing:.02em;color:var(--cc-cream);text-transform:uppercase}
+/* Vistas internas: paneles oscuros lila + texto crema */
+#view-lobby .bg-panel,#view-barracks .bg-panel,#view-forge .bg-panel,#view-arena .bg-panel,#view-market .bg-panel,#view-fight3d .bg-panel,
+#view-lobby .bg-panel2,#view-barracks .bg-panel2,#view-forge .bg-panel2,#view-arena .bg-panel2,#view-market .bg-panel2,#view-fight3d .bg-panel2,
+#view-login .bg-panel2{background:linear-gradient(165deg,#17121f,#0e0e0e)!important;border-color:var(--cc-line)!important}
+#view-lobby .text-muted,#view-barracks .text-muted,#view-forge .text-muted,#view-arena .text-muted,#view-market .text-muted,#view-fight3d .text-muted,#view-login .text-muted{color:var(--cc-mut)!important}
+#view-lobby h3,#view-barracks h3,#view-forge h3,#view-arena h3,#view-market h3{color:var(--cc-cream)}
+/* Botones principales en vistas internas: degradado purpura-rosa */
+#view-lobby button.bg-bull,#view-barracks button.bg-bull,#view-forge button.bg-bull,#view-arena button.bg-bull,#view-market button.bg-bull,#view-fight3d button.bg-bull{background:var(--cc-grad)!important;color:#fff!important}
+#view-barracks .filter-btn.bg-bull{background:var(--cc-grad)!important;color:#fff!important;box-shadow:0 6px 18px rgba(236,72,153,.4)}
+#view-forge .forge-tab.tab-active{background:var(--cc-grad)!important;color:#fff!important}
+#view-market .mkt-tab.tab-active-bull{background:var(--cc-grad)!important;color:#fff!important;box-shadow:0 6px 18px rgba(236,72,153,.4)}
+#view-arena .tab-active-bull{background:var(--cc-grad)!important;color:#fff!important}
+/* CTA y boton de wallet del inicio: degradado combinado, no dorado */
+.cc-cta{background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(156,123,224,.32),transparent 65%),linear-gradient(165deg,#1a1226,#0e0e0e 62%)!important;border-color:rgba(156,123,224,.45)!important}
+.cc-cta-eyebrow{color:var(--cc-lilac2)!important}
+.cc-cta-title .cc-gold{background:var(--cc-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#btn-connect.cc-btn-gold{background:var(--cc-grad)!important;color:#fff!important;box-shadow:0 10px 26px rgba(236,72,153,.45),inset 0 1px 0 rgba(255,255,255,.35)!important;animation:none}
+/* Bento y pie del inicio con la paleta combinada */
+.cc-tile{background:linear-gradient(165deg,#17121f,#0e0e0e)!important;border-color:var(--cc-line)!important}
+.cc-tile .kicker{color:var(--cc-lilac2)!important}
+.cc-sec-title{color:var(--cc-cream)!important}
+.cc-foot-ghost{-webkit-text-stroke:1px rgba(156,123,224,.30)!important}
+.cc-hero-showcase{margin-top:0}
+/* Cabecera y navegacion inferior: borde lila, circulo de arena con degradado */
+#app-header{border-bottom-color:rgba(156,123,224,.45)!important}
+#app-header .rounded-full{border-color:var(--cc-lilac)!important;box-shadow:0 0 0 2px rgba(156,123,224,.22),0 0 14px rgba(156,123,224,.45)!important}
+#app-nav{border-top-color:rgba(156,123,224,.35)!important}
+#nav-arena-circle{background:var(--cc-grad)!important}
+/* Videos de puno en las tarjetas: el video cubre la imagen; si falla
+   (404) se elimina solo con onerror y queda la imagen estatica. */
+.cc-card-video{position:absolute!important;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:#0e0e0e}
+#barracks-grid .cc-taunt-card .cc-card-video{transition:transform .35s ease}
+#barracks-grid .cc-taunt-card.cc-taunt-in .cc-card-video{transform:translateY(-3px) scale(1.05)}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -464,16 +514,16 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
 
   <!-- LOGIN -->
   <div id="view-login" class="view login-bg flex flex-col items-center justify-between py-10 px-6" style="min-height:100dvh;min-height:100vh">
-    <div class="flex flex-col items-center mt-8">
-      <p class="cc-hero-eyebrow">TEMPORADA I · ARENA DRACÓNIDO</p>
-      <div class="text-5xl mb-3 mt-4">⚔️</div>
-      <h1 class="cc-hero-title">CANDLE<br>CLASH</h1>
-      <div class="cc-hero-rule"></div>
-      <p class="text-muted text-xs font-mono mt-3 tracking-widest">BATALLA AUTOMÁTICA WEB3</p>
+    <div class="cc-topbar">
+      <span class="cc-topbar-logo">CANDLE<b>CLASH</b></span>
+      <button type="button" class="cc-topbar-cta" onclick="document.getElementById('login-actions').scrollIntoView({behavior:'smooth',block:'center'})">JUGAR AHORA</button>
+    </div>
+    <div class="flex flex-col items-center mt-2">
       <!-- Personaje destacado: carrusel automatico (7 cambios, 2026-12-10).
            La insignia dice RAZA · RANGO y cambia con cada personaje.
            En escritorio el luchador se ve en 3D (GLB ActionForge) con su
-           clip de puno; en telefono, imagen estatica (ver hero3d). -->
+           clip de puno; en telefono, video del puno en bucle
+           (ver heroVideoUpdate); en escritorio, visor 3D (ver hero3d). -->
       <div id="hero-showcase" class="cc-hero-showcase">
         <span id="hero-badge" class="cc-hero-badge">✦ DRACÓNIDO · LEGENDARIO ✦</span>
         <div id="hero-stage" class="cc-hero-stage">
@@ -493,7 +543,7 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
         <p class="cc-hero-hint">✦ Toca al luchador · sus puños sueltan chispas ✦</p>
       </div>
     </div>
-    <div class="w-full max-w-xs flex flex-col gap-3">
+    <div id="login-actions" class="w-full max-w-xs flex flex-col gap-3">
       <div class="bg-panel2 border border-gray-700 rounded-xl p-4 text-center">
         <p class="text-xs text-muted mb-1">Precios en vivo</p>
         <div id="login-prices" class="flex justify-around text-xs font-mono">
@@ -593,6 +643,8 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
 
   <!-- LOBBY -->
   <div id="view-lobby" class="hidden view p-4 space-y-4">
+    <p class="cc-view-eyebrow">INICIO · TU ESCUADRÓN</p>
+    <h2 class="cc-view-title">INICIO</h2>
     <div class="bg-panel2 rounded-xl p-3 flex items-center gap-3">
       <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-bull flex-none"><img id="lobby-avatar-img" src="assets-3d/cards/humano.png" class="w-full h-full object-cover"/></div>
       <div><p id="lobby-player-name" class="font-bold text-sm">Jugador_001</p><p class="text-xs text-muted font-mono"><span id="lobby-trophies">1,250</span> 🏆 trofeos</p></div>
@@ -630,8 +682,9 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
 
   <!-- BARRACAS -->
   <div id="view-barracks" class="hidden view p-4">
+    <p class="cc-view-eyebrow">BARRACAS · TU ESCUADRÓN</p>
     <div class="flex items-center justify-between mb-3">
-      <h2 class="font-bold text-base">Mis Gladiadores</h2>
+      <h2 class="cc-view-title">MIS GLADIADORES</h2>
       <div class="flex items-center gap-2">
         <button id="barracks-clear-filter" onclick="filterRarity('all')" class="hidden text-[10px] font-bold text-bull">× Limpiar filtro</button>
         <span id="barracks-count" class="text-xs text-muted font-mono"></span>
@@ -653,7 +706,8 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
 
   <!-- FORJA -->
   <div id="view-forge" class="hidden view p-4">
-    <h2 class="text-bear font-bold text-xl drop-shadow-[0_0_8px_rgba(255,61,0,.7)] mb-3 text-center">🔥 LA FORJA</h2>
+    <p class="cc-view-eyebrow" style="text-align:center">FORJA · ASCIENDE Y RENACE</p>
+    <h2 class="cc-view-title mb-3" style="text-align:center">🔥 LA FORJA</h2>
     <!-- Tabs -->
     <div class="flex gap-1 bg-panel2 rounded-xl p-1 mb-4">
       <button id="forge-tab-asc" onclick="switchForgeTab('asc')" class="forge-tab flex-1 text-[10px] font-bold py-2 rounded-lg tab-active">🔥 Ascender</button>
@@ -750,7 +804,7 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
     </div>
     <div id="arena-select">
       <p class="cc-arena-eyebrow">MODO DE JUEGO · ELIGE TU LUCHADOR</p>
-      <h2 class="font-bold text-base mb-3 text-center">⚔️ Selecciona tu Gladiador</h2>
+      <h2 class="cc-view-title mb-3" style="text-align:center">⚔️ SELECCIONA TU GLADIADOR</h2>
       <!-- Sin caja: con sesión y sin haber comprado ninguna caja, la
            Arena es solo demo. No se bloquea nada: es una invitación
            a comprar una caja en el Mercado para jugar de verdad. -->
@@ -881,7 +935,7 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
        el 3D solo repite su log, nunca inventa un ganador. Cámara
        fija lateral; el 3v3 necesitará otro encuadre más adelante. -->
   <div id="view-fight3d" class="hidden view px-4 pt-4 pb-28 flex flex-col">
-    <h2 class="font-bold text-base mb-1 text-center">🥊 Combate 3D 1v1</h2>
+    <h2 class="cc-view-title mb-1" style="text-align:center">🥊 COMBATE 3D 1V1</h2>
     <p class="text-[11px] text-muted text-center mb-3">Tu gladiador contra el rival, en 3D. El resultado lo decide el servidor: aquí solo se ve la pelea.</p>
     <div class="flex justify-between items-center mb-2 gap-4">
       <div class="flex-1"><div class="flex justify-between text-xs font-mono mb-1"><span id="f3-p1-name" class="text-bull font-bold text-[10px]">TÚ</span><span id="f3-p1-hp" class="text-bull">100</span></div><div class="battle-hp"><div id="f3-p1-bar" class="hp-fill h-full bg-bull rounded" style="width:100%"></div></div></div>
@@ -938,7 +992,8 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
 
   <!-- MERCADO -->
   <div id="view-market" class="hidden view p-4">
-    <h2 class="font-bold text-base mb-3">Mercado</h2>
+    <p class="cc-view-eyebrow">MERCADO · CAJAS Y $TICK</p>
+    <h2 class="cc-view-title mb-3">MERCADO</h2>
     <!-- Auditoría externa, arreglo 4: los saldos son internos del juego,
          no dinero real. Visible al entrar al Mercado, sin buscarlo. -->
     <p id="internal-balances-notice" data-audit="internal-balances" class="bg-panel2 border border-yellow-600/60 rounded-xl p-3 text-[11px] text-yellow-200 mb-3">⚠️ Saldos internos del juego: no son dinero real ni se pueden retirar todavía. Los premios y retiros dependen de que la tesorería tenga fondos reales.</p>
@@ -1169,6 +1224,11 @@ const RACE_IMAGES = {
   'Forjado':'assets-3d/cards/forjado.png','Cíborg':'assets-3d/cards/ciborg.png','Alienígena':'assets-3d/cards/alienigena.png',
 };
 function raceImg(r){return RACE_IMAGES[r]||'assets-3d/cards/humano.png';}
+// Video corto del puno por raza (assets-3d/hero-punch/<id>.mp4, ~25 KB,
+// 480x320, 1 s en bucle). Si el archivo no existe, la tarjeta cae a la
+// imagen estatica: el <video> se elimina solo con onerror.
+const RACE_VIDEO={'Humano':'humano','Elfo':'elfo','Enano':'enano','Orco':'orco','Goblin':'goblin','Mediano':'mediano','Gnomo':'gnomo','Dracónido':'draconido','Tiefling':'tiefling','H.Lagarto':'lagarto','Tabaxi':'tabaxi','Minotauro':'minotauro','Forjado':'forjado','Cíborg':'ciborg','Alienígena':'alienigena'};
+function raceVideo(r){return RACE_VIDEO[r]||'humano';}
 
 const LINEAGES = {
   BTC:{color:'#F7931A',tier:'Legendario',attr:'Ataque Físico'},ETH:{color:'#627EEA',tier:'Legendario',attr:'Vida'},
@@ -2056,12 +2116,13 @@ function nftCard(nft, opts={}) {
   return `
     <div ${onclick} class="bg-panel border-2 rarity-${nft.rarity} rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform ${opts.extraClass||''}">
       <div class="relative">
+        <video class="nft-img cc-card-video" src="assets-3d/hero-punch/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
         <img src="${img}" class="nft-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231E2329%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2228%22>⚔️</text></svg>'"/>
-        <div class="absolute top-1 left-1 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold ${isLegLine?'lineage-leg':''}" style="background:#0B0E11CC;color:${isLegLine?'#FFD700':lg.color}">${nft.lineage}${isLegLine?' ★':''}</div>
-        <div class="absolute top-1 right-1 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold" style="background:#0B0E11CC;color:${rr.color}">Lv${nft.level}</div>
-        ${nft.rebirths?`<div class="absolute bottom-1 left-1 bg-purple-900/80 text-purple-300 text-[7px] font-bold px-1 rounded">🔄×${nft.rebirths}</div>`:''}
-        ${nft.is_listed?'<div class="absolute top-8 left-1 bg-tick text-black text-[7px] font-bold px-1 rounded">EN VENTA</div>':''}
-        ${nft.level>=25?'<div class="absolute bottom-1 right-1 bg-bull text-black text-[7px] font-bold px-1 rounded">Nv25+ ✓</div>':''}
+        <div class="absolute top-1 left-1 z-10 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold ${isLegLine?'lineage-leg':''}" style="background:#0B0E11CC;color:${isLegLine?'#FFD700':lg.color}">${nft.lineage}${isLegLine?' ★':''}</div>
+        <div class="absolute top-1 right-1 z-10 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold" style="background:#0B0E11CC;color:${rr.color}">Lv${nft.level}</div>
+        ${nft.rebirths?`<div class="absolute bottom-1 left-1 z-10 bg-purple-900/80 text-purple-300 text-[7px] font-bold px-1 rounded">🔄×${nft.rebirths}</div>`:''}
+        ${nft.is_listed?'<div class="absolute top-8 left-1 z-10 bg-tick text-black text-[7px] font-bold px-1 rounded">EN VENTA</div>':''}
+        ${nft.level>=25?'<div class="absolute bottom-1 right-1 z-10 bg-bull text-black text-[7px] font-bold px-1 rounded">Nv25+ ✓</div>':''}
       </div>
       <div class="p-2">
         <div class="mb-1">
@@ -3118,6 +3179,7 @@ function renderArenaSelect() {
     return `<div id="arena-card-${nft.id}" onclick="selectFighter(${nft.id})" class="bg-panel border-2 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform relative ${sqDim?'opacity-50':''}" style="border-color:${sel?'#00C853':sqIdx>=0?'#FFD700':rr.color};${sel?'box-shadow:0 0 15px rgba(0,200,83,.5);':sqIdx>=0?'box-shadow:0 0 15px rgba(255,215,0,.5);':''}">
       ${sel?'<div class="absolute top-1 left-1 z-10 bg-bull text-black text-[8px] font-bold px-1.5 py-0.5 rounded">✓ SELECCIONADO</div>':''}
       ${sqIdx>=0?`<div class="absolute top-1 right-1 z-10 bg-tick text-black text-[8px] font-bold px-1.5 py-0.5 rounded">ESCUADRÓN ${sqIdx+1}</div>`:''}
+      <video class="nft-img cc-card-video" src="assets-3d/hero-punch/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
       <img src="${raceImg(nft.race)}" class="nft-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231E2329%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2228%22>⚔️</text></svg>'"/>
       <div class="p-1.5 text-center"><p class="text-[10px] font-bold">${escHtml(gladiatorName(nft))}</p>
       <p class="text-[9px] font-mono text-muted">${nft.race} · Lv${nft.level} · ${nft.rarity}</p>
@@ -3179,7 +3241,8 @@ function previewOpponent(){
   const opp=previewOpponentNft, s=getStats(opp);
   const rr=RARITIES[opp.rarity]||RARITIES.Cobre;
   document.getElementById('preview-card').innerHTML=`
-    <div class="bg-panel border-2 rounded-xl overflow-hidden" style="border-color:${rr.color}">
+    <div class="bg-panel border-2 rounded-xl overflow-hidden" style="border-color:${rr.color};position:relative">
+      <video class="nft-img cc-card-video" src="assets-3d/hero-punch/${raceVideo(opp.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
       <img src="${raceImg(opp.race)}" class="nft-img" onerror="this.src='${FALLBACK_IMG}'"/>
       <div class="p-3 text-center">
         <p class="font-bold">${opp.race} · <span style="color:${rr.color}">${opp.rarity}</span></p>
