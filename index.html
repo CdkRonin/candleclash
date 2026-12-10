@@ -363,6 +363,8 @@ border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.22em;backgrou
 .cc-hero-3d{position:absolute;inset:0}
 .cc-hero-3d canvas{display:block;width:100%!important;height:100%!important}
 .cc-hero-stage.cc-3d-on img{display:none}
+.cc-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 34px rgba(192,132,252,.55))}
+.cc-hero-stage.cc-video-on img{display:none}
 .cc-hero-name{font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:clamp(38px,10vw,58px);
 line-height:1.02;color:var(--cc-cream);margin-top:10px;letter-spacing:.01em}
 .cc-hero-sub{font-weight:800;font-size:clamp(22px,6vw,32px);line-height:1.05;margin-top:4px;
@@ -476,6 +478,7 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
         <span id="hero-badge" class="cc-hero-badge">✦ DRACÓNIDO · LEGENDARIO ✦</span>
         <div id="hero-stage" class="cc-hero-stage">
           <img id="hero-fighter-img" src="assets-3d/cards/draconido.png" alt="Dracónido" />
+          <video id="hero-punch-video" class="cc-hero-video hidden" autoplay muted loop playsinline preload="auto"></video>
           <div id="hero-3d" class="cc-hero-3d hidden"></div>
           <div id="hero-sparks" class="cc-spark-layer"></div>
         </div>
@@ -579,6 +582,7 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
           </article>
         </div>
       </div>
+    </div>
     </div>
     <footer class="cc-sitefoot w-full max-w-md">
       <div class="cc-foot-ghost">CANDLECLASH</div>
@@ -737,13 +741,12 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
 
   <!-- ARENA -->
   <div id="view-arena" class="hidden view p-4 flex flex-col">
-    <!-- Aviso visible cuando TODO el 3D falla (fase 2, 2026-12-09):
-         f3dRealFail lo muestra y la pelea sigue en 2D; resetArena
-         y f3dShowRealUI lo ocultan. Antes el fallo solo quedaba en
-         el registro 2D y la vuelta a la Arena parecía silencio. -->
-    <div id="f3d-fail-banner" class="hidden bg-red-900/60 border border-red-500 rounded-xl p-3 mb-3 text-center">
-      <p class="text-sm font-bold text-red-100">⚠️ No se pudo cargar la arena 3D; la pelea continúa en 2D.</p>
-      <p class="text-[11px] text-red-200/80 mt-1">Cierra la pestaña y vuelve a abrir el juego para intentar en 3D.</p>
+    <!-- Aviso visible cuando TODO el 3D falla (Orden Yordi 2026-12-10:
+         sin respaldo 2D): f3dRealFail lo muestra con REINTENTAR;
+         resetArena y f3dShowRealUI lo ocultan. -->
+    <div id="f3d-retry-banner" class="hidden bg-red-900/60 border border-red-500 rounded-xl p-3 mb-3 text-center">
+      <p id="f3d-retry-text" class="text-sm font-bold text-red-100">La arena 3D no cargó. Revisa tu conexión y toca reintentar.</p>
+      <button onclick="f3dRetry()" class="mt-2 bg-red-500 text-white font-bold py-2 px-6 rounded-xl text-sm">↻ REINTENTAR</button>
     </div>
     <div id="arena-select">
       <p class="cc-arena-eyebrow">MODO DE JUEGO · ELIGE TU LUCHADOR</p>
@@ -800,7 +803,7 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
            la batalla de prueba en 2D y 3D se eliminó). El combate 3D
            es el render de los duelos reales: al pelear, si las razas
            de los dos luchadores tienen modelo 3D, la arena carga en
-           3D; si no, sigue en 2D. -->
+           3D; si el 3D no carga, aviso con REINTENTAR (sin pelea 2D). -->
       <!-- Coliseo táctico: evento de 24 h, cupo 50, entrada 10 $TICK.
            Cada victoria en duelo táctico suma 1 punto; al cerrar, el
            pozo se reparte entre el top 10. Se carga desde el servidor
@@ -872,8 +875,9 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
   <!-- COMBATE 3D 1v1 REAL (Yordi 2026-12-05: la batalla de prueba
        aparte se eliminó; esta vista es el render de los duelos
        reales). Las 15 razas tienen modelo 3D: la pelea se ve aquí
-       siempre; solo si el 3D falla al cargar en el teléfono se
-       sigue en 2D. El servidor decide el resultado:
+       siempre; si el 3D falla al cargar, aviso con REINTENTAR
+       (Orden Yordi 2026-12-10: sin pelea 2D). El servidor decide
+       el resultado:
        el 3D solo repite su log, nunca inventa un ganador. Cámara
        fija lateral; el 3v3 necesitará otro encuadre más adelante. -->
   <div id="view-fight3d" class="hidden view px-4 pt-4 pb-28 flex flex-col">
@@ -890,8 +894,8 @@ transform:scale(.7);transition:opacity .3s ease,transform .3s ease;pointer-event
       <div id="f3-impact" class="stage-flash"></div>
       <div id="f3-floats" class="float-layer"></div>
     </div>
-    <!-- Acciones del duelo táctico en 3D: las mismas que en 2D
-         (duelAct). Solo se ven durante un duelo táctico real. -->
+    <!-- Acciones del duelo táctico en 3D: las mismas que las de la
+         vista de arena (duelAct). Solo se ven durante un duelo táctico real. -->
     <div id="f3-duel-actions" class="hidden mb-2 grid grid-cols-3 gap-2">
       <button id="f3-duel-atk" onclick="duelAct('attack')" class="bg-bull text-black font-bold py-3 rounded-xl text-sm">⚔️ Atacar</button>
       <button id="f3-duel-abi" onclick="duelAct('ability')" class="bg-purple-500 text-white font-bold py-3 rounded-xl text-sm">✨ Habilidad</button>
@@ -3277,19 +3281,16 @@ function runDemoBattle(opp) {
   // "¡Que comience!" antes del primer golpe.
   // Batalla DEMO en 3D: si las dos razas tienen modelo 3D, la pelea
   // se ve en la arena 3D (la simulación local se espeja golpe a
-  // golpe en battleAtk); si no, o si el 3D falla al cargar, sigue
-  // en 2D como siempre. El 2D queda solo como respaldo (hoy solo el
-  // Alienígena no tiene modelo). Si el 3D falla, f3dRealFail vuelve
-  // a la Arena y el onReady arranca la demo en 2D.
+  // golpe en battleAtk). Sin modelo 3D, o si el 3D falla al cargar,
+  // NO hay pelea en 2D: aviso con REINTENTAR (f3dRealFail).
   if(f3dBothHaveModels(selectedFighter.race, opp.race)){
     // Combate libre: mismo escenario 3D, pero el jugador pelea en
     // tiempo real contra la IA (f3dFreeStart) en vez de reproducir
-    // la simulación local ronda a ronda. Sin 3D, el onReady cae a
-    // la demo automática en 2D (mismo respaldo que el modo auto).
+    // la simulación local ronda a ronda.
     if (battleMode === 'free') {
       f3dStartRealBattle({kind:'free', p1Race:selectedFighter.race, p2Race:opp.race,
         p1Name:gladiatorName(selectedFighter), p2Name:gladiatorName(opp), p1Max:Math.round(s1.hp*F3D_FREE_HP_MUL), p2Max:Math.round(s2.hp*F3D_FREE_HP_MUL)},
-        function(){ if (f3dRealActive() && f3dReal.kind === 'free' && f3dReal.ready) f3dFreeStart(); else battleTimer=setTimeout(autoBattleLoop,900); });
+        function(){ if (f3dRealActive() && f3dReal.kind === 'free' && f3dReal.ready) f3dFreeStart(); });
     } else {
       f3dStartRealBattle({kind:'demo', p1Race:selectedFighter.race, p2Race:opp.race,
         p1Name:gladiatorName(selectedFighter), p2Name:gladiatorName(opp), p1Max:s1.hp, p2Max:s2.hp},
@@ -3297,7 +3298,7 @@ function runDemoBattle(opp) {
     }
   } else {
     f3dReal=null; // sin batalla 3D activa: no espejar a una escena vieja
-    battleTimer=setTimeout(autoBattleLoop,900);
+    f3dShowRetry('Esta raza aún no tiene modelo 3D.');
   }
 }
 // La batalla demo se reproduce ATAQUE a ATAQUE (~0,5 s por golpe
@@ -3511,7 +3512,8 @@ function showBattleResult() {
 }
 function resetArena(){
   duelBattle=null; serverBattle=null;
-  const b = document.getElementById('f3d-fail-banner');
+  f3dPendingRetry=null; // empezar de cero: no queda reintento viejo
+  const b = document.getElementById('f3d-retry-banner');
   if (b) b.classList.add('hidden');
   if(serverBattleTimer) clearTimeout(serverBattleTimer);
   document.getElementById('duel-actions')?.classList.add('hidden');
@@ -3682,22 +3684,24 @@ async function startDuelReal(paid) {
       isP1Hit:e=>e.side?e.side==='p1':e.attacker===(duelBattle&&duelBattle.fighter?duelBattle.fighter.race:fighter.race)};
     renderSquadScore(duelBattle.squad);
     // Duelo REAL en 3D (gratis, 1v1): si las dos razas tienen modelo
-    // 3D, las acciones se juegan en la arena 3D; si no, en 2D como
-    // siempre. Con entrada (escuadrón 3v3) NO se conecta: sigue en 2D.
+    // 3D, las acciones se juegan en la arena 3D. Si el 3D falla al
+    // cargar, NO hay duelo en 2D: aviso con REINTENTAR (f3dRealFail).
+    // EXCEPCIÓN (2026-12-10): con entrada (escuadrón 3v3) NO hay
+    // camino 3D todavía — el cambio de combate entre miembros
+    // (maybeSwapSquadBout) solo existe en 2D — así que el escuadrón
+    // sigue su camino actual hasta conectar el 3D por combate.
     // El coliseo en sí no se toca (inscripción, puntos y premios son
     // del servidor); sus duelos tácticos usan este mismo camino 1v1.
     if(!paid && f3dBothHaveModels(fighter.race, p2Race)){
       f3dStartRealBattle({kind:'duel', p1Race:fighter.race, p2Race,
         p1Name:gladiatorName(fighter), p2Name, p1Max:s1.hp, p2Max}, function(){
-        if(!f3dRealActive()){
-          // El 3D falló al cargar: el duelo sigue en 2D.
-          document.getElementById('duel-actions').classList.remove('hidden');
-        }
         updateDuelButtons();
       });
-    } else {
+    } else if(paid){
       document.getElementById('duel-actions').classList.remove('hidden');
       updateDuelButtons();
+    } else {
+      f3dShowRetry('Esta raza aún no tiene modelo 3D.');
     }
   } catch(e) {
     alert('El duelo falló: '+e.message);
@@ -4057,13 +4061,13 @@ function playServerBattle(fighter, res) {
   const startReplay=()=>{ serverBattleTimer=setTimeout(step, 500); };
   // Batalla REAL en 3D: si las dos razas tienen modelo 3D, la pelea
   // se ve en la arena 3D (mismo log del servidor, mismo resultado).
-  // Sin modelo en alguna raza, o si el 3D falla al cargar, sigue en
-  // 2D. La repetición espera a que los modelos 3D estén listos.
+  // Sin modelo en alguna raza, o si el 3D falla al cargar, NO hay
+  // repetición en 2D: aviso con REINTENTAR (f3dRealFail).
   if(f3dBothHaveModels(fighter.race, p2Race)){
     f3dStartRealBattle({kind:'auto', p1Race:fighter.race, p2Race,
       p1Name:gladiatorName(fighter), p2Name, p1Max, p2Max}, startReplay);
   } else {
-    startReplay();
+    f3dShowRetry('Esta raza aún no tiene modelo 3D.');
   }
 }
 
@@ -4777,8 +4781,8 @@ for(const n of ['buyBox','claimStarterPack','buyTick','sellTick','sellTickWindow
 // de los duelos reales). El servidor decide el resultado: el 3D
 // solo repite su log entrada a entrada (f3dApplyServerEntry) con la
 // vida y el daño reales — nunca simula ni inventa un ganador.
-// Solo las 15 razas con modelo GLB se ven en 3D; sin modelo, la
-// pelea sigue en 2D (respaldo). Cámara fija lateral para el 1v1
+// Solo las 15 razas con modelo GLB se ven en 3D; sin modelo no hay
+// pelea 3D (aviso con REINTENTAR). Cámara fija lateral para el 1v1
 // (sin OrbitControls: la cámara no se mueve); el 3v3 necesitará
 // otro encuadre más adelante.
 // Velocidad (Yordi 2026-12-05: a 1x se veían lentos): ataques
@@ -4802,7 +4806,7 @@ const F3D_CHARS = [
   { id: 'alienigena', name: 'Alienígena', file: 'assets-3d/alienigena.glb' },
 ];
 const F3D_HP = 100;
-// Razas con modelo 3D (15 de 15). Sin modelo → pelea 2D (respaldo).
+// Razas con modelo 3D (15 de 15). Sin modelo no hay pelea 3D.
 const F3D_RACE_TO_ID = { 'Enano': 'enano', 'Dracónido': 'draconido', 'Tiefling': 'tiefling', 'Tabaxi': 'tabaxi', 'Minotauro': 'minotauro', 'Mediano': 'mediano', 'Gnomo': 'gnomo', 'H.Lagarto': 'lagarto', 'Forjado': 'forjado', 'Cíborg': 'ciborg', 'Humano': 'humano', 'Elfo': 'elfo', 'Orco': 'orco', 'Goblin': 'goblin', 'Alienígena': 'alienigena' };
 function f3dRaceId(race) {
   if (!race) return null;
@@ -4812,8 +4816,9 @@ function f3dRaceId(race) {
 function f3dBothHaveModels(r1, r2) { return !!f3dRaceId(r1) && !!f3dRaceId(r2); }
 // Batalla real en curso renderizada en 3D (null = no hay): kind
 // 'auto' (batalla automática) o 'duel' (duelo táctico gratis 1v1).
-// Con entrada (escuadrón 3v3) NO se usa: sigue en 2D. El coliseo en
-// sí no se toca; sus duelos tácticos usan este mismo camino 1v1.
+// Con entrada (escuadrón 3v3) NO se usa todavía: el escuadrón sigue
+// su camino actual. El coliseo en sí no se toca; sus duelos
+// tácticos usan este mismo camino 1v1.
 let f3dReal = null;
 let f3dReturnTimer = null;
 function f3dRealActive() { return !!f3dReal; }
@@ -5251,7 +5256,7 @@ function f3dLoadCharacter(def, done, fileOverride) {
   // fileOverride: GLB piloto (assets-3d/af/<raza>.glb). Si falla, se
   // reintenta UNA vez con el GLB viejo (def.file) antes de rendirse;
   // solo si AMBOS fallan, la pareja queda sin caché y
-  // f3dLoadRealPairIfNeeded cae a 2D (f3dRealFail).
+  // f3dLoadRealPairIfNeeded avisa con REINTENTAR (f3dRealFail).
   const file = fileOverride || def.file;
   const loader = new THREE.GLTFLoader();
   loader.load(file, function (gltf) {
@@ -5606,7 +5611,7 @@ function f3dStop() {
   if (f3dRAF) cancelAnimationFrame(f3dRAF);
   f3dRAF = 0;
   // Salir de la vista 3D durante una batalla real: el 3D deja de
-  // reflejar (la pelea sigue en 2D y el resultado sale en la Arena).
+  // reflejar; la simulación sigue su curso y el resultado sale en la Arena.
   f3dReal = null;
   if (f3dReturnTimer) { clearTimeout(f3dReturnTimer); f3dReturnTimer = null; }
   // Al salir de la vista 3D el cartel de KO tampoco queda para la
@@ -5615,13 +5620,13 @@ function f3dStop() {
 }
 
 // Batalla REAL en 3D: los dos luchadores reales (no pareja al azar).
-// onReady se llama cuando los modelos están listos para que empiece
-// la repetición del log del servidor — y también si el 3D falla, para
-// que la pelea siga en 2D sin quedarse esperando.
+// onReady se llama SOLO cuando los modelos están listos para que
+// empiece la pelea. Si el 3D falla, NO se llama: no hay pelea en 2D
+// (Orden Yordi 2026-12-10), se muestra el aviso con REINTENTAR.
 function f3dStartRealBattle(opts, onReady) {
   const i1 = F3D_CHARS.findIndex(function (c) { return c.id === f3dRaceId(opts.p1Race); });
   const i2 = F3D_CHARS.findIndex(function (c) { return c.id === f3dRaceId(opts.p2Race); });
-  if (i1 < 0 || i2 < 0) { onReady(); return false; }
+  if (i1 < 0 || i2 < 0) { f3dShowRetry('Esta raza aún no tiene modelo 3D.'); return false; }
   if (f3dReturnTimer) { clearTimeout(f3dReturnTimer); f3dReturnTimer = null; }
   // El cartel de KO de la batalla ANTERIOR no debe seguir visible en
   // la nueva: f3dHideKOBanner no tenia quien lo llamara (el piloto
@@ -5652,33 +5657,35 @@ function f3dStartRealBattle(opts, onReady) {
   return true;
 }
 
+// Reintento 3D (Orden Yordi 2026-12-10: sin respaldo 2D). Cuando el
+// 3D no carga, f3dRealFail guarda la batalla pendiente (opts + onReady)
+// y muestra el aviso con REINTENTAR; el botón vuelve a intentar la
+// carga 3D (recarga la escena, no la página). Sin batalla pendiente,
+// el botón solo esconde el aviso.
+let f3dPendingRetry = null;
+function f3dShowRetry(msg) {
+  const t = document.getElementById('f3d-retry-text');
+  if (t && msg) t.textContent = msg;
+  const b = document.getElementById('f3d-retry-banner');
+  if (b) b.classList.remove('hidden');
+  showView('view-arena');
+}
+function f3dRetry() {
+  const p = f3dPendingRetry; f3dPendingRetry = null;
+  const b = document.getElementById('f3d-retry-banner');
+  if (b) b.classList.add('hidden');
+  if (p && p.opts && p.onReady) f3dStartRealBattle(p.opts, p.onReady);
+}
+
 // El 3D no se pudo cargar (sin WebGL, sin three.min.js o sin GLB):
-// la pelea sigue en 2D, sin cambios. Si ya estábamos en la vista 3D,
-// se vuelve a la Arena (donde está la pelea 2D).
+// NO hay pelea en 2D. Se guarda la batalla pendiente y se muestra
+// el aviso con REINTENTAR en la Arena.
 function f3dRealFail() {
   const r = f3dReal; if (!r) return;
+  f3dPendingRetry = {opts:{kind:r.kind, p1Race:r.p1Race, p2Race:r.p2Race,
+    p1Name:r.p1Name, p2Name:r.p2Name, p1Max:r.p1Max, p2Max:r.p2Max}, onReady:r.onReady};
   f3dReal = null;
-  const cb = r.onReady; r.onReady = null;
-  // Aviso VISIBLE (fase 2): el banner vive en #view-arena, así
-  // que se ve tanto al volver a la selección como durante la
-  // pelea 2D que arranca con cb(). El registro 2D sigue llevando
-  // el aviso largo, como antes.
-  const banner = document.getElementById('f3d-fail-banner');
-  if (banner) banner.classList.remove('hidden');
-  // El 3D falló de verdad (sin WebGL, sin three.min.js o sin los
-  // modelos): que SE NOTE en la pelea 2D. Antes caía en silencio
-  // y parecía que el botón no hacía nada en 3D. La primera línea
-  // del registro queda como aviso; la pelea sigue en 2D.
-  const log = document.getElementById('battle-log');
-  if (log) {
-    const w = document.createElement('div');
-    w.className = 'log-entry';
-    w.textContent = '⚠️ El 3D no cargó en este teléfono: esta pelea se ve en 2D. Cierra la pestaña y vuelve a abrir el juego para intentar en 3D.';
-    log.appendChild(w);
-  }
-  const v = document.getElementById('view-fight3d');
-  if (v && !v.classList.contains('hidden')) showView('view-arena');
-  if (cb) cb();
+  f3dShowRetry('La arena 3D no cargó. Revisa tu conexión y toca reintentar.');
 }
 
 // Carga la pareja REAL (solo si hay una batalla real pendiente).
@@ -5690,8 +5697,8 @@ function f3dLoadRealPairIfNeeded() {
   f3dPairLoading = true;
   f3dInfo('Cargando luchadores…');
   // Si los modelos no llegan en 60 s (datos lentos o corte), no
-  // dejar la pantalla colgada en "Cargando…": caer al 2D con
-  // aviso (f3dRealFail). El guarda f3dReal===r evita tumbar una
+  // dejar la pantalla colgada en "Cargando…": aviso con REINTENTAR
+  // (f3dRealFail). El guarda f3dReal===r evita tumbar una
   // batalla nueva si esta carga ya quedó vieja.
   const to = setTimeout(function () {
     if (!r.ready && f3dReal === r) f3dRealFail();
@@ -5719,7 +5726,7 @@ function f3dShowRealUI() {
   const r = f3dReal; if (!r) return;
   // El 3D cargó bien: un aviso viejo de un intento anterior no
   // tiene nada que hacer aquí.
-  const b = document.getElementById('f3d-fail-banner');
+  const b = document.getElementById('f3d-retry-banner');
   if (b) b.classList.add('hidden');
   const skip = document.getElementById('f3-skip-btn');
   if (skip) skip.classList.toggle('hidden', !(r.kind === 'auto' || r.kind === 'demo'));
@@ -6732,7 +6739,7 @@ function f3dFreeStart() {
   if (!r || r.kind !== 'free' || !r.ready) return;
   const s1 = (battleState && battleState.p1) ? battleState.p1.stats : { atq: 100, def: 0 };
   const s2 = (battleState && battleState.p2) ? battleState.p2.stats : { atq: 100, def: 0 };
-  // Solo Libre: ataque ×0.85 (ver F3D_FREE_ATK_MUL). Se COPIAN los stats: battleState y los stats base globales no se tocan (la demo 2D de respaldo y los demás modos usan los reales).
+  // Solo Libre: ataque ×0.85 (ver F3D_FREE_ATK_MUL). Se COPIAN los stats: battleState y los stats base globales no se tocan (la demo y los demás modos usan los reales).
   const fs1 = Object.assign({}, s1, { atq: Math.round(s1.atq * F3D_FREE_ATK_MUL) });
   const fs2 = Object.assign({}, s2, { atq: Math.round(s2.atq * F3D_FREE_ATK_MUL) });
   f3dFree = {
@@ -7196,6 +7203,7 @@ function heroShow(i, manual){
   if(img){ img.src=raceImg(f.race); img.alt=f.race; }
   heroDots();
   hero3dLoad(f.id);
+  heroVideoUpdate(f.id);
   if(manual) heroRestart();
 }
 function heroNext(){ heroShow(heroIdx+1, true); }
@@ -7204,6 +7212,33 @@ function heroRestart(){
   if(heroTimer) clearInterval(heroTimer);
   heroTimer=setInterval(function(){ if(!document.hidden) heroShow(heroIdx+1, false); }, 4000);
 }
+
+// --- Video del puño en teléfono (Orden Yordi 2026-12-10): el visor 3D
+// pesa ~6.7 MB por GLB y queda desactivado en teléfono; en su lugar el
+// héroe muestra el video corto del puño en bucle (assets-3d/hero-punch,
+// ~30 KB, 480x320, 1 s). Si el video falla, cae a la imagen estática.
+// En escritorio/tablet sigue el visor 3D como hasta ahora.
+function heroVideoCan(){
+  return window.innerWidth<768 || !window.matchMedia('(pointer:fine)').matches;
+}
+function heroVideoUpdate(id){
+  var v=document.getElementById('hero-punch-video'); if(!v) return;
+  var st=document.getElementById('hero-stage');
+  if(!heroVideoCan()){ v.pause(); v.classList.add('hidden'); if(st) st.classList.remove('cc-video-on'); return; }
+  var url='assets-3d/hero-punch/'+id+'.mp4';
+  if(v.dataset.race!==id){ v.dataset.race=id; v.src=url; }
+  v.classList.remove('hidden');
+  if(st) st.classList.add('cc-video-on');
+  var p=v.play(); if(p && p.catch) p.catch(function(){});
+}
+// Si el video no carga (404, formato), volver a la imagen estática.
+(function(){
+  var v=document.getElementById('hero-punch-video'); if(!v) return;
+  v.addEventListener('error', function(){
+    v.classList.add('hidden');
+    var st=document.getElementById('hero-stage'); if(st) st.classList.remove('cc-video-on');
+  });
+})();
 
 // --- Visor 3D del heroe: GLB ActionForge del personaje visible ---
 // DESVIACION REPORTADA: en telefono el visor queda DESACTIVADO (GLB ~6.7 MB
