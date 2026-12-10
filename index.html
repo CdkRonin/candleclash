@@ -4730,15 +4730,45 @@ const F3D_ATK = {
 // El `startup` de F3D_ATK es solo el respaldo (f11/f31, los más
 // comunes); el contacto real usa f3dStartup con la raza del que
 // golpea (f.def.id).
-// Medición 2026-12-09 en el GLB piloto real de ActionForge (Elfo,
-// 30 fps): los clips nuevos son IDÉNTICOS en las 15 razas, así que
-// todas las filas llevan los mismos fotogramas. CrossFlow f9,
-// CrossFlowLeft f5, Punching f9, Hook f7, Kicking f7 y KickRight f7.
-// Kicking f7 es PLACEHOLDER: la patada real aún no existe (la
-// biblioteca de ActionForge no tiene patadas). HookLeft y JabFlow
-// no se re-midieron (los clips nuevos no los traen): quedan en sus
-// valores viejos (f9 / f10) y el juego los maneja sin animación.
+// DOS tablas por origen del GLB (2026-12-10): la del piloto
+// ActionForge NO vale para los GLB viejos de Mixamo (el contacto
+// real es antes: CrossFlow f4, no f9). f3dStartup elige por el GLB
+// que cargó el luchador (f.entry.pilot), no por el modo: la caché
+// es compartida entre modos, así que un libre con piloto deja el
+// GLB nuevo en caché y una automática posterior con la misma raza
+// lo reutiliza (y al revés).
+// Tabla VIEJA (Mixamo, assets-3d/): Punching y Kicking medidos por
+// raza 2026-12-08; CrossFlow/CrossFlowLeft f4 y JabFlow f10
+// medidos en Blender (ver F3D_ATK); Hook/HookLeft f9 (startup 0.3);
+// KickRight es el espejo de Kicking, así que lleva su mismo
+// fotograma por raza (31/32).
 const F3D_IMPACT_FRAME = {
+  humano:     { Punching: 14, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  elfo:       { Punching: 15, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  orco:       { Punching: 14, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  goblin:     { Punching: 14, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
+  enano:      { Punching: 10, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
+  tabaxi:     { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  minotauro:  { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  draconido:  { Punching: 11, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
+  tiefling:   { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  lagarto:    { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  mediano:    { Punching: 11, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
+  gnomo:      { Punching: 10, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
+  forjado:    { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  ciborg:     { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  alienigena: { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+};
+// Tabla PILOTO (ActionForge, assets-3d/af/): medición 2026-12-09
+// en el GLB piloto real (Elfo, 30 fps): los clips nuevos son
+// IDÉNTICOS en las 15 razas, así que todas las filas llevan los
+// mismos fotogramas. CrossFlow f9, CrossFlowLeft f5, Punching f9,
+// Hook f7, Kicking f7 y KickRight f7. Kicking f7 es PLACEHOLDER:
+// la patada real aún no existe (la biblioteca de ActionForge no
+// tiene patadas). HookLeft y JabFlow no se re-midieron (los clips
+// nuevos no los traen): quedan en sus valores viejos (f9 / f10)
+// y el juego los maneja sin animación.
+const F3D_IMPACT_FRAME_AF = {
   humano:     { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
   elfo:       { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
   orco:       { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
@@ -4757,7 +4787,12 @@ const F3D_IMPACT_FRAME = {
 };
 function f3dStartup(f, kind) {
   const id = f && f.def && f.def.id;
-  const row = id && F3D_IMPACT_FRAME[id];
+  // Origen del GLB que carga el luchador (f.entry.pilot, ver
+  // f3dLoadCharacter): piloto ActionForge o viejo Mixamo. Sin
+  // entry (aún no cargó) se usa la vieja, que es la de la mayoría
+  // de los modos.
+  const table = (f && f.entry && f.entry.pilot) ? F3D_IMPACT_FRAME_AF : F3D_IMPACT_FRAME;
+  const row = id && table[id];
   if (row && row[kind]) return row[kind] / 30;
   const spec = F3D_ATK[kind];
   return spec ? spec.startup : 0.367;
@@ -5082,6 +5117,12 @@ function f3dLoadCharacter(def, done, fileOverride) {
       id: def.id, root: root, mixer: mixer, clips: clips,
       current: null, act: null, state: 'Idle', dead: false,
       walk: null, fighter: null,
+      // Origen del GLB que cargó de verdad: piloto ActionForge
+      // (assets-3d/af/) o viejo Mixamo (assets-3d/). f3dStartup
+      // elige la tabla de impacto con esto, no con el modo (la
+      // caché se comparte entre modos; si el piloto falló y se
+      // reintentó con el viejo, file es el viejo y pilot es false).
+      pilot: file !== def.file,
     };
     if (clips.Walking) f3dSetupLocomotion(entry, hips, clips.Walking);
     // Al terminar un clip de un solo disparo, vuelve a Idle si
@@ -5896,9 +5937,11 @@ function f3dFireContact(f) {
 // Dispara el clip de ataque y marca hasta cuándo esperar antes de
 // la siguiente entrada. Si hay contacto, se dispara en el momento
 // en que el puño/pie llega (startup MEDIDO por raza, ver
-// F3D_IMPACT_FRAME, a su velocidad: Patada del Enano 1.067/2.8 =
-// 381 ms, Puñetazo 0.333/2.8 = 119 ms — la vida cae en el
-// CONTACTO, por el reloj del clip, no por temporizador de pared).
+// F3D_IMPACT_FRAME (Mixamo) o F3D_IMPACT_FRAME_AF (piloto), según
+// el GLB que cargó el luchador; ejemplo con el viejo: Patada del
+// Enano 1.067/2.8 = 381 ms, Puñetazo 0.333/2.8 = 119 ms — la vida
+// cae en el CONTACTO, por el reloj del clip, no por temporizador
+// de pared).
 // Y la repetición ya no espera a que termine TODO el clip ni al
 // aturdimiento: espera hasta contacto + 50 ms (Yordi 2026-12-08:
 // que no se vea por turnos — el defensor se recupera y se acerca
