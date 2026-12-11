@@ -5209,19 +5209,20 @@ function f3dEnsureThree(cb) {
 
 // Arena 3D del Dracónido (modelo Hunyuan multi-imagen, legendaria):
 // el GLB mide 1.18 m de ancho y su plataforma central ~0.46 m de
-// diámetro; con escala 17 la plataforma queda de ~7.8 m para
-// peleadores de 1.9037 m. La superficie de la plataforma se pone a
-// y=0 para que los luchadores pisen sobre ella; el canal de lava y
-// las gradas quedan por debajo y alrededor. Medido en el GLB
-// (2026-12-07): el medallón central es una talla 3D que subía hasta
-// z=0.167 (¡casi 1 m sobre el piso!) y ahí se hundían los pies; el
-// relieve se comprimió al 12% (piso 0.113..0.121) y TOP_Z=0.118 es el
-// punto medio: el pie se hunde 5 cm como mucho en el punto central
-// y flota 8 cm como mucho en los surcos. Si el GLB no carga, la
-// pelea sigue sobre el suelo plano.
-const F3D_ARENA_FILE = 'assets-3d/draconido-arena-v3.glb'; // v3: arena v2 + estatua y dragon volando oscuros (20k caras c/u); nombre nuevo para romper el caché del GLB viejo
-const F3D_ARENA_SCALE = 17;
-const F3D_ARENA_TOP_Z = 0.118;
+// Arena Cíborg (Cyberpunk), texturizada en Modddif 2K (2026-12-11,
+// aprobada por Yordi tal cual, 12 objetos, sin VelaVerde). La
+// exportación de Modddif sale achicada ×0.847 y descentrada +0.55 m
+// en x, así que la escala es 17/0.847 = 20.06 y se recentra −11.03 m
+// (−0.55 × 20.06). Medido en Blender (arenas/ciborg/prueba-juego/
+// metricas.txt): con escala 20.06 y TOP_Z=0.100 la plataforma queda
+// de Ø 8.16 m con la cara superior justo en y=0 (pies planos) y
+// centrada en x=0. Si el GLB no carga, la pelea sigue sobre el
+// suelo plano. (La arena Dracónido sigue en el repo como
+// assets-3d/draconido-arena-v3.glb por si se quiere volver.)
+const F3D_ARENA_FILE = 'assets-3d/ciborg-arena.glb';
+const F3D_ARENA_SCALE = 20.06;
+const F3D_ARENA_TOP_Z = 0.100;
+const F3D_ARENA_CENTER_X = 11.03; // descentrado Modddif: +0.55 en x × 20.06
 let f3dArena = null, f3dArenaFailed = false;
 function f3dLoadArena() {
   if (f3dArena || f3dArenaFailed || !f3dScene) return;
@@ -5241,6 +5242,7 @@ function f3dLoadArena() {
         }
       });
       root.scale.setScalar(F3D_ARENA_SCALE);
+      root.position.x = -F3D_ARENA_CENTER_X;
       root.position.y = -F3D_ARENA_TOP_Z * F3D_ARENA_SCALE;
       f3dScene.add(root);
       f3dArena = root;
