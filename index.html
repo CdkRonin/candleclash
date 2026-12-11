@@ -3268,13 +3268,15 @@ function renderArenaSelect() {
     // escuadrón; los que no llegan a Nv 10 (o son demo) se atenúan.
     const sqIdx=(battleMode==='paid'&&apiToken)?squadIds.indexOf(nft.id):-1;
     const sqDim=(battleMode==='paid'&&apiToken)&&(!nft.fromApi||nft.level<10);
-    // Al seleccionar, la tarjeta cambia el video de reposo (card-idle)
-    // al del puño cerrado (hero-punch, clip Punching del rig nuevo);
-    // al deseleccionar vuelve a reposo. Yordi 2026-12-11.
+    // Al seleccionar, la tarjeta muestra la foto fija del puño
+    // extendido (hero-punch-still, fotograma de contacto del clip
+    // Punching): el video hero-punch en bucle se leía como comer
+    // porque la guardia (puños en la cara) domina el bucle. Al
+    // deseleccionar vuelve al video de reposo (card-idle). Yordi 2026-12-11.
     return `<div id="arena-card-${nft.id}" onclick="selectFighter(${nft.id})" class="bg-panel border-2 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform relative ${sqDim?'opacity-50':''}" style="border-color:${sel?'#00C853':sqIdx>=0?'#FFD700':rr.color};${sel?'box-shadow:0 0 15px rgba(0,200,83,.5);':sqIdx>=0?'box-shadow:0 0 15px rgba(255,215,0,.5);':''}">
       ${sel?'<div class="absolute top-1 left-1 z-10 bg-bull text-black text-[8px] font-bold px-1.5 py-0.5 rounded">✓ SELECCIONADO</div>':''}
       ${sqIdx>=0?`<div class="absolute top-1 right-1 z-10 bg-tick text-black text-[8px] font-bold px-1.5 py-0.5 rounded">ESCUADRÓN ${sqIdx+1}</div>`:''}
-      <video class="nft-img cc-card-video" src="assets-3d/${sel?'hero-punch':'card-idle'}/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
+      ${sel?'<img class="nft-img cc-card-video" src="assets-3d/hero-punch-still/'+raceVideo(nft.race)+'.jpg" onerror="this.remove()">':'<video class="nft-img cc-card-video" src="assets-3d/card-idle/'+raceVideo(nft.race)+'.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>'}
       <img src="${raceImg(nft.race)}" class="nft-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231E2329%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2228%22>⚔️</text></svg>'"/>
       <div class="p-1.5 text-center cc-card-body-sm"><p class="text-[10px] font-bold">${escHtml(gladiatorName(nft))}</p>
       <p class="text-[9px] font-mono text-muted">${nft.race} · Lv${nft.level} · ${nft.rarity}</p>
