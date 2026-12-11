@@ -446,6 +446,7 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 .cc-topbar-logo{font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:20px;letter-spacing:.06em;color:var(--cc-cream)}
 .cc-topbar-logo b{background:var(--cc-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cc-topbar-cta{background:var(--cc-grad);color:#fff;border:0;padding:10px 18px;border-radius:99px;font-weight:800;font-size:13px;box-shadow:0 8px 22px rgba(236,72,153,.45);cursor:pointer}
+.cc-topbar-cta.cc-cta-main{font-size:16px;padding:14px 36px}
 /* Titulos de vista interna: grandes, mayusculas, crema + eyebrow lila */
 .cc-view-eyebrow{font-size:10px;letter-spacing:.28em;color:var(--cc-lilac2);font-weight:700;font-family:'Space Mono',monospace;text-transform:uppercase}
 .cc-view-title{font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:clamp(24px,6vw,34px);line-height:1.05;letter-spacing:.02em;color:var(--cc-cream);text-transform:uppercase}
@@ -576,20 +577,20 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 
   <!-- LOGIN -->
   <div id="view-login" class="view login-bg flex flex-col items-center justify-between py-10 px-6" style="min-height:100dvh;min-height:100vh">
-    <div class="cc-topbar">
-      <span class="cc-topbar-logo">CANDLE<b>CLASH</b></span>
-      <button type="button" class="cc-topbar-cta" onclick="document.getElementById('login-actions').scrollIntoView({behavior:'smooth',block:'center'})">JUGAR AHORA</button>
-    </div>
     <!-- Banda gigante CANDLE / CLASH — encabezado de inicio (Yordi 17:50).
          CANDLE en contorno, CLASH sólido en degradado púrpura-rosa, Antonio.
-         La barra superior queda como está. -->
+         Debajo va el botón JUGAR AHORA (Yordi 18:21): la barra superior
+         con el logo chico se quitó. -->
     <div class="cc-band" aria-hidden="true"><span class="cc-band-candle">CANDLE</span><span class="cc-band-clash">CLASH</span></div>
+    <div class="w-full flex justify-center mt-4">
+      <button type="button" class="cc-topbar-cta cc-cta-main" onclick="document.getElementById('login-actions').scrollIntoView({behavior:'smooth',block:'center'})">JUGAR AHORA</button>
+    </div>
     <div class="flex flex-col items-center mt-2">
       <!-- Personaje destacado: carrusel automatico (7 cambios, 2026-12-10).
            La insignia dice RAZA · RANGO y cambia con cada personaje.
-           En escritorio el luchador se ve en 3D (GLB ActionForge) con su
-           clip de puno; en telefono, video del puno en bucle
-           (ver heroVideoUpdate); en escritorio, visor 3D (ver hero3d). -->
+           En telefono, video de la pose normal en bucle (clip Idle del
+           GLB piloto, rig nuevo, ver heroVideoUpdate); en escritorio,
+           visor 3D (ver hero3d). El puño solo aparece en el modal. -->
       <div id="hero-showcase" class="cc-hero-showcase">
         <span id="hero-badge" class="cc-hero-badge">✦ DRACÓNIDO · LEGENDARIO ✦</span>
         <div id="hero-stage" class="cc-hero-stage">
@@ -1260,11 +1261,12 @@ const RACE_IMAGES = {
 // mostrando aunque el archivo en el servidor ya es a color. El ?v=2
 // obliga a descargar de nuevo todas las imágenes de raza.
 function raceImg(r){return (RACE_IMAGES[r]||'assets-3d/cards/humano.png')+'?v=2';}
-// Video corto por raza: el heroe usa el puno (assets-3d/hero-punch/<id>.mp4,
-// 480x320, 1 s en bucle) y las tarjetas usan Consume
-// (assets-3d/card-consume/<id>.mp4, 480x320, 1.37 s en bucle). Si el
-// archivo no existe, la tarjeta cae a la imagen estatica: el <video>
-// se elimina solo con onerror.
+// Video corto por raza: el heroe y las tarjetas usan la pose normal
+// (assets-3d/card-idle/<id>.mp4, 480x320, 2.5 s en bucle, clip Idle del
+// GLB piloto, rig nuevo) y el modal usa la animacion del puño
+// (assets-3d/hero-punch/<id>.mp4, 480x320, 1 s en bucle). Si el video
+// de una tarjeta no existe, cae a la imagen estatica: el <video> se
+// elimina solo con onerror.
 const RACE_VIDEO={'Humano':'humano','Elfo':'elfo','Enano':'enano','Orco':'orco','Goblin':'goblin','Mediano':'mediano','Gnomo':'gnomo','Dracónido':'draconido','Tiefling':'tiefling','H.Lagarto':'lagarto','Tabaxi':'tabaxi','Minotauro':'minotauro','Forjado':'forjado','Cíborg':'ciborg','Alienígena':'alienigena'};
 function raceVideo(r){return RACE_VIDEO[r]||'humano';}
 
@@ -2154,7 +2156,7 @@ function nftCard(nft, opts={}) {
   return `
     <div ${onclick} class="bg-panel border-2 rarity-${nft.rarity} rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform ${opts.extraClass||''}">
       <div class="relative">
-        <video class="nft-img cc-card-video" src="assets-3d/card-consume/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
+        <video class="nft-img cc-card-video" src="assets-3d/card-idle/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
         <img src="${img}" class="nft-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231E2329%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2228%22>⚔️</text></svg>'"/>
         <div class="absolute top-1 left-1 z-10 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold cc-card-chip cc-card-chip-l ${isLegLine?'lineage-leg':''}" style="background:#0B0E11CC;color:${isLegLine?'#FFD700':lg.color}">${nft.lineage}${isLegLine?' ★':''}</div>
         <div class="absolute top-1 right-1 z-10 rounded px-1.5 py-0.5 text-[8px] font-mono font-bold cc-card-chip cc-card-chip-r" style="background:#0B0E11CC;color:${rr.color}">Lv${nft.level}</div>
@@ -2604,6 +2606,14 @@ function filterRarity(r) {
   if(btn){btn.classList.add('bg-bull','text-black');btn.classList.remove('bg-panel2','border','border-gray-700','text-muted');}
   renderBarracks();
 }
+// Modal de la tarjeta: la animación del puño (rig nuevo). Si el video
+// del puño no carga, se vuelve a la imagen estática de la raza.
+function modalPunchFallback(el, race){
+  var img=document.createElement('img');
+  img.src=raceImg(race); img.className='w-full object-contain';
+  img.style.cssText='max-height:220px;background:#181A20';
+  el.replaceWith(img);
+}
 function openNFTDetail(id) {
   const nft=inventory.find(n=>n.id===id); if(!nft) return;
   const lg=LINEAGES[nft.lineage]||LINEAGES.BTC, rr=RARITIES[nft.rarity]||RARITIES.Cobre;
@@ -2613,7 +2623,7 @@ function openNFTDetail(id) {
   const xpPct=nft.level>=MAX_LEVEL?100:Math.round(nft.xp/xpToNextLevel(nft.level)*100);
   document.getElementById('nft-detail-content').innerHTML=`
     <div class="border-2 rounded-xl overflow-hidden mb-3" style="border-color:${rr.color}">
-      <img src="${raceImg(nft.race)}" class="w-full object-contain" style="max-height:220px;background:#181A20"/>
+      <video src="assets-3d/hero-punch/${raceVideo(nft.race)}.mp4" class="w-full object-contain" style="max-height:220px;background:#000" muted autoplay loop playsinline preload="auto" onerror="modalPunchFallback(this,'${nft.race}')"></video>
     </div>
     <div class="bg-panel2 rounded-xl p-3 space-y-1.5 mb-3">
       <div class="flex justify-between"><span class="text-xs text-muted">Nombre</span><span class="text-xs font-bold">${escHtml(gladiatorName(nft))}</span></div>
@@ -3261,7 +3271,7 @@ function renderArenaSelect() {
     return `<div id="arena-card-${nft.id}" onclick="selectFighter(${nft.id})" class="bg-panel border-2 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform relative ${sqDim?'opacity-50':''}" style="border-color:${sel?'#00C853':sqIdx>=0?'#FFD700':rr.color};${sel?'box-shadow:0 0 15px rgba(0,200,83,.5);':sqIdx>=0?'box-shadow:0 0 15px rgba(255,215,0,.5);':''}">
       ${sel?'<div class="absolute top-1 left-1 z-10 bg-bull text-black text-[8px] font-bold px-1.5 py-0.5 rounded">✓ SELECCIONADO</div>':''}
       ${sqIdx>=0?`<div class="absolute top-1 right-1 z-10 bg-tick text-black text-[8px] font-bold px-1.5 py-0.5 rounded">ESCUADRÓN ${sqIdx+1}</div>`:''}
-      <video class="nft-img cc-card-video" src="assets-3d/card-consume/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
+      <video class="nft-img cc-card-video" src="assets-3d/card-idle/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
       <img src="${raceImg(nft.race)}" class="nft-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231E2329%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2228%22>⚔️</text></svg>'"/>
       <div class="p-1.5 text-center cc-card-body-sm"><p class="text-[10px] font-bold">${escHtml(gladiatorName(nft))}</p>
       <p class="text-[9px] font-mono text-muted">${nft.race} · Lv${nft.level} · ${nft.rarity}</p>
@@ -3324,7 +3334,7 @@ function previewOpponent(){
   const rr=RARITIES[opp.rarity]||RARITIES.Cobre;
   document.getElementById('preview-card').innerHTML=`
     <div class="bg-panel border-2 rounded-xl overflow-hidden" style="border-color:${rr.color};position:relative">
-      <video class="nft-img cc-card-video" src="assets-3d/card-consume/${raceVideo(opp.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
+      <video class="nft-img cc-card-video" src="assets-3d/card-idle/${raceVideo(opp.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
       <img src="${raceImg(opp.race)}" class="nft-img" onerror="this.src='${FALLBACK_IMG}'"/>
       <div class="p-3 text-center cc-card-body-lg">
         <p class="font-bold">${opp.race} · <span style="color:${rr.color}">${opp.rarity}</span></p>
@@ -7358,11 +7368,12 @@ function heroRestart(){
   heroTimer=setInterval(function(){ if(!document.hidden) heroShow(heroIdx+1, false); }, 4000);
 }
 
-// --- Video del puño en teléfono (Orden Yordi 2026-12-10): el visor 3D
-// pesa ~6.7 MB por GLB y queda desactivado en teléfono; en su lugar el
-// héroe muestra el video corto del puño en bucle (assets-3d/hero-punch,
-// ~30 KB, 480x320, 1 s). Si el video falla, cae a la imagen estática.
-// En escritorio/tablet sigue el visor 3D como hasta ahora.
+// --- Video de la pose normal en teléfono (Orden Yordi 2026-12-10): el
+// visor 3D pesa ~6.7 MB por GLB y queda desactivado en teléfono; en su
+// lugar el héroe muestra el video corto de la pose normal en bucle
+// (assets-3d/card-idle, clip Idle del GLB piloto, rig nuevo, 480x320,
+// 2.5 s). El puño solo aparece en el modal. Si el video falla, cae a
+// la imagen estática. En escritorio/tablet sigue el visor 3D.
 function heroVideoCan(){
   return window.innerWidth<768 || !window.matchMedia('(pointer:fine)').matches;
 }
@@ -7370,7 +7381,7 @@ function heroVideoUpdate(id){
   var v=document.getElementById('hero-punch-video'); if(!v) return;
   var st=document.getElementById('hero-stage');
   if(!heroVideoCan()){ v.pause(); v.classList.add('hidden'); if(st) st.classList.remove('cc-video-on'); return; }
-  var url='assets-3d/hero-punch/'+id+'.mp4';
+  var url='assets-3d/card-idle/'+id+'.mp4';
   if(v.dataset.race!==id){ v.dataset.race=id; v.src=url; }
   v.classList.remove('hidden');
   if(st) st.classList.add('cc-video-on');
