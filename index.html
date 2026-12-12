@@ -175,15 +175,29 @@
 .f3d-flash-hit{background:radial-gradient(ellipse at center,rgba(255,240,180,.7) 0%,rgba(255,200,60,.25) 55%,transparent 78%)}
 .f3d-flash-hit-on{animation:f3dHitFlash .35s ease}
 @keyframes f3dHitFlash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
-/* Combate libre (demo, sin rondas): joystick + botones táctiles.
-   Solo se ven en el modo libre (los enciende f3dShowRealUI). */
-.f3d-free-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;touch-action:none;user-select:none;-webkit-user-select:none}
-.f3d-joy{position:relative;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid #3a4456;flex:none;touch-action:none}
-.f3d-joy-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:#5b6b84;border:2px solid #8fa0b8;transform:translate(-50%,-50%);pointer-events:none}
-.f3d-free-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;max-width:300px}
-.f3d-free-btn{font-weight:800;padding:14px 6px;border-radius:14px;font-size:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+/* Combate libre horizontal (Yordi 2026-12-12): joystick cristal
+   transparente pequeño adaptable sin flechas + botones ABCD en
+   rombo cristal, letra de color, brillo suave. Overlay sobre el
+   escenario; solo en modo libre táctil. */
+.f3d-free-controls{position:absolute;inset:0;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.f3d-joy{position:absolute;left:clamp(14px,3.5vw,34px);bottom:clamp(20px,7vh,40px);width:clamp(96px,15vw,128px);height:clamp(96px,15vw,128px);border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.12),rgba(255,255,255,.04) 55%,rgba(255,255,255,.02));border:1.5px solid rgba(255,255,255,.30);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.25);pointer-events:auto;touch-action:none}
+.f3d-joy-knob{position:absolute;left:50%;top:50%;width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.70),rgba(255,255,255,.20) 45%,rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.60);box-shadow:0 6px 16px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.80);transform:translate(-50%,-50%);pointer-events:none}
+.f3d-free-btns{--bs:clamp(44px,7vw,58px);position:absolute;right:clamp(14px,3.5vw,30px);bottom:clamp(18px,6vh,32px);width:clamp(140px,19vw,168px);height:clamp(140px,36vh,168px);pointer-events:none}
+.f3d-free-btn{position:absolute;width:var(--bs);height:var(--bs);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:clamp(20px,3.2vw,26px);background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.14),transparent 55%);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1.5px solid currentColor;box-shadow:0 3px 10px rgba(0,0,0,.25),inset 0 1px 2px rgba(255,255,255,.35);text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .f3d-free-btn.cd{opacity:.4}
 .f3d-free-btn.q{outline:2px solid #FFD700;box-shadow:0 0 14px rgba(255,215,0,.55)}
+#f3-btn-punch{color:#45d483;border-color:rgba(69,212,131,.60);left:calc(50% - var(--bs)/2);bottom:0;background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.14),rgba(69,212,131,.08) 55%,rgba(69,212,131,.03))}
+#f3-btn-kick{color:#4db8e8;border-color:rgba(77,184,232,.60);left:0;bottom:calc(50% - var(--bs)/2);background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.14),rgba(77,184,232,.08) 55%,rgba(77,184,232,.03))}
+#f3-btn-roll{color:#f2d13d;border-color:rgba(242,209,61,.60);left:calc(50% - var(--bs)/2);top:0;background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.14),rgba(242,209,61,.08) 55%,rgba(242,209,61,.03))}
+#f3-btn-ability{color:#f0566b;border-color:rgba(240,86,107,.60);right:0;bottom:calc(50% - var(--bs)/2);background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.14),rgba(240,86,107,.08) 55%,rgba(240,86,107,.03))}
+/* Aviso de girar el teléfono: solo si sigue vertical en combate */
+#f3-rotate-hint{display:none;position:absolute;inset:0;z-index:8;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:16px;padding:20px;pointer-events:none}
+@media (orientation:portrait) and (pointer:coarse){body.cc-fight-landscape #f3-rotate-hint{display:flex}}
+@media (orientation:landscape) and (max-height:560px){
+  #view-fight3d{padding-top:6px;padding-bottom:8px}
+  #view-fight3d h2,#view-fight3d>p{display:none}
+  .f3d-stage{height:min(72dvh,560px);max-width:min(97vw,1400px)}
+}
 
 @media (max-width:400px){
   #app-header .ticker-wrap{max-width:84px}
@@ -300,7 +314,7 @@
   /* Combate 3D y arena 2D: fluidos hasta 960 px */
   #view-fight3d{max-width:min(94vw,960px);margin-left:auto;margin-right:auto}
   .f3d-stage{max-width:min(94vw,960px);height:min(64vh,560px)}
-  #view-arena{max-width:min(94vw,960px);margin-left:auto;margin-right:auto}
+  #view-arena,#view-lobby,#view-barracks,#view-forge,#view-market{max-width:min(94vw,960px);margin-left:auto;margin-right:auto}
   .battle-stage{max-width:min(94vw,960px)}
 }
 @media (min-width:1024px){
@@ -310,7 +324,7 @@
   #view-login footer.cc-sitefoot{max-width:960px}
   #view-fight3d{max-width:1100px;margin-left:auto;margin-right:auto}
   .f3d-stage{max-width:1100px;height:min(72vh,640px)}
-  #view-arena{max-width:1100px;margin-left:auto;margin-right:auto}
+  #view-arena,#view-lobby,#view-barracks,#view-forge,#view-market{max-width:1100px;margin-left:auto;margin-right:auto}
   .battle-stage{max-width:1100px}
   #arena-fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
@@ -336,7 +350,7 @@
   #arena-preview button.w-full.max-w-xs{max-width:560px}
   #view-fight3d{max-width:min(92vw,1400px);margin-left:auto;margin-right:auto}
   .f3d-stage{max-width:min(92vw,1400px);height:min(72vh,720px)}
-  #view-arena{max-width:min(92vw,1400px);margin-left:auto;margin-right:auto}
+  #view-arena,#view-lobby,#view-barracks,#view-forge,#view-market{max-width:min(92vw,1400px);margin-left:auto;margin-right:auto}
   .battle-stage{max-width:min(92vw,1400px)}
   #arena-fighter-grid,#barracks-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
@@ -349,7 +363,7 @@
   #arena-fighter-grid,#barracks-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
   #view-fight3d{max-width:min(94vw,1800px);margin-left:auto;margin-right:auto}
   .f3d-stage{max-width:min(94vw,1800px);height:min(80vh,960px)}
-  #view-arena{max-width:min(94vw,1800px);margin-left:auto;margin-right:auto}
+  #view-arena,#view-lobby,#view-barracks,#view-forge,#view-market{max-width:min(94vw,1800px);margin-left:auto;margin-right:auto}
   .battle-stage{max-width:min(94vw,1800px)}
 }
 
@@ -412,9 +426,7 @@ box-shadow:0 6px 18px rgba(236,72,153,.4)}
 .battle-stage{border-color:rgba(156,123,224,.45)!important;box-shadow:0 0 34px rgba(156,123,224,.20)}
 #f3-ko-banner,.f3d-ko-banner{border-color:#F472B6!important;background:rgba(14,14,14,.85)!important;
 box-shadow:0 0 30px rgba(244,114,182,.55)}
-#f3-btn-punch{background:var(--cc-grad)!important;color:#fff!important}
-#f3-btn-kick{background:linear-gradient(90deg,#d8466e,#f0a060)!important;color:#fff!important}
-#f3-btn-ability,#f3-duel-abi{background:linear-gradient(90deg,#6e4fc8,#c084fc)!important}
+#f3-duel-abi{background:linear-gradient(90deg,#6e4fc8,#c084fc)!important}
 #duel-atk,#f3-duel-atk{background:var(--cc-grad)!important;color:#fff!important}
 #battle-log{background:linear-gradient(165deg,#17121f,#0e0e0e)!important;border:1px solid var(--cc-line)}
 /* --- Chispas de choque --- */
@@ -1003,6 +1015,19 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
       <div id="f3-ko-banner" class="f3d-ko-banner"></div>
       <div id="f3-impact" class="stage-flash"></div>
       <div id="f3-floats" class="float-layer"></div>
+      <div id="f3-rotate-hint">📱 Gira tu teléfono<br>para pelear en horizontal</div>
+      <!-- Controles Libre táctiles (Yordi 2026-12-12): joystick
+           cristal + ABCD en rombo sobre el escenario.
+           A puño · B patada · C esquiva · D habilidad. -->
+      <div id="f3-free-touch" class="f3d-free-controls hidden">
+        <div id="f3-joy" class="f3d-joy"><div id="f3-joy-knob" class="f3d-joy-knob"></div></div>
+        <div class="f3d-free-btns">
+          <button id="f3-btn-punch" class="f3d-free-btn" aria-label="A puño">A</button>
+          <button id="f3-btn-kick" class="f3d-free-btn" aria-label="B patada">B</button>
+          <button id="f3-btn-roll" class="f3d-free-btn" aria-label="C esquiva">C</button>
+          <button id="f3-btn-ability" class="f3d-free-btn" aria-label="D habilidad">D</button>
+        </div>
+      </div>
     </div>
     <!-- Acciones del duelo táctico en 3D: las mismas que las de la
          vista de arena (duelAct). Solo se ven durante un duelo táctico real. -->
@@ -1018,16 +1043,6 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
          detección es automática (la decide f3dFreeStart); solo se
          ve en el modo libre (lo enciende f3dShowRealUI). -->
     <div id="f3-free-controls" class="hidden mb-2">
-      <div id="f3-free-touch" class="f3d-free-controls">
-        <div id="f3-joy" class="f3d-joy"><div id="f3-joy-knob" class="f3d-joy-knob"></div></div>
-        <div class="f3d-free-btns">
-          <button id="f3-btn-punch" class="f3d-free-btn bg-bull text-black">👊 Puño</button>
-          <button id="f3-btn-kick" class="f3d-free-btn bg-bear text-white">🦵 Patada</button>
-          <button id="f3-btn-block" class="f3d-free-btn bg-panel2 border border-gray-500 text-white">🛡️ Defender</button>
-          <button id="f3-btn-ability" class="f3d-free-btn bg-purple-500 text-white">✨ Habilidad</button>
-          <button id="f3-btn-roll" class="f3d-free-btn bg-teal-500 text-white">🌀 Esquivar</button>
-        </div>
-      </div>
       <div id="f3-free-kb" class="hidden">
         <p id="f3-free-kb-hint" class="text-center text-[11px] text-muted mb-2"></p>
         <button onclick="f3dFreeOpenKeys()" class="w-full bg-panel2 border border-gray-700 text-white font-bold py-2 rounded-xl text-xs">⚙ Configurar teclas</button>
@@ -3869,23 +3884,15 @@ async function startDuelReal(paid) {
       squad:res.squad||null,boutIndex:res.squad?(res.squad.bout_index||0):0,
       isP1Hit:e=>e.side?e.side==='p1':e.attacker===(duelBattle&&duelBattle.fighter?duelBattle.fighter.race:fighter.race)};
     renderSquadScore(duelBattle.squad);
-    // Duelo REAL en 3D (gratis, 1v1): si las dos razas tienen modelo
-    // 3D, las acciones se juegan en la arena 3D. Si el 3D falla al
-    // cargar, NO hay duelo en 2D: aviso con REINTENTAR (f3dRealFail).
-    // EXCEPCIÓN (2026-12-10): con entrada (escuadrón 3v3) NO hay
-    // camino 3D todavía — el cambio de combate entre miembros
-    // (maybeSwapSquadBout) solo existe en 2D — así que el escuadrón
-    // sigue su camino actual hasta conectar el 3D por combate.
-    // El coliseo en sí no se toca (inscripción, puntos y premios son
-    // del servidor); sus duelos tácticos usan este mismo camino 1v1.
-    if(!paid && f3dBothHaveModels(fighter.race, p2Race)){
+    // Duelo REAL en 3D en todos los modos (Yordi 2026-12-12),
+    // incluido el escuadrón 3v3 con entrada: cada combate se ve
+    // en 3D y al cambiar de miembro se relanza la escena
+    // (maybeSwapSquadBout). Si el 3D falla, aviso con REINTENTAR.
+    if(f3dBothHaveModels(fighter.race, p2Race)){
       f3dStartRealBattle({kind:'duel', p1Race:fighter.race, p2Race,
         p1Name:gladiatorName(fighter), p2Name, p1Max:s1.hp, p2Max}, function(){
         updateDuelButtons();
       });
-    } else if(paid){
-      document.getElementById('duel-actions').classList.remove('hidden');
-      updateDuelButtons();
     } else {
       f3dShowRetry('Esta raza aún no tiene modelo 3D.');
     }
@@ -3938,23 +3945,43 @@ function updateDuelButtons(){
 // res.squad.bout_index). Sin esto la escena mostraba al primer
 // miembro durante los 3 combates.
 function maybeSwapSquadBout(db, res){
-  if(!res.squad || res.status==='finished') return;
+  if(!res.squad || res.status==='finished') return false;
   const idx=res.squad.bout_index ?? 0;
-  if(idx===(db.boutIndex ?? 0)) return;
+  if(idx===(db.boutIndex ?? 0)) return false;
   const next=(typeof squadMembers==='function'?squadMembers():[])[idx];
-  if(!next) return;
+  if(!next) return false;
   db.boutIndex=idx; db.fighter=next;
   db.p1Max=(res.p1&&res.p1.max_hp)||getStats(next).hp;
   db.p2Max=(res.p2&&res.p2.max_hp)||db.p2Max;
+  db.p1Hp=db.p1Max; db.p2Hp=db.p2Max;
   document.getElementById('battle-p1-art').innerHTML=buildFighterArt(next.race,'p1');
   document.getElementById('battle-p2-art').innerHTML=buildFighterArt((res.opponent&&res.opponent.race)||'Rival','p2');
   document.getElementById('p1-name').textContent=gladiatorName(next);
   document.getElementById('p1-stage-name').textContent=gladiatorName(next);
   const p2Name=(res.opponent&&res.opponent.display_name)||(res.opponent&&res.opponent.race)||'Rival';
+  db.p2Name=p2Name;
   document.getElementById('p2-name').textContent=p2Name;
   document.getElementById('p2-stage-name').textContent=p2Name;
   preloadFighterSprites(next.race);
   if(res.opponent&&res.opponent.race) preloadFighterSprites(res.opponent.race);
+  // 3D por combate (Yordi 2026-12-12): pausa para ver la caída y
+  // relanzar la escena con los luchadores del nuevo combate. Los
+  // botones quedan bloqueados (db.playing) hasta que cargue.
+  const p2Race=(res.opponent&&res.opponent.race)||'Rival';
+  if(f3dBothHaveModels(next.race, p2Race)){
+    db.playing=true; updateDuelButtons();
+    setTimeout(function(){
+      serverBattle=null;
+      f3dStartRealBattle({kind:'duel', p1Race:next.race, p2Race,
+        p1Name:gladiatorName(next), p2Name, p1Max:db.p1Max, p2Max:db.p2Max}, function(){
+        db.playing=false;
+        const st=document.getElementById('f3-status');
+        if(st) st.textContent='Escuadrón 3v3 · Combate '+(idx+1)+' de 3 · Elige tu acción';
+        updateDuelButtons();
+      });
+    }, 1800);
+  }
+  return true;
 }
 
 async function duelAct(action){
@@ -3968,12 +3995,19 @@ async function duelAct(action){
       // La vida final de la ronda la manda el servidor (autoridad):
       // corrige cualquier deriva del log.
       db.p1Hp=res.p1.hp; db.p2Hp=res.p2.hp;
-      if(res.squad){ db.squad=res.squad; renderSquadScore(db.squad); maybeSwapSquadBout(db,res); }
+      let swapped=false;
+      if(res.squad){ db.squad=res.squad; renderSquadScore(db.squad); swapped=maybeSwapSquadBout(db,res); }
       const setHp=(side,hp,max)=>{ document.getElementById(side+'-hp').textContent=hp.toLocaleString(); document.getElementById(side+'-bar').style.width=Math.round(hp/max*100)+'%'; };
       setHp('p1',db.p1Hp,db.p1Max); setHp('p2',db.p2Hp,db.p2Max);
       if(res.status==='finished'){
         db.done=true; db.playing=false;
         showDuelResult(db, res);
+      } else if(swapped){
+        // Nuevo combate del escuadrón cargando en 3D: maybeSwapSquadBout
+        // desbloquea los botones cuando la escena esté lista.
+        db.curRound=res.round;
+        document.getElementById('battle-round').textContent='RONDA '+db.curRound;
+        updateDuelButtons();
       } else {
         db.curRound=res.round; db.playing=false;
         document.getElementById('battle-round').textContent='RONDA '+db.curRound;
@@ -5353,16 +5387,55 @@ function f3dEnsureThree(cb) {
 // centrada en x=0. Si el GLB no carga, la pelea sigue sobre el
 // suelo plano. (La arena Dracónido sigue en el repo como
 // assets-3d/draconido-arena-v3.glb por si se quiere volver.)
-const F3D_ARENA_FILE = 'assets-3d/ciborg-arena-min.glb';
-const F3D_ARENA_SCALE = 20.06;
-const F3D_ARENA_TOP_Z = 0.100;
-const F3D_ARENA_CENTER_X = 11.03; // descentrado Modddif: +0.55 en x × 20.06
-let f3dArena = null, f3dArenaFailed = false;
+// Arenas aprobadas por Yordi, una al azar en cada batalla
+// (2026-12-12). Constantes medidas en Blender: plataforma Ø~8 m,
+// cara superior en y=0, centrada en x=0. Nombres versionados por
+// la caché immutable. Si una arena no carga, la pelea sigue 3D
+// sobre el suelo plano.
+const F3D_ARENAS = [
+  { id:'ciborg',     file:'assets-3d/ciborg-arena-min.glb',              scale:20.06,  topZ:0.100, centerX:11.03 },
+  { id:'humano',     file:'assets-3d/arenas-min/humano-arena-v1-min.glb',     scale:16,     topZ:0.022, centerX:0.27, centerZ:1.50 },
+  { id:'orco',       file:'assets-3d/arenas-min/orco-arena-v1-min.glb',       scale:9.412,  topZ:0.041, centerX:-0.40, centerZ:1.22 },
+  { id:'enano',      file:'assets-3d/arenas-min/enano-arena-v1-min.glb',      scale:14.545, topZ:0.044, centerX:0.54, centerZ:4.70 },
+  { id:'gnomo',      file:'assets-3d/arenas-min/gnomo-arena-v1-min.glb',      scale:12,     topZ:0.156, centerX:0.49, centerZ:-1.45 },
+  { id:'minotauro',  file:'assets-3d/arenas-min/minotauro-arena-v1-min.glb',  scale:12.31, topZ:0.122, centerX:-0.17, centerZ:0.41 },
+  { id:'alienigena', file:'assets-3d/arenas-min/alienigena-arena-v1-min.glb', scale:11.20, topZ:0.015, centerX:0.52, centerZ:1.83 },
+  { id:'tiefling',   file:'assets-3d/arenas-min/tiefling-arena-v1-min.glb',   scale:10.08, topZ:0.024, centerX:-0.14, centerZ:2.28 },
+  { id:'forjado',    file:'assets-3d/arenas-min/forjado-arena-v1-min.glb',    scale:17.47, topZ:0.021, centerX:0.03, centerZ:6.27 },
+  { id:'lagarto',    file:'assets-3d/arenas-min/lagarto-arena-v1-min.glb',    scale:15.01, topZ:0.024, centerX:-0.17, centerZ:5.58 },
+  { id:'draconido',  file:'assets-3d/draconido-arena-v3.glb',            scale:17,     topZ:0.118, centerX:0 },
+];
+let f3dArena = null, f3dArenaFailed = false, f3dArenaDef = null;
+const f3dArenaCache = {};
+function f3dPickArena() {
+  // Al azar, sin repetir la anterior si hay más de una.
+  let def = F3D_ARENAS[Math.floor(Math.random() * F3D_ARENAS.length)];
+  if (f3dArenaDef && def.id === f3dArenaDef.id && F3D_ARENAS.length > 1) {
+    def = F3D_ARENAS[(F3D_ARENAS.indexOf(def) + 1) % F3D_ARENAS.length];
+  }
+  f3dArenaDef = def;
+  f3dArenaFailed = false;
+  if (f3dScene) f3dLoadArena();
+  return def;
+}
+function f3dShowArenaRoot(root) {
+  if (f3dArena && f3dArena !== root) f3dScene.remove(f3dArena);
+  if (root.parent !== f3dScene) f3dScene.add(root);
+  f3dArena = root;
+  ['f3d-ground', 'f3d-ring', 'f3d-grid'].forEach(function (n) {
+    const o = f3dScene.getObjectByName(n);
+    if (o) o.visible = false;
+  });
+}
 function f3dLoadArena() {
-  if (f3dArena || f3dArenaFailed || !f3dScene) return;
+  if (!f3dScene) return;
+  const def = f3dArenaDef || f3dPickArena();
+  if (f3dArenaCache[def.id]) { f3dShowArenaRoot(f3dArenaCache[def.id]); return; }
+  if (f3dArenaCache[def.id] === false) { f3dArenaFailed = true; return; }
+  f3dArenaCache[def.id] = 'loading';
   try {
     const loader = f3dNewLoader();
-    loader.load(F3D_ARENA_FILE, function (gltf) {
+    loader.load(def.file, function (gltf) {
       const root = gltf.scene;
       root.traverse(function (o) {
         if (o.isMesh) {
@@ -5375,29 +5448,25 @@ function f3dLoadArena() {
           });
         }
       });
-      root.scale.setScalar(F3D_ARENA_SCALE);
-      root.position.x = -F3D_ARENA_CENTER_X;
-      root.position.y = -F3D_ARENA_TOP_Z * F3D_ARENA_SCALE;
-      f3dScene.add(root);
-      f3dArena = root;
-      // El suelo plano queda debajo de la arena: se oculta para que
-      // no corte la plataforma ni las gradas.
-      ['f3d-ground', 'f3d-ring', 'f3d-grid'].forEach(function (n) {
-        const o = f3dScene.getObjectByName(n);
-        if (o) o.visible = false;
-      });
+      root.scale.setScalar(def.scale);
+      root.position.x = -(def.centerX || 0);
+      root.position.z = -(def.centerZ || 0);
+      root.position.y = -def.topZ * def.scale;
+      f3dArenaCache[def.id] = root;
+      // Solo se muestra si sigue siendo la arena de esta batalla.
+      if (f3dArenaDef && f3dArenaDef.id === def.id) f3dShowArenaRoot(root);
     }, undefined, function () {
-      f3dArenaFailed = true;
-      // La pelea sigue en 3D sobre el suelo plano, pero que se
-      // sepa: sin este aviso el fallo de la arena era invisible.
-      f3dInfo('La arena 3D no cargó; la pelea sigue sobre el suelo.');
+      f3dArenaCache[def.id] = false;
+      if (f3dArenaDef && f3dArenaDef.id === def.id) {
+        f3dArenaFailed = true;
+        f3dInfo('La arena 3D no cargó; la pelea sigue sobre el suelo.');
+      }
     });
   } catch (err) {
+    f3dArenaCache[def.id] = false;
     f3dArenaFailed = true;
-    f3dInfo('La arena 3D no cargó; la pelea sigue sobre el suelo.');
   }
 }
-
 function f3dBuildScene() {
   const stage = document.getElementById('f3-stage');
   if (!stage) return false;
@@ -5906,6 +5975,7 @@ function f3dStart() {
 }
 
 function f3dStop() {
+  f3dExitLandscape();
   // Salir del combate libre: se quitan teclas, joystick y el
   // temporizador de vuelta, y se esconden sus controles.
   f3dFreeStop();
@@ -5922,6 +5992,28 @@ function f3dStop() {
   // Si la pelea fue lenta (<25 fps sostenidos) y el usuario aún no
   // decide, se le ofrece el modo ligero ya fuera de la pelea.
   if (ccPendingLightOffer) { ccPendingLightOffer = false; ccMaybeOfferLight(); }
+}
+
+// Horizontal en combate (Yordi 2026-12-12): en teléfono se intenta
+// pantalla completa + bloqueo landscape; si el navegador no deja,
+// queda el aviso de girar (#f3-rotate-hint) mientras esté vertical.
+// No hace el juego más lento: solo acomoda la pantalla.
+function f3dEnterLandscape() {
+  if (!window.matchMedia || !window.matchMedia('(pointer:coarse)').matches) return;
+  document.body.classList.add('cc-fight-landscape');
+  try {
+    const el = document.documentElement;
+    const p = el.requestFullscreen ? el.requestFullscreen() : null;
+    const lock = function () {
+      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); } catch (e) {}
+    };
+    if (p && p.then) p.then(lock).catch(lock); else lock();
+  } catch (e) {}
+}
+function f3dExitLandscape() {
+  document.body.classList.remove('cc-fight-landscape');
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){}); } catch (e) {}
 }
 
 // Batalla REAL en 3D: los dos luchadores reales (no pareja al azar).
@@ -5955,6 +6047,8 @@ function f3dStartRealBattle(opts, onReady) {
     seq: 0, hpSeq: 0, animBusyUntil: 0, pendingQ: [], contactsPending: 0,
   };
   f3dPair = [i1, i2];
+  f3dEnterLandscape();
+  f3dPickArena();
   // Al entrar, showView llama a f3dInit, que construye la escena,
   // carga la pareja real y avisa con onReady.
   showView('view-fight3d');
@@ -6008,8 +6102,9 @@ function f3dLoadRealPairIfNeeded() {
   const to = setTimeout(function () {
     if (!r.ready && f3dReal === r) f3dRealFail();
   }, 60000);
-  // Piloto ActionForge: solo el combate libre (kind 'free') prueba
-  // primero el GLB nuevo; auto/duelo/demo/replay usan el viejo.
+  // Rig nuevo ActionForge en TODOS los modos (Yordi 2026-12-12):
+  // auto, táctico, duelo con entrada, coliseo y Libre. Si el GLB
+  // nuevo falla, f3dLoadCharacter reintenta con el viejo.
   f3dLoadPair(f3dPair, function () {
     clearTimeout(to);
     f3dPairLoading = false;
@@ -6020,7 +6115,7 @@ function f3dLoadRealPairIfNeeded() {
     f3dShowRealUI();
     const cb = r.onReady; r.onReady = null;
     if (cb) cb();
-  }, r.kind === 'free');
+  }, true);
 }
 
 // Botones de la vista 3D según la batalla real: SALTAR solo en
@@ -7067,7 +7162,7 @@ function f3dFreeStart() {
   // Nombre de la habilidad en el botón.
   const ab = RACE_ABILITIES[r.p1Race] || RACE_ABILITIES['Humano'];
   const abBtn = document.getElementById('f3-btn-ability');
-  if (abBtn) abBtn.textContent = '✨ ' + ab.nombre;
+  if (abBtn) { abBtn.textContent = 'D'; abBtn.title = 'D · ' + ab.nombre; }
   // Detección automática del dispositivo: teléfono → joystick de
   // consola; PC → teclado con botón de configuración. Sin elegir nada.
   const touch = f3dFreeIsTouch();
