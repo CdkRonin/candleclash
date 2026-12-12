@@ -542,6 +542,20 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 @keyframes ccForgeBurnIn{0%{transform:scale(.7);opacity:0}25%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
 #view-forge.cc-forge-burning .forge-slot{animation:ccForgeShake .12s linear infinite}
 @keyframes ccForgeShake{0%,100%{transform:translate(0,0)}25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+/* Modo ligero (rendimiento en teléfonos viejos, 2026-12-11): aviso
+   de oferta + interruptor en Inicio. La pelea sigue en 3D; solo baja
+   el costo de dibujar si el usuario lo acepta. */
+#cc-light-banner{position:fixed;left:12px;right:12px;bottom:84px;z-index:120;background:#181A20;border:1px solid #FFD700;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#cc-light-banner h3{font-size:14px;font-weight:800;color:#EAECEF;margin-bottom:4px}
+#cc-light-banner p{font-size:12px;color:#848E9C;line-height:1.45;margin-bottom:10px}
+#cc-light-banner .cc-light-btns{display:flex;gap:8px}
+#cc-light-banner button{flex:1;font-weight:800;font-size:13px;padding:10px;border-radius:10px;border:none;cursor:pointer}
+#cc-light-yes{background:#00C853;color:#000}
+#cc-light-no{background:#1E2329;color:#EAECEF;border:1px solid #374151}
+.cc-light-switch{flex:none;width:52px;height:30px;border-radius:999px;background:#374151;border:none;position:relative;cursor:pointer;transition:background .2s}
+.cc-light-switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#EAECEF;transition:left .2s}
+.cc-light-switch.on{background:#00C853}
+.cc-light-switch.on::after{left:25px}
 </style>
 </head>
 <body class="bg-main text-textmain font-sans flex flex-col" style="height:100dvh;height:100vh">
@@ -671,6 +685,16 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
       <div class="ml-auto text-right">
         <p class="text-xs font-mono text-tick font-bold" id="lobby-tick">1000 $TICK</p>
         <p class="text-xs font-mono text-bull font-bold" id="lobby-usdt">500 USDT</p>
+      </div>
+    </div>
+    <div class="bg-panel border border-gray-800 rounded-xl p-3">
+      <h3 class="text-[10px] font-bold text-muted mb-2 tracking-widest">⚙ AJUSTES</h3>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold">Modo ligero</p>
+          <p class="text-[11px] text-muted">Para teléfonos viejos: la pelea sigue en 3D, solo baja un poco la calidad para que corra suave.</p>
+        </div>
+        <button id="cc-light-toggle" class="cc-light-switch" onclick="ccToggleLightMode()" aria-label="Activar o desactivar el modo ligero"></button>
       </div>
     </div>
     <div class="bg-panel border border-gray-800 rounded-xl p-3">
@@ -5154,7 +5178,103 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8, SwordA: 2.8, JabFlow: 2.8, CrossFlow: 2.8, CrossFlowLeft: 2.8, KickRight: 2.8 };
 const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true, Hook: true, HookLeft: true, SwordA: true, JabFlow: true, CrossFlow: true, CrossFlowLeft: true, KickRight: true };
 
-let f3dScene = null, f3dCamera = null, f3dRenderer = null;
+// ============================================================
+// MODO LIGERO (rendimiento en teléfonos viejos, 2026-12-11)
+// La pelea sigue SIEMPRE en 3D; el modo ligero solo baja el costo
+// de dibujarla (resolución, sombras, destellos, tope 30 fps). Solo
+// se activa si el usuario acepta la oferta o lo enciende en Inicio
+// (Ajustes); nunca a la fuerza ni en silencio. La elección se
+// guarda en localStorage ('cc_light_mode': '1' sí, '0' no).
+// ============================================================
+let ccLightMode = false, ccLightDecided = false;
+try {
+  const _lm = localStorage.getItem('cc_light_mode');
+  ccLightDecided = _lm !== null;
+  ccLightMode = _lm === '1';
+} catch (e) { /* sin localStorage: modo normal */ }
+let ccLightOfferShown = false, ccPendingLightOffer = false;
+let ccFpsLast = 0, ccFpsWarm = 0, ccFpsFrames = 0, ccFpsTime = 0;
+
+function ccSyncLightToggle() {
+  const b = document.getElementById('cc-light-toggle');
+  if (b) b.classList.toggle('on', ccLightMode);
+}
+function ccApplyLightToFight() {
+  if (!f3dRenderer) return;
+  f3dRenderer.setPixelRatio(ccLightMode ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+  if (f3dSun) f3dSun.castShadow = !ccLightMode;
+  f3dFrameCamera();
+}
+function ccSetLightMode(on) {
+  ccLightMode = !!on;
+  ccLightDecided = true;
+  try { localStorage.setItem('cc_light_mode', ccLightMode ? '1' : '0'); } catch (e) {}
+  ccSyncLightToggle();
+  ccApplyLightToFight();
+}
+function ccToggleLightMode() { ccSetLightMode(!ccLightMode); }
+function ccMaybeOfferLight() {
+  if (ccLightDecided || ccLightMode || ccLightOfferShown) return;
+  const b = document.getElementById('cc-light-banner');
+  if (!b) return;
+  ccLightOfferShown = true;
+  b.classList.remove('hidden');
+}
+function ccAnswerLightOffer(yes) {
+  const b = document.getElementById('cc-light-banner');
+  if (b) b.classList.add('hidden');
+  ccSetLightMode(yes);
+}
+// Teléfono débil por especificaciones: poca RAM declarada, GPU vieja,
+// o pocos núcleos con poca RAM/texturas chicas. iPhone no expone RAM:
+// a esos los caza la medición real de fps en la pelea (ccFpsProbe).
+function ccDetectWeakPhone() {
+  try {
+    const mem = navigator.deviceMemory || 0;
+    const cores = navigator.hardwareConcurrency || 0;
+    if (mem && mem <= 2) return true;
+    let gpu = '', maxTex = 0;
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (gl) {
+        maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0;
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        if (ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
+      }
+    } catch (e) {}
+    if (/mali-(4|t[678])|adreno \(tm\) [34]|powervr (sgx|ge8)/i.test(gpu)) return true;
+    if (cores && cores <= 4 && ((mem && mem <= 4) || (maxTex && maxTex <= 4096))) return true;
+  } catch (e) {}
+  return false;
+}
+// Medición real de fps durante la pelea (solo si el usuario aún no
+// decide): se saltan 60 frames de calentamiento (carga/compilación)
+// y se promedian 300; si sostiene menos de 25 fps, se ofrece el modo
+// ligero al salir de la pelea (ccPendingLightOffer -> f3dStop).
+function ccFpsReset() { ccFpsLast = 0; ccFpsWarm = 0; ccFpsFrames = 0; ccFpsTime = 0; }
+function ccFpsProbe(t) {
+  if (ccLightDecided || ccLightMode || ccPendingLightOffer) return;
+  if (ccFpsLast) {
+    const d = t - ccFpsLast;
+    if (ccFpsWarm < 60) ccFpsWarm++;
+    else if (d > 0 && d < 1000) { ccFpsFrames++; ccFpsTime += d; }
+  }
+  ccFpsLast = t;
+  if (ccFpsFrames >= 300) {
+    const fps = ccFpsFrames / (ccFpsTime / 1000);
+    ccFpsReset();
+    if (fps < 25) ccPendingLightOffer = true;
+  }
+}
+window.addEventListener('load', function () {
+  ccSyncLightToggle();
+  if (!ccLightDecided) {
+    setTimeout(function () { if (ccDetectWeakPhone()) ccMaybeOfferLight(); }, 3000);
+  }
+});
+
+let f3dScene = null, f3dCamera = null, f3dRenderer = null, f3dSun = null;
 let f3dMixers = [];
 let f3dCache = {};
 let f3dPair = [-1, -1];
@@ -5291,7 +5411,7 @@ function f3dBuildScene() {
     f3dInfo('Este navegador no pudo iniciar WebGL, necesario para ver los personajes en 3D.');
     return false;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(ccLightMode ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -5314,7 +5434,8 @@ function f3dBuildScene() {
   scene.add(new THREE.AmbientLight(0xfff4e0, 0.3));
   const sun = new THREE.DirectionalLight(0xffe3b3, 2.4);
   sun.position.set(3, 6, 4);
-  sun.castShadow = true;
+  sun.castShadow = !ccLightMode;
+  f3dSun = sun;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -6.5; sun.shadow.camera.right = 6.5;
   sun.shadow.camera.top = 6.5; sun.shadow.camera.bottom = -6.5;
@@ -5702,6 +5823,13 @@ function f3dSeparate() {
 
 function f3dTick(t) {
   if (!f3dRunning) return;
+  // Modo ligero: tope de 30 fps (se salta el frame si aún no toca;
+  // el acumulador de paso fijo absorbe el doble de tiempo al siguiente).
+  if (ccLightMode && f3dLastTick && t - f3dLastTick < 30) {
+    f3dRAF = requestAnimationFrame(f3dTick);
+    return;
+  }
+  ccFpsProbe(t);
   try {
     const dtMs = f3dLastTick ? Math.min(Math.max(t - f3dLastTick, 0), 250) : 16.7;
     f3dLastTick = t;
@@ -5764,6 +5892,7 @@ function f3dStart() {
   if (f3dRunning) return;
   f3dRunning = true;
   f3dLastTick = 0; f3dAcc = 0;
+  ccFpsReset();
   f3dRAF = requestAnimationFrame(f3dTick);
 }
 
@@ -5781,6 +5910,9 @@ function f3dStop() {
   // Al salir de la vista 3D el cartel de KO tampoco queda para la
   // proxima vez (ver f3dStartRealBattle).
   f3dHideKOBanner();
+  // Si la pelea fue lenta (<25 fps sostenidos) y el usuario aún no
+  // decide, se le ofrece el modo ligero ya fuera de la pelea.
+  if (ccPendingLightOffer) { ccPendingLightOffer = false; ccMaybeOfferLight(); }
 }
 
 // Batalla REAL en 3D: los dos luchadores reales (no pareja al azar).
@@ -5946,6 +6078,7 @@ function f3dReplayDelay() {
 // (morado, habilidad). Mismo patrón que stageAnim: se quita y se
 // vuelve a poner la clase para reiniciar la animación.
 function f3dFlash(kind) {
+  if (ccLightMode) return; // modo ligero: sin destellos de impacto
   const el = document.getElementById('f3-impact'); if (!el) return;
   const on = kind === 'hit' ? 'f3d-flash-hit-on' : 'stage-flash-on';
   el.classList.remove('stage-flash-on', 'f3d-flash-hit-on');
@@ -7562,6 +7695,17 @@ if('MutationObserver' in window){
 }
 ccTauntInit();
 </script>
+
+<!-- Oferta de modo ligero (solo si el teléfono es débil o la pelea
+     va lenta y el usuario aún no decide; ver ccMaybeOfferLight) -->
+<div id="cc-light-banner" class="hidden" role="dialog" aria-label="Modo ligero">
+  <h3>🐢 ¿Va lento en tu teléfono?</h3>
+  <p>Activa el <b>modo ligero</b>: la pelea sigue en 3D igual, solo baja un poco la calidad para que corra suave. Puedes apagarlo cuando quieras en Inicio, en Ajustes.</p>
+  <div class="cc-light-btns">
+    <button id="cc-light-yes" onclick="ccAnswerLightOffer(true)">Activar modo ligero</button>
+    <button id="cc-light-no" onclick="ccAnswerLightOffer(false)">Ahora no</button>
+  </div>
+</div>
 
 </body>
 </html>
