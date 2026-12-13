@@ -180,7 +180,7 @@
    rombo cristal, letra de color, brillo suave. Overlay sobre el
    escenario; solo en modo libre táctil. */
 .f3d-free-controls{position:absolute;inset:0;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:none}
-.f3d-joy{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:10px;width:clamp(64px,20vh,88px);height:clamp(64px,20vh,88px);border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.12),rgba(255,255,255,.04) 55%,rgba(255,255,255,.02));border:1.5px solid rgba(255,255,255,.30);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.25);pointer-events:auto;touch-action:none}
+.f3d-joy{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:10px;width:clamp(74px,23vh,102px);height:clamp(74px,23vh,102px);border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.12),rgba(255,255,255,.04) 55%,rgba(255,255,255,.02));border:1.5px solid rgba(255,255,255,.30);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.25);pointer-events:auto;touch-action:none}
 .f3d-joy-knob{position:absolute;left:50%;top:50%;width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.70),rgba(255,255,255,.20) 45%,rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.60);box-shadow:0 6px 16px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.80);transform:translate(-50%,-50%);pointer-events:none}
 .f3d-free-btns{--bs:clamp(32px,10.5vh,44px);position:absolute;right:max(10px,env(safe-area-inset-right));bottom:8px;width:clamp(96px,30vh,124px);height:clamp(96px,30vh,124px);pointer-events:none}
 .f3d-free-btn{color-scheme:only light;forced-color-adjust:none;-webkit-appearance:none;appearance:none;position:absolute;width:var(--bs);height:var(--bs);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:clamp(16px,2.6vw,20px);background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.14),transparent 55%);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1.5px solid currentColor;box-shadow:0 3px 10px rgba(0,0,0,.25),inset 0 1px 2px rgba(255,255,255,.35);text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -194,7 +194,8 @@
 /* Pantalla de pelea (Yordi 2026-12-13): solo el motor a pantalla
    completa, como otra ventana. Sin barra superior/inferior ni
    laterales: solo arena, barras de vida, nombres y botones. */
-body.cc-fight-full{overflow:hidden}
+body.cc-fight-full{overflow:hidden;position:fixed;inset:0;width:100%}
+body.cc-fight-full #main-content{margin:0!important;overflow:hidden!important;height:100dvh}
 body.cc-fight-full #app-header,body.cc-fight-full #app-nav{display:none!important}
 body.cc-fight-full #view-fight3d{position:fixed;inset:0;z-index:60;width:100vw;height:100dvh;max-width:none!important;margin:0!important;padding:0!important;background:#000}
 body.cc-fight-full #view-fight3d>h2,body.cc-fight-full #view-fight3d>p{display:none!important}
@@ -5516,14 +5517,14 @@ function f3dBuildScene() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1a2130);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 120);
-  const target = new THREE.Vector3(0, 1.0, 0);
+  const target = new THREE.Vector3(0, 0.85, 0);
   // Cámara LATERAL (Yordi 2026-12-07): de costado, a la altura de los
   // luchadores, los dos en perfil mirándose de frente, como un juego
   // de peleas. Va por el lado del puente de entrada y algo elevada
   // (~16°) para ver por encima de las gradas (1 m de alto): a la
   // altura de los ojos los pies quedarían tapados por la grada.
-  camera.position.set(0, 7.5, 38);
-  f3dCamBase = { x: 0, y: 7.5, z: 38 }; // ángulo bajo: la pared de la arena llena el fondo
+  camera.position.set(0, 4.3, 38); // angulo mas bajo: la arena de fondo se aprecia y llena, personajes mismo tamano
+  f3dCamBase = { x: 0, y: 4.3, z: 38 }; // ángulo bajo: la pared de la arena llena el fondo
   camera.lookAt(target);
   let renderer;
   try {
@@ -6118,7 +6119,9 @@ function f3dStartRealBattle(opts, onReady) {
   };
   f3dPair = [i1, i2];
   document.body.classList.add('cc-fight-full');
+  window.scrollTo(0,0); var mc=document.getElementById('main-content'); if(mc) mc.scrollTop=0;
   f3dEnterLandscape();
+  setTimeout(function(){ window.scrollTo(0,0); if(mc) mc.scrollTop=0; if(f3dSceneReady) f3dFrameCamera(); },350);
   f3dPickArena();
   // Al entrar, showView llama a f3dInit, que construye la escena,
   // carga la pareja real y avisa con onReady.
@@ -7611,8 +7614,10 @@ function f3dInit() {
 }
 
 window.addEventListener('resize', function () {
+  if (document.body.classList.contains('cc-fight-full')) { window.scrollTo(0,0); var mc=document.getElementById('main-content'); if(mc) mc.scrollTop=0; }
   if (f3dSceneReady) f3dFrameCamera();
 });
+document.addEventListener('fullscreenchange', function(){ setTimeout(function(){ window.scrollTo(0,0); if(f3dSceneReady) f3dFrameCamera(); },120); });
 </script>
 
 <script>
