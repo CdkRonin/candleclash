@@ -180,10 +180,10 @@
    rombo cristal, letra de color, brillo suave. Overlay sobre el
    escenario; solo en modo libre táctil. */
 .f3d-free-controls{position:absolute;inset:0;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:none}
-.f3d-joy{position:absolute;left:clamp(14px,3.5vw,34px);bottom:clamp(20px,7vh,40px);width:clamp(96px,15vw,128px);height:clamp(96px,15vw,128px);border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.12),rgba(255,255,255,.04) 55%,rgba(255,255,255,.02));border:1.5px solid rgba(255,255,255,.30);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.25);pointer-events:auto;touch-action:none}
+.f3d-joy{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:12px;width:clamp(84px,26vh,116px);height:clamp(84px,26vh,116px);border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.12),rgba(255,255,255,.04) 55%,rgba(255,255,255,.02));border:1.5px solid rgba(255,255,255,.30);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.25);pointer-events:auto;touch-action:none}
 .f3d-joy-knob{position:absolute;left:50%;top:50%;width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.70),rgba(255,255,255,.20) 45%,rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.60);box-shadow:0 6px 16px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.80);transform:translate(-50%,-50%);pointer-events:none}
-.f3d-free-btns{--bs:clamp(44px,7vw,58px);position:absolute;right:clamp(14px,3.5vw,30px);bottom:clamp(18px,6vh,32px);width:clamp(140px,19vw,168px);height:clamp(140px,36vh,168px);pointer-events:none}
-.f3d-free-btn{position:absolute;width:var(--bs);height:var(--bs);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:clamp(20px,3.2vw,26px);background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.14),transparent 55%);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1.5px solid currentColor;box-shadow:0 3px 10px rgba(0,0,0,.25),inset 0 1px 2px rgba(255,255,255,.35);text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.f3d-free-btns{--bs:clamp(40px,13vh,54px);position:absolute;right:max(12px,env(safe-area-inset-right));bottom:10px;width:clamp(122px,38vh,156px);height:clamp(122px,38vh,156px);pointer-events:none}
+.f3d-free-btn{color-scheme:only light;forced-color-adjust:none;-webkit-appearance:none;appearance:none;position:absolute;width:var(--bs);height:var(--bs);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:clamp(20px,3.2vw,26px);background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.14),transparent 55%);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1.5px solid currentColor;box-shadow:0 3px 10px rgba(0,0,0,.25),inset 0 1px 2px rgba(255,255,255,.35);text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .f3d-free-btn.cd{opacity:.4}
 .f3d-free-btn.q{outline:2px solid #FFD700;box-shadow:0 0 14px rgba(255,215,0,.55)}
 #f3-btn-punch{color:#45d483;border-color:rgba(69,212,131,.60);left:calc(50% - var(--bs)/2);bottom:0;background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.14),rgba(69,212,131,.08) 55%,rgba(69,212,131,.03))}
@@ -194,9 +194,10 @@
 #f3-rotate-hint{display:none;position:absolute;inset:0;z-index:8;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:16px;padding:20px;pointer-events:none}
 @media (orientation:portrait) and (pointer:coarse){body.cc-fight-landscape #f3-rotate-hint{display:flex}}
 @media (orientation:landscape) and (max-height:560px){
-  #view-fight3d{padding-top:6px;padding-bottom:8px}
+  #view-fight3d{padding-top:4px;padding-bottom:4px}
   #view-fight3d h2,#view-fight3d>p{display:none}
-  .f3d-stage{height:min(72dvh,560px);max-width:min(97vw,1400px)}
+  body.cc-fight-landscape #bottom-nav{display:none}
+  .f3d-stage{height:calc(100dvh - 118px);max-width:min(97vw,1400px)}
 }
 
 @media (max-width:400px){
@@ -3309,15 +3310,13 @@ function renderArenaSelect() {
     // escuadrón; los que no llegan a Nv 10 (o son demo) se atenúan.
     const sqIdx=(battleMode==='paid'&&apiToken)?squadIds.indexOf(nft.id):-1;
     const sqDim=(battleMode==='paid'&&apiToken)&&(!nft.fromApi||nft.level<10);
-    // Al seleccionar, la tarjeta muestra la foto fija del puño
-    // extendido (hero-punch-still, fotograma de contacto del clip
-    // Punching): el video hero-punch en bucle se leía como comer
-    // porque la guardia (puños en la cara) domina el bucle. Al
-    // deseleccionar vuelve al video de reposo (card-idle). Yordi 2026-12-11.
+    // Tarjeta: animación parado en guardia/idle del rig nuevo
+    // (card-idle), también al seleccionar. Yordi 2026-12-12:
+    // nada de foto del golpe.
     return `<div id="arena-card-${nft.id}" onclick="selectFighter(${nft.id})" class="bg-panel border-2 rounded-xl overflow-hidden cursor-pointer hover:scale-[1.03] transition-transform relative ${sqDim?'opacity-50':''}" style="border-color:${sel?'#00C853':sqIdx>=0?'#FFD700':rr.color};${sel?'box-shadow:0 0 15px rgba(0,200,83,.5);':sqIdx>=0?'box-shadow:0 0 15px rgba(255,215,0,.5);':''}">
       ${sel?'<div class="absolute top-1 left-1 z-10 bg-bull text-black text-[8px] font-bold px-1.5 py-0.5 rounded">✓ SELECCIONADO</div>':''}
       ${sqIdx>=0?`<div class="absolute top-1 right-1 z-10 bg-tick text-black text-[8px] font-bold px-1.5 py-0.5 rounded">ESCUADRÓN ${sqIdx+1}</div>`:''}
-      ${sel?'<img class="nft-img cc-card-video" src="assets-3d/hero-punch-still/'+raceVideo(nft.race)+'.jpg" onerror="this.remove()">':'<video class="nft-img cc-card-video" src="assets-3d/card-idle/'+raceVideo(nft.race)+'.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>'}
+      <video class="nft-img cc-card-video" src="assets-3d/card-idle/${raceVideo(nft.race)}.mp4" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>
       <img src="${raceImg(nft.race)}" class="nft-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231E2329%22/><text y=%2250%25%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2228%22>⚔️</text></svg>'"/>
       <div class="p-1.5 text-center cc-card-body-sm"><p class="text-[10px] font-bold">${escHtml(gladiatorName(nft))}</p>
       <p class="text-[9px] font-mono text-muted">${nft.race} · Lv${nft.level} · ${nft.rarity}</p>
@@ -5568,9 +5567,9 @@ function f3dFrameCamera() {
   // pantallas se recortaban). Media anchura mínima 5.0 m (radio
   // 4.08 + ~0.9 de margen); media altura 2.7 m (los luchadores,
   // 1.9 m, ocupan ~1/3 del alto en horizontal).
-  let halfH = 2.7;
+  let halfH = 2.15; // cámara más cerca (Yordi 2026-12-12): luchadores más grandes
   let halfW = halfH * aspect;
-  if (halfW < 5.0) { halfW = 5.0; halfH = halfW / aspect; }
+  if (halfW < 4.35) { halfW = 4.35; halfH = halfW / aspect; }
   f3dCamera.left = -halfW; f3dCamera.right = halfW;
   f3dCamera.top = halfH; f3dCamera.bottom = -halfH;
   f3dCamera.updateProjectionMatrix();
