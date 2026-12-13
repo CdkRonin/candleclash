@@ -5492,15 +5492,17 @@ function f3dLoadArena() {
           });
         }
       });
-      root.scale.setScalar(def.scale);
-      root.position.x = -(def.centerX || 0);
-      // Arena mas atras (Yordi 2026-12-13): con la camara en
-      // perspectiva la arena se aprecia completa y con sus
-      // detalles, sin escalarla ni tocar a los luchadores (que
-      // quedan en z=0, mismo tamano). El centro de la plataforma
-      // queda en z=-3.6 y su borde delantero junto a los pies.
-      root.position.z = -(def.centerZ || 0) - 3.6;
-      root.position.y = -def.topZ * def.scale;
+      // Arena y luchadores en el MISMO eje (Yordi 2026-12-13):
+      // el centro de la plataforma queda en z=0, igual que los
+      // pies de los luchadores; NO se corre la arena hacia atras.
+      // Solo se agranda un poco (x1.12) para que los personajes
+      // no se vean tan grandes sobre la plataforma, y el resto
+      // del encuadre lo hace la camara.
+      const az = 1.12;
+      root.scale.setScalar(def.scale * az);
+      root.position.x = -(def.centerX || 0) * az;
+      root.position.z = -(def.centerZ || 0) * az;
+      root.position.y = -def.topZ * def.scale * az;
       f3dArenaCache[def.id] = root;
       // Solo se muestra si sigue siendo la arena de esta batalla.
       if (f3dArenaDef && f3dArenaDef.id === def.id) f3dShowArenaRoot(root);
@@ -5521,11 +5523,11 @@ function f3dBuildScene() {
   if (!stage) return false;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1a2130);
-  // Perspectiva suave (Yordi 2026-12-13): la ortografica anterior
-  // no dejaba alejar la arena (moverla en z no cambiaba su tamano
-  // aparente y se veia recortada, sin apreciarse). Con perspectiva
-  // y la arena en z=-3.6, la arena entra completa en el encuadre
-  // y los luchadores en z=0 conservan exactamente su tamano.
+  // Perspectiva suave, camara lateral con inclinacion leve
+  // (Yordi 2026-12-13): arena y luchadores en el mismo eje
+  // (plataforma centrada en z=0, pies en z=0); el encuadre se
+  // logra moviendo SOLO la camara (posicion/FOV), nunca
+  // corriendo la arena hacia atras.
   const camera = new THREE.PerspectiveCamera(17, 1, 0.1, 120);
   const target = new THREE.Vector3(0, 0.85, 0);
   // Cámara LATERAL (Yordi 2026-12-07): de costado, a la altura de los
@@ -5533,8 +5535,8 @@ function f3dBuildScene() {
   // de peleas. Va por el lado del puente de entrada y algo elevada
   // (~16°) para ver por encima de las gradas (1 m de alto): a la
   // altura de los ojos los pies quedarían tapados por la grada.
-  camera.position.set(0, 3.6, 13); // inclinacion leve como la vista anterior: se ve la plataforma y la arena completa
-  f3dCamBase = { x: 0, y: 3.6, z: 13 };
+  camera.position.set(0, 4.6, 15); // inclinacion leve: se ve la plataforma bajo los pies y la arena completa
+  f3dCamBase = { x: 0, y: 4.6, z: 15 };
   camera.lookAt(target);
   let renderer;
   try {
@@ -5635,21 +5637,18 @@ function f3dFrameCamera() {
   // pantallas se recortaban). Media anchura mínima 5.0 m (radio
   // 4.08 + ~0.9 de margen); media altura 2.7 m (los luchadores,
   // 1.9 m, ocupan ~1/3 del alto en horizontal).
-  // Responsive solo con cámara (Yordi 2026-12-13): la arena NO se
-  // escala (se despixela); se encuadra para que llene el fondo sin
-  // lados vacíos en cualquier pantalla. Media anchura objetivo
-  // 4.15 m en el plano de los luchadores (z=0): en horizontal
-  // llenaban el ancho pero la arena se recortaba; ahora la arena
-  // va en z=-3.6 y con la perspectiva entra completa (su plano
-  // visible es ~28% mas ancho) sin achicar a los luchadores.
+  // Responsive solo con camara (Yordi 2026-12-13): media
+  // anchura objetivo 5.0 m en el plano de los luchadores (z=0)
+  // para que la plataforma (radio ~4.6 m con el x1.12) y la
+  // pared de la arena se aprecien completas llenando el fondo,
+  // con los luchadores de buen tamano y aire sobre las cabezas.
   // En vertical se recorta la plataforma por los lados antes que
-  // achicar a los luchadores (tope de media altura 2.6).
-  let halfH = Math.min(2.6, Math.max(1.85, 4.15 / aspect));
+  // achicar a los luchadores (tope de media altura 2.9).
+  let halfH = Math.min(2.9, Math.max(2.05, 5.0 / aspect));
   // FOV para que la media altura visible en z=0 siga siendo halfH
-  // (distancia camara-luchadores ~13.3 m): mismo tamano de
-  // personajes que con la ortografica anterior en cada pantalla.
+  // (distancia camara-luchadores ~15.5 m).
   f3dCamera.aspect = aspect;
-  f3dCamera.fov = 2 * Math.atan(halfH / 13.3) * 180 / Math.PI;
+  f3dCamera.fov = 2 * Math.atan(halfH / 15.5) * 180 / Math.PI;
   f3dCamera.updateProjectionMatrix();
   if (f3dRenderer) f3dRenderer.setSize(w, h, false);
 }
