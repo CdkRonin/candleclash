@@ -5449,21 +5449,21 @@ function f3dEnsureThree(cb) {
 // la caché immutable. Si una arena no carga, la pelea sigue 3D
 // sobre el suelo plano.
 const F3D_ARENAS = [
-  { id:'ciborg',     file:'assets-3d/arenas-min/ciborg-arena-v2-min.glb',    scale:11.429, topZ:0.045, centerX:0.001, centerZ:0.089 },
-  { id:'humano',     file:'assets-3d/arenas-min/humano-arena-v1-min.glb',     scale:16,     topZ:0.022, centerX:0.27, centerZ:1.50 },
-  { id:'orco',       file:'assets-3d/arenas-min/orco-arena-v1-min.glb',       scale:9.412,  topZ:0.041, centerX:-0.40, centerZ:1.22 },
-  { id:'enano',      file:'assets-3d/arenas-min/enano-arena-v1-min.glb',      scale:14.545, topZ:0.044, centerX:0.54, centerZ:4.70 },
-  { id:'gnomo',      file:'assets-3d/arenas-min/gnomo-arena-v2-min.glb',      scale:9.63,   topZ:0.116, centerX:0.001, centerZ:-0.136 },
-  { id:'minotauro',  file:'assets-3d/arenas-min/minotauro-arena-v2-min.glb',  scale:11.48,  topZ:0.054, centerX:0.019, centerZ:-0.109 },
-  { id:'alienigena', file:'assets-3d/arenas-min/alienigena-arena-v1-min.glb', scale:11.20, topZ:0.015, centerX:0.52, centerZ:1.83 },
-  { id:'tiefling',   file:'assets-3d/arenas-min/tiefling-arena-v1-min.glb',   scale:10.08, topZ:0.024, centerX:-0.14, centerZ:2.28 },
-  { id:'forjado',    file:'assets-3d/arenas-min/forjado-arena-v1-min.glb',    scale:17.47, topZ:0.021, centerX:0.03, centerZ:6.27 },
-  { id:'lagarto',    file:'assets-3d/arenas-min/lagarto-arena-v1-min.glb',    scale:15.01, topZ:0.024, centerX:-0.17, centerZ:5.58 },
-  { id:'elfo',       file:'assets-3d/arenas-min/elfo-arena-v1-min.glb',       scale:16,     topZ:0.073, centerX:-0.32, centerZ:2.14 },
-  { id:'goblin',     file:'assets-3d/arenas-min/goblin-arena-v1-min.glb',     scale:13.333, topZ:0.035, centerX:-0.08, centerZ:1.92 },
-  { id:'mediano',    file:'assets-3d/arenas-min/mediano-arena-v1-min.glb',    scale:14.5,   topZ:0.057, centerX:0.22,  centerZ:1.07 },
-  { id:'tabaxi',     file:'assets-3d/arenas-min/tabaxi-arena-v1-min.glb',     scale:11.429, topZ:0.090, centerX:-0.09, centerZ:2.10 },
-  { id:'draconido',  file:'assets-3d/draconido-arena-v3.glb',            scale:17,     topZ:0.118, centerX:0 },
+  { id:'ciborg',     file:'assets-3d/arenas-min/ciborg-arena-v2-min.glb',    scale:10.79,  topZ:0.045, centerX:0,      centerZ:1.618, rotY:Math.PI },
+  { id:'humano',     file:'assets-3d/arenas-min/humano-arena-v1-min.glb',     scale:12.5,   topZ:0.022, centerX:0.22,   centerZ:1.18 },
+  { id:'orco',       file:'assets-3d/arenas-min/orco-arena-v1-min.glb',       scale:10.5,   topZ:0.041, centerX:-0.17,  centerZ:1.20 },
+  { id:'enano',      file:'assets-3d/arenas-min/enano-arena-v1-min.glb',      scale:14.545, topZ:0.043, centerX:0.41,   centerZ:4.45 },
+  { id:'gnomo',      file:'assets-3d/arenas-min/gnomo-arena-v2-min.glb',      scale:9.11,   topZ:0.107, centerX:0,      centerZ:2.095 },
+  { id:'minotauro',  file:'assets-3d/arenas-min/minotauro-arena-v2-min.glb',  scale:10.38,  topZ:0.046, centerX:-0.104, centerZ:2.595 },
+  { id:'alienigena', file:'assets-3d/arenas-min/alienigena-arena-v1-min.glb', scale:11.20,  topZ:0.015, centerX:0.64,   centerZ:2.16 },
+  { id:'tiefling',   file:'assets-3d/arenas-min/tiefling-arena-v1-min.glb',   scale:10.08,  topZ:0.024, centerX:-0.14,  centerZ:2.28 },
+  { id:'forjado',    file:'assets-3d/arenas-min/forjado-arena-v1-min.glb',    scale:13.5,   topZ:0.019, centerX:-0.04,  centerZ:4.85 },
+  { id:'lagarto',    file:'assets-3d/arenas-min/lagarto-arena-v1-min.glb',    scale:13,     topZ:0.024, centerX:-0.14,  centerZ:4.84 },
+  { id:'elfo',       file:'assets-3d/arenas-min/elfo-arena-v1-min.glb',       scale:8.72,   topZ:0.073, centerX:-0.174, centerZ:1.831 },
+  { id:'goblin',     file:'assets-3d/arenas-min/goblin-arena-v1-min.glb',     scale:12.62,  topZ:0.031, centerX:-0.126, centerZ:5.174 },
+  { id:'mediano',    file:'assets-3d/arenas-min/mediano-arena-v1-min.glb',    scale:12.62,  topZ:0.054, centerX:0.631,  centerZ:5.048 },
+  { id:'tabaxi',     file:'assets-3d/arenas-min/tabaxi-arena-v1-min.glb',     scale:10.25,  topZ:0.094, centerX:-0.103, centerZ:3.792 },
+  { id:'draconido',  file:'assets-3d/draconido-arena-v3.glb',                 scale:10,     topZ:0.114, centerX:0,      centerZ:-0.03 },
 ];
 let f3dArena = null, f3dArenaFailed = false, f3dArenaDef = null;
 const f3dArenaCache = {};
@@ -5518,6 +5518,7 @@ function f3dLoadArena() {
       // no se vean tan grandes sobre la plataforma, y el resto
       // del encuadre lo hace la camara.
       const az = 1.12;
+      root.rotation.y = def.rotY || 0;
       root.scale.setScalar(def.scale * az);
       root.position.x = -(def.centerX || 0) * az;
       root.position.z = -(def.centerZ || 0) * az;
