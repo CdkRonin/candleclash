@@ -5503,6 +5503,9 @@ function f3dLoadArena() {
           const mats = Array.isArray(o.material) ? o.material : [o.material];
           mats.forEach(function (m) {
             if (!m) return;
+            // Hunyuan trae caras con orientacion invertida y varios GLB
+            // sin doubleSided: sin esto se ven huecos al fondo morado.
+            m.side = THREE.DoubleSide;
             if (typeof m.metalness === 'number') m.metalness = Math.min(m.metalness, 0.15);
             if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 1.0;
           });
