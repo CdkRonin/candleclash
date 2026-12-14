@@ -5088,6 +5088,15 @@ const F3D_WALK_ACC = 9, F3D_WALK_FRIC = 12;
 // f3dSetupLocomotion, que quita el avance del clip de Walking).
 // 2.25 m en 0.75 s a 2.0x.
 const F3D_ROLL_SPEED = 3.0; // m/s hacia el rival durante la voltereta
+// Salto hacia atras (Yordi 2026-12-14): en combate libre, mover
+// hacia atras ya NO camina con el clip de caminar hacia adelante:
+// salta hacia atras (clip BackJump simple, rodillas al pecho,
+// embebido en los GLB af -min-v3 junto a las patadas reales,
+// Victory, Fall y Uppercut). El clip no trae desplazamiento
+// horizontal: lo pone el motor en f3dStepF, alejandose del rival
+// y mirandolo siempre. Clip 0.767 s a TS 1.3 = 0.59 s; a 2.0 m/s
+// recorre ~1.05 m.
+const F3D_BACKJUMP_SPEED = 2.0; // m/s alejandose del rival en el salto
 // Ataques: ventana activa en TIEMPO DE CLIP (s). El contacto es
 // la máxima extensión del puño/pie, MEDIDA en Blender 2026-12-08
 // (tabaxi.glb, 30 FPS): Punching pico en el fotograma 13 = 0.433 s,
@@ -5113,7 +5122,10 @@ const F3D_ATK = {
   // f3dRealPendingStep) —, no el ritmo. Así los dos pelean en
   // paralelo y no por turnos.
   Punching: { range: 1.05, startup: 0.367, active: 0.25, dmg: 9,  hitstun: 300, hitstop: 70,  kb: 0.7 },
-  Kicking:  { range: 1.30, startup: 1.033, active: 0.35, dmg: 13, hitstun: 400, hitstop: 100, kb: 1.0 },
+  // Patada frontal real (2026-12-14, GLB -min-v3): 27f, impacto
+  // f11 (planta al frente); a TS 2.8 el contacto cae a 131 ms y
+  // el clip dura 310 ms. El startup es el respaldo f11/30.
+  Kicking:  { range: 1.30, startup: 0.367, active: 0.35, dmg: 13, hitstun: 400, hitstop: 100, kb: 1.0 },
   // Gancho rapido de ActionForge (Melee Hook, 15f) y su espejo de
   // izquierda: el puño del combate libre (Yordi 2026-12-08: los
   // puñetazos ALTERNAN de brazo). Contacto f9 medido en Blender
@@ -5133,11 +5145,13 @@ const F3D_ATK = {
   JabFlow:  { range: 1.05, startup: 0.333, active: 0.25, dmg: 9,  hitstun: 300, hitstop: 70,  kb: 0.7 },
   CrossFlow:{ range: 1.05, startup: 0.133, active: 0.25, dmg: 9,  hitstun: 300, hitstop: 70,  kb: 0.7 },
   CrossFlowLeft:{ range: 1.05, startup: 0.133, active: 0.25, dmg: 9,  hitstun: 300, hitstop: 70,  kb: 0.7 },
-  // Patada con la otra pierna (espejo por fcurve de Kicking, 66f,
-  // 2026-12-09): mismo daño, alcance y aturdimiento que Kicking;
-  // el impacto es f7, como Kicking (el espejo conserva los
-  // fotogramas; medido en el GLB piloto ActionForge 2026-12-09).
-  KickRight:{ range: 1.30, startup: 1.033, active: 0.35, dmg: 13, hitstun: 400, hitstop: 100, kb: 1.0 },
+  // Patada con la otra pierna (real, 2026-12-14): mismo daño,
+  // alcance, aturdimiento e impacto f11 que Kicking.
+  KickRight:{ range: 1.30, startup: 0.367, active: 0.35, dmg: 13, hitstun: 400, hitstop: 100, kb: 1.0 },
+  // Uppercut (2026-12-14): remate de la cadena de puños del
+  // jugador en Libre; 33f, impacto f15 (gancho ascendente a la
+  // barbilla). Más aturdimiento y retroceso que el puño normal.
+  Uppercut: { range: 1.05, startup: 0.5, active: 0.25, dmg: 12, hitstun: 450, hitstop: 100, kb: 1.2 },
 };
 // Fotograma de impacto MEDIDO en Blender por raza (30 fps): el
 // fotograma en que el puño/pie que golpea llega a su máxima
@@ -5163,47 +5177,47 @@ const F3D_ATK = {
 // KickRight es el espejo de Kicking, así que lleva su mismo
 // fotograma por raza (31/32).
 const F3D_IMPACT_FRAME = {
-  humano:     { Punching: 14, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
-  elfo:       { Punching: 15, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
-  orco:       { Punching: 14, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
-  goblin:     { Punching: 14, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
-  enano:      { Punching: 10, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
-  tabaxi:     { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
-  minotauro:  { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
-  draconido:  { Punching: 11, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
-  tiefling:   { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
-  lagarto:    { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
-  mediano:    { Punching: 11, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
-  gnomo:      { Punching: 10, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32 },
-  forjado:    { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
-  ciborg:     { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
-  alienigena: { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31 },
+  humano:     { Punching: 14, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
+  elfo:       { Punching: 15, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
+  orco:       { Punching: 14, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
+  goblin:     { Punching: 14, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32, Uppercut: 15 },
+  enano:      { Punching: 10, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32, Uppercut: 15 },
+  tabaxi:     { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
+  minotauro:  { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
+  draconido:  { Punching: 11, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32, Uppercut: 15 },
+  tiefling:   { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
+  lagarto:    { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
+  mediano:    { Punching: 11, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32, Uppercut: 15 },
+  gnomo:      { Punching: 10, Kicking: 32, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 32, Uppercut: 15 },
+  forjado:    { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
+  ciborg:     { Punching: 10, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
+  alienigena: { Punching: 11, Kicking: 31, Hook: 9, HookLeft: 9, JabFlow: 10, CrossFlow: 4, CrossFlowLeft: 4, KickRight: 31, Uppercut: 15 },
 };
 // Tabla PILOTO (ActionForge, assets-3d/af/): medición 2026-12-09
 // en el GLB piloto real (Elfo, 30 fps): los clips nuevos son
 // IDÉNTICOS en las 15 razas, así que todas las filas llevan los
 // mismos fotogramas. CrossFlow f9, CrossFlowLeft f5, Punching f9,
-// Hook f7, Kicking f7 y KickRight f7. Kicking f7 es PLACEHOLDER:
-// la patada real aún no existe (la biblioteca de ActionForge no
-// tiene patadas). HookLeft y JabFlow no se re-midieron (los clips
-// nuevos no los traen): quedan en sus valores viejos (f9 / f10)
-// y el juego los maneja sin animación.
+// Hook f7. Patadas reales (2026-12-14, GLB -min-v3): Kicking y
+// KickRight impacto f11; Uppercut impacto f15. HookLeft y JabFlow
+// no se re-midieron (los clips nuevos no los traen): quedan en
+// sus valores viejos (f9 / f10) y el juego los maneja sin
+// animación.
 const F3D_IMPACT_FRAME_AF = {
-  humano:     { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  elfo:       { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  orco:       { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  goblin:     { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  enano:      { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  tabaxi:     { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  minotauro:  { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  draconido:  { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  tiefling:   { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  lagarto:    { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  mediano:    { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  gnomo:      { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  forjado:    { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  ciborg:     { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
-  alienigena: { Punching: 9, Kicking: 7, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 7 },
+  humano:     { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  elfo:       { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  orco:       { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  goblin:     { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  enano:      { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  tabaxi:     { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  minotauro:  { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  draconido:  { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  tiefling:   { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  lagarto:    { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  mediano:    { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  gnomo:      { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  forjado:    { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  ciborg:     { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
+  alienigena: { Punching: 9, Kicking: 11, Hook: 7, HookLeft: 9, JabFlow: 10, CrossFlow: 9, CrossFlowLeft: 5, KickRight: 11, Uppercut: 15 },
 };
 function f3dStartup(f, kind) {
   const id = f && f.def && f.def.id;
@@ -5240,8 +5254,8 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 // Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
 // CONTACTO y la repetición espera a que termine el clip, así que
 // acelerar es subir la velocidad del clip, no cortar nada).
-const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8, SwordA: 2.8, JabFlow: 2.8, CrossFlow: 2.8, CrossFlowLeft: 2.8, KickRight: 2.8 };
-const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true, Hook: true, HookLeft: true, SwordA: true, JabFlow: true, CrossFlow: true, CrossFlowLeft: true, KickRight: true };
+const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8, SwordA: 2.8, JabFlow: 2.8, CrossFlow: 2.8, CrossFlowLeft: 2.8, KickRight: 2.8, BackJump: 1.3, Victory: 1.0, Fall: 1.0, Uppercut: 2.2 };
+const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true, Hook: true, HookLeft: true, SwordA: true, JabFlow: true, CrossFlow: true, CrossFlowLeft: true, KickRight: true, BackJump: true, Victory: true, Fall: true, Uppercut: true };
 
 // ============================================================
 // MODO LIGERO (rendimiento en teléfonos viejos, 2026-12-11)
@@ -5688,7 +5702,7 @@ function f3dLoadPair(pair, cb, pilot) {
     if (i >= defs.length) { cb(); return; }
     const def = defs[i++];
     if (f3dCache[def.id]) { next(); return; }
-    f3dLoadCharacter(def, next, pilot ? ('assets-3d/af/' + def.id + '-min.glb') : null);
+    f3dLoadCharacter(def, next, pilot ? ('assets-3d/af/' + def.id + '-min-v3.glb') : null);
   };
   next();
 }
@@ -5827,7 +5841,7 @@ function f3dPlayClip(f, clipName, fade, tsMul) {
   next.play();
   f.state = clipName;
   f.entry.state = clipName;
-  f.dead = (clipName === 'Death');
+  f.dead = (clipName === 'Death' || clipName === 'Fall'); // Fall: tumbado del KO, se queda en el suelo
 }
 
 // Velocidad de marcha medida del clip (pies sincronizados con el
@@ -5947,8 +5961,15 @@ function f3dStepF(f) {
     targetVx = f.facing * F3D_ROLL_SPEED * ((f && f.scale) || 1);
     acc = F3D_WALK_ACC;
     if (Math.abs(other.x - f.x) <= f3dPairMinSep() && Math.sign(other.x - f.x) === f.facing) targetVx = 0;
+  } else if (f.state === 'BackJump') {
+    // Salto hacia atras (solo combate libre): se aleja del rival
+    // mirandolo; el limite de la arena lo pone el clamp de abajo,
+    // asi que pegado a la pared salta en el sitio sin salirse.
+    targetVx = -f.facing * F3D_BACKJUMP_SPEED * ((f && f.scale) || 1);
+    acc = F3D_WALK_ACC;
   } else if (f.state === 'Walking') {
-    // Combate libre: moveDir -1 es caminar hacia atrás (alejarse);
+    // Combate libre: moveDir -1 solo queda como respaldo sin clip
+    // BackJump (GLB viejo); con el clip, atras es salto, no marcha.
     // la parada en la separación mínima solo vale yendo hacia el
     // rival. Sin moveDir (repetición) siempre es hacia adelante.
     const dir = (f.moveDir && f.moveDir < 0) ? -1 : 1;
@@ -6335,7 +6356,7 @@ function f3dApplyContact(ctx) {
   // el puño atravesaba al rival sin que nada marcara el impacto.
   const spec = F3D_ATK[ctx.kind] || F3D_ATK.Punching;
   // En Libre el puño congela menos (30 ms, no 70 ms): a ~6 puños/s, 70 ms de congelado por golpe es casi la mitad del ciclo y el puño se ve trabado. La repetición y las patadas siguen a 70/100 ms.
-  const isFreePunch = r && r.kind === 'free' && (ctx.kind === 'CrossFlow' || ctx.kind === 'CrossFlowLeft');
+  const isFreePunch = r && r.kind === 'free' && (ctx.kind === 'CrossFlow' || ctx.kind === 'CrossFlowLeft' || ctx.kind === 'Uppercut');
   f3dHitstopT = isFreePunch ? 30 : spec.hitstop;
   f3dShakeT = 130;
   if (def && !def.ko && !def.dead) {
@@ -6367,6 +6388,24 @@ function f3dApplyContact(ctx) {
   }
 }
 
+// Caída del KO (2026-12-14): Fall (cae de espaldas y queda
+// tumbado, GLB -min-v3) si el luchador trae el clip; sin clip
+// (GLB viejo de respaldo) Death, como antes.
+function f3dPlayKOClip(f) {
+  if (!f) return;
+  const has = f.entry && f.entry.clips && f.entry.clips.Fall;
+  f3dPlayClip(f, has ? 'Fall' : 'Death');
+}
+// Victoria (2026-12-14): el ganador celebra (salto con los brazos
+// arriba, 1.6 s) una sola vez por pelea; al terminar el clip el
+// mezclador lo devuelve a Idle (F3D_ONESHOT). Sin clip, Idle.
+function f3dPlayVictory(f) {
+  if (!f || f.dead || f.ko || f.victoryPlayed) return;
+  f.victoryPlayed = true;
+  const has = f.entry && f.entry.clips && f.entry.clips.Victory;
+  f3dPlayClip(f, has ? 'Victory' : 'Idle');
+}
+
 // KO por vida a 0: cae el perdedor. `loserSlot` es el que recibió el
 // golpe mortal (lo decide el contacto, no un escaneo de la vida: el
 // que muere es el defensor de esa entrada, o el atacante si lo mató
@@ -6377,8 +6416,8 @@ function f3dApplyKO(r, loserSlot, byReflect) {
   if (!a || !d) return;
   r.over = true;
   if (loserSlot === -1 || (a.hp <= 0 && d.hp <= 0)) {
-    f3dPlayClip(a, 'Death'); a.ko = true;
-    f3dPlayClip(d, 'Death'); d.ko = true;
+    f3dPlayKOClip(a); a.ko = true;
+    f3dPlayKOClip(d); d.ko = true;
     f3dInfo('¡Doble KO! Empate');
     f3dShowKOBanner('¡Doble KO! Empate');
   } else {
@@ -6386,16 +6425,16 @@ function f3dApplyKO(r, loserSlot, byReflect) {
     const winner = loser === a ? d : a;
     const winnerName = loser === a ? r.p2Name : r.p1Name;
     loser.ko = true;
-    f3dPlayClip(loser, 'Death');
-    // El ganador NO se pone en Idle aquí: acaba de dar el golpe
-    // mortal y cortarlo es lo que hacía invisible el KO (el puño o
-    // el pie se recogían en el instante del impacto). Su clip
-    // termina solo y a los ~1 s se relaja a Idle. El guarda
+    f3dPlayKOClip(loser);
+    // El ganador NO se corta aquí: acaba de dar el golpe mortal y
+    // cortarlo es lo que hacía invisible el KO (el puño o el pie
+    // se recogían en el instante del impacto). Su clip termina
+    // solo y a los ~0.8 s celebra con Victory. El guarda
     // f3dReal===r evita tocar la entrada compartida si ya empezó
     // otra batalla con la misma raza.
     if (!winner.dead) {
       const wr = r, wf = winner;
-      setTimeout(function () { if (f3dReal === wr && !wf.dead && !wf.ko) f3dPlayClip(wf, 'Idle'); }, 1000);
+      setTimeout(function () { if (f3dReal === wr) f3dPlayVictory(wf); }, 800);
     }
     const msg = '¡KO! Gana: ' + winnerName + ' 🏆' + (byReflect ? ' · ¡por reflejo!' : '');
     f3dInfo(msg);
@@ -6630,7 +6669,7 @@ function f3dFireAttack(att, def, kind, contact) {
   // fotograma de impacto aunque el clip vaya más rápido o lento.
   const tsMul = att.chainTsMul || 1;
   // En Libre el puño entra con fundido corto (0.04 s, no 0.12 s): con el puño a 150 ms de enfriamiento, un fundido de 120 ms se comería casi todo el ciclo y el brazo no llegaría a extenderse. La repetición y las patadas siguen a 0.12 s.
-  const isFreePunch = r.kind === 'free' && (kind === 'CrossFlow' || kind === 'CrossFlowLeft');
+  const isFreePunch = r.kind === 'free' && (kind === 'CrossFlow' || kind === 'CrossFlowLeft' || kind === 'Uppercut');
   f3dPlayClip(att, kind, isFreePunch ? 0.04 : 0.12, tsMul);
   // Paso del remate / de la patada (combate libre, ver
   // f3dFreeAttack): el impulso se pone al salir el golpe y f3dStepF
@@ -6722,19 +6761,20 @@ function f3dEndReal(winner) {
       const f = f3dFighters[i];
       if (!f || !f.entry) return;
       if (winSlot === -1) {
-        if (f.hp <= 0 && !f.dead) { f.ko = true; f3dPlayClip(f, 'Death'); }
+        if (f.hp <= 0 && !f.dead) { f.ko = true; f3dPlayKOClip(f); }
         return;
       }
       if (i === winSlot) {
         // No se corta el clip del ganador (ver f3dApplyKO): si acaba
-        // de dar el golpe mortal, su animación termina sola y se
-        // relaja a Idle a los ~1 s.
+        // de dar el golpe mortal, su animación termina sola y a los
+        // ~0.8 s celebra con Victory (una sola vez: si f3dApplyKO ya
+        // la disparó, f3dPlayVictory no la repite).
         if (!f.dead) {
           const wr = r, wf = f;
-          setTimeout(function () { if (f3dReal === wr && !wf.dead && !wf.ko) f3dPlayClip(wf, 'Idle'); }, 1000);
+          setTimeout(function () { if (f3dReal === wr) f3dPlayVictory(wf); }, 800);
         }
       }
-      else if (!f.dead) { f.ko = true; f3dPlayClip(f, 'Death'); }
+      else if (!f.dead) { f.ko = true; f3dPlayKOClip(f); }
     });
     if (winSlot >= 0) {
       const wn = winSlot === 0 ? r.p1Name : r.p2Name;
@@ -6764,7 +6804,7 @@ function f3dEndReal(winner) {
 // que se cargan solos al entrar desde el teléfono; en PC, teclado
 // con teclas configurables (botón ⚙ Configurar, se guardan en
 // localStorage). La detección es automática, sin elegir nada.
-const F3D_FREE_CD = { Punching: 150, Kicking: 900, Roll: 1500 }; // ms entre golpes (y entre volteretas). El puño libre a 150 ms sigue el toque (machacar en el teléfono son ~5-7 toques/s): el contacto del puño más lento (CrossFlow pesado, 79 ms al nuevo TS) ya cayó antes de que el siguiente corte el clip. La tecla 'Punching' es el enfriamiento COMPARTIDO del puño; el clip alterna CrossFlowLeft/CrossFlow dentro de f3dFreeAttack.
+const F3D_FREE_CD = { Punching: 150, Kicking: 550, Roll: 1500, BackJump: 750 }; // Kicking 550: clip real 310 ms y la cadena Kicking->KickRight->remate cabe en su ventana // BackJump: clip 0.60 s + pausa de aterrizaje; mantener atras encadena saltos // ms entre golpes (y entre volteretas). El puño libre a 150 ms sigue el toque (machacar en el teléfono son ~5-7 toques/s): el contacto del puño más lento (CrossFlow pesado, 79 ms al nuevo TS) ya cayó antes de que el siguiente corte el clip. La tecla 'Punching' es el enfriamiento COMPARTIDO del puño; el clip alterna CrossFlowLeft/CrossFlow dentro de f3dFreeAttack.
 // Solo Libre (Yordi 2026-12-09): con el puño rápido las peleas machacando duraban 7–13 s; para que duren ~el doble, la vida se duplica y el ataque baja un 15% (golpes para noquear ×2.35). Los stats base globales y battleState NO se tocan: la vida se escala al pasar p1Max/p2Max en la rama libre de runDemoBattle y el ataque al copiar los stats en f3dFreeStart. Auto, duelo, demo y replay no cambian.
 const F3D_FREE_HP_MUL = 2.0;
 const F3D_FREE_ATK_MUL = 0.85;
@@ -6800,6 +6840,7 @@ function f3dFreeDamage(attSlot, defSlot, kind) {
   const afl = fr.flags[attSlot], dfl = fr.flags[defSlot];
   let dmg = Math.max(5, Math.round((a.atq * (0.80 + Math.random() * 0.45)) - (d.def * 0.55)));
   if (kind === 'Kicking' || kind === 'KickRight') dmg = Math.round(dmg * 1.4);
+  if (kind === 'Uppercut') dmg = Math.round(dmg * 1.25); // remate de la cadena de puños
   let crit = false;
   if (afl.critNext) { crit = true; afl.critNext = false; }
   else if (Math.random() < 0.18) crit = true;
@@ -6897,7 +6938,8 @@ function f3dChainSpec(slot) {
 function f3dStepSpeed(dist) { return Math.sqrt(Math.max(0, dist) * 24); }
 
 // Cadena de puños del jugador: etapa 0 CrossFlowLeft, 1 CrossFlow,
-// 2 remate CrossFlowLeft (alternancia de brazos) con paso.
+// 2 remate Uppercut con paso (2026-12-14; sin clip Uppercut en el
+// GLB, remate CrossFlowLeft como antes).
 // Devuelve el clip, el paso (m) y la velocidad de cadena (x TS).
 // La etapa solo avanza si la pulsación cae dentro de la ventana
 // desde el contacto del golpe anterior; si no, vuelve a la 1.
@@ -6913,7 +6955,10 @@ function f3dFreePunchChain(slot, att) {
   let kind, step = 0;
   if (stage === 0) kind = 'CrossFlowLeft';
   else if (stage === 1) kind = 'CrossFlow';
-  else { kind = 'CrossFlowLeft'; step = spec.finStep; }
+  else {
+    kind = (att && att.entry && att.entry.clips && att.entry.clips.Uppercut) ? 'Uppercut' : 'CrossFlowLeft';
+    step = spec.finStep;
+  }
   const ts = (F3D_TS[kind] || 1) * spec.speed * F3D_FREE_PUNCH_TS;
   fr.punchChain[slot] = stage;
   fr.punchChainAt[slot] = now + (f3dStartup(att, kind) / ts) * 1000;
@@ -6981,7 +7026,7 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
     if (slot === 0) f3dFreeQueueInput(kind);
     return false;
   }
-  if (att.state === 'Roll') return false; // rodando: no ataca
+  if (att.state === 'Roll' || att.state === 'BackJump') { if (slot === 0 && att.state === 'BackJump') f3dFreeQueueInput(kind); return false; } // rodando/en el salto: no ataca (el toque del jugador sale al aterrizar)
   if (slot === 0 && fr.blockHeld) return false; // con la guardia arriba no se pega
   if (slot === 1 && fr.aiGuard) return false;
   const now = performance.now();
@@ -7019,6 +7064,10 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
   } else if (kind === 'Punching') {
     kind = f3dFreePunchKind(slot);
     tsMul = F3D_FREE_PUNCH_TS; // la IA pega a la misma velocidad de clip que el jugador (su ritmo sigue en F3D_FREE_AI_CD, 350 ms)
+  } else if (kind === 'Kicking' && att.entry && att.entry.clips && att.entry.clips.KickRight) {
+    // La IA alterna pierna (patadas reales 2026-12-14).
+    kind = fr.kickAlt[slot] ? 'KickRight' : 'Kicking';
+    fr.kickAlt[slot] = fr.kickAlt[slot] ? 0 : 1;
   }
   att.stepVx = stepVx || 0;
   att.chainTsMul = tsMul || 1;
@@ -7039,7 +7088,7 @@ function f3dFreeAbility(slot) {
   if (!r || !fr || r.over || fr.ended || fr.paused) return false;
   const f = f3dFighters[slot];
   if (!f || f.ko || f.dead || f.hitstunT > 0) return false;
-  if (f.state === 'Roll') return false; // rodando: no se usa habilidad
+  if (f.state === 'Roll' || f.state === 'BackJump') return false; // rodando/en el salto: no se usa habilidad
   if (f.attack && !f.attack.hitDone) return false; // en pleno golpe no se usa habilidad (no romper el contacto pendiente)
   const now = performance.now();
   if (now < fr.cd[slot].Ability) return false;
@@ -7117,7 +7166,7 @@ function f3dFreeDrainQueue(now) {
   while (fr.inputQ.length && now - fr.inputQ[0].at > 600) fr.inputQ.shift();
   if (!fr.inputQ.length) { f3dFreeShowQueued(); return; }
   const pf = f3dFighters[0];
-  if (!pf || pf.ko || pf.dead || pf.hitstunT > 0 || pf.state === 'Roll' || fr.blockHeld) return;
+  if (!pf || pf.ko || pf.dead || pf.hitstunT > 0 || pf.state === 'Roll' || pf.state === 'BackJump' || fr.blockHeld) return;
   const next = fr.inputQ[0];
   if (f3dFreeAttack(0, next.kind, false, true)) fr.inputQ.shift();
   f3dFreeShowQueued();
@@ -7144,7 +7193,7 @@ function f3dFreeRoll(slot) {
   if (!r || !fr || r.over || fr.ended || fr.paused) return false;
   const f = f3dFighters[slot];
   if (!f || f.ko || f.dead || f.hitstunT > 0) return false;
-  if (f.state === 'Roll') return false;
+  if (f.state === 'Roll' || f.state === 'BackJump') return false;
   if (f.attack && !f.attack.hitDone) return false; // en pleno golpe no se rueda
   if (!f.entry || !f.entry.clips || !f.entry.clips.Roll) return false; // GLB viejo sin Roll
   const now = performance.now();
@@ -7159,6 +7208,33 @@ function f3dFreeRoll(slot) {
   return true;
 }
 
+// Salto hacia atras (Yordi 2026-12-14): sustituye a caminar hacia
+// atras en combate libre, para el jugador (joystick/tecla atras) y
+// para la retirada de la IA. Sin clip BackJump (GLB viejo de
+// respaldo) devuelve false y el que llama camina hacia atras como
+// antes. No da esquiva (eso es el Roll): si le pegan en el aire,
+// la reaccion al golpe corta el salto. Al terminar el clip, el
+// mezclador lo devuelve a Idle (F3D_ONESHOT) y mantener atras
+// encadena otro salto tras la pausa de aterrizaje.
+function f3dFreeBackJump(slot) {
+  const r = f3dReal, fr = f3dFree;
+  if (!r || !fr || r.over || fr.ended || fr.paused) return false;
+  const f = f3dFighters[slot];
+  if (!f || f.ko || f.dead || f.hitstunT > 0) return false;
+  if (f.state === 'BackJump' || f.state === 'Roll') return false;
+  if (f3dFreeIsMidAttack(f)) return false; // en pleno golpe no se salta
+  if (!f.entry || !f.entry.clips || !f.entry.clips.BackJump) return false;
+  const now = performance.now();
+  if (now < fr.cd[slot].BackJump) return false; // pausa de aterrizaje
+  fr.cd[slot].BackJump = now + F3D_FREE_CD.BackJump;
+  f.moveDir = -1;
+  f3dPlayClip(f, 'BackJump', 0.08);
+  return true;
+}
+function f3dFreeHasBackJump(f) {
+  return !!(f && f.entry && f.entry.clips && f.entry.clips.BackJump);
+}
+
 // Guardia mantenida del jugador (botón Defender o L/S). En pleno
 // golpe no se cubre: el puño ya salió.
 function f3dFreeSetBlock(on) {
@@ -7166,7 +7242,7 @@ function f3dFreeSetBlock(on) {
   if (!fr || fr.ended || fr.paused) return;
   const pf = f3dFighters[0];
   if (!pf || pf.ko || pf.dead) return;
-  if (pf.state === 'Roll') return; // rodando: no se cubre
+  if (pf.state === 'Roll' || pf.state === 'BackJump') return; // rodando/en el salto: no se cubre
   if (on && pf.attack && !pf.attack.hitDone) return;
   if (on) f3dFreeCancelQueued(0);
   // Al cubrirse se descarta la cola de entradas: el puño guardado
@@ -7238,8 +7314,9 @@ function f3dFreeStart() {
   f3dFree = {
     stats: [fs1, fs2],
     flags: [{}, {}],
-    cd: [{ Punching: 0, Kicking: 0, Ability: 0, Roll: 0 }, { Punching: 0, Kicking: 0, Ability: 0, Roll: 0 }],
+    cd: [{ Punching: 0, Kicking: 0, Ability: 0, Roll: 0, BackJump: 0 }, { Punching: 0, Kicking: 0, Ability: 0, Roll: 0, BackJump: 0 }],
     punchAlt: [0, 0], // alternancia de brazos (Yordi 2026-12-08): 0 = CrossFlowLeft (izquierda), 1 = CrossFlow (derecha)
+    kickAlt: [0, 0], // alternancia de pierna de la IA: 0 = Kicking, 1 = KickRight
     punchChain: [0, 0], punchChainAt: [0, 0], // cadena de puños (Yordi 2026-12-09): etapa 0..2 y contacto esperado del último golpe
     kickChain: [0, 0], kickChainAt: [0, 0], // cadena de patadas: etapa 0..2 y contacto esperado del último golpe
     move: 0, blockHeld: false, keys: {}, joyActive: false,
@@ -7395,11 +7472,19 @@ function f3dFreeTick() {
   let mv = fr.move;
   if (fr.keys.left) mv = -1; else if (fr.keys.right) mv = 1;
   const hasQueued = r.pendingQ && r.pendingQ.some(function (p) { return p.att === pf; });
-  if (pf.hitstunT <= 0 && !pf.ko && !pf.dead && pf.state !== 'Roll') {
+  if (pf.hitstunT <= 0 && !pf.ko && !pf.dead && pf.state !== 'Roll' && pf.state !== 'BackJump') {
     if (fr.blockHeld) {
       // Con la guardia arriba no se camina; se refresca la pose.
       pf.moveDir = 1;
       if (pf.state !== 'Blocking') f3dPlayClip(pf, 'Blocking');
+    } else if (mv < 0 && f3dFreeHasBackJump(pf)) {
+      // Atras = salto hacia atras (Yordi 2026-12-14), no caminar
+      // con el clip de adelante. Al retroceder se cancela el golpe
+      // en espera. En pleno golpe o en la pausa de aterrizaje se
+      // queda en Idle: nunca se ve la caminata hacia adelante.
+      f3dFreeCancelQueued(0);
+      pf.moveDir = -1;
+      if (!f3dFreeBackJump(0) && pf.state === 'Walking' && !f3dFreeIsMidAttack(pf)) f3dPlayClip(pf, 'Idle');
     } else if (mv !== 0) {
       // Al retroceder se cancela el golpe en espera (ya no sale).
       if (mv < 0) f3dFreeCancelQueued(0);
@@ -7446,6 +7531,7 @@ function f3dFreeAI(now) {
   if (!af || !pf || af.ko || af.dead) return;
   if (af.hitstunT > 0) return; // aturdida: ni se mueve ni pega
   const ai = fr.ai;
+  if (af.state === 'BackJump') { fr.aiGuard = false; return; } // en el aire: aterriza primero
   const dist = Math.abs(pf.x - af.x);
   const punchRange = f3dAtkRange('Punching', af, pf);
   const aiQueued = r.pendingQ && r.pendingQ.some(function (p) { return p.att === af; });
@@ -7457,11 +7543,15 @@ function f3dFreeAI(now) {
     return;
   }
   fr.aiGuard = false;
-  // Retirada: camina hacia atrás un rato (cancela su golpe en espera).
+  // Retirada: salta hacia atras (Yordi 2026-12-14; cancela su
+  // golpe en espera). Sin clip BackJump camina hacia atras como
+  // antes; en la pausa de aterrizaje se queda en Idle.
   if (now < ai.retreatUntil) {
     af.moveDir = -1;
     f3dFreeCancelQueued(1);
-    if (af.state !== 'Walking' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'Walking');
+    if (f3dFreeHasBackJump(af)) {
+      if (!f3dFreeBackJump(1) && af.state === 'Walking' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'Idle');
+    } else if (af.state !== 'Walking' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'Walking');
     return;
   }
   // Lejos: acercarse. Si el jugador está en pleno golpe y cerca,
@@ -7581,7 +7671,7 @@ function f3dFreeCloseKeys() {
     if (shift > 0) {
       fr.ai.nextAtk += shift; fr.ai.retreatUntil += shift; fr.ai.guardUntil += shift; fr.ai.abilityAt += shift;
       [0, 1].forEach(function (s) {
-        ['Punching', 'Kicking', 'Ability', 'Roll'].forEach(function (k) { if (fr.cd[s][k]) fr.cd[s][k] += shift; });
+        ['Punching', 'Kicking', 'Ability', 'Roll', 'BackJump'].forEach(function (k) { if (fr.cd[s][k]) fr.cd[s][k] += shift; });
       });
     }
     fr.paused = false;
@@ -7821,7 +7911,7 @@ function hero3dLoad(id){
 function hero3dLoadGLB(id){
   if(!hero3d.renderer || !hero3d.scene) return;
   var token=++hero3d.token;
-  var url='assets-3d/af/'+id+'-min.glb';
+  var url='assets-3d/af/'+id+'-min-v3.glb';
   try{
     var loader=f3dNewLoader();
     loader.load(url, function(gltf){
@@ -7850,7 +7940,7 @@ function hero3dLoadGLB(id){
         var st=document.getElementById('hero-stage'); if(st) st.classList.add('cc-3d-on');
         // Precarga del siguiente (solo calienta la cache HTTP, no se instancian 2 GLB).
         var next=HERO_FIGHTERS[(heroIdx+1)%HERO_FIGHTERS.length];
-        if(next && next.id!==id){ try{ fetch('assets-3d/af/'+next.id+'-min.glb').catch(function(){}); }catch(e){} }
+        if(next && next.id!==id){ try{ fetch('assets-3d/af/'+next.id+'-min-v3.glb').catch(function(){}); }catch(e){} }
       }catch(e){ hero3dFail(); }
     }, undefined, function(){ hero3dFail(); });
   }catch(e){ hero3dFail(); }
