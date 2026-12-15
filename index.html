@@ -5445,7 +5445,11 @@ function f3dNewLoader() {
 // solo cambia la fila del slot. Las piezas de par (guantes, botas,
 // brazaletes, hombreras) se clonan a cada lado con ccEquipFitPair.
 const CC_EQUIP_SLOTS = {
-  casco:     { bones:['Head','head'], fit:[1.35,1.15,1.15], anchor:[0.5,0.70,0.58] },
+  // Casco mas pequeno y cuadrado a la cabeza (2026-12-15, veredicto
+  // Yordi: el de 0.42 m se veia grande). Ancho resultante ~0.34 m,
+  // subido y adelantado para que la banda/gema quede en la frente
+  // y no enterrada en el pelo. Verificado en render frente/lado.
+  casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.77,0.70] },
   pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.5,0.5] },
   pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5] },
   cinturon:  { bones:['pelvis','Hips','hips'], fit:[1.08,0.55,1.10], anchor:[0.5,0.72,0.5] },
