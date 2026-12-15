@@ -1234,7 +1234,7 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 
 <div id="view-inventory" class="hidden px-4 pb-28 pt-4" style="max-width:min(94vw,960px);margin:auto">
 <h2 class="text-xl font-black mb-1">🎒 INVENTARIO</h2>
-<p class="text-xs text-muted mb-3">Set Legendario del Elfo para probar el ensamble automático. Las piezas nuevas van sin textura, en gris.</p>
+<p class="text-xs text-muted mb-3">Set Legendario del Elfo riggeado al mismo esqueleto automático. Las piezas nuevas van sin textura, en gris.</p>
 <div class="bg-panel border border-gray-800 rounded-xl p-3 mb-3">
 <div id="inv-canvas-wrap" style="height:52vh;min-height:340px;border-radius:12px;overflow:hidden;background:#1a2130;touch-action:none"></div>
 <p id="inv-status" class="text-xs text-muted mt-2">Cargando Elfo…</p>
@@ -5781,6 +5781,41 @@ function ccEquipParseName(name){
   if(!meta.slot && meta.num!==null) meta.slot=CC_EQUIP_NUM_SLOT[meta.num]||null;
   return meta.slot?meta:null;
 }
+
+// PIEZAS RIGGEADAS (2026-12-15): la pieza trae el MISMO esqueleto que
+// el personaje (mismos nombres de hueso) y viene ya asentada en pose
+// de reposo con sus pesos (rigidas 100% a un hueso; flexibles con
+// pesos transferidos del cuerpo). En runtime solo se remapean los
+// huesos de su skeleton a los huesos vivos del personaje, conservando
+// orden y boneInverses, y la pieza se deforma con la animacion.
+// Sin esto habria dos esqueletos y la pieza no seguiria al cuerpo.
+function ccEquipSkinned(item, charRoot, slot){
+  let skinned=null;
+  item.traverse(function(o){ if(o.isSkinnedMesh && o.skeleton) skinned=o; });
+  if(!skinned) return null;
+  const byKey={};
+  charRoot.traverse(function(o){ if(o.isBone) byKey[ccBoneKey(o.name)]=o; });
+  ccEquipRemove(charRoot,slot);
+  const wrap=new THREE.Group(); wrap.name='cc-equip-'+slot;
+  item.traverse(function(o){
+    if(o.isSkinnedMesh && o.skeleton){
+      const bones=o.skeleton.bones.map(function(b){ return byKey[ccBoneKey(b.name)]||b; });
+      const skel=new THREE.Skeleton(bones, o.skeleton.boneInverses);
+      o.bind(skel, o.bindMatrix);
+      o.frustumCulled=false;
+    }
+    if(o.isMesh){ o.castShadow=true;
+      const ms=Array.isArray(o.material)?o.material:[o.material];
+      ms.forEach(function(m){ if(m){ m.side=THREE.DoubleSide;
+        if(!m.map&&m.color){ m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6; }
+        if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } }); }
+  });
+  wrap.add(item);
+  charRoot.add(wrap);
+  wrap.userData.ccFit={slot:slot,skinned:true};
+  return wrap;
+}
+
 // Carga una pieza por su nombre y la ensambla en su slot.
 // cb(envoltorio|null, meta|null). Pares se clonan a ambos lados.
 function ccEquipLoadByName(charRoot, file, cb){
@@ -5789,8 +5824,9 @@ function ccEquipLoadByName(charRoot, file, cb){
   ccEquipRemove(charRoot,meta.slot);
   f3dNewLoader().load(file,function(g){
     const def=CC_EQUIP_SLOTS[meta.slot];
-    const w=def&&def.pair?ccEquipFitPair(g.scene,charRoot,meta.slot)
-                         :ccEquipFit(g.scene,charRoot,meta.slot);
+    const w=ccEquipSkinned(g.scene,charRoot,meta.slot)
+      || (def&&def.pair?ccEquipFitPair(g.scene,charRoot,meta.slot)
+                         :ccEquipFit(g.scene,charRoot,meta.slot));
     if(cb)cb(w,meta);
   },undefined,function(){ if(cb)cb(null,meta); });
 }
@@ -5814,8 +5850,8 @@ function ccEquipHelmetKind(){
   catch(e){ return 'stablegen'; }
 }
 function ccEquipHelmetFile(kind){
-  return kind==='paint'?'assets-3d/equipo/elfo-legendario-casco-paint-v3.glb'
-       :kind==='stablegen'?'assets-3d/equipo/elfo-legendario-casco-stablegen-v3.glb':null;
+  return kind==='paint'?'assets-3d/equipo-rig/elfo-legendario-01-casco-paint-rig-v1.glb'
+       :kind==='stablegen'?'assets-3d/equipo-rig/elfo-legendario-01-casco-rig-v1.glb':null;
 }
 function ccEquipLoadHelmet(charRoot, kind, cb){
   const file=ccEquipHelmetFile(kind);
@@ -8477,18 +8513,18 @@ function invEquip(kind){
   });
 }
 const INV_PIECES={
- '02':['assets-3d/equipo/elfo-legendario-02-hombreras.glb','hombreras','Hombreras'],
- '03':['assets-3d/equipo/elfo-legendario-03-pechera.glb','pechera','Pechera'],
- '04':['assets-3d/equipo/elfo-legendario-04-brazales.glb','brazales','Brazales'],
- '05':['assets-3d/equipo/elfo-legendario-05-guantes.glb','guantes','Guantes'],
- '06':['assets-3d/equipo/elfo-legendario-06-cinturon.glb','cinturon','Cinturón'],
- '07':['assets-3d/equipo/elfo-legendario-07-botas-v2.glb','botas','Botas'],
- '08':['assets-3d/equipo/elfo-legendario-08-escudo.glb','escudo','Escudo'],
- '09':['assets-3d/equipo/elfo-legendario-09-arma.glb','arma','Arma'],
- '10':['assets-3d/equipo/elfo-legendario-10-collar.glb','collar','Collar'],
- '11':['assets-3d/equipo/elfo-legendario-11-pendientes.glb','pendientes','Pendientes'],
- '12':['assets-3d/equipo/elfo-legendario-12-anillo.glb','anillo','Anillo'],
- '13':['assets-3d/equipo/elfo-legendario-13-brazalete.glb','brazaletes','Brazalete']};
+ '02':['assets-3d/equipo-rig/elfo-legendario-02-hombreras-rig-v1.glb','hombreras','Hombreras'],
+ '03':['assets-3d/equipo-rig/elfo-legendario-03-pechera-rig-v1.glb','pechera','Pechera'],
+ '04':['assets-3d/equipo-rig/elfo-legendario-04-brazales-rig-v1.glb','brazales','Brazales'],
+ '05':['assets-3d/equipo-rig/elfo-legendario-05-guantes-rig-v1.glb','guantes','Guantes'],
+ '06':['assets-3d/equipo-rig/elfo-legendario-06-cinturon-rig-v1.glb','cinturon','Cinturón'],
+ '07':['assets-3d/equipo-rig/elfo-legendario-07-botas-rig-v1.glb','botas','Botas'],
+ '08':['assets-3d/equipo-rig/elfo-legendario-08-escudo-rig-v1.glb','escudo','Escudo'],
+ '09':['assets-3d/equipo-rig/elfo-legendario-09-arma-rig-v1.glb','arma','Arma'],
+ '10':['assets-3d/equipo-rig/elfo-legendario-10-collar-rig-v1.glb','collar','Collar'],
+ '11':['assets-3d/equipo-rig/elfo-legendario-11-pendientes-rig-v1.glb','pendientes','Pendientes'],
+ '12':['assets-3d/equipo-rig/elfo-legendario-12-anillo-rig-v1.glb','anillo','Anillo'],
+ '13':['assets-3d/equipo-rig/elfo-legendario-13-brazalete-rig-v1.glb','brazaletes','Brazalete']};
 function invMark(num,on){ const b=document.getElementById('inv-piece-'+num);
   if(b) b.style.borderColor=on?'#eab308':''; }
 function invTogglePiece(num){
@@ -8502,7 +8538,7 @@ function invTogglePiece(num){
     if(invState!==st) return;
     if(w){ st.equipped[num]=true; invMark(num,true); }
     document.getElementById('inv-status').textContent=w
-      ?info[2]+' equipado con ensamble automático. Arrastra para girar.'
+      ?info[2]+' equipado riggeado al esqueleto. Arrastra para girar.'
       :'No cargó: '+info[2]+'.';
   });
 }
@@ -8517,7 +8553,7 @@ function invEquipAll(){
     res.forEach(function(r,i){ const num=Object.keys(INV_PIECES)[i];
       if(r.ok){ ok++; st.equipped[num]=true; invMark(num,true); } });
     document.getElementById('inv-status').textContent=
-      'Set equipado: '+ok+'/'+res.length+' piezas por ensamble automático. Arrastra para girar y revisar cada una.';
+      'Set equipado: '+ok+'/'+res.length+' piezas riggeadas al esqueleto. Arrastra para girar y revisar cada una.';
   });
 }
 function invRemoveAll(){
