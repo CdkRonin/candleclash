@@ -5502,12 +5502,12 @@ const CC_EQUIP_SLOTS = {
                contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.72,1,0.72], body:[0.75,1,0.65], gap:0.08}, cavity:[0.5,0.5,0.5] },
   pendientes:{ pair:['Head','Head'], pairAnchors:[[0.06,0.38,0.5],[0.94,0.38,0.5]], mirrorPair:true, fit:[0.22,0.42,0.22], anchor:[0.5,0.38,0.5],
                contact:{kind:'colgante', seg:'oreja', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  guantes:   { pair:['hand_l','hand_r'], mirrorPair:true, rot:[0,0,Math.PI], fit:[1.35,2.3,1.35], anchor:[0.5,0.62,0.85],
-               contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.82,1,0.82], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
+  guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.15,0.62,0.85],[0.85,0.62,0.85]], mirrorPair:true, rot:[0,0,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.62,0.85],
+               contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.15}, cavity:[0.65,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
-  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.55,0.32],[0.5,1.55,0.32]], mirrorPair:true, alignYaw:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.4,1.20], anchor:[0.5,1.55,0.32],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.85], body:[1,1,1], gap:0.10}, cavity:[0.25,0.5,0.5] },
+  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.55,0.32],[0.5,1.55,0.32]], mirrorPair:true, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.4,1.20], anchor:[0.5,1.55,0.32],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.70], body:[1,1,1], gap:0.10}, cavity:[0.18,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
@@ -5731,8 +5731,11 @@ function ccEquipFitPair(item, charRoot, slot){
   const def=CC_EQUIP_SLOTS[slot]; if(!def||!def.pair) return null;
   ccEquipRemove(charRoot,slot);
   const pa=def.pairAnchors||[null,null];
-  const a=ccEquipFit(item,charRoot,slot,def.pair[0],pa[0]);
+  // Clonar ANTES de ajustar: ccEquipFit desplaza item.position
+  // (centro de cavidad); clonar despues heredaba ese desplazamiento
+  // y el lado espejado quedaba corrido (botas/guantes, 2026-12-15).
   const clone=item.clone(true); if(def.mirrorPair) clone.scale.x=-1;
+  const a=ccEquipFit(item,charRoot,slot,def.pair[0],pa[0]);
   const b=ccEquipFit(clone,charRoot,slot,def.pair[1],pa[1],!!def.mirrorPair);
   return [a,b];
 }
