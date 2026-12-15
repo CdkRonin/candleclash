@@ -8063,7 +8063,7 @@ function invEquip(kind){
   if(st.helmet){st.helmet.parent&&st.helmet.parent.remove(st.helmet); st.helmet=null;}
   document.getElementById('inv-slot-casco-name').textContent=kind?(kind==='paint'?'Legendario · Paint':'Legendario · StableGen'):'Vacío';
   if(!kind||!st.head) return;
-  const file=kind==='paint'?'assets-3d/equipo/elfo-legendario-casco-paint-min.glb':'assets-3d/equipo/elfo-legendario-casco-stablegen-min.glb';
+  const file=kind==='paint'?'assets-3d/equipo/elfo-legendario-casco-paint-v2-min.glb':'assets-3d/equipo/elfo-legendario-casco-stablegen-v2-min.glb';
   document.getElementById('inv-status').textContent='Cargando casco…';
   f3dNewLoader().load(file,function(g){
     if(invState!==st||st.pending!==kind) return;
