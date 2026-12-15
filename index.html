@@ -1232,6 +1232,29 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
     </div>
   </div>
 
+<div id="view-inventory" class="hidden px-4 pb-28 pt-4" style="max-width:min(94vw,960px);margin:auto">
+<h2 class="text-xl font-black mb-1">🎒 INVENTARIO</h2>
+<p class="text-xs text-muted mb-3">Objetos y armaduras de tu gladiador. Toca un casco para probarlo en el Elfo.</p>
+<div class="bg-panel border border-gray-800 rounded-xl p-3 mb-3">
+<div id="inv-canvas-wrap" style="height:52vh;min-height:340px;border-radius:12px;overflow:hidden;background:#1a2130;touch-action:none"></div>
+<p id="inv-status" class="text-xs text-muted mt-2">Cargando Elfo…</p>
+<div class="flex gap-2 mt-2">
+<button onclick="invEquip('paint')" class="flex-1 bg-bull text-black font-bold py-2 rounded-lg text-sm">Casco Paint</button>
+<button onclick="invEquip('stablegen')" class="flex-1 bg-bull text-black font-bold py-2 rounded-lg text-sm">Casco StableGen</button>
+<button onclick="invEquip(null)" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Quitar</button>
+</div></div>
+<p class="text-xs font-bold mb-2">EQUIPADO</p>
+<div class="grid grid-cols-4 gap-2 mb-4 text-center text-[10px]">
+<div class="bg-panel border border-yellow-500 rounded-lg p-2">👑<br><b id="inv-slot-casco">Casco</b><br><span id="inv-slot-casco-name" class="text-muted">Vacío</span></div>
+<div class="bg-panel border border-gray-800 rounded-lg p-2 opacity-50">🛡️<br><b>Pechera</b><br><span class="text-muted">Vacío</span></div>
+<div class="bg-panel border border-gray-800 rounded-lg p-2 opacity-50">🧤<br><b>Guantes</b><br><span class="text-muted">Vacío</span></div>
+<div class="bg-panel border border-gray-800 rounded-lg p-2 opacity-50">🥾<br><b>Botas</b><br><span class="text-muted">Vacío</span></div>
+</div>
+<p class="text-xs font-bold mb-2">OBJETOS</p>
+<div class="grid grid-cols-2 gap-2">
+<button onclick="invEquip('paint')" class="bg-panel border border-yellow-600 rounded-xl p-3 text-left"><span class="text-2xl">👑</span><br><b class="text-sm">Casco Legendario Elfo</b><br><span class="text-[11px] text-yellow-300">Legendario · Paint</span></button>
+<button onclick="invEquip('stablegen')" class="bg-panel border border-yellow-600 rounded-xl p-3 text-left"><span class="text-2xl">👑</span><br><b class="text-sm">Casco Legendario Elfo</b><br><span class="text-[11px] text-yellow-300">Legendario · StableGen</span></button>
+</div></div>
 </main>
 
 <!-- NAV -->
@@ -1244,6 +1267,7 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
       <div id="nav-arena-circle" class="bg-main border-2 border-gray-700 w-14 h-14 rounded-full flex items-center justify-center"><span class="sword-green text-xl">⚔</span><span class="sword-red text-xl">⚔</span></div>
       <span class="text-[10px] font-bold mt-0.5">ARENA</span>
     </li>
+    <li onclick="showView('view-inventory')" id="nav-inventory" class="nav-item flex-1 flex flex-col items-center justify-center text-muted cursor-pointer"><span class="text-2xl mb-0.5">🎒</span><span class="text-[10px] font-bold">INVENTARIO</span></li>
     <li onclick="showView('view-market')"   id="nav-market"   class="nav-item flex-1 flex flex-col items-center justify-center text-muted cursor-pointer"><span class="text-2xl mb-0.5">📦</span><span class="text-[10px] font-bold">MERCADO</span></li>
   </ul>
 </nav>
@@ -2261,12 +2285,12 @@ function nftCard(nft, opts={}) {
 // NAVEGACIÓN
 // =============================================
 function showView(id) {
-  ['view-login','view-lobby','view-barracks','view-forge','view-arena','view-market','view-fight3d'].forEach(v=>{
+  ['view-login','view-lobby','view-barracks','view-forge','view-arena','view-market','view-inventory','view-fight3d'].forEach(v=>{
     document.getElementById(v)?.classList.add('hidden');
   });
   document.getElementById(id)?.classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(n=>n.style.color='');
-  const map={'view-lobby':'nav-lobby','view-barracks':'nav-barracks','view-forge':'nav-forge','view-arena':'nav-arena','view-market':'nav-market'};
+  const map={'view-lobby':'nav-lobby','view-barracks':'nav-barracks','view-forge':'nav-forge','view-arena':'nav-arena','view-market':'nav-market','view-inventory':'nav-inventory'};
   if(map[id]) document.getElementById(map[id]).style.color='#00C853';
   // El círculo de ARENA solo se ilumina cuando la Arena es la vista
   // actual: antes llevaba border-bull/arena-glow fijos en el HTML y
@@ -2285,6 +2309,7 @@ function showView(id) {
   if(id==='view-arena')    renderArenaSelect();
   if(id==='view-forge')    resetAllForge();
   if(id==='view-market')   renderMarket();
+  if(id==='view-inventory') invInit(); else invStop();
   // Al entrar a la pelea 3D, subir arriba del todo: si la página
   // venía bajada (p. ej. desde la Arena), las barras de vida
   // quedaban cortadas por la cabecera, como en la captura de Yordi.
@@ -7987,6 +8012,71 @@ if('MutationObserver' in window){
   if(_ccGrid) new MutationObserver(function(){ ccTauntInit(); }).observe(_ccGrid, {childList:true});
 }
 ccTauntInit();
+
+// INVENTARIO (2026-12-15): probar casco legendario Elfo Paint/StableGen
+let invState=null;
+function invStop(){ if(invState){cancelAnimationFrame(invState.raf); invState=null;} }
+function invInit(){
+  if(invState) return;
+  const st={raf:0,helmet:null,head:null,pending:'paint'};
+  invState=st;
+  f3dEnsureThree(function(){
+    if(invState!==st) return;
+    const wrap=document.getElementById('inv-canvas-wrap'); wrap.innerHTML='';
+    const renderer=new THREE.WebGLRenderer({antialias:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.setSize(wrap.clientWidth,wrap.clientHeight);
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    wrap.appendChild(renderer.domElement);
+    const scene=new THREE.Scene(); st.scene=scene; scene.background=new THREE.Color(0x1a2130);
+    const camera=new THREE.PerspectiveCamera(32,wrap.clientWidth/wrap.clientHeight,0.1,50);
+    camera.position.set(0.6,1.55,3.4); camera.lookAt(0,0.95,0);
+    scene.add(new THREE.HemisphereLight(0xeaf1ff,0x55432a,1.4));
+    const sun=new THREE.DirectionalLight(0xffe3b3,2.2); sun.position.set(2,4,3); scene.add(sun);
+    const fill=new THREE.DirectionalLight(0x9fc0ff,0.8); fill.position.set(-3,2,2); scene.add(fill);
+    let rotY=0,drag=false,lx=0;
+    renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;});
+    addEventListener('pointerup',()=>drag=false);
+    renderer.domElement.addEventListener('pointermove',e=>{if(drag){rotY+=(e.clientX-lx)*0.01;lx=e.clientX;}});
+    const loader=f3dNewLoader();
+    loader.load('assets-3d/af/elfo-min-v8.glb',function(g){
+      if(invState!==st) return;
+      const root=g.scene; scene.add(root); st.root=root;
+      root.traverse(o=>{ if(o.isBone && /head/i.test(o.name) && !st.head) st.head=o; });
+      const mixer=new THREE.AnimationMixer(root); st.mixer=mixer;
+      const idle=g.animations.find(c=>/idle/i.test(c.name))||g.animations[0];
+      if(idle) mixer.clipAction(idle).play();
+      document.getElementById('inv-status').textContent='Elfo listo. Arrastra para girar.';
+      if(st.pending) invEquip(st.pending);
+    },undefined,function(){document.getElementById('inv-status').textContent='No cargó el Elfo.';});
+    const clock=new THREE.Clock();
+    (function loop(){ if(invState!==st) return; st.raf=requestAnimationFrame(loop);
+      const dt=clock.getDelta(); if(st.mixer) st.mixer.update(dt);
+      if(st.root) st.root.rotation.y=rotY;
+      if(st.helmet&&st.head){const hp=new THREE.Vector3(); st.head.getWorldPosition(hp); st.helmet.position.set(hp.x,hp.y+0.16,hp.z); st.helmet.rotation.y=rotY;}
+      renderer.render(scene,camera); })();
+  });
+}
+function invEquip(kind){
+  const st=invState; if(!st){showView('view-inventory'); setTimeout(()=>invEquip(kind),300); return;}
+  st.pending=kind;
+  if(st.helmet){st.helmet.parent&&st.helmet.parent.remove(st.helmet); st.helmet=null;}
+  document.getElementById('inv-slot-casco-name').textContent=kind?(kind==='paint'?'Legendario · Paint':'Legendario · StableGen'):'Vacío';
+  if(!kind||!st.head) return;
+  const file=kind==='paint'?'assets-3d/equipo/elfo-legendario-casco-paint-min.glb':'assets-3d/equipo/elfo-legendario-casco-stablegen-min.glb';
+  document.getElementById('inv-status').textContent='Cargando casco…';
+  f3dNewLoader().load(file,function(g){
+    if(invState!==st||st.pending!==kind) return;
+    const h=g.scene;
+    const box=new THREE.Box3().setFromObject(h);
+    const size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
+    const sc=0.36/Math.max(size.x,0.001); h.scale.setScalar(sc);
+    h.children.forEach(c=>{c.position.x-=center.x;c.position.y-=center.y;c.position.z-=center.z;});
+    h.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m)m.side=THREE.DoubleSide;});}});
+    st.scene.add(h); st.helmet=h;
+    document.getElementById('inv-status').textContent='Casco '+(kind==='paint'?'Paint':'StableGen')+' equipado. Arrastra para girar.';
+  },undefined,function(){document.getElementById('inv-status').textContent='No cargó el casco.';});
+}
 </script>
 
 <!-- Oferta de modo ligero (solo si el teléfono es débil o la pelea
