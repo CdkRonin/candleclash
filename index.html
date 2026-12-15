@@ -5433,6 +5433,189 @@ function f3dNewLoader() {
   if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
   return loader;
 }
+
+// EQUIPO AUTOMATICO (2026-12-15): adapta cualquier pieza al cuerpo
+// sin ajustar una por una. Mide la caja real de la parte del cuerpo
+// (vertices de la malla con peso en los huesos del slot, en espacio
+// local del personaje) y la caja de la pieza; escala la pieza por
+// eje (ancho/alto/fondo, con limite para no deformarla feo), la
+// centra segun el ancla del slot y la cuelga del hueso, asi sigue
+// la animacion en inventario y en combate. Sirve igual para casco,
+// pechera, guantes, botas, pantalon, brazalete, escudo y demas:
+// solo cambia la fila del slot. Las piezas de par (guantes, botas,
+// brazaletes, hombreras) se clonan a cada lado con ccEquipFitPair.
+const CC_EQUIP_SLOTS = {
+  casco:     { bones:['Head','head'], fit:[1.35,1.15,1.15], anchor:[0.5,0.70,0.58] },
+  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.5,0.5] },
+  pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5] },
+  cinturon:  { bones:['pelvis','Hips','hips'], fit:[1.08,0.55,1.10], anchor:[0.5,0.72,0.5] },
+  collar:    { bones:['neck_01','Neck','neck'], fit:[1.25,0.8,1.25], anchor:[0.5,0.35,0.55] },
+  pendientes:{ bones:['Head','head'], fit:[1.05,0.55,1.05], anchor:[0.5,0.38,0.5] },
+  guantes:   { pair:['hand_l','hand_r'], fit:[1.18,1.10,1.18], anchor:[0.5,0.5,0.5] },
+  botas:     { pair:['foot_l','foot_r'], fit:[1.15,1.10,1.08], anchor:[0.5,0.5,0.5] },
+  brazaletes:{ pair:['lowerarm_l','lowerarm_r'], fit:[1.20,0.65,1.20], anchor:[0.5,0.72,0.5] },
+  hombreras: { pair:['upperarm_l','upperarm_r'], fit:[1.25,0.85,1.25], anchor:[0.5,0.88,0.5] },
+  escudo:    { bones:['lowerarm_l'], fit:[1.6,1.6,0.5], anchor:[0.08,0.5,0.5] },
+  arma:      { bones:['hand_r'], fit:[1,1,1], anchor:[0.5,0.5,0.5] },
+  grimorio:  { bones:['hand_l'], fit:[1.2,1.2,1.2], anchor:[0.5,0.5,0.5] },
+  anillo:    { bones:['hand_r'], fit:[0.45,0.45,0.45], anchor:[0.5,0.55,0.5] },
+  artefacto: { bones:['pelvis','Hips','hips'], fit:[0.8,0.8,0.8], anchor:[0.92,0.55,0.5] },
+};
+
+// Guarda la pose de reposo de los huesos al cargar el personaje:
+// al equipar, la pieza se orienta con el giro actual de la cabeza
+// (delta contra reposo), no con los ejes del mundo, para que el
+// frente de la pieza mire a donde mira el personaje.
+function ccCaptureBindPose(root){
+  if(!root) return;
+  root.updateMatrixWorld(true);
+  if(!root.userData.ccBindRootMatrix){
+    root.userData.ccBindRootMatrix=root.matrixWorld.clone();
+    root.userData.ccBindRootQuat=root.getWorldQuaternion(new THREE.Quaternion());
+  }
+  root.traverse(function(o){
+    if(o.isBone && !o.userData.ccBindQuat){
+      o.userData.ccBindQuat=o.getWorldQuaternion(new THREE.Quaternion());
+      o.userData.ccBindPos=o.getWorldPosition(new THREE.Vector3());
+    }
+  });
+}
+function ccBoneKey(n){ return String(n||'').replace(/^mixamorig:/i,'').toLowerCase(); }
+function ccFindBone(root, names){
+  let found=null;
+  const want=(names||[]).map(ccBoneKey);
+  root.traverse(function(o){ if(!found && o.isBone && want.indexOf(ccBoneKey(o.name))>=0) found=o; });
+  return found;
+}
+// Caja de la parte del cuerpo en espacio LOCAL del personaje
+// (asi no importa si en combate mira a un lado o al otro).
+function ccBodyPartBox(root, boneNames){
+  const want=(boneNames||[]).map(ccBoneKey);
+  root.updateMatrixWorld(true);
+  const invRoot=new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const box=new THREE.Box3(); const v=new THREE.Vector3(); let n=0;
+  const pts=[[],[],[]]; // percentiles 2/98: fuera pelo/ropa suelta que infla la caja
+  root.traverse(function(o){
+    if(!o.isSkinnedMesh || !o.skeleton) return;
+    const idx={};
+    o.skeleton.bones.forEach(function(b,i){ if(want.indexOf(ccBoneKey(b.name))>=0) idx[i]=1; });
+    if(!Object.keys(idx).length) return;
+    const pos=o.geometry.attributes.position, si=o.geometry.attributes.skinIndex, sw=o.geometry.attributes.skinWeight;
+    if(!pos||!si||!sw) return;
+    for(let i=0;i<pos.count;i++){
+      let w=0;
+      for(let k=0;k<4;k++){ const bi=si.getComponent(i,k); if(idx[bi]) w+=sw.getComponent(i,k); }
+      if(w<0.35) continue;
+      v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld).applyMatrix4(invRoot);
+      pts[0].push(v.x); pts[1].push(v.y); pts[2].push(v.z); n++;
+    }
+  });
+  if(n>20){
+    const lo=[],hi=[];
+    for(let a=0;a<3;a++){ pts[a].sort(function(x,y){return x-y;});
+      lo.push(pts[a][Math.floor(pts[a].length*0.02)]);
+      hi.push(pts[a][Math.min(pts[a].length-1,Math.floor(pts[a].length*0.98))]); }
+    box.min.fromArray(lo); box.max.fromArray(hi);
+    if(!box.isEmpty()) return box;
+  }
+  // Respaldo: segmento del hueso, expandido.
+  const bone=ccFindBone(root,boneNames);
+  if(!bone) return null;
+  const a=new THREE.Vector3(), b=new THREE.Vector3();
+  bone.getWorldPosition(a); a.applyMatrix4(invRoot);
+  if(bone.children.length) bone.children[0].getWorldPosition(b); else b.copy(a);
+  b.applyMatrix4(invRoot);
+  box.setFromPoints([a,b]); box.expandByScalar(0.12);
+  return box;
+}
+function ccEquipRemove(root, slot){
+  const dead=[];
+  root.traverse(function(o){ if(o.name==='cc-equip-'+slot || o.name.indexOf('cc-equip-'+slot+'-')===0) dead.push(o); });
+  dead.forEach(function(o){ if(o.parent) o.parent.remove(o); });
+}
+// Cuelga `item` (Object3D ya cargado) del hueso del slot, escalado
+// y centrado sobre la parte del cuerpo medida. boneName opcional
+// para un lado concreto de un par. Devuelve el envoltorio o null.
+function ccEquipFit(item, charRoot, slot, boneName){
+  const def=CC_EQUIP_SLOTS[slot]; if(!def||!item||!charRoot) return null;
+  const bones=boneName?[boneName]:(def.bones||def.pair||[]);
+  const bone=ccFindBone(charRoot,bones); if(!bone) return null;
+  const part=ccBodyPartBox(charRoot,bones); if(!part) return null;
+  const pSize=part.getSize(new THREE.Vector3());
+  const iBox=new THREE.Box3().setFromObject(item);
+  const iSize=iBox.getSize(new THREE.Vector3()), iCenter=iBox.getCenter(new THREE.Vector3());
+  if(iSize.x<1e-4||iSize.y<1e-4||iSize.z<1e-4) return null;
+  // Escala por eje hacia el tamano del cuerpo; se limita la
+  // diferencia entre ejes para que la pieza no se deforme feo.
+  let sc=[pSize.x*def.fit[0]/iSize.x, pSize.y*def.fit[1]/iSize.y, pSize.z*def.fit[2]/iSize.z];
+  const med=sc.slice().sort(function(a,b){return a-b;})[1];
+  sc=sc.map(function(x){ return Math.min(Math.max(x,med*0.72),med*1.38); });
+  const anchor=def.anchor||[0.5,0.5,0.5];
+  const center=new THREE.Vector3(
+    part.min.x+pSize.x*anchor[0], part.min.y+pSize.y*anchor[1], part.min.z+pSize.z*anchor[2]);
+  const wrap=new THREE.Group();
+  wrap.name='cc-equip-'+slot+(boneName?'-'+boneName:'');
+  item.position.sub(iCenter);
+  item.traverse(function(o){ if(o.isMesh){ o.castShadow=true;
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    ms.forEach(function(m){ if(m){ m.side=THREE.DoubleSide;
+      if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } }); } });
+  wrap.add(item);
+  // Matriz deseada en espacio local del personaje -> local del hueso.
+  charRoot.updateMatrixWorld(true);
+  const desired=new THREE.Matrix4().compose(center,new THREE.Quaternion(),new THREE.Vector3(sc[0],sc[1],sc[2]));
+  let world=new THREE.Matrix4().multiplyMatrices(charRoot.matrixWorld,desired);
+  if(bone.userData.ccBindQuat && bone.userData.ccBindPos){
+    // Giro actual del hueso contra su reposo, aplicado alrededor
+    // de su posicion de reposo: la pieza nace ya mirando con el.
+    // Reposo llevado al transform actual de la raiz (en combate el
+    // personaje va girado y desplazado respecto a la carga).
+    const rootDelta=new THREE.Matrix4().multiplyMatrices(charRoot.matrixWorld,
+      new THREE.Matrix4().copy(charRoot.userData.ccBindRootMatrix||new THREE.Matrix4()).invert());
+    const pBind=bone.userData.ccBindPos.clone().applyMatrix4(rootDelta);
+    const qRootDelta=charRoot.getWorldQuaternion(new THREE.Quaternion())
+      .multiply((charRoot.userData.ccBindRootQuat||new THREE.Quaternion()).clone().invert());
+    const qBind=qRootDelta.multiply(bone.userData.ccBindQuat.clone());
+    const qCur=bone.getWorldQuaternion(new THREE.Quaternion());
+    const qDelta=qCur.multiply(qBind.invert());
+    const pCur=bone.getWorldPosition(new THREE.Vector3());
+    const delta=new THREE.Matrix4().makeTranslation(pCur.x,pCur.y,pCur.z)
+      .multiply(new THREE.Matrix4().makeRotationFromQuaternion(qDelta))
+      .multiply(new THREE.Matrix4().makeTranslation(-pBind.x,-pBind.y,-pBind.z));
+    world=new THREE.Matrix4().multiplyMatrices(delta,world);
+  }
+  const local=new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(bone.matrixWorld).invert(),world);
+  local.decompose(wrap.position,wrap.quaternion,wrap.scale);
+  bone.add(wrap);
+  wrap.userData.ccFit={slot:slot,partSize:pSize.toArray(),itemSize:iSize.toArray(),scale:sc,center:center.toArray()};
+  return wrap;
+}
+function ccEquipFitPair(item, charRoot, slot){
+  const def=CC_EQUIP_SLOTS[slot]; if(!def||!def.pair) return null;
+  ccEquipRemove(charRoot,slot);
+  const a=ccEquipFit(item,charRoot,slot,def.pair[0]);
+  const b=ccEquipFit(item.clone(true),charRoot,slot,def.pair[1]);
+  return [a,b];
+}
+// Casco legendario del Elfo equipado (inventario y combate comparten
+// la eleccion; por defecto StableGen, el que Yordi vio mejor).
+function ccEquipHelmetKind(){
+  try{ const k=localStorage.getItem('cc_equip_casco'); return k==='paint'||k==='stablegen'?k:(k==='none'?null:'stablegen'); }
+  catch(e){ return 'stablegen'; }
+}
+function ccEquipHelmetFile(kind){
+  return kind==='paint'?'assets-3d/equipo/elfo-legendario-casco-paint-v3.glb'
+       :kind==='stablegen'?'assets-3d/equipo/elfo-legendario-casco-stablegen-v3.glb':null;
+}
+function ccEquipLoadHelmet(charRoot, kind, cb){
+  ccEquipRemove(charRoot,'casco');
+  const file=ccEquipHelmetFile(kind); if(!file){ if(cb)cb(null); return; }
+  f3dNewLoader().load(file,function(g){
+    const w=ccEquipFit(g.scene,charRoot,'casco');
+    if(cb)cb(w);
+  },undefined,function(){ if(cb)cb(null); });
+}
+
 function f3dEnsureThree(cb) {
   let done = false;
   const finish = function () {
@@ -5765,6 +5948,7 @@ function f3dLoadCharacter(def, done, fileOverride) {
         });
       }
     });
+    ccCaptureBindPose(root);
     const mixer = new THREE.AnimationMixer(root);
     f3dMixers.push(mixer);
     const clips = {};
@@ -5920,6 +6104,18 @@ function f3dSetFighters() {
     f3dScene.add(entry.root);
     f3dFace(f);
     f3dPlayClip(f, 'Idle');
+    // Equipo en combate: el casco equipado en el inventario aparece
+    // puesto en el Elfo del jugador (slot 0), adaptado solo a su
+    // cabeza y colgando del hueso Head, asi sigue cada golpe.
+    entry.ccEquipToken=(entry.ccEquipToken||0)+1;
+    if(slot===0 && def.id==='elfo' && ccEquipHelmetKind()){
+      const tok=entry.ccEquipToken, kind=ccEquipHelmetKind();
+      ccEquipLoadHelmet(entry.root,kind,function(w){
+        if(entry.ccEquipToken!==tok && w && w.parent) w.parent.remove(w);
+      });
+    } else {
+      ccEquipRemove(entry.root,'casco');
+    }
     if (f3dReal) {
       // Vida actual del servidor (si los modelos cargaron tarde y la
       // repetición ya empezó, las barras no parten de 100%).
@@ -8018,7 +8214,7 @@ let invState=null;
 function invStop(){ if(invState){cancelAnimationFrame(invState.raf); invState=null;} }
 function invInit(){
   if(invState) return;
-  const st={raf:0,helmet:null,head:null,pending:'paint'};
+  const st={raf:0,helmet:null,head:null,pending:ccEquipHelmetKind()};
   invState=st;
   f3dEnsureThree(function(){
     if(invState!==st) return;
@@ -8041,7 +8237,7 @@ function invInit(){
     const loader=f3dNewLoader();
     loader.load('assets-3d/af/elfo-min-v8.glb',function(g){
       if(invState!==st) return;
-      const root=g.scene; scene.add(root); st.root=root;
+      const root=g.scene; scene.add(root); st.root=root; ccCaptureBindPose(root);
       root.traverse(o=>{ if(o.isBone && /head/i.test(o.name) && !st.head) st.head=o; });
       const mixer=new THREE.AnimationMixer(root); st.mixer=mixer;
       const idle=g.animations.find(c=>/idle/i.test(c.name))||g.animations[0];
@@ -8053,29 +8249,26 @@ function invInit(){
     (function loop(){ if(invState!==st) return; st.raf=requestAnimationFrame(loop);
       const dt=clock.getDelta(); if(st.mixer) st.mixer.update(dt);
       if(st.root) st.root.rotation.y=rotY;
-      if(st.helmet&&st.head){const hp=new THREE.Vector3(); st.head.getWorldPosition(hp); st.helmet.position.set(hp.x+Math.sin(rotY)*0.07,hp.y+0.20,hp.z+Math.cos(rotY)*0.07); st.helmet.rotation.y=rotY;}
+      // El casco cuelga del hueso Head (ccEquipFit): gira y se mueve solo con el Elfo.
       renderer.render(scene,camera); })();
   });
 }
 function invEquip(kind){
   const st=invState; if(!st){showView('view-inventory'); setTimeout(()=>invEquip(kind),300); return;}
   st.pending=kind;
-  if(st.helmet){st.helmet.parent&&st.helmet.parent.remove(st.helmet); st.helmet=null;}
+  try{ localStorage.setItem('cc_equip_casco',kind||'none'); }catch(e){}
   document.getElementById('inv-slot-casco-name').textContent=kind?(kind==='paint'?'Legendario · Paint':'Legendario · StableGen'):'Vacío';
-  if(!kind||!st.head) return;
-  const file=kind==='paint'?'assets-3d/equipo/elfo-legendario-casco-paint-v3.glb':'assets-3d/equipo/elfo-legendario-casco-stablegen-v3.glb';
+  if(!st.root) return;
+  if(!kind){ ccEquipRemove(st.root,'casco'); st.helmet=null;
+    document.getElementById('inv-status').textContent='Sin casco. Arrastra para girar.'; return; }
   document.getElementById('inv-status').textContent='Cargando casco…';
-  f3dNewLoader().load(file,function(g){
+  ccEquipLoadHelmet(st.root,kind,function(w){
     if(invState!==st||st.pending!==kind) return;
-    const h=g.scene;
-    const box=new THREE.Box3().setFromObject(h);
-    const size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
-    const sc=0.42/Math.max(size.x,0.001); h.scale.setScalar(sc);
-    h.children.forEach(c=>{c.position.x-=center.x;c.position.y-=center.y;c.position.z-=center.z;});
-    h.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m)m.side=THREE.DoubleSide;});}});
-    st.scene.add(h); st.helmet=h;
-    document.getElementById('inv-status').textContent='Casco '+(kind==='paint'?'Paint':'StableGen')+' equipado. Arrastra para girar.';
-  },undefined,function(){document.getElementById('inv-status').textContent='No cargó el casco.';});
+    st.helmet=w;
+    document.getElementById('inv-status').textContent=w
+      ?'Casco '+(kind==='paint'?'Paint':'StableGen')+' equipado, ajustado a la cabeza. También sale en combate. Arrastra para girar.'
+      :'No cargó el casco.';
+  });
 }
 </script>
 
