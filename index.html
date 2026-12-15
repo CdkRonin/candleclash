@@ -1234,26 +1234,35 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 
 <div id="view-inventory" class="hidden px-4 pb-28 pt-4" style="max-width:min(94vw,960px);margin:auto">
 <h2 class="text-xl font-black mb-1">🎒 INVENTARIO</h2>
-<p class="text-xs text-muted mb-3">Objetos y armaduras de tu gladiador. Toca un casco para probarlo en el Elfo.</p>
+<p class="text-xs text-muted mb-3">Set Legendario del Elfo para probar el ensamble automático. Las piezas nuevas van sin textura, en gris.</p>
 <div class="bg-panel border border-gray-800 rounded-xl p-3 mb-3">
 <div id="inv-canvas-wrap" style="height:52vh;min-height:340px;border-radius:12px;overflow:hidden;background:#1a2130;touch-action:none"></div>
 <p id="inv-status" class="text-xs text-muted mt-2">Cargando Elfo…</p>
 <div class="flex gap-2 mt-2">
-<button onclick="invEquip('paint')" class="flex-1 bg-bull text-black font-bold py-2 rounded-lg text-sm">Casco Paint</button>
-<button onclick="invEquip('stablegen')" class="flex-1 bg-bull text-black font-bold py-2 rounded-lg text-sm">Casco StableGen</button>
-<button onclick="invEquip(null)" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Quitar</button>
-</div></div>
-<p class="text-xs font-bold mb-2">EQUIPADO</p>
-<div class="grid grid-cols-4 gap-2 mb-4 text-center text-[10px]">
-<div class="bg-panel border border-yellow-500 rounded-lg p-2">👑<br><b id="inv-slot-casco">Casco</b><br><span id="inv-slot-casco-name" class="text-muted">Vacío</span></div>
-<div class="bg-panel border border-gray-800 rounded-lg p-2 opacity-50">🛡️<br><b>Pechera</b><br><span class="text-muted">Vacío</span></div>
-<div class="bg-panel border border-gray-800 rounded-lg p-2 opacity-50">🧤<br><b>Guantes</b><br><span class="text-muted">Vacío</span></div>
-<div class="bg-panel border border-gray-800 rounded-lg p-2 opacity-50">🥾<br><b>Botas</b><br><span class="text-muted">Vacío</span></div>
+<button onclick="invEquipAll()" class="flex-1 bg-bull text-black font-bold py-2 rounded-lg text-sm">Equipar todo el set</button>
+<button onclick="invRemoveAll()" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Quitar todo</button>
 </div>
-<p class="text-xs font-bold mb-2">OBJETOS</p>
+<div class="flex gap-2 mt-2">
+<button onclick="invEquip('paint')" class="flex-1 bg-panel2 border border-yellow-600 font-bold py-2 rounded-lg text-sm">Casco Paint</button>
+<button onclick="invEquip('stablegen')" class="flex-1 bg-panel2 border border-yellow-600 font-bold py-2 rounded-lg text-sm">Casco StableGen</button>
+<button onclick="invEquip(null)" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Quitar casco</button>
+</div></div>
+<p class="text-xs font-bold mb-2">OBJETOS · SET LEGENDARIO ELFO</p>
 <div class="grid grid-cols-2 gap-2">
 <button onclick="invEquip('paint')" class="bg-panel border border-yellow-600 rounded-xl p-3 text-left"><span class="text-2xl">👑</span><br><b class="text-sm">Casco Legendario Elfo</b><br><span class="text-[11px] text-yellow-300">Legendario · Paint</span></button>
 <button onclick="invEquip('stablegen')" class="bg-panel border border-yellow-600 rounded-xl p-3 text-left"><span class="text-2xl">👑</span><br><b class="text-sm">Casco Legendario Elfo</b><br><span class="text-[11px] text-yellow-300">Legendario · StableGen</span></button>
+<button id="inv-piece-02" onclick="invTogglePiece('02')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🦅</span><br><b class="text-sm">Hombreras Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-03" onclick="invTogglePiece('03')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🛡️</span><br><b class="text-sm">Pechera Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-04" onclick="invTogglePiece('04')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💪</span><br><b class="text-sm">Brazales Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-05" onclick="invTogglePiece('05')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🧤</span><br><b class="text-sm">Guantes Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-06" onclick="invTogglePiece('06')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🪢</span><br><b class="text-sm">Cinturón Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-07" onclick="invTogglePiece('07')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🥾</span><br><b class="text-sm">Botas Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-08" onclick="invTogglePiece('08')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🦌</span><br><b class="text-sm">Escudo Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-09" onclick="invTogglePiece('09')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🏹</span><br><b class="text-sm">Arma (arco) Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-10" onclick="invTogglePiece('10')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">📿</span><br><b class="text-sm">Collar Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-11" onclick="invTogglePiece('11')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💎</span><br><b class="text-sm">Pendientes Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-12" onclick="invTogglePiece('12')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💍</span><br><b class="text-sm">Anillo Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-13" onclick="invTogglePiece('13')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">⭕</span><br><b class="text-sm">Brazalete Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
 </div></div>
 </main>
 
@@ -5483,42 +5492,42 @@ const CC_EQUIP_SLOTS = {
   // 2026-12-15): centro de cavidad = eje de la cara, con su giro.
   casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.79,0.74], faceAxis:true, pitch:-0.08,
                contact:{kind:'cavidad', seg:'banda-craneo', axes:'xz', inner:[0.88,1,0.95], body:[0.92,1,0.72], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.5,0.5],
-               contact:{kind:'cascara', seg:'torso', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.72,0.5],
+               contact:{kind:'cascara', seg:'torso', axes:'xyz', inner:[0.88,1.0,0.82], body:[1,1,0.62], gap:0.08}, cavity:[0.5,0.5,0.5] },
   pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5],
                contact:{kind:'cavidad', seg:'cadera-pierna', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  cinturon:  { bones:['pelvis','Hips','hips'], fit:[1.08,0.55,1.10], anchor:[0.5,0.72,0.5],
-               contact:{kind:'cavidad', seg:'cintura', axes:'xz', inner:[0.97,1,0.95], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  collar:    { bones:['neck_01','Neck','neck'], fit:[1.25,0.8,1.25], anchor:[0.5,0.35,0.55],
-               contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.84,1,0.84], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  pendientes:{ bones:['Head','head'], fit:[1.05,0.55,1.05], anchor:[0.5,0.38,0.5],
+  cinturon:  { bones:['pelvis','Hips','hips'], fit:[1.08,0.55,1.10], anchor:[0.5,0.78,0.5],
+               contact:{kind:'cavidad', seg:'cintura', axes:'xz', inner:[0.82,1,0.82], body:[1,1,0.8], gap:0.15}, cavity:[0.5,0.5,0.5] },
+  collar:    { bones:['spine_03','neck_01','Neck','neck'], fit:[0.62,0.5,0.62], anchor:[0.5,0.86,0.62],
+               contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.72,1,0.72], body:[0.58,1,0.42], gap:0.08}, cavity:[0.5,0.5,0.5] },
+  pendientes:{ pair:['Head','Head'], pairAnchors:[[0.06,0.38,0.5],[0.94,0.38,0.5]], mirrorPair:true, fit:[0.22,0.42,0.22], anchor:[0.5,0.38,0.5],
                contact:{kind:'colgante', seg:'oreja', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  guantes:   { pair:['hand_l','hand_r'], fit:[1.18,1.10,1.18], anchor:[0.5,0.5,0.5],
-               contact:{kind:'cavidad', seg:'mano', axes:'xyz', inner:[0.89,0.95,0.89], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  guantes:   { pair:['hand_l','hand_r'], mirrorPair:true, fit:[1.35,2.3,1.35], anchor:[0.5,0.62,0.5],
+               contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.82,1,0.82], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
-  botas:     { pair:['foot_l','foot_r'], fit:[1.15,1.10,1.08], anchor:[0.5,0.5,0.5],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.91,1,0.97], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  botas:     { pair:['foot_l','foot_r'], mirrorPair:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.4,1.20], anchor:[0.5,1.55,0.5],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.85], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
-  brazaletes:{ pair:['lowerarm_l','lowerarm_r'], fit:[1.20,0.65,1.20], anchor:[0.5,0.72,0.5],
-               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.88,1,0.88], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  brazales:  { pair:['lowerarm_l','lowerarm_r'], fit:[1.22,0.95,1.22], anchor:[0.5,0.5,0.5],
-               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.86,1,0.86], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
+               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.78,1,0.78], body:[1,1,1], gap:0.12}, cavity:[0.5,0.5,0.5] },
+  brazales:  { pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, rot:[0,0,0.61], fit:[1.22,1.15,1.22], anchor:[0.5,0.45,0.5],
+               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.72,1,0.72], body:[1,1,1], gap:0.15}, cavity:[0.5,0.5,0.5] },
   // Hombrera: cascara interior contra el hombro; el relieve
   // exterior es libre (por eso inner bajo: mucha pieza es adorno).
-  hombreras: { pair:['upperarm_l','upperarm_r'], fit:[1.25,0.85,1.25], anchor:[0.5,0.88,0.5],
-               contact:{kind:'cascara', seg:'hombro', axes:'xz', inner:[0.84,1,0.84], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  hombreras: { pair:['upperarm_l','upperarm_r'], mirrorPair:true, fit:[1.25,0.95,1.25], anchor:[0.5,0.95,0.5],
+               contact:{kind:'cascara', seg:'hombro', axes:'xz', inner:[0.76,1,0.76], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
   // Escudo/arma/grimorio/anillo/artefacto: no abrazan un segmento;
   // el area comun es el AGARRE (centro de la mano) y el tamano es
   // de diseno (fit), no de cavidad.
-  escudo:    { bones:['lowerarm_l'], fit:[1.6,1.6,0.5], anchor:[0.08,0.5,0.5],
+  escudo:    { bones:['lowerarm_l'], fit:[3.2,1.8,2.8], anchor:[0.5,0.5,0.5],
                contact:{kind:'agarre', seg:'antebrazo', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  arma:      { bones:['hand_r'], fit:[1,1,1], anchor:[0.5,0.5,0.5],
+  arma:      { bones:['hand_r'], fit:[11,2.1,1], anchor:[0.5,0.5,0.5],
                contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   grimorio:  { bones:['hand_l'], fit:[1.2,1.2,1.2], anchor:[0.5,0.5,0.5],
                contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  anillo:    { bones:['hand_r'], fit:[0.45,0.45,0.45], anchor:[0.5,0.55,0.5],
+  anillo:    { bones:['hand_r'], fit:[0.7,0.7,0.7], anchor:[0.5,0.45,0.78],
                contact:{kind:'cavidad', seg:'dedo', axes:'xz', inner:[0.85,1,0.85], body:[0.364,1,0.364], gap:0.05}, cavity:[0.5,0.5,0.5] },
   artefacto: { bones:['pelvis','Hips','hips'], fit:[0.8,0.8,0.8], anchor:[0.92,0.55,0.5],
                contact:{kind:'colgante', seg:'cadera', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
@@ -5625,7 +5634,7 @@ function ccEquipRemove(root, slot){
 // Cuelga `item` (Object3D ya cargado) del hueso del slot, escalado
 // y centrado sobre la parte del cuerpo medida. boneName opcional
 // para un lado concreto de un par. Devuelve el envoltorio o null.
-function ccEquipFit(item, charRoot, slot, boneName){
+function ccEquipFit(item, charRoot, slot, boneName, anchorOverride){
   const def=CC_EQUIP_SLOTS[slot]; if(!def||!item||!charRoot) return null;
   const bones=boneName?[boneName]:(def.bones||def.pair||[]);
   const bone=ccFindBone(charRoot,bones); if(!bone) return null;
@@ -5638,15 +5647,21 @@ function ccEquipFit(item, charRoot, slot, boneName){
   // (interior de la pieza = exterior del cuerpo + holgura); en
   // ejes libres/decorativos manda fit. Se limita la diferencia
   // entre ejes para que la pieza no se deforme feo.
-  const ct=def.contact||null, pArr=pSize.toArray(), iArr=iSize.toArray();
+  const ct=def.contact||null, iArr=iSize.toArray();
+  let pArr=pSize.toArray(), fitArr=def.fit.slice();
+  let bodyArr=ct?ct.body.slice():[1,1,1], innerArr=ct?ct.inner.slice():[1,1,1];
+  if(def.rot && Math.abs(Math.abs(def.rot[1])-Math.PI/2)<0.01){
+    pArr=[pArr[2],pArr[1],pArr[0]]; fitArr=[fitArr[2],fitArr[1],fitArr[0]];
+    bodyArr=[bodyArr[2],bodyArr[1],bodyArr[0]]; innerArr=[innerArr[2],innerArr[1],innerArr[0]];
+  }
   let sc=[0,1,2].map(function(a){
     if(ct && ct.axes.indexOf('xyz'[a])>=0)
-      return pArr[a]*ct.body[a]*(1+ct.gap)/(iArr[a]*ct.inner[a]);
-    return pArr[a]*def.fit[a]/iArr[a];
+      return pArr[a]*bodyArr[a]*(1+ct.gap)/(iArr[a]*innerArr[a]);
+    return pArr[a]*fitArr[a]/iArr[a];
   });
   const med=sc.slice().sort(function(a,b){return a-b;})[1];
   sc=sc.map(function(x){ return Math.min(Math.max(x,med*0.72),med*1.38); });
-  const anchor=def.anchor||[0.5,0.5,0.5];
+  const anchor=anchorOverride||def.anchor||[0.5,0.5,0.5];
   const center=new THREE.Vector3(
     part.min.x+pSize.x*anchor[0], part.min.y+pSize.y*anchor[1], part.min.z+pSize.z*anchor[2]);
   // Casco: centrado lateral sobre el eje de la cara, no sobre la
@@ -5666,7 +5681,7 @@ function ccEquipFit(item, charRoot, slot, boneName){
   item.position.sub(cavPoint);
   item.traverse(function(o){ if(o.isMesh){ o.castShadow=true;
     const ms=Array.isArray(o.material)?o.material:[o.material];
-    ms.forEach(function(m){ if(m){ m.side=THREE.DoubleSide;
+    ms.forEach(function(m){ if(m){ m.side=THREE.DoubleSide; if(!m.map&&m.color){m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6;}
       if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } }); } });
   wrap.add(item);
   // Matriz deseada en espacio local del personaje -> local del hueso.
@@ -5674,7 +5689,9 @@ function ccEquipFit(item, charRoot, slot, boneName){
   const desired=new THREE.Matrix4().compose(center,
     new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw)
       .multiply(new THREE.Quaternion().setFromAxisAngle(
-        new THREE.Vector3(1,0,0),def.pitch||0)),
+        new THREE.Vector3(1,0,0),def.pitch||0))
+      .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(
+        def.rot?def.rot[0]:0,def.rot?def.rot[1]:0,def.rot?def.rot[2]:0))),
     new THREE.Vector3(sc[0],sc[1],sc[2]));
   // Sin delta contra reposo: la caja ya se midio en la pose actual
   // y la matriz local al hueso deja la pieza exacta al equipar;
@@ -5693,8 +5710,10 @@ function ccEquipFit(item, charRoot, slot, boneName){
 function ccEquipFitPair(item, charRoot, slot){
   const def=CC_EQUIP_SLOTS[slot]; if(!def||!def.pair) return null;
   ccEquipRemove(charRoot,slot);
-  const a=ccEquipFit(item,charRoot,slot,def.pair[0]);
-  const b=ccEquipFit(item.clone(true),charRoot,slot,def.pair[1]);
+  const pa=def.pairAnchors||[null,null];
+  const a=ccEquipFit(item,charRoot,slot,def.pair[0],pa[0]);
+  const clone=item.clone(true); if(def.mirrorPair) clone.scale.x=-1;
+  const b=ccEquipFit(clone,charRoot,slot,def.pair[1],pa[1]);
   return [a,b];
 }
 // ENSAMBLE AUTOMATICO POR NOMBRE DE PIEZA (2026-12-15): el nombre
@@ -8379,7 +8398,7 @@ let invState=null;
 function invStop(){ if(invState){cancelAnimationFrame(invState.raf); invState=null;} }
 function invInit(){
   if(invState) return;
-  const st={raf:0,helmet:null,head:null,pending:ccEquipHelmetKind()};
+  const st={raf:0,helmet:null,head:null,pending:ccEquipHelmetKind(),equipped:{},pendingAll:false};
   invState=st;
   f3dEnsureThree(function(){
     if(invState!==st) return;
@@ -8408,7 +8427,7 @@ function invInit(){
       const idle=g.animations.find(c=>/idle/i.test(c.name))||g.animations[0];
       if(idle) mixer.clipAction(idle).play();
       document.getElementById('inv-status').textContent='Elfo listo. Arrastra para girar.';
-      if(st.pending) invEquip(st.pending);
+      if(st.pending) invEquip(st.pending); if(st.pendingAll){st.pendingAll=false; invEquipAll();}
     },undefined,function(){document.getElementById('inv-status').textContent='No cargó el Elfo.';});
     const clock=new THREE.Clock();
     (function loop(){ if(invState!==st) return; st.raf=requestAnimationFrame(loop);
@@ -8422,7 +8441,6 @@ function invEquip(kind){
   const st=invState; if(!st){showView('view-inventory'); setTimeout(()=>invEquip(kind),300); return;}
   st.pending=kind;
   try{ localStorage.setItem('cc_equip_casco',kind||'none'); }catch(e){}
-  document.getElementById('inv-slot-casco-name').textContent=kind?(kind==='paint'?'Legendario · Paint':'Legendario · StableGen'):'Vacío';
   if(!st.root) return;
   if(!kind){ ccEquipRemove(st.root,'casco'); st.helmet=null;
     document.getElementById('inv-status').textContent='Sin casco. Arrastra para girar.'; return; }
@@ -8435,6 +8453,58 @@ function invEquip(kind){
       :'No cargó el casco.';
   });
 }
+const INV_PIECES={
+ '02':['assets-3d/equipo/elfo-legendario-02-hombreras.glb','hombreras','Hombreras'],
+ '03':['assets-3d/equipo/elfo-legendario-03-pechera.glb','pechera','Pechera'],
+ '04':['assets-3d/equipo/elfo-legendario-04-brazales.glb','brazales','Brazales'],
+ '05':['assets-3d/equipo/elfo-legendario-05-guantes.glb','guantes','Guantes'],
+ '06':['assets-3d/equipo/elfo-legendario-06-cinturon.glb','cinturon','Cinturón'],
+ '07':['assets-3d/equipo/elfo-legendario-07-botas.glb','botas','Botas'],
+ '08':['assets-3d/equipo/elfo-legendario-08-escudo.glb','escudo','Escudo'],
+ '09':['assets-3d/equipo/elfo-legendario-09-arma.glb','arma','Arma'],
+ '10':['assets-3d/equipo/elfo-legendario-10-collar.glb','collar','Collar'],
+ '11':['assets-3d/equipo/elfo-legendario-11-pendientes.glb','pendientes','Pendientes'],
+ '12':['assets-3d/equipo/elfo-legendario-12-anillo.glb','anillo','Anillo'],
+ '13':['assets-3d/equipo/elfo-legendario-13-brazalete.glb','brazaletes','Brazalete']};
+function invMark(num,on){ const b=document.getElementById('inv-piece-'+num);
+  if(b) b.style.borderColor=on?'#eab308':''; }
+function invTogglePiece(num){
+  const st=invState, info=INV_PIECES[num]; if(!info) return;
+  if(!st){showView('view-inventory'); setTimeout(()=>invTogglePiece(num),300); return;}
+  if(st.equipped[num]){ ccEquipRemove(st.root,info[1]); delete st.equipped[num]; invMark(num,false);
+    document.getElementById('inv-status').textContent=info[2]+' quitado. Arrastra para girar.'; return; }
+  if(!st.root){ document.getElementById('inv-status').textContent='Cargando Elfo…'; return; }
+  document.getElementById('inv-status').textContent='Equipando '+info[2]+'…';
+  ccEquipLoadByName(st.root,info[0],function(w){
+    if(invState!==st) return;
+    if(w){ st.equipped[num]=true; invMark(num,true); }
+    document.getElementById('inv-status').textContent=w
+      ?info[2]+' equipado con ensamble automático. Arrastra para girar.'
+      :'No cargó: '+info[2]+'.';
+  });
+}
+function invEquipAll(){
+  const st=invState;
+  if(!st){showView('view-inventory'); setTimeout(invEquipAll,300); return;}
+  if(!st.root){ st.pendingAll=true; document.getElementById('inv-status').textContent='Cargando Elfo…'; return; }
+  document.getElementById('inv-status').textContent='Equipando todo el set Legendario…';
+  ccEquipAssemble(st.root,Object.keys(INV_PIECES).map(n=>INV_PIECES[n][0]),function(res){
+    if(invState!==st) return;
+    let ok=0;
+    res.forEach(function(r,i){ const num=Object.keys(INV_PIECES)[i];
+      if(r.ok){ ok++; st.equipped[num]=true; invMark(num,true); } });
+    document.getElementById('inv-status').textContent=
+      'Set equipado: '+ok+'/'+res.length+' piezas por ensamble automático. Arrastra para girar y revisar cada una.';
+  });
+}
+function invRemoveAll(){
+  const st=invState; if(!st||!st.root) return;
+  Object.keys(INV_PIECES).forEach(function(num){
+    ccEquipRemove(st.root,INV_PIECES[num][1]); delete st.equipped[num]; invMark(num,false); });
+  invEquip(null);
+  document.getElementById('inv-status').textContent='Sin equipo. Arrastra para girar.';
+}
+
 </script>
 
 <!-- Oferta de modo ligero (solo si el teléfono es débil o la pelea
