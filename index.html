@@ -5492,7 +5492,7 @@ const CC_EQUIP_SLOTS = {
   // 2026-12-15): centro de cavidad = eje de la cara, con su giro.
   casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.79,0.74], faceAxis:true, pitch:-0.08,
                contact:{kind:'cavidad', seg:'banda-craneo', axes:'xz', inner:[0.88,1,0.95], body:[0.92,1,0.72], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.72,0.60],
+  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.80,0.60],
                contact:{kind:'cascara', seg:'torso', axes:'xyz', inner:[0.88,1.0,0.82], body:[1,1,0.80], gap:0.08}, cavity:[0.5,0.5,0.5] },
   pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5],
                contact:{kind:'cavidad', seg:'cadera-pierna', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
@@ -5502,12 +5502,12 @@ const CC_EQUIP_SLOTS = {
                contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.72,1,0.72], body:[0.75,1,0.65], gap:0.08}, cavity:[0.5,0.5,0.5] },
   pendientes:{ pair:['Head','Head'], pairAnchors:[[0.06,0.38,0.5],[0.94,0.38,0.5]], mirrorPair:true, fit:[0.22,0.42,0.22], anchor:[0.5,0.38,0.5],
                contact:{kind:'colgante', seg:'oreja', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  guantes:   { pair:['hand_l','hand_r'], mirrorPair:true, rot:[0,0,Math.PI], fit:[1.35,2.3,1.35], anchor:[0.5,0.62,0.5],
+  guantes:   { pair:['hand_l','hand_r'], mirrorPair:true, rot:[0,0,Math.PI], fit:[1.35,2.3,1.35], anchor:[0.5,0.62,0.85],
                contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.82,1,0.82], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
-  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.2,1.55,0.5],[0.8,1.55,0.5]], mirrorPair:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.4,1.20], anchor:[0.5,1.55,0.5],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.85], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
+  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.55,0.32],[0.5,1.55,0.32]], mirrorPair:true, alignYaw:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.4,1.20], anchor:[0.5,1.55,0.32],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.85], body:[1,1,1], gap:0.10}, cavity:[0.25,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
@@ -5669,13 +5669,28 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
   // cabeza para que la gema quede sobre la nariz.
   let yaw=0;
   if(def.faceAxis && part.ccFace){ center.x=part.ccFace.x; yaw=part.ccFace.yaw; }
+  // alignYaw (botas): la pieza mira a donde apunta el hueso (tobillo->
+  // punta del pie), no al frente del personaje; en Idle los pies van
+  // girados y la bota recta quedaba al lado de la pierna.
+  if(def.alignYaw && bone.children.length){
+    const bp=new THREE.Vector3(), cp=new THREE.Vector3();
+    bone.getWorldPosition(bp); bone.children[0].getWorldPosition(cp);
+    const dir=cp.clone().sub(bp).applyQuaternion(charRoot.getWorldQuaternion(new THREE.Quaternion()).invert());
+    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z);
+    // Centro sobre el tobillo (hueso), no sobre la caja del pie:
+    // la punta girada corre la caja hacia afuera y la bota quedaba
+    // al lado de la pierna.
+    const invRoot=new THREE.Matrix4().copy(charRoot.matrixWorld).invert();
+    const bpLocal=bp.clone().applyMatrix4(invRoot);
+    center.x=bpLocal.x; center.z=bpLocal.z;
+  }
   const wrap=new THREE.Group();
   wrap.name='cc-equip-'+slot+(boneName?'-'+boneName:'');
   // Se alinea el CENTRO DE LA CAVIDAD (cavity dentro de la caja
   // de la pieza) con el centro del segmento del cuerpo, no el
   // centro de la caja exterior: las alas/relieves decorativos
   // corren la caja y descentraban la pieza.
-  const cav=def.cavity||[0.5,0.5,0.5];
+  const cav=(def.cavity||[0.5,0.5,0.5]).slice(); if(mirrored) cav[0]=1-cav[0]; // clon espejado: la cavidad asimetrica se espeja
   const cavPoint=new THREE.Vector3(
     iBox.min.x+iSize.x*cav[0], iBox.min.y+iSize.y*cav[1], iBox.min.z+iSize.z*cav[2]);
   item.position.sub(cavPoint);
