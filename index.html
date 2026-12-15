@@ -5492,27 +5492,27 @@ const CC_EQUIP_SLOTS = {
   // 2026-12-15): centro de cavidad = eje de la cara, con su giro.
   casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.79,0.74], faceAxis:true, pitch:-0.08,
                contact:{kind:'cavidad', seg:'banda-craneo', axes:'xz', inner:[0.88,1,0.95], body:[0.92,1,0.72], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.72,0.5],
-               contact:{kind:'cascara', seg:'torso', axes:'xyz', inner:[0.88,1.0,0.82], body:[1,1,0.62], gap:0.08}, cavity:[0.5,0.5,0.5] },
+  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.72,0.60],
+               contact:{kind:'cascara', seg:'torso', axes:'xyz', inner:[0.88,1.0,0.82], body:[1,1,0.80], gap:0.08}, cavity:[0.5,0.5,0.5] },
   pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5],
                contact:{kind:'cavidad', seg:'cadera-pierna', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
   cinturon:  { bones:['pelvis','Hips','hips'], fit:[1.08,0.55,1.10], anchor:[0.5,0.78,0.5],
                contact:{kind:'cavidad', seg:'cintura', axes:'xz', inner:[0.82,1,0.82], body:[1,1,0.8], gap:0.15}, cavity:[0.5,0.5,0.5] },
-  collar:    { bones:['spine_03','neck_01','Neck','neck'], fit:[0.62,0.5,0.62], anchor:[0.5,0.86,0.62],
-               contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.72,1,0.72], body:[0.58,1,0.42], gap:0.08}, cavity:[0.5,0.5,0.5] },
+  collar:    { bones:['spine_03','neck_01','Neck','neck'], fit:[0.62,0.38,0.62], anchor:[0.5,0.88,0.72],
+               contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.72,1,0.72], body:[0.75,1,0.65], gap:0.08}, cavity:[0.5,0.5,0.5] },
   pendientes:{ pair:['Head','Head'], pairAnchors:[[0.06,0.38,0.5],[0.94,0.38,0.5]], mirrorPair:true, fit:[0.22,0.42,0.22], anchor:[0.5,0.38,0.5],
                contact:{kind:'colgante', seg:'oreja', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  guantes:   { pair:['hand_l','hand_r'], mirrorPair:true, fit:[1.35,2.3,1.35], anchor:[0.5,0.62,0.5],
+  guantes:   { pair:['hand_l','hand_r'], mirrorPair:true, rot:[0,0,Math.PI], fit:[1.35,2.3,1.35], anchor:[0.5,0.62,0.5],
                contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.82,1,0.82], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
-  botas:     { pair:['foot_l','foot_r'], mirrorPair:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.4,1.20], anchor:[0.5,1.55,0.5],
+  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.2,1.55,0.5],[0.8,1.55,0.5]], mirrorPair:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.4,1.20], anchor:[0.5,1.55,0.5],
                contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.85], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
-               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.78,1,0.78], body:[1,1,1], gap:0.12}, cavity:[0.5,0.5,0.5] },
-  brazales:  { pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, rot:[0,0,0.61], fit:[1.22,1.15,1.22], anchor:[0.5,0.45,0.5],
+               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.78,1,0.78], body:[0.9,1,0.7], gap:0.12}, cavity:[0.5,0.5,0.5] },
+  brazales:  { pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, rot:[0.40,0,0.58], fit:[1.22,1.15,1.22], anchor:[0.5,0.45,0.5],
                contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.72,1,0.72], body:[1,1,1], gap:0.15}, cavity:[0.5,0.5,0.5] },
   // Hombrera: cascara interior contra el hombro; el relieve
   // exterior es libre (por eso inner bajo: mucha pieza es adorno).
@@ -5521,13 +5521,13 @@ const CC_EQUIP_SLOTS = {
   // Escudo/arma/grimorio/anillo/artefacto: no abrazan un segmento;
   // el area comun es el AGARRE (centro de la mano) y el tamano es
   // de diseno (fit), no de cavidad.
-  escudo:    { bones:['lowerarm_l'], fit:[3.2,1.8,2.8], anchor:[0.5,0.5,0.5],
+  escudo:    { bones:['lowerarm_l'], fit:[3.2,1.8,2.8], anchor:[0.65,0.5,0.6],
                contact:{kind:'agarre', seg:'antebrazo', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  arma:      { bones:['hand_r'], fit:[11,2.1,1], anchor:[0.5,0.5,0.5],
+  arma:      { bones:['hand_r'], rot:[0,0,Math.PI/2], fit:[11,2.1,1], anchor:[0.5,0.5,0.5],
                contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   grimorio:  { bones:['hand_l'], fit:[1.2,1.2,1.2], anchor:[0.5,0.5,0.5],
                contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  anillo:    { bones:['hand_r'], fit:[0.7,0.7,0.7], anchor:[0.5,0.45,0.78],
+  anillo:    { bones:['hand_r'], fit:[0.7,1.4,0.7], anchor:[0.5,0.35,1.10],
                contact:{kind:'cavidad', seg:'dedo', axes:'xz', inner:[0.85,1,0.85], body:[0.364,1,0.364], gap:0.05}, cavity:[0.5,0.5,0.5] },
   artefacto: { bones:['pelvis','Hips','hips'], fit:[0.8,0.8,0.8], anchor:[0.92,0.55,0.5],
                contact:{kind:'colgante', seg:'cadera', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
@@ -5634,7 +5634,7 @@ function ccEquipRemove(root, slot){
 // Cuelga `item` (Object3D ya cargado) del hueso del slot, escalado
 // y centrado sobre la parte del cuerpo medida. boneName opcional
 // para un lado concreto de un par. Devuelve el envoltorio o null.
-function ccEquipFit(item, charRoot, slot, boneName, anchorOverride){
+function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
   const def=CC_EQUIP_SLOTS[slot]; if(!def||!item||!charRoot) return null;
   const bones=boneName?[boneName]:(def.bones||def.pair||[]);
   const bone=ccFindBone(charRoot,bones); if(!bone) return null;
@@ -5686,18 +5686,23 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride){
   wrap.add(item);
   // Matriz deseada en espacio local del personaje -> local del hueso.
   charRoot.updateMatrixWorld(true);
-  const desired=new THREE.Matrix4().compose(center,
-    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw)
-      .multiply(new THREE.Quaternion().setFromAxisAngle(
-        new THREE.Vector3(1,0,0),def.pitch||0))
-      .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(
-        def.rot?def.rot[0]:0,def.rot?def.rot[1]:0,def.rot?def.rot[2]:0))),
-    new THREE.Vector3(sc[0],sc[1],sc[2]));
   // Sin delta contra reposo: la caja ya se midio en la pose actual
   // y la matriz local al hueso deja la pieza exacta al equipar;
   // despues sigue la animacion colgando del hueso. El delta contra
   // la pose de carga inclinaba el casco hacia adelante de lado.
-  const world=new THREE.Matrix4().multiplyMatrices(charRoot.matrixWorld,desired);
+  // Espejo+rot no conmuta: el clon lleva scale.x=-1 dentro, asi
+  // que su rot se conjuga M*R*M = [rx,-ry,-rz]; sin esto un
+  // brazal diagonal se verticaliza en un brazo y se tumba en el
+  // otro, y la punta de la bota espejada mira hacia atras.
+  const rot=mirrored&&def.rot?[def.rot[0],-def.rot[1],-def.rot[2]]:def.rot;
+  const desiredM=new THREE.Matrix4().compose(center,
+    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw)
+      .multiply(new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(1,0,0),def.pitch||0))
+      .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(
+        rot?rot[0]:0,rot?rot[1]:0,rot?rot[2]:0))),
+    new THREE.Vector3(sc[0],sc[1],sc[2]));
+  const world=new THREE.Matrix4().multiplyMatrices(charRoot.matrixWorld,desiredM);
   const local=new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(bone.matrixWorld).invert(),world);
   local.decompose(wrap.position,wrap.quaternion,wrap.scale);
   bone.add(wrap);
@@ -5713,7 +5718,7 @@ function ccEquipFitPair(item, charRoot, slot){
   const pa=def.pairAnchors||[null,null];
   const a=ccEquipFit(item,charRoot,slot,def.pair[0],pa[0]);
   const clone=item.clone(true); if(def.mirrorPair) clone.scale.x=-1;
-  const b=ccEquipFit(clone,charRoot,slot,def.pair[1],pa[1]);
+  const b=ccEquipFit(clone,charRoot,slot,def.pair[1],pa[1],!!def.mirrorPair);
   return [a,b];
 }
 // ENSAMBLE AUTOMATICO POR NOMBRE DE PIEZA (2026-12-15): el nombre
@@ -8459,7 +8464,7 @@ const INV_PIECES={
  '04':['assets-3d/equipo/elfo-legendario-04-brazales.glb','brazales','Brazales'],
  '05':['assets-3d/equipo/elfo-legendario-05-guantes.glb','guantes','Guantes'],
  '06':['assets-3d/equipo/elfo-legendario-06-cinturon.glb','cinturon','Cinturón'],
- '07':['assets-3d/equipo/elfo-legendario-07-botas.glb','botas','Botas'],
+ '07':['assets-3d/equipo/elfo-legendario-07-botas-v2.glb','botas','Botas'],
  '08':['assets-3d/equipo/elfo-legendario-08-escudo.glb','escudo','Escudo'],
  '09':['assets-3d/equipo/elfo-legendario-09-arma.glb','arma','Arma'],
  '10':['assets-3d/equipo/elfo-legendario-10-collar.glb','collar','Collar'],
