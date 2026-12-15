@@ -5493,7 +5493,7 @@ function ccBodyPartBox(root, boneNames){
   const want=(boneNames||[]).map(ccBoneKey);
   root.updateMatrixWorld(true);
   const invRoot=new THREE.Matrix4().copy(root.matrixWorld).invert();
-  const box=new THREE.Box3(); const v=new THREE.Vector3(); let n=0;
+  const box=new THREE.Box3(); const v=new THREE.Vector3(); const tmp=new THREE.Vector3(); let n=0;
   const pts=[[],[],[]]; // percentiles 2/98: fuera pelo/ropa suelta que infla la caja
   root.traverse(function(o){
     if(!o.isSkinnedMesh || !o.skeleton) return;
@@ -5502,11 +5502,22 @@ function ccBodyPartBox(root, boneNames){
     if(!Object.keys(idx).length) return;
     const pos=o.geometry.attributes.position, si=o.geometry.attributes.skinIndex, sw=o.geometry.attributes.skinWeight;
     if(!pos||!si||!sw) return;
+    // Vertice CON skinning, como lo dibuja el motor: la posicion
+    // cruda de la geometria va referida al hueso raiz (cadera), no
+    // al suelo; sin esto la caja de la cabeza salia a media altura
+    // y el casco quedaba en la nalga (2026-12-15).
+    o.skeleton.update();
+    const boneMats=o.skeleton.bones.map(function(b,i){
+      return new THREE.Matrix4().fromArray(o.skeleton.boneMatrices,i*16); });
     for(let i=0;i<pos.count;i++){
       let w=0;
       for(let k=0;k<4;k++){ const bi=si.getComponent(i,k); if(idx[bi]) w+=sw.getComponent(i,k); }
       if(w<0.35) continue;
-      v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld).applyMatrix4(invRoot);
+      tmp.fromBufferAttribute(pos,i).applyMatrix4(o.bindMatrix);
+      v.set(0,0,0);
+      for(let k=0;k<4;k++){ const bi=si.getComponent(i,k), wt=sw.getComponent(i,k);
+        if(wt) v.addScaledVector(new THREE.Vector3().copy(tmp).applyMatrix4(boneMats[bi]),wt); }
+      v.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld).applyMatrix4(invRoot);
       pts[0].push(v.x); pts[1].push(v.y); pts[2].push(v.z); n++;
     }
   });
@@ -5564,26 +5575,11 @@ function ccEquipFit(item, charRoot, slot, boneName){
   // Matriz deseada en espacio local del personaje -> local del hueso.
   charRoot.updateMatrixWorld(true);
   const desired=new THREE.Matrix4().compose(center,new THREE.Quaternion(),new THREE.Vector3(sc[0],sc[1],sc[2]));
-  let world=new THREE.Matrix4().multiplyMatrices(charRoot.matrixWorld,desired);
-  if(bone.userData.ccBindQuat && bone.userData.ccBindPos){
-    // Giro actual del hueso contra su reposo, aplicado alrededor
-    // de su posicion de reposo: la pieza nace ya mirando con el.
-    // Reposo llevado al transform actual de la raiz (en combate el
-    // personaje va girado y desplazado respecto a la carga).
-    const rootDelta=new THREE.Matrix4().multiplyMatrices(charRoot.matrixWorld,
-      new THREE.Matrix4().copy(charRoot.userData.ccBindRootMatrix||new THREE.Matrix4()).invert());
-    const pBind=bone.userData.ccBindPos.clone().applyMatrix4(rootDelta);
-    const qRootDelta=charRoot.getWorldQuaternion(new THREE.Quaternion())
-      .multiply((charRoot.userData.ccBindRootQuat||new THREE.Quaternion()).clone().invert());
-    const qBind=qRootDelta.multiply(bone.userData.ccBindQuat.clone());
-    const qCur=bone.getWorldQuaternion(new THREE.Quaternion());
-    const qDelta=qCur.multiply(qBind.invert());
-    const pCur=bone.getWorldPosition(new THREE.Vector3());
-    const delta=new THREE.Matrix4().makeTranslation(pCur.x,pCur.y,pCur.z)
-      .multiply(new THREE.Matrix4().makeRotationFromQuaternion(qDelta))
-      .multiply(new THREE.Matrix4().makeTranslation(-pBind.x,-pBind.y,-pBind.z));
-    world=new THREE.Matrix4().multiplyMatrices(delta,world);
-  }
+  // Sin delta contra reposo: la caja ya se midio en la pose actual
+  // y la matriz local al hueso deja la pieza exacta al equipar;
+  // despues sigue la animacion colgando del hueso. El delta contra
+  // la pose de carga inclinaba el casco hacia adelante de lado.
+  const world=new THREE.Matrix4().multiplyMatrices(charRoot.matrixWorld,desired);
   const local=new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(bone.matrixWorld).invert(),world);
   local.decompose(wrap.position,wrap.quaternion,wrap.scale);
   bone.add(wrap);
