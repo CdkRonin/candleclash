@@ -5444,31 +5444,84 @@ function f3dNewLoader() {
 // pechera, guantes, botas, pantalon, brazalete, escudo y demas:
 // solo cambia la fila del slot. Las piezas de par (guantes, botas,
 // brazaletes, hombreras) se clonan a cada lado con ccEquipFitPair.
+// AREAS COMUNES (idea Yordi 2026-12-15, como el ensamble/
+// explosionado de Solid Edge/SolidWorks): lo que debe coincidir no
+// es la caja exterior de la pieza con el cuerpo, sino el AREA
+// INTERIOR de la pieza (la cavidad/cascara que abraza) con el AREA
+// EXTERIOR del cuerpo en ese segmento, con una holgura pequena, y
+// el CENTRO de esa cavidad con el CENTRO del segmento del cuerpo
+// (ej. centro del casco = centro de la cabeza/cara; interior de la
+// bota = exterior del pie; interior del brazalete cerrado =
+// exterior del antebrazo entre muneca y codo). Lo decorativo que
+// sobresale (alas del casco, relieve de hombrera, cara del escudo)
+// NO manda en la escala: es eje libre y sigue `fit`.
+// contact:{kind, seg, axes, inner, body, gap}
+//   axes  = ejes de contacto (transversales a la cavidad); el resto
+//           es cobertura/decorativo y usa fit como antes.
+//   inner = fraccion de la caja exterior que es cavidad util en ese
+//           eje (las piezas Hunyuan son macizas/cascara fina: la
+//           cavidad real no siempre se puede medir, se estima por
+//           tipo de pieza; si se mide en Blender, se corrige aqui
+//           una vez por slot, no pieza por pieza).
+//   body  = fraccion de la caja medida que es cuerpo de contacto
+//           (la caja de la cabeza incluye pelo/orejas: el craneo que
+//           abraza la banda es menor, sobre todo en fondo).
+//   gap   = holgura relativa: interior = cuerpo*(1+gap). Sin
+//           holgura la pieza se clava en la piel/pelo al animar.
+// Escala en eje de contacto:
+//   sc = cuerpo*body*(1+gap) / (pieza*inner)
+// Los valores de hoy reproducen el tamano ya verificado en vivo
+// (casco incluido): cambia el SIGNIFICADO de los numeros, no el
+// resultado. cavity = centro de la cavidad dentro de la caja de la
+// pieza [0..1]; ese punto, no el centro de la caja, se lleva al
+// centro del segmento (anchor sobre la caja del cuerpo).
 const CC_EQUIP_SLOTS = {
-  // Casco mas pequeno y cuadrado a la cabeza (2026-12-15, veredicto
-  // Yordi: el de 0.42 m se veia grande). Ancho resultante ~0.34 m,
-  // subido y adelantado para que la banda/gema quede en la frente
-  // y no enterrada en el pelo. Verificado en render frente/lado.
-  // faceAxis: el centro lateral NO es el centro de la caja de la
-  // cabeza (pelo/orejas la corren ~1.5 cm y el casco se veia hacia
-  // un lado, veredicto Yordi 2026-12-15): se alinea al eje de la
-  // cara medido de los vertices frontales, con su giro lateral.
-  casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.79,0.74], faceAxis:true, pitch:-0.08 },
-  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.5,0.5] },
-  pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5] },
-  cinturon:  { bones:['pelvis','Hips','hips'], fit:[1.08,0.55,1.10], anchor:[0.5,0.72,0.5] },
-  collar:    { bones:['neck_01','Neck','neck'], fit:[1.25,0.8,1.25], anchor:[0.5,0.35,0.55] },
-  pendientes:{ bones:['Head','head'], fit:[1.05,0.55,1.05], anchor:[0.5,0.38,0.5] },
-  guantes:   { pair:['hand_l','hand_r'], fit:[1.18,1.10,1.18], anchor:[0.5,0.5,0.5] },
-  botas:     { pair:['foot_l','foot_r'], fit:[1.15,1.10,1.08], anchor:[0.5,0.5,0.5] },
-  brazaletes:{ pair:['lowerarm_l','lowerarm_r'], fit:[1.20,0.65,1.20], anchor:[0.5,0.72,0.5] },
-  brazales:  { pair:['lowerarm_l','lowerarm_r'], fit:[1.22,0.95,1.22], anchor:[0.5,0.5,0.5] },
-  hombreras: { pair:['upperarm_l','upperarm_r'], fit:[1.25,0.85,1.25], anchor:[0.5,0.88,0.5] },
-  escudo:    { bones:['lowerarm_l'], fit:[1.6,1.6,0.5], anchor:[0.08,0.5,0.5] },
-  arma:      { bones:['hand_r'], fit:[1,1,1], anchor:[0.5,0.5,0.5] },
-  grimorio:  { bones:['hand_l'], fit:[1.2,1.2,1.2], anchor:[0.5,0.5,0.5] },
-  anillo:    { bones:['hand_r'], fit:[0.45,0.45,0.45], anchor:[0.5,0.55,0.5] },
-  artefacto: { bones:['pelvis','Hips','hips'], fit:[0.8,0.8,0.8], anchor:[0.92,0.55,0.5] },
+  // Casco: contacto = banda interior contra craneo (x/z); el alto
+  // (alas/corona) es decorativo. faceAxis: el centro lateral NO es
+  // el centro de la caja de la cabeza (pelo/orejas la corren
+  // ~1.5 cm y el casco se veia hacia un lado, veredicto Yordi
+  // 2026-12-15): centro de cavidad = eje de la cara, con su giro.
+  casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.79,0.74], faceAxis:true, pitch:-0.08,
+               contact:{kind:'cavidad', seg:'banda-craneo', axes:'xz', inner:[0.88,1,0.95], body:[0.92,1,0.72], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.5,0.5],
+               contact:{kind:'cascara', seg:'torso', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5],
+               contact:{kind:'cavidad', seg:'cadera-pierna', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  cinturon:  { bones:['pelvis','Hips','hips'], fit:[1.08,0.55,1.10], anchor:[0.5,0.72,0.5],
+               contact:{kind:'cavidad', seg:'cintura', axes:'xz', inner:[0.97,1,0.95], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  collar:    { bones:['neck_01','Neck','neck'], fit:[1.25,0.8,1.25], anchor:[0.5,0.35,0.55],
+               contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.84,1,0.84], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  pendientes:{ bones:['Head','head'], fit:[1.05,0.55,1.05], anchor:[0.5,0.38,0.5],
+               contact:{kind:'colgante', seg:'oreja', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
+  guantes:   { pair:['hand_l','hand_r'], fit:[1.18,1.10,1.18], anchor:[0.5,0.5,0.5],
+               contact:{kind:'cavidad', seg:'mano', axes:'xyz', inner:[0.89,0.95,0.89], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  // Botas: interior de la bota = exterior del pie (ancho/largo);
+  // el alto de la cana es cobertura, no cavidad del pie.
+  botas:     { pair:['foot_l','foot_r'], fit:[1.15,1.10,1.08], anchor:[0.5,0.5,0.5],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.91,1,0.97], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  // Brazalete/brazal: interior cerrado = exterior del antebrazo;
+  // el largo cubre una fraccion muneca->codo (fit en y).
+  brazaletes:{ pair:['lowerarm_l','lowerarm_r'], fit:[1.20,0.65,1.20], anchor:[0.5,0.72,0.5],
+               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.88,1,0.88], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  brazales:  { pair:['lowerarm_l','lowerarm_r'], fit:[1.22,0.95,1.22], anchor:[0.5,0.5,0.5],
+               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.86,1,0.86], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  // Hombrera: cascara interior contra el hombro; el relieve
+  // exterior es libre (por eso inner bajo: mucha pieza es adorno).
+  hombreras: { pair:['upperarm_l','upperarm_r'], fit:[1.25,0.85,1.25], anchor:[0.5,0.88,0.5],
+               contact:{kind:'cascara', seg:'hombro', axes:'xz', inner:[0.84,1,0.84], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  // Escudo/arma/grimorio/anillo/artefacto: no abrazan un segmento;
+  // el area comun es el AGARRE (centro de la mano) y el tamano es
+  // de diseno (fit), no de cavidad.
+  escudo:    { bones:['lowerarm_l'], fit:[1.6,1.6,0.5], anchor:[0.08,0.5,0.5],
+               contact:{kind:'agarre', seg:'antebrazo', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
+  arma:      { bones:['hand_r'], fit:[1,1,1], anchor:[0.5,0.5,0.5],
+               contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
+  grimorio:  { bones:['hand_l'], fit:[1.2,1.2,1.2], anchor:[0.5,0.5,0.5],
+               contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
+  anillo:    { bones:['hand_r'], fit:[0.45,0.45,0.45], anchor:[0.5,0.55,0.5],
+               contact:{kind:'cavidad', seg:'dedo', axes:'xz', inner:[0.85,1,0.85], body:[0.364,1,0.364], gap:0.05}, cavity:[0.5,0.5,0.5] },
+  artefacto: { bones:['pelvis','Hips','hips'], fit:[0.8,0.8,0.8], anchor:[0.92,0.55,0.5],
+               contact:{kind:'colgante', seg:'cadera', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
 };
 
 // Guarda la pose de reposo de los huesos al cargar el personaje:
@@ -5581,9 +5634,16 @@ function ccEquipFit(item, charRoot, slot, boneName){
   const iBox=new THREE.Box3().setFromObject(item);
   const iSize=iBox.getSize(new THREE.Vector3()), iCenter=iBox.getCenter(new THREE.Vector3());
   if(iSize.x<1e-4||iSize.y<1e-4||iSize.z<1e-4) return null;
-  // Escala por eje hacia el tamano del cuerpo; se limita la
-  // diferencia entre ejes para que la pieza no se deforme feo.
-  let sc=[pSize.x*def.fit[0]/iSize.x, pSize.y*def.fit[1]/iSize.y, pSize.z*def.fit[2]/iSize.z];
+  // Escala por eje: en ejes de CONTACTO manda el area comun
+  // (interior de la pieza = exterior del cuerpo + holgura); en
+  // ejes libres/decorativos manda fit. Se limita la diferencia
+  // entre ejes para que la pieza no se deforme feo.
+  const ct=def.contact||null, pArr=pSize.toArray(), iArr=iSize.toArray();
+  let sc=[0,1,2].map(function(a){
+    if(ct && ct.axes.indexOf('xyz'[a])>=0)
+      return pArr[a]*ct.body[a]*(1+ct.gap)/(iArr[a]*ct.inner[a]);
+    return pArr[a]*def.fit[a]/iArr[a];
+  });
   const med=sc.slice().sort(function(a,b){return a-b;})[1];
   sc=sc.map(function(x){ return Math.min(Math.max(x,med*0.72),med*1.38); });
   const anchor=def.anchor||[0.5,0.5,0.5];
@@ -5596,7 +5656,14 @@ function ccEquipFit(item, charRoot, slot, boneName){
   if(def.faceAxis && part.ccFace){ center.x=part.ccFace.x; yaw=part.ccFace.yaw; }
   const wrap=new THREE.Group();
   wrap.name='cc-equip-'+slot+(boneName?'-'+boneName:'');
-  item.position.sub(iCenter);
+  // Se alinea el CENTRO DE LA CAVIDAD (cavity dentro de la caja
+  // de la pieza) con el centro del segmento del cuerpo, no el
+  // centro de la caja exterior: las alas/relieves decorativos
+  // corren la caja y descentraban la pieza.
+  const cav=def.cavity||[0.5,0.5,0.5];
+  const cavPoint=new THREE.Vector3(
+    iBox.min.x+iSize.x*cav[0], iBox.min.y+iSize.y*cav[1], iBox.min.z+iSize.z*cav[2]);
+  item.position.sub(cavPoint);
   item.traverse(function(o){ if(o.isMesh){ o.castShadow=true;
     const ms=Array.isArray(o.material)?o.material:[o.material];
     ms.forEach(function(m){ if(m){ m.side=THREE.DoubleSide;
@@ -5617,7 +5684,10 @@ function ccEquipFit(item, charRoot, slot, boneName){
   const local=new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(bone.matrixWorld).invert(),world);
   local.decompose(wrap.position,wrap.quaternion,wrap.scale);
   bone.add(wrap);
-  wrap.userData.ccFit={slot:slot,partSize:pSize.toArray(),itemSize:iSize.toArray(),scale:sc,center:center.toArray(),face:part.ccFace||null,yaw:yaw};
+  wrap.userData.ccFit={slot:slot,partSize:pSize.toArray(),itemSize:iSize.toArray(),scale:sc,center:center.toArray(),face:part.ccFace||null,yaw:yaw,
+    contact:ct?{kind:ct.kind,seg:ct.seg,axes:ct.axes,gap:ct.gap,
+      innerEst:[0,1,2].map(function(a){return iArr[a]*sc[a]*ct.inner[a];}),
+      bodyContact:[0,1,2].map(function(a){return pArr[a]*ct.body[a];})}:null};
   return wrap;
 }
 function ccEquipFitPair(item, charRoot, slot){
