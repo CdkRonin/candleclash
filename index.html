@@ -5449,7 +5449,11 @@ const CC_EQUIP_SLOTS = {
   // Yordi: el de 0.42 m se veia grande). Ancho resultante ~0.34 m,
   // subido y adelantado para que la banda/gema quede en la frente
   // y no enterrada en el pelo. Verificado en render frente/lado.
-  casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.77,0.70] },
+  // faceAxis: el centro lateral NO es el centro de la caja de la
+  // cabeza (pelo/orejas la corren ~1.5 cm y el casco se veia hacia
+  // un lado, veredicto Yordi 2026-12-15): se alinea al eje de la
+  // cara medido de los vertices frontales, con su giro lateral.
+  casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.79,0.74], faceAxis:true, pitch:-0.08 },
   pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.5,0.5] },
   pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5] },
   cinturon:  { bones:['pelvis','Hips','hips'], fit:[1.08,0.55,1.10], anchor:[0.5,0.72,0.5] },
@@ -5458,6 +5462,7 @@ const CC_EQUIP_SLOTS = {
   guantes:   { pair:['hand_l','hand_r'], fit:[1.18,1.10,1.18], anchor:[0.5,0.5,0.5] },
   botas:     { pair:['foot_l','foot_r'], fit:[1.15,1.10,1.08], anchor:[0.5,0.5,0.5] },
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], fit:[1.20,0.65,1.20], anchor:[0.5,0.72,0.5] },
+  brazales:  { pair:['lowerarm_l','lowerarm_r'], fit:[1.22,0.95,1.22], anchor:[0.5,0.5,0.5] },
   hombreras: { pair:['upperarm_l','upperarm_r'], fit:[1.25,0.85,1.25], anchor:[0.5,0.88,0.5] },
   escudo:    { bones:['lowerarm_l'], fit:[1.6,1.6,0.5], anchor:[0.08,0.5,0.5] },
   arma:      { bones:['hand_r'], fit:[1,1,1], anchor:[0.5,0.5,0.5] },
@@ -5499,6 +5504,7 @@ function ccBodyPartBox(root, boneNames){
   const invRoot=new THREE.Matrix4().copy(root.matrixWorld).invert();
   const box=new THREE.Box3(); const v=new THREE.Vector3(); const tmp=new THREE.Vector3(); let n=0;
   const pts=[[],[],[]]; // percentiles 2/98: fuera pelo/ropa suelta que infla la caja
+  const samples=[]; // [x,y,z] para el eje de la cara (faceAxis)
   root.traverse(function(o){
     if(!o.isSkinnedMesh || !o.skeleton) return;
     const idx={};
@@ -5522,7 +5528,7 @@ function ccBodyPartBox(root, boneNames){
       for(let k=0;k<4;k++){ const bi=si.getComponent(i,k), wt=sw.getComponent(i,k);
         if(wt) v.addScaledVector(new THREE.Vector3().copy(tmp).applyMatrix4(boneMats[bi]),wt); }
       v.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld).applyMatrix4(invRoot);
-      pts[0].push(v.x); pts[1].push(v.y); pts[2].push(v.z); n++;
+      pts[0].push(v.x); pts[1].push(v.y); pts[2].push(v.z); samples.push([v.x,v.y,v.z]); n++;
     }
   });
   if(n>20){
@@ -5531,7 +5537,22 @@ function ccBodyPartBox(root, boneNames){
       lo.push(pts[a][Math.floor(pts[a].length*0.02)]);
       hi.push(pts[a][Math.min(pts[a].length-1,Math.floor(pts[a].length*0.98))]); }
     box.min.fromArray(lo); box.max.fromArray(hi);
-    if(!box.isEmpty()) return box;
+    if(!box.isEmpty()){
+      // Eje de la cara: centroide de los vertices mas frontales
+      // (+Z local) en la franja alta de la caja. El centro de la
+      // caja lo corren pelo/orejas; la cara es lo que el ojo usa
+      // para juzgar si el casco esta centrado.
+      const zCut=lo[2]+(hi[2]-lo[2])*0.82, yLo=lo[1]+(hi[1]-lo[1])*0.15;
+      let fx=0,fz=0,fn=0;
+      for(let i=0;i<samples.length;i++){ const s=samples[i];
+        if(s[2]>=zCut && s[1]>=yLo){ fx+=s[0]; fz+=s[2]; fn++; } }
+      if(fn>10){
+        fx/=fn; fz/=fn;
+        const cx=(lo[0]+hi[0])/2, cz=(lo[2]+hi[2])/2;
+        box.ccFace={x:fx,z:fz,yaw:Math.atan2(fx-cx,Math.max(0.02,fz-cz))};
+      }
+      return box;
+    }
   }
   // Respaldo: segmento del hueso, expandido.
   const bone=ccFindBone(root,boneNames);
@@ -5568,6 +5589,11 @@ function ccEquipFit(item, charRoot, slot, boneName){
   const anchor=def.anchor||[0.5,0.5,0.5];
   const center=new THREE.Vector3(
     part.min.x+pSize.x*anchor[0], part.min.y+pSize.y*anchor[1], part.min.z+pSize.z*anchor[2]);
+  // Casco: centrado lateral sobre el eje de la cara, no sobre la
+  // caja (que el pelo corre), y girado con el giro lateral de la
+  // cabeza para que la gema quede sobre la nariz.
+  let yaw=0;
+  if(def.faceAxis && part.ccFace){ center.x=part.ccFace.x; yaw=part.ccFace.yaw; }
   const wrap=new THREE.Group();
   wrap.name='cc-equip-'+slot+(boneName?'-'+boneName:'');
   item.position.sub(iCenter);
@@ -5578,7 +5604,11 @@ function ccEquipFit(item, charRoot, slot, boneName){
   wrap.add(item);
   // Matriz deseada en espacio local del personaje -> local del hueso.
   charRoot.updateMatrixWorld(true);
-  const desired=new THREE.Matrix4().compose(center,new THREE.Quaternion(),new THREE.Vector3(sc[0],sc[1],sc[2]));
+  const desired=new THREE.Matrix4().compose(center,
+    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw)
+      .multiply(new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(1,0,0),def.pitch||0)),
+    new THREE.Vector3(sc[0],sc[1],sc[2]));
   // Sin delta contra reposo: la caja ya se midio en la pose actual
   // y la matriz local al hueso deja la pieza exacta al equipar;
   // despues sigue la animacion colgando del hueso. El delta contra
@@ -5587,7 +5617,7 @@ function ccEquipFit(item, charRoot, slot, boneName){
   const local=new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(bone.matrixWorld).invert(),world);
   local.decompose(wrap.position,wrap.quaternion,wrap.scale);
   bone.add(wrap);
-  wrap.userData.ccFit={slot:slot,partSize:pSize.toArray(),itemSize:iSize.toArray(),scale:sc,center:center.toArray()};
+  wrap.userData.ccFit={slot:slot,partSize:pSize.toArray(),itemSize:iSize.toArray(),scale:sc,center:center.toArray(),face:part.ccFace||null,yaw:yaw};
   return wrap;
 }
 function ccEquipFitPair(item, charRoot, slot){
@@ -5596,6 +5626,74 @@ function ccEquipFitPair(item, charRoot, slot){
   const a=ccEquipFit(item,charRoot,slot,def.pair[0]);
   const b=ccEquipFit(item.clone(true),charRoot,slot,def.pair[1]);
   return [a,b];
+}
+// ENSAMBLE AUTOMATICO POR NOMBRE DE PIEZA (2026-12-15): el nombre
+// del archivo ya dice que es: raza-rango-NN-pieza.glb (ej.
+// elfo-legendario-01-casco.glb). De ahi sale el slot y se equipa
+// solo con ccEquipFit/ccEquipFitPair, sin configurar pieza por
+// pieza. Numeros de la lamina: 01 casco, 02 hombreras, 03 pechera,
+// 04 brazales, 05 guantes, 06 cinturon, 07 botas, 08 escudo,
+// 09 arma, 10 collar, 11 pendientes, 12 anillo, 13 brazalete.
+const CC_EQUIP_RACES=['humano','elfo','enano','orco','goblin','mediano',
+  'gnomo','draconido','tiefling','tabaxi','lagarto','forjado',
+  'minotauro','alienigena','ciborg'];
+const CC_EQUIP_RANKS=['cobre','bronce','plata','oro','diamante','legendario'];
+const CC_EQUIP_PIECE_SLOT={
+  casco:'casco',diadema:'casco',corona:'casco',yelmo:'casco',
+  hombreras:'hombreras',hombrera:'hombreras',
+  pechera:'pechera',coraza:'pechera',armadura:'pechera',tunica:'pechera',
+  brazales:'brazales',brazal:'brazales',
+  guantes:'guantes',guante:'guantes',
+  cinturon:'cinturon',botas:'botas',bota:'botas',
+  escudo:'escudo',arma:'arma',espada:'arma',hacha:'arma',arco:'arma',
+  maza:'arma',daga:'arma',dagas:'arma',cuchillo:'arma',baston:'arma',
+  collar:'collar',pendientes:'pendientes',pendiente:'pendientes',
+  anillo:'anillo',brazalete:'brazaletes',brazaletes:'brazaletes',
+  pantalon:'pantalon',pantalones:'pantalon',grimorio:'grimorio',
+  artefacto:'artefacto',reliquia:'artefacto'
+};
+const CC_EQUIP_NUM_SLOT={1:'casco',2:'hombreras',3:'pechera',4:'brazales',
+  5:'guantes',6:'cinturon',7:'botas',8:'escudo',9:'arma',10:'collar',
+  11:'pendientes',12:'anillo',13:'brazaletes'};
+function ccEquipParseName(name){
+  const base=String(name||'').split('/').pop().replace(/\.[a-z0-9]+$/i,'')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const tok=base.split(/[^a-z0-9]+/).filter(Boolean);
+  const meta={file:name,race:null,rank:null,num:null,piece:null,slot:null};
+  tok.forEach(function(t){
+    if(CC_EQUIP_RACES.indexOf(t)>=0) meta.race=t;
+    else if(CC_EQUIP_RANKS.indexOf(t)>=0) meta.rank=t;
+    else if(/^\d+$/.test(t) && meta.num===null) meta.num=parseInt(t,10);
+    else if(CC_EQUIP_PIECE_SLOT[t]){ meta.piece=t; meta.slot=CC_EQUIP_PIECE_SLOT[t]; }
+  });
+  if(!meta.slot && meta.num!==null) meta.slot=CC_EQUIP_NUM_SLOT[meta.num]||null;
+  return meta.slot?meta:null;
+}
+// Carga una pieza por su nombre y la ensambla en su slot.
+// cb(envoltorio|null, meta|null). Pares se clonan a ambos lados.
+function ccEquipLoadByName(charRoot, file, cb){
+  const meta=ccEquipParseName(file);
+  if(!meta||!charRoot){ if(cb)cb(null,meta); return; }
+  ccEquipRemove(charRoot,meta.slot);
+  f3dNewLoader().load(file,function(g){
+    const def=CC_EQUIP_SLOTS[meta.slot];
+    const w=def&&def.pair?ccEquipFitPair(g.scene,charRoot,meta.slot)
+                         :ccEquipFit(g.scene,charRoot,meta.slot);
+    if(cb)cb(w,meta);
+  },undefined,function(){ if(cb)cb(null,meta); });
+}
+// Ensambla un set completo desde la lista de archivos: cada pieza
+// va a su slot por nombre. cb(resultados [{file,slot,ok}]).
+function ccEquipAssemble(charRoot, files, cb){
+  const list=(files||[]).slice(), results=[];
+  (function next(){
+    if(!list.length){ if(cb)cb(results); return; }
+    const file=list.shift();
+    ccEquipLoadByName(charRoot,file,function(w,meta){
+      results.push({file:file,slot:meta?meta.slot:null,ok:!!w});
+      next();
+    });
+  })();
 }
 // Casco legendario del Elfo equipado (inventario y combate comparten
 // la eleccion; por defecto StableGen, el que Yordi vio mejor).
@@ -5608,12 +5706,9 @@ function ccEquipHelmetFile(kind){
        :kind==='stablegen'?'assets-3d/equipo/elfo-legendario-casco-stablegen-v3.glb':null;
 }
 function ccEquipLoadHelmet(charRoot, kind, cb){
-  ccEquipRemove(charRoot,'casco');
-  const file=ccEquipHelmetFile(kind); if(!file){ if(cb)cb(null); return; }
-  f3dNewLoader().load(file,function(g){
-    const w=ccEquipFit(g.scene,charRoot,'casco');
-    if(cb)cb(w);
-  },undefined,function(){ if(cb)cb(null); });
+  const file=ccEquipHelmetFile(kind);
+  if(!file){ ccEquipRemove(charRoot,'casco'); if(cb)cb(null); return; }
+  ccEquipLoadByName(charRoot,file,function(w){ if(cb)cb(w); });
 }
 
 function f3dEnsureThree(cb) {
