@@ -5878,8 +5878,8 @@ function ccEquipHelmetKind(){
   catch(e){ return 'stablegen'; }
 }
 function ccEquipHelmetFile(kind){
-  return kind==='paint'?'assets-3d/equipo-rig/elfo-legendario-01-casco-paint-rig-v1.glb'
-       :kind==='stablegen'?'assets-3d/equipo-rig/elfo-legendario-01-casco-rig-v1.glb':null;
+  return kind==='paint'?'assets-3d/equipo-rig/elfo-legendario-01-casco-paint-rig-v2.glb'
+       :kind==='stablegen'?'assets-3d/equipo-rig/elfo-legendario-01-casco-rig-v2.glb':null;
 }
 function ccEquipLoadHelmet(charRoot, kind, cb){
   const file=ccEquipHelmetFile(kind);
@@ -8541,18 +8541,18 @@ function invEquip(kind){
   });
 }
 const INV_PIECES={
- '02':['assets-3d/equipo-rig/elfo-legendario-02-hombreras-rig-v1.glb','hombreras','Hombreras'],
- '03':['assets-3d/equipo-rig/elfo-legendario-03-pechera-rig-v1.glb','pechera','Pechera'],
- '04':['assets-3d/equipo-rig/elfo-legendario-04-brazales-rig-v1.glb','brazales','Brazales'],
- '05':['assets-3d/equipo-rig/elfo-legendario-05-guantes-rig-v1.glb','guantes','Guantes'],
- '06':['assets-3d/equipo-rig/elfo-legendario-06-cinturon-rig-v1.glb','cinturon','Cinturón'],
- '07':['assets-3d/equipo-rig/elfo-legendario-07-botas-rig-v2.glb','botas','Botas'],
+ '02':['assets-3d/equipo-rig/elfo-legendario-02-hombreras-rig-v2.glb','hombreras','Hombreras'],
+ '03':['assets-3d/equipo-rig/elfo-legendario-03-pechera-rig-v2.glb','pechera','Pechera'],
+ '04':['assets-3d/equipo-rig/elfo-legendario-04-brazales-rig-v2.glb','brazales','Brazales'],
+ '05':['assets-3d/equipo-rig/elfo-legendario-05-guantes-rig-v2.glb','guantes','Guantes'],
+ '06':['assets-3d/equipo-rig/elfo-legendario-06-cinturon-rig-v2.glb','cinturon','Cinturón'],
+ '07':['assets-3d/equipo-rig/elfo-legendario-07-botas-rig-v3.glb','botas','Botas'],
  '08':['assets-3d/equipo-rig/elfo-legendario-08-escudo-rig-v1.glb','escudo','Escudo'],
  '09':['assets-3d/equipo-rig/elfo-legendario-09-arma-rig-v1.glb','arma','Arma'],
- '10':['assets-3d/equipo-rig/elfo-legendario-10-collar-rig-v2.glb','collar','Collar'],
- '11':['assets-3d/equipo-rig/elfo-legendario-11-pendientes-rig-v1.glb','pendientes','Pendientes'],
- '12':['assets-3d/equipo-rig/elfo-legendario-12-anillo-rig-v1.glb','anillo','Anillo'],
- '13':['assets-3d/equipo-rig/elfo-legendario-13-brazalete-rig-v1.glb','brazaletes','Brazalete']};
+ '10':['assets-3d/equipo-rig/elfo-legendario-10-collar-rig-v3.glb','collar','Collar'],
+ '11':['assets-3d/equipo-rig/elfo-legendario-11-pendientes-rig-v2.glb','pendientes','Pendientes'],
+ '12':['assets-3d/equipo-rig/elfo-legendario-12-anillo-rig-v2.glb','anillo','Anillo'],
+ '13':['assets-3d/equipo-rig/elfo-legendario-13-brazalete-rig-v2.glb','brazaletes','Brazalete']};
 function invMark(num,on){ const b=document.getElementById('inv-piece-'+num);
   if(b) b.style.borderColor=on?'#eab308':''; }
 function invTogglePiece(num){
