@@ -5634,6 +5634,7 @@ function ccEquipRemove(root, slot){
   const dead=[];
   root.traverse(function(o){ if(o.name==='cc-equip-'+slot || o.name.indexOf('cc-equip-'+slot+'-')===0) dead.push(o); });
   dead.forEach(function(o){ if(o.parent) o.parent.remove(o); });
+  if(dead.length) ccEquipMaskRefresh(root);
 }
 // Cuelga `item` (Object3D ya cargado) del hueso del slot, escalado
 // y centrado sobre la parte del cuerpo medida. boneName opcional
@@ -5729,6 +5730,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
     contact:ct?{kind:ct.kind,seg:ct.seg,axes:ct.axes,gap:ct.gap,
       innerEst:[0,1,2].map(function(a){return iArr[a]*sc[a]*ct.inner[a];}),
       bodyContact:[0,1,2].map(function(a){return pArr[a]*ct.body[a];})}:null};
+  ccEquipMaskRefresh(charRoot);
   return wrap;
 }
 function ccEquipFitPair(item, charRoot, slot){
@@ -5816,6 +5818,113 @@ function ccEquipAntiClip(m, slot){
   m.customProgramCacheKey=function(){ return 'cc-inflate-'+amt; };
   m.needsUpdate=true;
 }
+// MASCARA POR VERTEX COLORS (consejo grupo FB 2026-12-15): el cuerpo
+// es UNA sola malla (pelo y torso fusionados, sin COLOR_0 en los
+// GLB v8), asi que no hay sub-malla que ocultar con visible=false.
+// Se genera el atributo de color por vertice en runtime, automatico
+// para cualquier raza con el rig ActionForge, clasificando por pesos
+// de hueso + posicion en pose de reposo normalizada por la altura:
+//   canal R = cabello largo (lamina de la espalda y mechones
+//             laterales bajo el craneo; la cara y la coronilla no)
+//   canal G = torso frente/espalda bajo la pechera (los costados
+//             no: la pechera es chaleco abierto y ocultarlos
+//             abriria un hueco lateral)
+// El material del cuerpo descarta (discard) esos pixeles segun el
+// uniform uCcHideMask. Solo se activa con la pechera puesta: con el
+// casco solo el pelo debe quedarse (corona abierta) y ocultar la
+// lamina de la espalda sin pechera dejaria la espalda hueca.
+// vertexColors queda en false: el atributo es mascara, no tinte.
+function ccEquipBodyMesh(charRoot){
+  let found=null;
+  (function walk(o){
+    if(found||!o) return;
+    if(o!==charRoot && o.name && o.name.indexOf('cc-equip-')===0) return;
+    if(o.isSkinnedMesh && o.skeleton){ found=o; return; }
+    (o.children||[]).forEach(walk);
+  })(charRoot);
+  return found;
+}
+function ccEquipMaskSetup(charRoot){
+  const mesh=ccEquipBodyMesh(charRoot);
+  if(!mesh) return null;
+  if(mesh.userData.ccHideMask) return mesh;
+  const geo=mesh.geometry, pos=geo.attributes.position;
+  const si=geo.attributes.skinIndex, sw=geo.attributes.skinWeight;
+  if(!pos||!si||!sw) return null;
+  const boneNames=mesh.skeleton.bones.map(function(b){ return ccBoneKey(b.name); });
+  geo.computeBoundingBox();
+  const bb=geo.boundingBox, H=Math.max(bb.max.y-bb.min.y,1e-6);
+  const cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2;
+  // Frente = hacia donde apuntan los pies (ball) en reposo.
+  let frontSum=0, frontN=0;
+  for(let i=0;i<pos.count;i++){
+    for(let k=0;k<4;k++){
+      if(/^ball/.test(boneNames[si.getComponent(i,k)]||'') && sw.getComponent(i,k)>0.35){
+        frontSum+=pos.getZ(i)-cz; frontN++; break;
+      }
+    }
+  }
+  const frontSign=(frontN && frontSum<0)?-1:1;
+  const colors=new Float32Array(pos.count*3);
+  let hairN=0, torsoN=0;
+  for(let i=0;i<pos.count;i++){
+    let head=0, spine=0, spine03=0, pelvis=0;
+    for(let k=0;k<4;k++){
+      const n=boneNames[si.getComponent(i,k)]||'', w=sw.getComponent(i,k);
+      if(n==='head') head+=w;
+      else if(n==='spine_03'){ spine+=w; spine03+=w; }
+      else if(n==='spine_01'||n==='spine_02') spine+=w;
+      else if(n==='pelvis') pelvis+=w;
+    }
+    const ny=(pos.getY(i)-bb.min.y)/H;
+    const nx=(pos.getX(i)-cx)/H;
+    const fz=frontSign*(pos.getZ(i)-cz)/H; // + frente, - espalda
+    const hair=(fz<-0.064 && ny>0.40 && ny<0.80 && Math.abs(nx)<0.087 &&
+                head+spine03+pelvis>0.35) ||
+               (head>0.35 && ny>0.55 && ny<0.78 && fz<0.01 && Math.abs(nx)>0.04);
+    // Frente solo pecho (ny>0.55): la abertura baja de la pechera
+    // necesita la ropa detras o se ve el interior hueco.
+    const torso=spine>0.5 && Math.abs(nx)<0.105 &&
+                ((fz>0.026 && ny>0.55 && ny<0.72) ||
+                 (fz<-0.026 && ny>0.44 && ny<0.72));
+    if(hair){ colors[i*3]=1; hairN++; }
+    if(torso){ colors[i*3+1]=1; torsoN++; }
+  }
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  const uniform={value:new THREE.Vector2(0,0)};
+  mesh.userData.ccHideMask=uniform;
+  mesh.userData.ccMaskCounts={hair:hairN,torso:torsoN,verts:pos.count};
+  // Material propio: si dos personajes compartieran material, la
+  // mascara de uno ocultaria el torso del otro.
+  const mats=(Array.isArray(mesh.material)?mesh.material:[mesh.material])
+    .map(function(m){ return m?m.clone():m; });
+  mesh.material=Array.isArray(mesh.material)?mats:mats[0];
+  mats.forEach(function(m){
+    if(!m) return;
+    m.onBeforeCompile=function(shader){
+      shader.uniforms.uCcHideMask=uniform;
+      shader.vertexShader='attribute vec3 color;\nvarying vec3 vCcMask;\n'+
+        shader.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\nvCcMask=color;');
+      shader.fragmentShader='uniform vec2 uCcHideMask;\nvarying vec3 vCcMask;\n'+
+        shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+          '#include <clipping_planes_fragment>\n'+
+          'if((uCcHideMask.x>0.5 && vCcMask.r>0.5) || '+
+          '(uCcHideMask.y>0.5 && vCcMask.g>0.5)) discard;');
+    };
+    m.customProgramCacheKey=function(){ return 'cc-hide-mask'; };
+    m.needsUpdate=true;
+  });
+  return mesh;
+}
+function ccEquipMaskRefresh(charRoot){
+  if(!charRoot) return;
+  const mesh=ccEquipMaskSetup(charRoot);
+  if(!mesh) return;
+  let pechera=false;
+  charRoot.traverse(function(o){ if(o.name==='cc-equip-pechera') pechera=true; });
+  mesh.userData.ccHideMask.value.set(pechera?1:0,pechera?1:0);
+}
 function ccEquipSkinned(item, charRoot, slot){
   let skinned=null;
   item.traverse(function(o){ if(o.isSkinnedMesh && o.skeleton) skinned=o; });
@@ -5866,12 +5975,14 @@ function ccEquipSkinned(item, charRoot, slot){
     if(o.isSkinnedMesh && o.skeleton){
       const bones=o.skeleton.bones.map(function(b){ return byKey[ccBoneKey(b.name)]||b; });
       const skel=new THREE.Skeleton(bones, o.skeleton.boneInverses);
-      // Misma bindMatrix que el cuerpo base (no la que traiga el GLB
-      // de la pieza): cualquier desfase de nodo raiz desplaza la
-      // pieza unos mm y atraviesa ropa/pelo.
-      o.bind(skel, charMesh.bindMatrix.clone());
-      o.bindMatrix.copy(charMesh.bindMatrix);
-      o.bindMatrixInverse.copy(charMesh.bindMatrixInverse);
+      // bindMatrix PROPIA de la pieza (grupo FB 2026-12-15): los
+      // vertices y boneInverses de la pieza viven en el espacio de
+      // reposo de SU armature; forzar la bindMatrix del cuerpo
+      // mezcla espacios si difieren en escala/origen. En nuestro
+      // pipeline ambas son identidad (medido), asi que no mueve
+      // nada hoy, pero es la forma correcta si una pieza futura
+      // se exporta con otro origen.
+      o.bind(skel, o.bindMatrix.clone());
       o.frustumCulled=false;
     }
     o.castShadow=true;
@@ -5883,6 +5994,7 @@ function ccEquipSkinned(item, charRoot, slot){
   });
   (charMesh.parent||charRoot).add(wrap);
   wrap.userData.ccFit={slot:slot,skinned:true};
+  ccEquipMaskRefresh(charRoot);
   return wrap;
 }
 
