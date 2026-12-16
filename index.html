@@ -5841,17 +5841,35 @@ function ccEquipSkinned(item, charRoot, slot){
   // Solo las mallas entran al personaje; el armature propio de la
   // pieza se descarta (si quedara dentro, contaminaria el mapa de
   // huesos de la siguiente pieza y no se animaria nunca).
-  item.updateMatrixWorld(true);
+  // Correccion grupo FB 2026-12-15, verificada en Node con el
+  // three.js del juego y los 13 GLB del set: transform local
+  // neutro (los huesos ya mueven la pieza; descomponer matrixWorld
+  // aplicaria dos veces la cadena si charRoot va escalado/rotado)
+  // y wrap bajo el MISMO padre que la malla del cuerpo, para
+  // heredar exactamente su cadena de transformaciones. En el Elfo
+  // ambas cadenas son identidad: centros identicos a 0.000000 m
+  // en Idle y KickRight, o sea sin cambio visual hoy.
+  // OJO, lo que NO se aplico del consejo: usar los boneInverses
+  // del personaje. Nuestras piezas se exportan en Blender con los
+  // vertices en el espacio de reposo de SU armature y sus
+  // boneInverses difieren de los del cuerpo (diff max 0.95
+  // medido); forzar los del personaje desplaza el set ~0.9 m
+  // (casco a y=2.65). Los boneInverses correctos son los de la
+  // pieza; solo se unificarian si pieza y cuerpo compartieran
+  // bind pose exacta (diff ~0, verificar antes de tocar).
+  charRoot.updateMatrixWorld(true);
   const meshes=[];
   item.traverse(function(o){ if(o.isMesh) meshes.push(o); });
   meshes.forEach(function(o){
+    if(o.parent) o.parent.remove(o);
+    o.position.set(0,0,0); o.quaternion.identity(); o.scale.set(1,1,1);
     if(o.isSkinnedMesh && o.skeleton){
       const bones=o.skeleton.bones.map(function(b){ return byKey[ccBoneKey(b.name)]||b; });
       const skel=new THREE.Skeleton(bones, o.skeleton.boneInverses);
       // Misma bindMatrix que el cuerpo base (no la que traiga el GLB
       // de la pieza): cualquier desfase de nodo raiz desplaza la
       // pieza unos mm y atraviesa ropa/pelo.
-      o.bind(skel, charMesh.bindMatrix);
+      o.bind(skel, charMesh.bindMatrix.clone());
       o.bindMatrix.copy(charMesh.bindMatrix);
       o.bindMatrixInverse.copy(charMesh.bindMatrixInverse);
       o.frustumCulled=false;
@@ -5861,13 +5879,9 @@ function ccEquipSkinned(item, charRoot, slot){
     ms.forEach(function(m){ if(m){ ccEquipAntiClip(m,slot); m.side=THREE.DoubleSide;
       if(!m.map&&m.color){ m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6; }
       if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } });
-    // Conservar su transform respecto a la raiz de la pieza.
-    const rel=o.matrixWorld.clone();
-    if(o.parent) o.parent.remove(o);
-    rel.decompose(o.position,o.quaternion,o.scale);
     wrap.add(o);
   });
-  charRoot.add(wrap);
+  (charMesh.parent||charRoot).add(wrap);
   wrap.userData.ccFit={slot:slot,skinned:true};
   return wrap;
 }
