@@ -5860,6 +5860,27 @@ function ccEquipMaskSetup(charRoot){
     }
   }
   const frontSign=(frontN && frontSum<0)?-1:1;
+  // Normalizacion por ancho de hombros (mejora Gemini 2026-12-15):
+  // nx/fz divididos entre H quedan estrechos en razas anchas y
+  // bajas (Enano/Gnomo/Mediano: W/H 0.32-0.36 contra 0.184 del
+  // Elfo, medido en los 15 GLB v8). Se divide entre el ancho entre
+  // upperarm_l/r en reposo (inversa de boneInverses, espacio de la
+  // geometria) y los umbrales se dividen entre la referencia del
+  // Elfo (W/H=0.18398) para que su mascara verificada no cambie
+  // (pelo 1.401 / torso 3.050). Sin huesos o ancho degenerado se
+  // cae a la referencia, que reproduce el comportamiento anterior.
+  const CC_MASK_REF=0.18398;
+  let shoulderW=0;
+  (function(){
+    const li=boneNames.indexOf('upperarm_l'), ri=boneNames.indexOf('upperarm_r');
+    if(li<0||ri<0||!mesh.skeleton.boneInverses) return;
+    const lp=new THREE.Vector3().setFromMatrixPosition(
+      new THREE.Matrix4().copy(mesh.skeleton.boneInverses[li]).invert());
+    const rp=new THREE.Vector3().setFromMatrixPosition(
+      new THREE.Matrix4().copy(mesh.skeleton.boneInverses[ri]).invert());
+    shoulderW=Math.abs(lp.x-rp.x);
+  })();
+  if(!(shoulderW>0.10*H && shoulderW<0.45*H)) shoulderW=CC_MASK_REF*H;
   const colors=new Float32Array(pos.count*3);
   let hairN=0, torsoN=0;
   for(let i=0;i<pos.count;i++){
@@ -5872,26 +5893,32 @@ function ccEquipMaskSetup(charRoot){
       else if(n==='pelvis') pelvis+=w;
     }
     const ny=(pos.getY(i)-bb.min.y)/H;
-    const nx=(pos.getX(i)-cx)/H;
-    const fz=frontSign*(pos.getZ(i)-cz)/H; // + frente, - espalda
+    // nx/fz en unidades de ancho de hombros; umbrales = los de
+    // antes (en unidades de H) divididos entre CC_MASK_REF.
+    const nx=(pos.getX(i)-cx)/shoulderW;
+    const fz=frontSign*(pos.getZ(i)-cz)/shoulderW; // + frente, - espalda
     // Rango de pelo verificado: el ampliado de Gemini (fz<-0.045,
-    // ny>0.28, |nx|<0.16) marcaba 4.283 vertices y borraba tambien
-    // espalda baja/cadera por detras (hueco al girar, proyeccion
-    // frente/espalda/lado 2026-12-15); este marca solo la lamina.
-    const hair=(fz<-0.064 && ny>0.40 && ny<0.80 && Math.abs(nx)<0.087 &&
+    // ny>0.28, |nx|<0.16 en unidades de H) marcaba 4.283 vertices y
+    // borraba tambien espalda baja/cadera por detras (hueco al
+    // girar, proyeccion frente/espalda/lado 2026-12-15); este marca
+    // solo la lamina.
+    const hair=(fz<-0.064/CC_MASK_REF && ny>0.40 && ny<0.80 &&
+                Math.abs(nx)<0.087/CC_MASK_REF &&
                 head+spine03+pelvis>0.35) ||
-               (head>0.35 && ny>0.55 && ny<0.78 && fz<0.01 && Math.abs(nx)>0.04);
+               (head>0.35 && ny>0.55 && ny<0.78 && fz<0.01/CC_MASK_REF &&
+                Math.abs(nx)>0.04/CC_MASK_REF);
     // Rango ampliado en el pectoral superior para cubrir pliegues laterales del pecho
-    const torso=spine>0.5 && Math.abs(nx)<0.135 &&
-                ((fz>0.026 && ny>0.55 && ny<0.76) ||
-                 (fz<-0.026 && ny>0.44 && ny<0.72));
+    const torso=spine>0.5 && Math.abs(nx)<0.135/CC_MASK_REF &&
+                ((fz>0.026/CC_MASK_REF && ny>0.55 && ny<0.76) ||
+                 (fz<-0.026/CC_MASK_REF && ny>0.44 && ny<0.72));
     if(hair){ colors[i*3]=1; hairN++; }
     if(torso){ colors[i*3+1]=1; torsoN++; }
   }
   geo.setAttribute('aCcMask',new THREE.BufferAttribute(colors,3));
   const uniform={value:new THREE.Vector2(0,0)};
   mesh.userData.ccHideMask=uniform;
-  mesh.userData.ccMaskCounts={hair:hairN,torso:torsoN,verts:pos.count};
+  mesh.userData.ccMaskCounts={hair:hairN,torso:torsoN,verts:pos.count,
+    shoulderW:shoulderW,height:H};
   // Material propio: si dos personajes compartieran material, la
   // mascara de uno ocultaria el torso del otro.
   const mats=(Array.isArray(mesh.material)?mesh.material:[mesh.material])
@@ -5979,17 +6006,41 @@ function ccEquipSkinned(item, charRoot, slot){
 
 // Carga una pieza por su nombre y la ensambla en su slot.
 // cb(envoltorio|null, meta|null). Pares se clonan a ambos lados.
+// Fallback por rango (mejora Gemini 2026-12-15): si el archivo no
+// existe todavia (404, catalogo de 1.170 piezas incompleto), se
+// intenta el rango anterior (legendario->diamante->oro->plata->
+// bronce->cobre) sustituyendo el token de rango en el nombre, para
+// que el personaje no salga sin pieza en combate. meta.file/rank
+// reflejan el archivo realmente cargado y meta.fallbackFrom el
+// pedido original.
 function ccEquipLoadByName(charRoot, file, cb){
   const meta=ccEquipParseName(file);
   if(!meta||!charRoot){ if(cb)cb(null,meta); return; }
   ccEquipRemove(charRoot,meta.slot);
-  f3dNewLoader().load(file,function(g){
-    const def=CC_EQUIP_SLOTS[meta.slot];
-    const w=ccEquipSkinned(g.scene,charRoot,meta.slot)
-      || (def&&def.pair?ccEquipFitPair(g.scene,charRoot,meta.slot)
-                         :ccEquipFit(g.scene,charRoot,meta.slot));
-    if(cb)cb(w,meta);
-  },undefined,function(){ if(cb)cb(null,meta); });
+  (function attempt(current){
+    f3dNewLoader().load(current,function(g){
+      const def=CC_EQUIP_SLOTS[meta.slot];
+      const w=ccEquipSkinned(g.scene,charRoot,meta.slot)
+        || (def&&def.pair?ccEquipFitPair(g.scene,charRoot,meta.slot)
+                           :ccEquipFit(g.scene,charRoot,meta.slot));
+      if(current!==file){
+        meta.fallbackFrom=file; meta.file=current;
+        meta.rank=ccEquipParseName(current).rank;
+      }
+      if(cb)cb(w,meta);
+    },undefined,function(){
+      const ri=meta.rank?CC_EQUIP_RANKS.indexOf(
+        (ccEquipParseName(current)||{}).rank):-1;
+      if(ri>0){
+        const prev=CC_EQUIP_RANKS[ri-1];
+        const next=current.replace(
+          new RegExp('(^|[-_/])'+CC_EQUIP_RANKS[ri]+'(?=[-_/])'),
+          '$1'+prev);
+        if(next!==current){ attempt(next); return; }
+      }
+      if(cb)cb(null,meta);
+    });
+  })(file);
 }
 // Ensambla un set completo desde la lista de archivos: cada pieza
 // va a su slot por nombre. cb(resultados [{file,slot,ok}]).
