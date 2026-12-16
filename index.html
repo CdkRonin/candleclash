@@ -5801,9 +5801,9 @@ function ccEquipParseName(name){
 // (antes del skinning, en pose de reposo) y polygonOffset la dibuja
 // delante en contacto superficial. Arco/escudo quedan intactos:
 // Yordi verifico que esos dos ya cuadran.
-const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.004,pechera:0.005,
-  brazales:0.003,guantes:0.003,cinturon:0.004,botas:0.004,collar:0.003,
-  pendientes:0.0015,anillo:0.0015,brazaletes:0.003};
+const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.005,pechera:0.009,
+  brazales:0.006,guantes:0.004,cinturon:0.005,botas:0.006,collar:0.004,
+  pendientes:0.0015,anillo:0.0015,brazaletes:0.004};
 function ccEquipAntiClip(m, slot){
   const amt=CC_EQUIP_INFLATE[slot]||0;
   if(!amt||m.userData.ccInflate) return;
@@ -5818,22 +5818,17 @@ function ccEquipAntiClip(m, slot){
   m.customProgramCacheKey=function(){ return 'cc-inflate-'+amt; };
   m.needsUpdate=true;
 }
-// MASCARA POR VERTEX COLORS (consejo grupo FB 2026-12-15): el cuerpo
-// es UNA sola malla (pelo y torso fusionados, sin COLOR_0 en los
-// GLB v8), asi que no hay sub-malla que ocultar con visible=false.
-// Se genera el atributo de color por vertice en runtime, automatico
-// para cualquier raza con el rig ActionForge, clasificando por pesos
-// de hueso + posicion en pose de reposo normalizada por la altura:
+// MASCARA POR VERTEX COLORS (aCcMask): el cuerpo es UNA sola malla
+// (pelo y torso fusionados), asi que se genera un atributo propio
+// `aCcMask` por vertice en runtime, clasificando por pesos de hueso
+// y posicion en pose de reposo normalizada por la altura:
 //   canal R = cabello largo (lamina de la espalda y mechones
 //             laterales bajo el craneo; la cara y la coronilla no)
 //   canal G = torso frente/espalda bajo la pechera (los costados
 //             no: la pechera es chaleco abierto y ocultarlos
 //             abriria un hueco lateral)
 // El material del cuerpo descarta (discard) esos pixeles segun el
-// uniform uCcHideMask. Solo se activa con la pechera puesta: con el
-// casco solo el pelo debe quedarse (corona abierta) y ocultar la
-// lamina de la espalda sin pechera dejaria la espalda hueca.
-// vertexColors queda en false: el atributo es mascara, no tinte.
+// uniform uCcHideMask cuando la pechera esta equipada.
 function ccEquipBodyMesh(charRoot){
   let found=null;
   (function walk(o){
@@ -5879,18 +5874,21 @@ function ccEquipMaskSetup(charRoot){
     const ny=(pos.getY(i)-bb.min.y)/H;
     const nx=(pos.getX(i)-cx)/H;
     const fz=frontSign*(pos.getZ(i)-cz)/H; // + frente, - espalda
+    // Rango de pelo verificado: el ampliado de Gemini (fz<-0.045,
+    // ny>0.28, |nx|<0.16) marcaba 4.283 vertices y borraba tambien
+    // espalda baja/cadera por detras (hueco al girar, proyeccion
+    // frente/espalda/lado 2026-12-15); este marca solo la lamina.
     const hair=(fz<-0.064 && ny>0.40 && ny<0.80 && Math.abs(nx)<0.087 &&
                 head+spine03+pelvis>0.35) ||
                (head>0.35 && ny>0.55 && ny<0.78 && fz<0.01 && Math.abs(nx)>0.04);
-    // Frente solo pecho (ny>0.55): la abertura baja de la pechera
-    // necesita la ropa detras o se ve el interior hueco.
-    const torso=spine>0.5 && Math.abs(nx)<0.105 &&
-                ((fz>0.026 && ny>0.55 && ny<0.72) ||
+    // Rango ampliado en el pectoral superior para cubrir pliegues laterales del pecho
+    const torso=spine>0.5 && Math.abs(nx)<0.135 &&
+                ((fz>0.026 && ny>0.55 && ny<0.76) ||
                  (fz<-0.026 && ny>0.44 && ny<0.72));
     if(hair){ colors[i*3]=1; hairN++; }
     if(torso){ colors[i*3+1]=1; torsoN++; }
   }
-  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  geo.setAttribute('aCcMask',new THREE.BufferAttribute(colors,3));
   const uniform={value:new THREE.Vector2(0,0)};
   mesh.userData.ccHideMask=uniform;
   mesh.userData.ccMaskCounts={hair:hairN,torso:torsoN,verts:pos.count};
@@ -5903,16 +5901,17 @@ function ccEquipMaskSetup(charRoot){
     if(!m) return;
     m.onBeforeCompile=function(shader){
       shader.uniforms.uCcHideMask=uniform;
-      shader.vertexShader='attribute vec3 color;\nvarying vec3 vCcMask;\n'+
+      shader.vertexShader='attribute vec3 aCcMask;\nvarying vec3 vCcMask;\n'+
         shader.vertexShader.replace('#include <begin_vertex>',
-          '#include <begin_vertex>\nvCcMask=color;');
+          '#include <begin_vertex>\nvCcMask=aCcMask;');
       shader.fragmentShader='uniform vec2 uCcHideMask;\nvarying vec3 vCcMask;\n'+
         shader.fragmentShader.replace('#include <clipping_planes_fragment>',
           '#include <clipping_planes_fragment>\n'+
           'if((uCcHideMask.x>0.5 && vCcMask.r>0.5) || '+
           '(uCcHideMask.y>0.5 && vCcMask.g>0.5)) discard;');
     };
-    m.customProgramCacheKey=function(){ return 'cc-hide-mask'; };
+    m.customProgramCacheKey=function(){ return 'cc-hide-mask-v2'; };
+    m.dispose();
     m.needsUpdate=true;
   });
   return mesh;
@@ -5929,12 +5928,6 @@ function ccEquipSkinned(item, charRoot, slot){
   let skinned=null;
   item.traverse(function(o){ if(o.isSkinnedMesh && o.skeleton) skinned=o; });
   if(!skinned) return null;
-  // Huesos SOLO del esqueleto del personaje: la primera malla
-  // skineada que NO sea equipo ya puesto. Antes se recorria todo
-  // charRoot y el mapa se sobrescribia con el armature estatico
-  // (pose T de reposo) de la pieza equipada anterior: la primera
-  // pieza seguia al cuerpo y las demas quedaban flotando en T
-  // (capturas Yordi 2026-12-15, hombreras/escudo/arma a los lados).
   let charSkel=null, charMesh=null;
   (function walk(o){
     if(charSkel||!o) return;
@@ -5947,25 +5940,6 @@ function ccEquipSkinned(item, charRoot, slot){
   charSkel.bones.forEach(function(b){ byKey[ccBoneKey(b.name)]=b; });
   ccEquipRemove(charRoot,slot);
   const wrap=new THREE.Group(); wrap.name='cc-equip-'+slot;
-  // Solo las mallas entran al personaje; el armature propio de la
-  // pieza se descarta (si quedara dentro, contaminaria el mapa de
-  // huesos de la siguiente pieza y no se animaria nunca).
-  // Correccion grupo FB 2026-12-15, verificada en Node con el
-  // three.js del juego y los 13 GLB del set: transform local
-  // neutro (los huesos ya mueven la pieza; descomponer matrixWorld
-  // aplicaria dos veces la cadena si charRoot va escalado/rotado)
-  // y wrap bajo el MISMO padre que la malla del cuerpo, para
-  // heredar exactamente su cadena de transformaciones. En el Elfo
-  // ambas cadenas son identidad: centros identicos a 0.000000 m
-  // en Idle y KickRight, o sea sin cambio visual hoy.
-  // OJO, lo que NO se aplico del consejo: usar los boneInverses
-  // del personaje. Nuestras piezas se exportan en Blender con los
-  // vertices en el espacio de reposo de SU armature y sus
-  // boneInverses difieren de los del cuerpo (diff max 0.95
-  // medido); forzar los del personaje desplaza el set ~0.9 m
-  // (casco a y=2.65). Los boneInverses correctos son los de la
-  // pieza; solo se unificarian si pieza y cuerpo compartieran
-  // bind pose exacta (diff ~0, verificar antes de tocar).
   charRoot.updateMatrixWorld(true);
   const meshes=[];
   item.traverse(function(o){ if(o.isMesh) meshes.push(o); });
@@ -5973,15 +5947,20 @@ function ccEquipSkinned(item, charRoot, slot){
     if(o.parent) o.parent.remove(o);
     o.position.set(0,0,0); o.quaternion.identity(); o.scale.set(1,1,1);
     if(o.isSkinnedMesh && o.skeleton){
+      // Micro-ajuste para el casco/corona: despeja los ojos y la nariz en reposo.
+      // OJO: la geometria viene en coordenadas del cuerpo (centro y~1.82),
+      // asi que rotateX a secas gira sobre el suelo y manda el casco
+      // ~14 cm hacia atras; se rota sobre el centro de la propia pieza.
+      if(slot==='casco' && o.geometry){
+        o.geometry=o.geometry.clone();
+        o.geometry.computeBoundingBox();
+        const cc=o.geometry.boundingBox.getCenter(new THREE.Vector3());
+        o.geometry.translate(-cc.x,-cc.y,-cc.z);
+        o.geometry.rotateX(-0.08);
+        o.geometry.translate(cc.x,cc.y+0.012,cc.z-0.012);
+      }
       const bones=o.skeleton.bones.map(function(b){ return byKey[ccBoneKey(b.name)]||b; });
       const skel=new THREE.Skeleton(bones, o.skeleton.boneInverses);
-      // bindMatrix PROPIA de la pieza (grupo FB 2026-12-15): los
-      // vertices y boneInverses de la pieza viven en el espacio de
-      // reposo de SU armature; forzar la bindMatrix del cuerpo
-      // mezcla espacios si difieren en escala/origen. En nuestro
-      // pipeline ambas son identidad (medido), asi que no mueve
-      // nada hoy, pero es la forma correcta si una pieza futura
-      // se exporta con otro origen.
       o.bind(skel, o.bindMatrix.clone());
       o.frustumCulled=false;
     }
