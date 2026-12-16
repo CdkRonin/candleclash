@@ -5498,8 +5498,12 @@ const CC_EQUIP_SLOTS = {
                contact:{kind:'cavidad', seg:'cadera-pierna', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
   cinturon:  { bones:['pelvis','Hips','hips'], fit:[1.08,0.55,1.10], anchor:[0.5,0.78,0.5],
                contact:{kind:'cavidad', seg:'cintura', axes:'xz', inner:[0.82,1,0.82], body:[1,1,0.8], gap:0.15}, cavity:[0.5,0.5,0.5] },
-  collar:    { bones:['spine_03','neck_01','Neck','neck'], fit:[0.62,0.38,0.62], anchor:[0.5,0.88,0.72],
-               contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.72,1,0.72], body:[0.75,1,0.65], gap:0.08}, cavity:[0.5,0.5,0.5] },
+  // Collar: el segmento de contacto es el CUELLO, no el torso.
+  // Medir con spine_03 escalaba el collar contra el ancho del
+  // torso (0.41 m) y quedaba enorme, corrido y flotando sobre los
+  // hombros (2026-12-15); con neck_01 asienta centrado en el pecho.
+  collar:    { bones:['neck_01','Neck','neck'], fit:[1.6,2.0,1.6], anchor:[0.5,0.35,0.55],
+               contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
   pendientes:{ pair:['Head','Head'], pairAnchors:[[0.06,0.38,0.5],[0.94,0.38,0.5]], mirrorPair:true, fit:[0.22,0.42,0.22], anchor:[0.5,0.38,0.5],
                contact:{kind:'colgante', seg:'oreja', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.15,0.62,0.85],[0.85,0.62,0.85]], mirrorPair:true, rot:[0,0,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.62,0.85],
@@ -8518,10 +8522,10 @@ const INV_PIECES={
  '04':['assets-3d/equipo-rig/elfo-legendario-04-brazales-rig-v1.glb','brazales','Brazales'],
  '05':['assets-3d/equipo-rig/elfo-legendario-05-guantes-rig-v1.glb','guantes','Guantes'],
  '06':['assets-3d/equipo-rig/elfo-legendario-06-cinturon-rig-v1.glb','cinturon','Cinturón'],
- '07':['assets-3d/equipo-rig/elfo-legendario-07-botas-rig-v1.glb','botas','Botas'],
+ '07':['assets-3d/equipo-rig/elfo-legendario-07-botas-rig-v2.glb','botas','Botas'],
  '08':['assets-3d/equipo-rig/elfo-legendario-08-escudo-rig-v1.glb','escudo','Escudo'],
  '09':['assets-3d/equipo-rig/elfo-legendario-09-arma-rig-v1.glb','arma','Arma'],
- '10':['assets-3d/equipo-rig/elfo-legendario-10-collar-rig-v1.glb','collar','Collar'],
+ '10':['assets-3d/equipo-rig/elfo-legendario-10-collar-rig-v2.glb','collar','Collar'],
  '11':['assets-3d/equipo-rig/elfo-legendario-11-pendientes-rig-v1.glb','pendientes','Pendientes'],
  '12':['assets-3d/equipo-rig/elfo-legendario-12-anillo-rig-v1.glb','anillo','Anillo'],
  '13':['assets-3d/equipo-rig/elfo-legendario-13-brazalete-rig-v1.glb','brazaletes','Brazalete']};
