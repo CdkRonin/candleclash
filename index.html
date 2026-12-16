@@ -5700,7 +5700,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
   item.position.sub(cavPoint);
   item.traverse(function(o){ if(o.isMesh){ o.castShadow=true;
     const ms=Array.isArray(o.material)?o.material:[o.material];
-    ms.forEach(function(m){ if(m){ m.side=THREE.DoubleSide; if(!m.map&&m.color){m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6;}
+    ms.forEach(function(m){ if(m){ ccEquipAntiClip(m,slot); m.side=THREE.DoubleSide; if(!m.map&&m.color){m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6;}
       if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } }); } });
   wrap.add(item);
   // Matriz deseada en espacio local del personaje -> local del hueso.
@@ -5793,6 +5793,29 @@ function ccEquipParseName(name){
 // huesos de su skeleton a los huesos vivos del personaje, conservando
 // orden y boneInverses, y la pieza se deforma con la animacion.
 // Sin esto habria dos esqueletos y la pieza no seguiria al cuerpo.
+// Anti-clipping (consejo externo verificado 2026-12-15): la pieza
+// comparte esqueleto y pesos, asi que el roce con ropa/pelo es
+// geometrico. Se infla la malla unos mm por la normal en el shader
+// (antes del skinning, en pose de reposo) y polygonOffset la dibuja
+// delante en contacto superficial. Arco/escudo quedan intactos:
+// Yordi verifico que esos dos ya cuadran.
+const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.004,pechera:0.005,
+  brazales:0.003,guantes:0.003,cinturon:0.004,botas:0.004,collar:0.003,
+  pendientes:0.0015,anillo:0.0015,brazaletes:0.003};
+function ccEquipAntiClip(m, slot){
+  const amt=CC_EQUIP_INFLATE[slot]||0;
+  if(!amt||m.userData.ccInflate) return;
+  m.userData.ccInflate=amt;
+  m.polygonOffset=true; m.polygonOffsetFactor=-1; m.polygonOffsetUnits=-1;
+  m.onBeforeCompile=function(shader){
+    shader.uniforms.uCcInflate={value:amt};
+    shader.vertexShader='uniform float uCcInflate;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\ntransformed += normalize(objectNormal) * uCcInflate;');
+  };
+  m.customProgramCacheKey=function(){ return 'cc-inflate-'+amt; };
+  m.needsUpdate=true;
+}
 function ccEquipSkinned(item, charRoot, slot){
   let skinned=null;
   item.traverse(function(o){ if(o.isSkinnedMesh && o.skeleton) skinned=o; });
@@ -5803,11 +5826,11 @@ function ccEquipSkinned(item, charRoot, slot){
   // (pose T de reposo) de la pieza equipada anterior: la primera
   // pieza seguia al cuerpo y las demas quedaban flotando en T
   // (capturas Yordi 2026-12-15, hombreras/escudo/arma a los lados).
-  let charSkel=null;
+  let charSkel=null, charMesh=null;
   (function walk(o){
     if(charSkel||!o) return;
     if(o!==charRoot && o.name && o.name.indexOf('cc-equip-')===0) return;
-    if(o.isSkinnedMesh && o.skeleton){ charSkel=o.skeleton; return; }
+    if(o.isSkinnedMesh && o.skeleton){ charSkel=o.skeleton; charMesh=o; return; }
     (o.children||[]).forEach(walk);
   })(charRoot);
   if(!charSkel) return null;
@@ -5825,12 +5848,17 @@ function ccEquipSkinned(item, charRoot, slot){
     if(o.isSkinnedMesh && o.skeleton){
       const bones=o.skeleton.bones.map(function(b){ return byKey[ccBoneKey(b.name)]||b; });
       const skel=new THREE.Skeleton(bones, o.skeleton.boneInverses);
-      o.bind(skel, o.bindMatrix);
+      // Misma bindMatrix que el cuerpo base (no la que traiga el GLB
+      // de la pieza): cualquier desfase de nodo raiz desplaza la
+      // pieza unos mm y atraviesa ropa/pelo.
+      o.bind(skel, charMesh.bindMatrix);
+      o.bindMatrix.copy(charMesh.bindMatrix);
+      o.bindMatrixInverse.copy(charMesh.bindMatrixInverse);
       o.frustumCulled=false;
     }
     o.castShadow=true;
     const ms=Array.isArray(o.material)?o.material:[o.material];
-    ms.forEach(function(m){ if(m){ m.side=THREE.DoubleSide;
+    ms.forEach(function(m){ if(m){ ccEquipAntiClip(m,slot); m.side=THREE.DoubleSide;
       if(!m.map&&m.color){ m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6; }
       if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } });
     // Conservar su transform respecto a la raiz de la pieza.
