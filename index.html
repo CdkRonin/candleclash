@@ -5797,24 +5797,48 @@ function ccEquipSkinned(item, charRoot, slot){
   let skinned=null;
   item.traverse(function(o){ if(o.isSkinnedMesh && o.skeleton) skinned=o; });
   if(!skinned) return null;
+  // Huesos SOLO del esqueleto del personaje: la primera malla
+  // skineada que NO sea equipo ya puesto. Antes se recorria todo
+  // charRoot y el mapa se sobrescribia con el armature estatico
+  // (pose T de reposo) de la pieza equipada anterior: la primera
+  // pieza seguia al cuerpo y las demas quedaban flotando en T
+  // (capturas Yordi 2026-12-15, hombreras/escudo/arma a los lados).
+  let charSkel=null;
+  (function walk(o){
+    if(charSkel||!o) return;
+    if(o!==charRoot && o.name && o.name.indexOf('cc-equip-')===0) return;
+    if(o.isSkinnedMesh && o.skeleton){ charSkel=o.skeleton; return; }
+    (o.children||[]).forEach(walk);
+  })(charRoot);
+  if(!charSkel) return null;
   const byKey={};
-  charRoot.traverse(function(o){ if(o.isBone) byKey[ccBoneKey(o.name)]=o; });
+  charSkel.bones.forEach(function(b){ byKey[ccBoneKey(b.name)]=b; });
   ccEquipRemove(charRoot,slot);
   const wrap=new THREE.Group(); wrap.name='cc-equip-'+slot;
-  item.traverse(function(o){
+  // Solo las mallas entran al personaje; el armature propio de la
+  // pieza se descarta (si quedara dentro, contaminaria el mapa de
+  // huesos de la siguiente pieza y no se animaria nunca).
+  item.updateMatrixWorld(true);
+  const meshes=[];
+  item.traverse(function(o){ if(o.isMesh) meshes.push(o); });
+  meshes.forEach(function(o){
     if(o.isSkinnedMesh && o.skeleton){
       const bones=o.skeleton.bones.map(function(b){ return byKey[ccBoneKey(b.name)]||b; });
       const skel=new THREE.Skeleton(bones, o.skeleton.boneInverses);
       o.bind(skel, o.bindMatrix);
       o.frustumCulled=false;
     }
-    if(o.isMesh){ o.castShadow=true;
-      const ms=Array.isArray(o.material)?o.material:[o.material];
-      ms.forEach(function(m){ if(m){ m.side=THREE.DoubleSide;
-        if(!m.map&&m.color){ m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6; }
-        if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } }); }
+    o.castShadow=true;
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    ms.forEach(function(m){ if(m){ m.side=THREE.DoubleSide;
+      if(!m.map&&m.color){ m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6; }
+      if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } });
+    // Conservar su transform respecto a la raiz de la pieza.
+    const rel=o.matrixWorld.clone();
+    if(o.parent) o.parent.remove(o);
+    rel.decompose(o.position,o.quaternion,o.scale);
+    wrap.add(o);
   });
-  wrap.add(item);
   charRoot.add(wrap);
   wrap.userData.ccFit={slot:slot,skinned:true};
   return wrap;
