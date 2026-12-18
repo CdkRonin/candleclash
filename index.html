@@ -8668,13 +8668,18 @@ ccTauntInit();
 // sustitución pieza por pieza. Cada pieza es un GLB skineado al mismo
 // esqueleto ActionForge; al ponerla se oculta la parte del cuerpo
 // que sustituye. Piezas con caras originales, sin diezmar.
+// Cobertura corregida 2026-12-18 (capturas de Yordi): el casco es
+// corona abierta, NO oculta cabeza ni cabello (quedaba flotando sin
+// cabeza); los brazales NO ocultan los antebrazos (no llegan al
+// codo y el brazo quedaba cortado, con el brazal flotando). Cabeza,
+// brazos y antebrazos quedan siempre visibles.
 let invState=null;
 const INV_BASE='assets-3d/inventario-base/';
 const INV_PIECES={
- casco:{label:'Casco',files:['pieza-casco_stablegen-v1.glb'],hide:['cuerpo_cabeza']},
+ casco:{label:'Casco',files:['pieza-casco_stablegen-v1.glb'],hide:[]},
  hombreras:{label:'Hombreras',files:['pieza-socket_hombrera_Left-v1.glb','pieza-socket_hombrera_Right-v1.glb'],hide:[]},
  pechera:{label:'Pechera',files:['pieza-pechera-v1.glb'],hide:['cuerpo_torso']},
- brazales:{label:'Brazales',files:['pieza-socket_brazal_Left-v1.glb','pieza-socket_brazal_Right-v1.glb'],hide:['cuerpo_antebrazos']},
+ brazales:{label:'Brazales',files:['pieza-socket_brazal_Left-v1.glb','pieza-socket_brazal_Right-v1.glb'],hide:[]},
  guantes:{label:'Guantes',files:['pieza-guante_Left-v1.glb','pieza-guante_Right-v1.glb'],hide:['cuerpo_manos']},
  cinturon:{label:'Cinturón',files:['pieza-cinturon-v1.glb'],hide:[]},
  pantalon:{label:'Pantalón',files:['pieza-pantalon-v1.glb'],hide:['cuerpo_pelvis','cuerpo_piernas']},
