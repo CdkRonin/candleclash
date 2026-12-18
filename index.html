@@ -1234,35 +1234,34 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 
 <div id="view-inventory" class="hidden px-4 pb-28 pt-4" style="max-width:min(94vw,960px);margin:auto">
 <h2 class="text-xl font-black mb-1">🎒 INVENTARIO</h2>
-<p class="text-xs text-muted mb-3">Set Legendario del Elfo riggeado al mismo esqueleto automático. Las piezas nuevas van sin textura, en gris.</p>
+<p class="text-xs text-muted mb-3">Cuerpo base nuevo del Elfo por partes. Toca cada pieza para sustituir su parte del cuerpo y verla puesta. Arrastra para girar.</p>
 <div class="bg-panel border border-gray-800 rounded-xl p-3 mb-3">
-<div id="inv-canvas-wrap" style="height:52vh;min-height:340px;border-radius:12px;overflow:hidden;background:#1a2130;touch-action:none"></div>
-<p id="inv-status" class="text-xs text-muted mt-2">Cargando Elfo…</p>
+<div id="inv-canvas-wrap" style="height:58vh;min-height:380px;border-radius:12px;overflow:hidden;background:#1a2130;touch-action:none"></div>
+<p id="inv-status" class="text-xs text-muted mt-2">Cargando cuerpo base…</p>
 <div class="flex gap-2 mt-2">
-<button onclick="invEquipAll()" class="flex-1 bg-bull text-black font-bold py-2 rounded-lg text-sm">Equipar todo el set</button>
+<button onclick="invEquipAll()" class="flex-1 bg-bull text-black font-bold py-2 rounded-lg text-sm">Poner todo</button>
 <button onclick="invRemoveAll()" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Quitar todo</button>
 </div>
 <div class="flex gap-2 mt-2">
-<button onclick="invEquip('paint')" class="flex-1 bg-panel2 border border-yellow-600 font-bold py-2 rounded-lg text-sm">Casco Paint</button>
-<button onclick="invEquip('stablegen')" class="flex-1 bg-panel2 border border-yellow-600 font-bold py-2 rounded-lg text-sm">Casco StableGen</button>
-<button onclick="invEquip(null)" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Quitar casco</button>
+<button onclick="invPlay('idle')" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Parado</button>
+<button onclick="invPlay('jab')" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Jab</button>
+<button onclick="invPlay('cross')" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Cross</button>
+<button onclick="invPlay('kick')" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Patada</button>
 </div></div>
-<p class="text-xs font-bold mb-2">OBJETOS · SET LEGENDARIO ELFO</p>
+<p class="text-xs font-bold mb-2">PIEZAS · SET LEGENDARIO ELFO</p>
 <div class="grid grid-cols-2 gap-2">
-<button onclick="invEquip('paint')" class="bg-panel border border-yellow-600 rounded-xl p-3 text-left"><span class="text-2xl">👑</span><br><b class="text-sm">Casco Legendario Elfo</b><br><span class="text-[11px] text-yellow-300">Legendario · Paint</span></button>
-<button onclick="invEquip('stablegen')" class="bg-panel border border-yellow-600 rounded-xl p-3 text-left"><span class="text-2xl">👑</span><br><b class="text-sm">Casco Legendario Elfo</b><br><span class="text-[11px] text-yellow-300">Legendario · StableGen</span></button>
-<button id="inv-piece-02" onclick="invTogglePiece('02')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🦅</span><br><b class="text-sm">Hombreras Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-03" onclick="invTogglePiece('03')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🛡️</span><br><b class="text-sm">Pechera Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-04" onclick="invTogglePiece('04')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💪</span><br><b class="text-sm">Brazales Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-05" onclick="invTogglePiece('05')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🧤</span><br><b class="text-sm">Guantes Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-06" onclick="invTogglePiece('06')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🪢</span><br><b class="text-sm">Cinturón Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-07" onclick="invTogglePiece('07')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🥾</span><br><b class="text-sm">Botas Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-08" onclick="invTogglePiece('08')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🦌</span><br><b class="text-sm">Escudo Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-09" onclick="invTogglePiece('09')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🏹</span><br><b class="text-sm">Arma (arco) Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-10" onclick="invTogglePiece('10')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">📿</span><br><b class="text-sm">Collar Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-11" onclick="invTogglePiece('11')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💎</span><br><b class="text-sm">Pendientes Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-12" onclick="invTogglePiece('12')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💍</span><br><b class="text-sm">Anillo Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
-<button id="inv-piece-13" onclick="invTogglePiece('13')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">⭕</span><br><b class="text-sm">Brazalete Legendario</b><br><span class="text-[11px] text-muted">Sin textura · toca para equipar/quitar</span></button>
+<button id="inv-piece-casco" onclick="invTogglePiece('casco')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">👑</span><br><b class="text-sm">Casco texturizado</b><br><span class="text-[11px] text-muted">Sustituye: cabeza · toca para poner/quitar</span></button>
+<button id="inv-piece-hombreras" onclick="invTogglePiece('hombreras')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🦅</span><br><b class="text-sm">Hombreras</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
+<button id="inv-piece-pechera" onclick="invTogglePiece('pechera')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🛡️</span><br><b class="text-sm">Pechera</b><br><span class="text-[11px] text-muted">Sustituye: torso · toca para poner/quitar</span></button>
+<button id="inv-piece-brazales" onclick="invTogglePiece('brazales')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💪</span><br><b class="text-sm">Brazales</b><br><span class="text-[11px] text-muted">Sustituye: antebrazos · toca para poner/quitar</span></button>
+<button id="inv-piece-guantes" onclick="invTogglePiece('guantes')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🧤</span><br><b class="text-sm">Guantes</b><br><span class="text-[11px] text-muted">Sustituye: manos · toca para poner/quitar</span></button>
+<button id="inv-piece-cinturon" onclick="invTogglePiece('cinturon')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🪢</span><br><b class="text-sm">Cinturón</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
+<button id="inv-piece-pantalon" onclick="invTogglePiece('pantalon')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">👖</span><br><b class="text-sm">Pantalón</b><br><span class="text-[11px] text-muted">Sustituye: pelvis y piernas · toca para poner/quitar</span></button>
+<button id="inv-piece-botas" onclick="invTogglePiece('botas')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🥾</span><br><b class="text-sm">Botas</b><br><span class="text-[11px] text-muted">Sustituye: pies · toca para poner/quitar</span></button>
+<button id="inv-piece-collar" onclick="invTogglePiece('collar')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">📿</span><br><b class="text-sm">Collar</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
+<button id="inv-piece-pendientes" onclick="invTogglePiece('pendientes')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💎</span><br><b class="text-sm">Pendientes</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
+<button id="inv-piece-anillo" onclick="invTogglePiece('anillo')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💍</span><br><b class="text-sm">Anillo</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
+<button id="inv-piece-brazalete" onclick="invTogglePiece('brazalete')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">⭕</span><br><b class="text-sm">Brazalete</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
 </div></div>
 </main>
 
@@ -8664,116 +8663,152 @@ if('MutationObserver' in window){
 }
 ccTauntInit();
 
-// INVENTARIO (2026-12-15): probar casco legendario Elfo Paint/StableGen
+
+// INVENTARIO NUEVO (2026-12-18): cuerpo base Elfo por partes +
+// sustitución pieza por pieza. Cada pieza es un GLB skineado al mismo
+// esqueleto ActionForge; al ponerla se oculta la parte del cuerpo
+// que sustituye. Piezas con caras originales, sin diezmar.
 let invState=null;
+const INV_BASE='assets-3d/inventario-base/';
+const INV_PIECES={
+ casco:{label:'Casco',files:['pieza-casco_stablegen-v1.glb'],hide:['cuerpo_cabeza']},
+ hombreras:{label:'Hombreras',files:['pieza-socket_hombrera_Left-v1.glb','pieza-socket_hombrera_Right-v1.glb'],hide:[]},
+ pechera:{label:'Pechera',files:['pieza-pechera-v1.glb'],hide:['cuerpo_torso']},
+ brazales:{label:'Brazales',files:['pieza-socket_brazal_Left-v1.glb','pieza-socket_brazal_Right-v1.glb'],hide:['cuerpo_antebrazos']},
+ guantes:{label:'Guantes',files:['pieza-guante_Left-v1.glb','pieza-guante_Right-v1.glb'],hide:['cuerpo_manos']},
+ cinturon:{label:'Cinturón',files:['pieza-cinturon-v1.glb'],hide:[]},
+ pantalon:{label:'Pantalón',files:['pieza-pantalon-v1.glb'],hide:['cuerpo_pelvis','cuerpo_piernas']},
+ botas:{label:'Botas',files:['pieza-bota_Left-v1.glb','pieza-bota_Right-v1.glb'],hide:['cuerpo_pies']},
+ collar:{label:'Collar',files:['pieza-10_collar-v1.glb'],hide:[]},
+ pendientes:{label:'Pendientes',files:['pieza-pendiente_izq-v1.glb','pieza-pendiente_der-v1.glb'],hide:[]},
+ anillo:{label:'Anillo',files:['pieza-anillo-v1.glb'],hide:[]},
+ brazalete:{label:'Brazalete',files:['pieza-13_brazalete-v1.glb'],hide:[]}};
 function invStop(){ if(invState){cancelAnimationFrame(invState.raf); invState=null;} }
+function invStatus(t){ const e=document.getElementById('inv-status'); if(e)e.textContent=t; }
+function invMark(k,on){ const b=document.getElementById('inv-piece-'+k);
+  if(b)b.style.borderColor=on?'#eab308':''; }
+function invRefreshBody(){
+  const st=invState; if(!st||!st.root)return;
+  const hidden={};
+  Object.keys(st.equipped).forEach(k=>{ if(st.equipped[k])
+    INV_PIECES[k].hide.forEach(h=>hidden[h]=true); });
+  st.root.traverse(o=>{ if(o.name&&o.name.indexOf('cuerpo_')===0)
+    o.visible=!hidden[o.name]; });
+}
+function invBindPiece(scene){
+  const st=invState; let added=[];
+  scene.traverse(o=>{
+    if(o.isSkinnedMesh&&o.skeleton){
+      const bones=[],inverses=[];
+      o.skeleton.bones.forEach((b,i)=>{
+        const bb=st.bonesByName[b.name];
+        if(bb){bones.push(bb);inverses.push(o.skeleton.boneInverses[i]);}
+      });
+      o.skeleton=new THREE.Skeleton(bones,inverses);
+      o.bindMode=THREE.DetachedBindMode;
+      o.frustumCulled=false;
+      if(o.material){o.material.side=THREE.DoubleSide;}
+      added.push(o);
+    }});
+  added.forEach(o=>st.root.add(o));
+  return added;
+}
 function invInit(){
-  if(invState) return;
-  const st={raf:0,helmet:null,head:null,pending:ccEquipHelmetKind(),equipped:{},pendingAll:false};
+  if(invState)return;
+  const st={raf:0,equipped:{},loaded:{},clips:{},bonesByName:{}};
   invState=st;
   f3dEnsureThree(function(){
-    if(invState!==st) return;
+    if(invState!==st)return;
     const wrap=document.getElementById('inv-canvas-wrap'); wrap.innerHTML='';
     const renderer=new THREE.WebGLRenderer({antialias:true});
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     renderer.setSize(wrap.clientWidth,wrap.clientHeight);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     wrap.appendChild(renderer.domElement);
-    const scene=new THREE.Scene(); st.scene=scene; scene.background=new THREE.Color(0x1a2130);
+    const scene=new THREE.Scene(); st.scene=scene;
+    scene.background=new THREE.Color(0x1a2130);
     const camera=new THREE.PerspectiveCamera(32,wrap.clientWidth/wrap.clientHeight,0.1,50);
-    camera.position.set(0.6,1.55,3.4); camera.lookAt(0,0.95,0);
-    scene.add(new THREE.HemisphereLight(0xeaf1ff,0x55432a,1.4));
-    const sun=new THREE.DirectionalLight(0xffe3b3,2.2); sun.position.set(2,4,3); scene.add(sun);
-    const fill=new THREE.DirectionalLight(0x9fc0ff,0.8); fill.position.set(-3,2,2); scene.add(fill);
+    camera.position.set(0,1.05,4.2); camera.lookAt(0,0.95,0);
+    scene.add(new THREE.HemisphereLight(0xeaf1ff,0x55432a,1.5));
+    const sun=new THREE.DirectionalLight(0xffe3b3,2.4); sun.position.set(2,4,3); scene.add(sun);
+    const fill=new THREE.DirectionalLight(0x9fc0ff,0.9); fill.position.set(-3,2,2); scene.add(fill);
     let rotY=0,drag=false,lx=0;
     renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;});
     addEventListener('pointerup',()=>drag=false);
     renderer.domElement.addEventListener('pointermove',e=>{if(drag){rotY+=(e.clientX-lx)*0.01;lx=e.clientX;}});
-    const loader=f3dNewLoader();
-    loader.load('assets-3d/af/elfo-min-v8.glb',function(g){
-      if(invState!==st) return;
-      const root=g.scene; scene.add(root); st.root=root; ccCaptureBindPose(root);
-      root.traverse(o=>{ if(o.isBone && /head/i.test(o.name) && !st.head) st.head=o; });
-      const mixer=new THREE.AnimationMixer(root); st.mixer=mixer;
-      const idle=g.animations.find(c=>/idle/i.test(c.name))||g.animations[0];
-      if(idle) mixer.clipAction(idle).play();
-      document.getElementById('inv-status').textContent='Elfo listo. Arrastra para girar.';
-      if(st.pending) invEquip(st.pending); if(st.pendingAll){st.pendingAll=false; invEquipAll();}
-    },undefined,function(){document.getElementById('inv-status').textContent='No cargó el Elfo.';});
+    f3dNewLoader().load(INV_BASE+'elfo-cuerpo-base-v1.glb',function(g){
+      if(invState!==st)return;
+      st.root=g.scene; scene.add(st.root);
+      st.root.traverse(o=>{
+        if(o.isBone)st.bonesByName[o.name]=o;
+        if(o.isSkinnedMesh)o.frustumCulled=false;
+        if(o.isMesh&&o.material)o.material.side=THREE.DoubleSide;
+      });
+      st.mixer=new THREE.AnimationMixer(st.root);
+      g.animations.forEach(c=>st.clips[c.name]=c);
+      invPlay('idle');
+      invStatus('Cuerpo base listo. Toca una pieza para sustituir su parte. Arrastra para girar.');
+    },undefined,function(){invStatus('No cargó el cuerpo base.');});
     const clock=new THREE.Clock();
-    (function loop(){ if(invState!==st) return; st.raf=requestAnimationFrame(loop);
-      const dt=clock.getDelta(); if(st.mixer) st.mixer.update(dt);
-      if(st.root) st.root.rotation.y=rotY;
-      // El casco cuelga del hueso Head (ccEquipFit): gira y se mueve solo con el Elfo.
+    (function loop(){ if(invState!==st)return; st.raf=requestAnimationFrame(loop);
+      const dt=clock.getDelta(); if(st.mixer)st.mixer.update(dt);
+      if(st.root)st.root.rotation.y=rotY;
       renderer.render(scene,camera); })();
   });
 }
-function invEquip(kind){
-  const st=invState; if(!st){showView('view-inventory'); setTimeout(()=>invEquip(kind),300); return;}
-  st.pending=kind;
-  try{ localStorage.setItem('cc_equip_casco',kind||'none'); }catch(e){}
-  if(!st.root) return;
-  if(!kind){ ccEquipRemove(st.root,'casco'); st.helmet=null;
-    document.getElementById('inv-status').textContent='Sin casco. Arrastra para girar.'; return; }
-  document.getElementById('inv-status').textContent='Cargando casco…';
-  ccEquipLoadHelmet(st.root,kind,function(w){
-    if(invState!==st||st.pending!==kind) return;
-    st.helmet=w;
-    document.getElementById('inv-status').textContent=w
-      ?'Casco '+(kind==='paint'?'Paint':'StableGen')+' equipado, ajustado a la cabeza. También sale en combate. Arrastra para girar.'
-      :'No cargó el casco.';
-  });
+function invPlay(kind){
+  const st=invState; if(!st||!st.mixer)return;
+  const names={idle:'idle_loop_fit',jab:'punch_jab_fit',cross:'punch_cross_fit',kick:'KickRight'};
+  const clip=st.clips[names[kind]]||Object.values(st.clips)[0];
+  if(!clip)return;
+  st.mixer.stopAllAction();
+  const a=st.mixer.clipAction(clip);
+  a.reset(); a.setLoop(kind==='idle'?THREE.LoopRepeat:THREE.LoopOnce);
+  a.clampWhenFinished=true; a.play();
+  if(kind!=='idle')setTimeout(()=>{if(invState===st)invPlay('idle');},
+    clip.duration*1000+250);
 }
-const INV_PIECES={
- '02':['assets-3d/equipo-rig/elfo-legendario-02-hombreras-rig-v2.glb','hombreras','Hombreras'],
- '03':['assets-3d/equipo-rig/elfo-legendario-03-pechera-rig-v2.glb','pechera','Pechera'],
- '04':['assets-3d/equipo-rig/elfo-legendario-04-brazales-rig-v2.glb','brazales','Brazales'],
- '05':['assets-3d/equipo-rig/elfo-legendario-05-guantes-rig-v2.glb','guantes','Guantes'],
- '06':['assets-3d/equipo-rig/elfo-legendario-06-cinturon-rig-v2.glb','cinturon','Cinturón'],
- '07':['assets-3d/equipo-rig/elfo-legendario-07-botas-rig-v3.glb','botas','Botas'],
- '08':['assets-3d/equipo-rig/elfo-legendario-08-escudo-rig-v1.glb','escudo','Escudo'],
- '09':['assets-3d/equipo-rig/elfo-legendario-09-arma-rig-v1.glb','arma','Arma'],
- '10':['assets-3d/equipo-rig/elfo-legendario-10-collar-rig-v3.glb','collar','Collar'],
- '11':['assets-3d/equipo-rig/elfo-legendario-11-pendientes-rig-v2.glb','pendientes','Pendientes'],
- '12':['assets-3d/equipo-rig/elfo-legendario-12-anillo-rig-v2.glb','anillo','Anillo'],
- '13':['assets-3d/equipo-rig/elfo-legendario-13-brazalete-rig-v2.glb','brazaletes','Brazalete']};
-function invMark(num,on){ const b=document.getElementById('inv-piece-'+num);
-  if(b) b.style.borderColor=on?'#eab308':''; }
-function invTogglePiece(num){
-  const st=invState, info=INV_PIECES[num]; if(!info) return;
-  if(!st){showView('view-inventory'); setTimeout(()=>invTogglePiece(num),300); return;}
-  if(st.equipped[num]){ ccEquipRemove(st.root,info[1]); delete st.equipped[num]; invMark(num,false);
-    document.getElementById('inv-status').textContent=info[2]+' quitado. Arrastra para girar.'; return; }
-  if(!st.root){ document.getElementById('inv-status').textContent='Cargando Elfo…'; return; }
-  document.getElementById('inv-status').textContent='Equipando '+info[2]+'…';
-  ccEquipLoadByName(st.root,info[0],function(w){
-    if(invState!==st) return;
-    if(w){ st.equipped[num]=true; invMark(num,true); }
-    document.getElementById('inv-status').textContent=w
-      ?info[2]+' equipado riggeado al esqueleto. Arrastra para girar.'
-      :'No cargó: '+info[2]+'.';
+function invTogglePiece(key){
+  const st=invState,info=INV_PIECES[key]; if(!info)return;
+  if(!st){showView('view-inventory');setTimeout(()=>invTogglePiece(key),400);return;}
+  if(!st.root){invStatus('Cargando cuerpo base…');return;}
+  if(st.equipped[key]){
+    (st.loaded[key]||[]).forEach(o=>o.visible=false);
+    st.equipped[key]=false; invMark(key,false); invRefreshBody();
+    invStatus(info.label+' quitado: volvió la parte del cuerpo.'); return;
+  }
+  if(st.loaded[key]){
+    st.loaded[key].forEach(o=>o.visible=true);
+    st.equipped[key]=true; invMark(key,true); invRefreshBody();
+    invStatus(info.label+' puesto, sustituyendo su parte del cuerpo.'); return;
+  }
+  invStatus('Cargando '+info.label+'…');
+  let pending=info.files.length,meshes=[],failed=false;
+  info.files.forEach(f=>{
+    f3dNewLoader().load(INV_BASE+f,function(g){
+      if(invState!==st)return;
+      meshes=meshes.concat(invBindPiece(g.scene));
+      if(--pending===0&&!failed){
+        st.loaded[key]=meshes; st.equipped[key]=true;
+        invMark(key,true); invRefreshBody();
+        invStatus(info.label+' puesto, sustituyendo su parte del cuerpo. Arrastra para girar.');
+      }
+    },undefined,function(){ failed=true;
+      invStatus('No cargó: '+info.label+'.'); });
   });
 }
 function invEquipAll(){
   const st=invState;
-  if(!st){showView('view-inventory'); setTimeout(invEquipAll,300); return;}
-  if(!st.root){ st.pendingAll=true; document.getElementById('inv-status').textContent='Cargando Elfo…'; return; }
-  document.getElementById('inv-status').textContent='Equipando todo el set Legendario…';
-  ccEquipAssemble(st.root,Object.keys(INV_PIECES).map(n=>INV_PIECES[n][0]),function(res){
-    if(invState!==st) return;
-    let ok=0;
-    res.forEach(function(r,i){ const num=Object.keys(INV_PIECES)[i];
-      if(r.ok){ ok++; st.equipped[num]=true; invMark(num,true); } });
-    document.getElementById('inv-status').textContent=
-      'Set equipado: '+ok+'/'+res.length+' piezas riggeadas al esqueleto. Arrastra para girar y revisar cada una.';
-  });
+  if(!st){showView('view-inventory');setTimeout(invEquipAll,400);return;}
+  Object.keys(INV_PIECES).forEach(k=>{ if(!st.equipped[k])invTogglePiece(k); });
 }
 function invRemoveAll(){
-  const st=invState; if(!st||!st.root) return;
-  Object.keys(INV_PIECES).forEach(function(num){
-    ccEquipRemove(st.root,INV_PIECES[num][1]); delete st.equipped[num]; invMark(num,false); });
-  invEquip(null);
-  document.getElementById('inv-status').textContent='Sin equipo. Arrastra para girar.';
+  const st=invState; if(!st)return;
+  Object.keys(INV_PIECES).forEach(k=>{
+    (st.loaded[k]||[]).forEach(o=>o.visible=false);
+    st.equipped[k]=false; invMark(k,false); });
+  invRefreshBody();
+  invStatus('Cuerpo base sin armadura. Toca una pieza para sustituir su parte.');
 }
 
 </script>
