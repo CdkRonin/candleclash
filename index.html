@@ -6173,7 +6173,6 @@ function ccEquipMaskSetup(charRoot){
           '(uCcHideMask.y>0.5 && vCcMask.g>0.5)) discard;');
     };
     m.customProgramCacheKey=function(){ return 'cc-hide-mask-v2'; };
-    m.dispose();
     m.needsUpdate=true;
   });
   return mesh;
@@ -6182,9 +6181,12 @@ function ccEquipMaskRefresh(charRoot){
   if(!charRoot) return;
   const mesh=ccEquipMaskSetup(charRoot);
   if(!mesh) return;
-  let pechera=false;
-  charRoot.traverse(function(o){ if(o.name==='cc-equip-pechera') pechera=true; });
-  mesh.userData.ccHideMask.value.set(pechera?1:0,pechera?1:0);
+  let casco=false, pechera=false;
+  charRoot.traverse(function(o){
+    if(o.name==='cc-equip-casco') casco=true;
+    if(o.name==='cc-equip-pechera') pechera=true;
+  });
+  mesh.userData.ccHideMask.value.set(casco?1:0,pechera?1:0);
 }
 function ccEquipSkinned(item, charRoot, slot){
   let skinned=null;
@@ -6221,7 +6223,15 @@ function ccEquipSkinned(item, charRoot, slot){
         o.geometry.rotateX(-0.08);
         o.geometry.translate(cc.x,cc.y+0.012,cc.z-0.012);
       }
-      const bones=o.skeleton.bones.map(function(b){ return byKey[ccBoneKey(b.name)]||b; });
+      const missingBones=[];
+      const bones=o.skeleton.bones.map(function(b){
+        const match=byKey[ccBoneKey(b.name)];
+        if(!match) missingBones.push(b.name);
+        return match||b;
+      });
+      if(missingBones.length && typeof console!=='undefined'){
+        console.warn('[ccEquipSkinned]', slot, 'huesos sin coincidir en el personaje:', missingBones);
+      }
       const skel=new THREE.Skeleton(bones, o.skeleton.boneInverses);
       o.bind(skel, o.bindMatrix.clone());
       o.frustumCulled=false;
