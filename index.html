@@ -5745,8 +5745,8 @@ const CC_EQUIP_SLOTS = {
                contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.15}, cavity:[0.65,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
-  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.25,0.5],[0.5,1.25,0.5]], mirrorPair:true, alignYaw:true, pitch:0.12, rot:[0,Math.PI/2,0], fit:[0.95,2.8,0.95], anchor:[0.5,1.25,0.5],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.70], body:[1,1,1], gap:0.10}, cavity:[0.18,0.5,0.5] },
+  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.85,0.32],[0.5,1.85,0.32]], mirrorPair:true, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,1.85,0.32],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.18,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
@@ -5916,7 +5916,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
     const bp=new THREE.Vector3(), cp=new THREE.Vector3();
     bone.getWorldPosition(bp); bone.children[0].getWorldPosition(cp);
     const dir=cp.clone().sub(bp).applyQuaternion(charRoot.getWorldQuaternion(new THREE.Quaternion()).invert());
-    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z);
+    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*0.55; // compromiso pie/pantorrilla: yaw entero despegaba la cana
     // Centro sobre el tobillo (hueso), no sobre la caja del pie:
     // la punta girada corre la caja hacia afuera y la bota quedaba
     // al lado de la pierna.
@@ -5930,11 +5930,14 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
   // de la pieza) con el centro del segmento del cuerpo, no el
   // centro de la caja exterior: las alas/relieves decorativos
   // corren la caja y descentraban la pieza.
-  const cav=(def.cavity||[0.5,0.5,0.5]).slice(); if(mirrored) cav[0]=1-cav[0]; // clon espejado: la cavidad asimetrica se espeja
+  const cav=(def.cavity||[0.5,0.5,0.5]).slice(); if(mirrored&&!def.alignYaw) cav[0]=1-cav[0]; // alignYaw (botas): espejar la cavidad corre la bota derecha tras la pierna
   const cavPoint=new THREE.Vector3(
     iBox.min.x+iSize.x*cav[0], iBox.min.y+iSize.y*cav[1], iBox.min.z+iSize.z*cav[2]);
   item.position.sub(cavPoint);
   item.traverse(function(o){ if(o.isMesh){ o.castShadow=true;
+    // Las piezas Hunyuan vienen solo con POSITION: sin normales el
+    // inflado anti-clip hace normalize(0)=NaN y la pieza desaparece.
+    if(o.geometry && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const ms=Array.isArray(o.material)?o.material:[o.material];
     ms.forEach(function(m){ if(m){ ccEquipAntiClip(m,slot); m.side=THREE.DoubleSide; if(!m.map&&m.color){m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6;}
       if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } }); } });
@@ -5949,7 +5952,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
   // que su rot se conjuga M*R*M = [rx,-ry,-rz]; sin esto un
   // brazal diagonal se verticaliza en un brazo y se tumba en el
   // otro, y la punta de la bota espejada mira hacia atras.
-  const rot=mirrored&&def.rot?[def.rot[0],-def.rot[1],-def.rot[2]]:def.rot;
+  const rot=mirrored&&def.rot&&!def.alignYaw?[def.rot[0],-def.rot[1],-def.rot[2]]:def.rot; // alignYaw: conjugar rot.y manda la punta de la bota espejada hacia atras
   const desiredM=new THREE.Matrix4().compose(center,
     new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw)
       .multiply(new THREE.Quaternion().setFromAxisAngle(
@@ -5968,6 +5971,48 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
   ccEquipMaskRefresh(charRoot);
   return wrap;
 }
+
+// El GLB de botas trae EL PAR junto (dos componentes separados en Z,
+// medido 2026-12-21: cada bota 1,48x1,99x0,62 dentro de una caja
+// 1,48x1,99x1,71). Clonar el item entero en cada pie ponia dos pares
+// miniatura dentro de las botas del traje. Se filtra la geometria por
+// el signo Z del centroide de cada triangulo para quedarnos con una.
+function ccEquipSplitBoots(item, keepPositiveZ){
+  const out=item.clone(true);
+  out.traverse(function(o){
+    if(!o.isMesh||!o.geometry||!o.geometry.attributes.position) return;
+    const geo=o.geometry.clone(), pos=geo.attributes.position;
+    const keepTri=function(a,b,c){
+      const z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3;
+      return keepPositiveZ ? z>0 : z<0;
+    };
+    if(geo.index){
+      const idx=geo.index.array, kept=[];
+      for(let i=0;i<idx.length;i+=3)
+        if(keepTri(idx[i],idx[i+1],idx[i+2])) kept.push(idx[i],idx[i+1],idx[i+2]);
+      geo.setIndex(kept);
+    }else{
+      const kept=[];
+      for(let i=0;i<pos.count;i+=3) if(keepTri(i,i+1,i+2)) kept.push(i,i+1,i+2);
+      Object.keys(geo.attributes).forEach(function(name){
+        const at=geo.attributes[name], arr=new at.array.constructor(kept.length*at.itemSize);
+        kept.forEach(function(src,j){
+          for(let k=0;k<at.itemSize;k++) arr[j*at.itemSize+k]=at.array[src*at.itemSize+k];
+        });
+        geo.setAttribute(name,new THREE.BufferAttribute(arr,at.itemSize));
+      });
+    }
+    // computeBoundingBox mira TODOS los vertices, incluidos los de
+    // la otra bota ya filtrados del indice: caja manual de lo kept.
+    geo.boundingBox=new THREE.Box3();
+    const keptIdx=geo.index?geo.index.array:kept;
+    const v=new THREE.Vector3();
+    for(let i=0;i<keptIdx.length;i++){ v.fromBufferAttribute(pos,keptIdx[i]); geo.boundingBox.expandByPoint(v); }
+    geo.boundingSphere=geo.boundingBox.getBoundingSphere(new THREE.Sphere());
+    o.geometry=geo;
+  });
+  return out;
+}
 function ccEquipFitPair(item, charRoot, slot){
   const def=CC_EQUIP_SLOTS[slot]; if(!def||!def.pair) return null;
   ccEquipRemove(charRoot,slot);
@@ -5975,8 +6020,11 @@ function ccEquipFitPair(item, charRoot, slot){
   // Clonar ANTES de ajustar: ccEquipFit desplaza item.position
   // (centro de cavidad); clonar despues heredaba ese desplazamiento
   // y el lado espejado quedaba corrido (botas/guantes, 2026-12-15).
-  const clone=item.clone(true); if(def.mirrorPair) clone.scale.x=-1;
-  const a=ccEquipFit(item,charRoot,slot,def.pair[0],pa[0]);
+  let leftItem=item, clone;
+  if(slot==='botas'){ leftItem=ccEquipSplitBoots(item,true); clone=ccEquipSplitBoots(item,false); }
+  else clone=item.clone(true);
+  if(def.mirrorPair) clone.scale.x=-1;
+  const a=ccEquipFit(leftItem,charRoot,slot,def.pair[0],pa[0]);
   const b=ccEquipFit(clone,charRoot,slot,def.pair[1],pa[1],!!def.mirrorPair);
   return [a,b];
 }
@@ -6117,15 +6165,16 @@ function ccEquipMaskSetup(charRoot){
   })();
   if(!(shoulderW>0.10*H && shoulderW<0.45*H)) shoulderW=CC_MASK_REF*H;
   const colors=new Float32Array(pos.count*3);
-  let hairN=0, torsoN=0;
+  let hairN=0, torsoN=0, bootsN=0;
   for(let i=0;i<pos.count;i++){
-    let head=0, spine=0, spine03=0, pelvis=0;
+    let head=0, spine=0, spine03=0, pelvis=0, leg=0;
     for(let k=0;k<4;k++){
       const n=boneNames[si.getComponent(i,k)]||'', w=sw.getComponent(i,k);
       if(n==='head') head+=w;
       else if(n==='spine_03'){ spine+=w; spine03+=w; }
       else if(n==='spine_01'||n==='spine_02') spine+=w;
       else if(n==='pelvis') pelvis+=w;
+      else if(/^(calf|foot|ball)/.test(n)) leg+=w;
     }
     const ny=(pos.getY(i)-bb.min.y)/H;
     // nx/fz en unidades de ancho de hombros; umbrales = los de
@@ -6148,11 +6197,14 @@ function ccEquipMaskSetup(charRoot){
                  (fz<-0.026/CC_MASK_REF && ny>0.44 && ny<0.72));
     if(hair){ colors[i*3]=1; hairN++; }
     if(torso){ colors[i*3+1]=1; torsoN++; }
+    // Canal B: bota del traje (pantorrilla baja + pie). Sin esto
+    // la bota equipada queda dentro de la bota verde del modelo.
+    if(leg>0.35 && ny<0.22){ colors[i*3+2]=1; bootsN++; }
   }
   geo.setAttribute('aCcMask',new THREE.BufferAttribute(colors,3));
-  const uniform={value:new THREE.Vector2(0,0)};
+  const uniform={value:new THREE.Vector3(0,0,0)};
   mesh.userData.ccHideMask=uniform;
-  mesh.userData.ccMaskCounts={hair:hairN,torso:torsoN,verts:pos.count,
+  mesh.userData.ccMaskCounts={hair:hairN,torso:torsoN,boots:bootsN,verts:pos.count,
     shoulderW:shoulderW,height:H};
   // Material propio: si dos personajes compartieran material, la
   // mascara de uno ocultaria el torso del otro.
@@ -6166,13 +6218,14 @@ function ccEquipMaskSetup(charRoot){
       shader.vertexShader='attribute vec3 aCcMask;\nvarying vec3 vCcMask;\n'+
         shader.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\nvCcMask=aCcMask;');
-      shader.fragmentShader='uniform vec2 uCcHideMask;\nvarying vec3 vCcMask;\n'+
+      shader.fragmentShader='uniform vec3 uCcHideMask;\nvarying vec3 vCcMask;\n'+
         shader.fragmentShader.replace('#include <clipping_planes_fragment>',
           '#include <clipping_planes_fragment>\n'+
           'if((uCcHideMask.x>0.5 && vCcMask.r>0.5) || '+
-          '(uCcHideMask.y>0.5 && vCcMask.g>0.5)) discard;');
+          '(uCcHideMask.y>0.5 && vCcMask.g>0.5) || '+
+          '(uCcHideMask.z>0.5 && vCcMask.b>0.5)) discard;');
     };
-    m.customProgramCacheKey=function(){ return 'cc-hide-mask-v2'; };
+    m.customProgramCacheKey=function(){ return 'cc-hide-mask-v3-botas'; };
     m.needsUpdate=true;
   });
   return mesh;
@@ -6181,12 +6234,13 @@ function ccEquipMaskRefresh(charRoot){
   if(!charRoot) return;
   const mesh=ccEquipMaskSetup(charRoot);
   if(!mesh) return;
-  let casco=false, pechera=false;
+  let casco=false, pechera=false, botas=false;
   charRoot.traverse(function(o){
     if(o.name==='cc-equip-casco') casco=true;
     if(o.name==='cc-equip-pechera') pechera=true;
+    if(o.name.indexOf('cc-equip-botas')===0) botas=true;
   });
-  mesh.userData.ccHideMask.value.set(casco?1:0,pechera?1:0);
+  mesh.userData.ccHideMask.value.set(casco?1:0,pechera?1:0,botas?1:0);
 }
 function ccEquipSkinned(item, charRoot, slot){
   let skinned=null;
