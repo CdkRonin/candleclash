@@ -1359,6 +1359,87 @@ body.cc-inv-landscape #app-nav,body.cc-inv-landscape #app-header{display:none!im
  .inv-btn{padding:7px;margin-top:5px;font-size:12px}
  #inv-hint{display:none}
 }
+
+/* --- Panel v6: muñeco central + slots alrededor + mochila --- */
+#inv-panel{width:min(372px,43vw);top:50px;right:8px;bottom:8px;overflow-y:auto}
+#inv-wings{width:86px;height:21px}
+#inv-setbar{margin:4px 0 6px;font-size:11px}
+#inv-legend{font-size:9.5px;margin:0 0 5px;line-height:1.35}
+.inv-sec{font-size:10px;font-weight:900;letter-spacing:2px;text-align:center;
+ color:var(--cc-peach2);margin:5px 0 4px;text-shadow:0 0 8px rgba(240,160,96,.6)}
+#inv-doll{position:relative;display:grid;gap:5px;
+ grid-template-columns:1.15fr 1fr 1.25fr 1fr 1.15fr;
+ grid-template-areas:
+  "arma hombreras casco collar escudo"
+  "arma brazales pechera pendientes escudo"
+  "guantes anillo cinturon brazalete botas";
+ padding:7px;border:1px solid rgba(156,123,224,.55);border-radius:6px;
+ background:
+  radial-gradient(circle at 50% 46%,transparent 52px,rgba(192,132,252,.28) 53px,transparent 54px),
+  radial-gradient(circle at 50% 46%,transparent 72px,rgba(244,114,182,.18) 73px,transparent 74px),
+  repeating-conic-gradient(from 0deg at 50% 46%,rgba(220,200,255,.08) 0 2deg,transparent 2deg 15deg),
+  linear-gradient(165deg,rgba(58,32,96,.55),rgba(14,14,14,.85) 70%)}
+#inv-doll-fig{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+ width:74px;height:150px;opacity:.30;pointer-events:none;
+ filter:drop-shadow(0 0 10px rgba(192,132,252,.9))}
+#inv-doll .inv-slot{position:relative;z-index:1;padding:4px 1px 3px;min-height:52px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center}
+#inv-doll .inv-slot .ic{font-size:19px;line-height:1.1}
+#inv-doll .inv-slot b{font-size:8.5px;letter-spacing:.2px}
+#inv-doll .inv-slot small{font-size:8px}
+#inv-doll .inv-slot .st{font-size:7px;margin-top:1px}
+#inv-doll .inv-slot.tall .ic{font-size:30px}
+#inv-doll .inv-slot.tall b{font-size:9.5px}
+#inv-bag{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;
+ padding:6px;border:1px solid rgba(156,123,224,.55);border-radius:6px;
+ background:linear-gradient(180deg,rgba(58,32,96,.45),rgba(14,14,14,.88))}
+.inv-bag-cell{aspect-ratio:1;border-radius:4px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;cursor:pointer;color:var(--cc-cream);
+ background:rgba(14,14,14,.72);border:1px solid rgba(156,123,224,.35);
+ box-shadow:inset 0 0 0 2px rgba(14,14,14,.85),inset 0 0 8px #000}
+.inv-bag-cell.empty{cursor:default;opacity:.55}
+.inv-bag-cell .ic{font-size:17px;line-height:1.05}
+.inv-bag-cell b{font-size:6.5px;letter-spacing:.2px}
+.inv-bag-cell.full{border-color:var(--cc-pink);
+ box-shadow:inset 0 0 0 2px rgba(14,14,14,.85),0 0 10px rgba(244,114,182,.55);
+ background:linear-gradient(160deg,rgba(216,70,110,.42),rgba(14,14,14,.88) 70%)}
+#inv-stats{font-size:11px;margin-top:6px}
+.inv-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.inv-btn-row .inv-btn{margin-top:5px;padding:7px 4px;font-size:11px}
+@media(max-height:520px){
+ #inv-panel{top:44px;padding:8px 10px}
+ #inv-doll .inv-slot{min-height:46px}
+ #inv-doll .inv-slot .ic{font-size:16px}
+ #inv-doll .inv-slot.tall .ic{font-size:25px}
+ .inv-bag-cell .ic{font-size:14px}
+}
+
+/* --- Panel v7 diseño 29239: equipo izq, mochila der, botones abajo --- */
+#inv-panel{width:min(574px,64vw);top:48px}
+#inv-cols{display:grid;grid-template-columns:1.12fr .88fr;gap:8px;align-items:start}
+#inv-bag{grid-template-columns:repeat(5,1fr)}
+.inv-bag-cell .ic{font-size:20px}
+.inv-bag-cell b{font-size:7.5px}
+#inv-stats{display:flex;flex-wrap:wrap;gap:4px 14px}
+#inv-stats div{border:0;padding:1px 0;gap:6px}
+.inv-btn-row{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){#inv-panel{width:min(574px,72vw)}}
+
+@media(max-height:520px){
+ #inv-panel{top:40px}
+ #inv-wings{display:none}
+ #inv-legend{display:none}
+ #inv-setbar{margin:2px 0 3px;padding:2px 0}
+ #inv-doll{gap:4px;padding:5px}
+ #inv-doll .inv-slot{min-height:40px;padding:2px 1px}
+ #inv-doll .inv-slot .ic{font-size:14px}
+ #inv-doll .inv-slot.tall .ic{font-size:21px}
+ #inv-bag{gap:3px;padding:5px}
+ .inv-bag-cell{height:35px}
+ .inv-bag-cell .ic{font-size:15px}
+ #inv-stats{margin-top:3px;font-size:10px}
+ .inv-btn-row .inv-btn{padding:6px 2px;margin-top:4px;font-size:10.5px}
+}
 </style>
 <div id="inv-scene"></div><div id="inv-vignette"></div>
 <div id="inv-top"><div><h2>SALA DE <span>EQUIPO</span></h2><p id="inv-status">Cargando la sala…</p><div id="inv-racebar"><label for="inv-race-select">Personaje:</label><select id="inv-race-select" onchange="invJumpRace(this.value)"></select></div></div><button id="inv-exit" onclick="showView('view-lobby')">✕ Salir</button></div>
@@ -1366,11 +1447,18 @@ body.cc-inv-landscape #app-nav,body.cc-inv-landscape #app-header{display:none!im
 <div id="inv-rotate-hint">📱 Gira tu teléfono<br>para ver la sala en horizontal</div>
 <aside id="inv-panel"><svg id="inv-wings" viewBox="0 0 240 60" aria-hidden="true"><defs><linearGradient id="invWingG" x1="0" x2="1"><stop offset="0" stop-color="#64C8FF"/><stop offset=".55" stop-color="#C084FC"/><stop offset="1" stop-color="#F472B6"/></linearGradient></defs><g fill="url(#invWingG)"><path d="M118 34C86 6 44 2 6 14c26 4 40 12 50 24C40 30 24 36 12 48c34 6 74 2 106-6Z"/><path d="M122 34c32-28 74-32 112-20-26 4-40 12-50 24 16-8 32-2 44 10-34 6-74 2-106-6Z"/></g><path d="M120 22l9 12-9 14-9-14Z" fill="#FFD8A8"/></svg><div id="inv-panel-head"><h3 id="inv-panel-title">ELFO · LEGENDARIO</h3><button id="inv-toggle" onclick="invPanelToggle()">▾</button></div>
 <div id="inv-setbar">Equipado 0/13</div>
-<div id="inv-body"><p id="inv-legend"><b>● Equipado</b> personaje · <i>● Inventario</i> · ○ En maniquí<br>Toca una pieza para moverla.</p><div id="inv-slots"></div><div id="inv-stats"></div>
-<button class="inv-btn main" onclick="invEquipAll()">Equipar todo al personaje</button>
-<button class="inv-btn" onclick="invRemoveAll()">Quitar todo al inventario</button>
+<div id="inv-body"><p id="inv-legend"><b>● Equipado</b> personaje · <i>● Inventario</i> mochila · ○ En maniquí</p>
+<div id="inv-cols"><div><div class="inv-sec">⚔ EQUIPO Y ARTEFACTOS ⚔</div>
+<div id="inv-doll"><svg id="inv-doll-fig" viewBox="0 0 100 200" aria-hidden="true"><defs><linearGradient id="invDollG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C084FC"/><stop offset="1" stop-color="#F472B6"/></linearGradient></defs><g fill="url(#invDollG)"><circle cx="50" cy="20" r="13"/><path d="M34 42q16-8 32 0l6 52-9 4-4-34-2 52 10 66H54l-4-58-4 58H33l10-66-2-52-4 34-9-4Z"/></g></svg><div id="inv-slots" style="display:contents"></div></div></div>
+<div><div class="inv-sec">🎒 MOCHILA 🎒</div>
+<div id="inv-bag"></div></div></div>
+<div id="inv-stats"></div>
+<div class="inv-btn-row">
+<button class="inv-btn main" onclick="invEquipAll()">Equipar todo</button>
+<button class="inv-btn" onclick="invRemoveAll()">Quitar a mochila</button>
 <button class="inv-btn" onclick="invAllManiqui()">Todo al maniquí</button>
-<button class="inv-btn" onclick="invVolver()">Vista general</button></div></aside>
+<button class="inv-btn" onclick="invVolver()">Vista general</button>
+</div></div></aside>
 <div id="inv-joy" class="f3d-joy" aria-label="Joystick para caminar"><div id="inv-joy-knob" class="f3d-joy-knob"></div></div>
 <div id="inv-overlay"><div id="inv-ov-title"></div><div id="inv-ov-box"></div><div id="inv-ov-stats"></div>
 <div style="color:#d8b4fe;font-size:12px;margin-top:4px">Arrastra para girar · pellizca o rueda para acercar</div>
@@ -8893,13 +8981,28 @@ function invRenderPanel(){
  const slots=document.getElementById('inv-slots');slots.innerHTML='';
  INV_PIECES.forEach(p=>{const d=document.createElement('button');
   const estado=invPieceState(stn.key+':'+p[0]);
-  d.className='inv-slot st-'+estado+(files?'':' locked');
-  d.id='inv-slot-'+p[0];
-  d.innerHTML='<span class="ic">'+p[2]+'</span><b>'+p[1]+'</b><small>'+
+  d.className='inv-slot st-'+estado+(files?'':' locked')+
+   ((p[0]==='arma'||p[0]==='escudo')?' tall':'');
+  d.id='inv-slot-'+p[0];d.style.gridArea=p[0];
+  d.title=p[1];
+  d.innerHTML='<span class="ic">'+p[2]+'</span><b>'+p[1].toUpperCase()+'</b><small>'+
    (files?p[7]+' +'+invStatVal(p,stn):'sin subir')+
    '</small><span class="st">'+(files?INV_STATE_LABEL[estado]:'')+'</span>';
   d.onclick=()=>invOpenPiece(p[0]);slots.appendChild(d);});
  invRefresh();}
+function invRenderBag(stn,files){
+ const bag=document.getElementById('inv-bag');if(!bag)return;
+ bag.innerHTML='';
+ const enMochila=files?INV_PIECES.filter(p=>
+  invPieceState(stn.key+':'+p[0])==='inventario'):[];
+ for(let i=0;i<20;i++){const p=enMochila[i];
+  const c=document.createElement(p?'button':'div');
+  c.className='inv-bag-cell '+(p?'full':'empty');
+  if(p){c.id='inv-bag-'+p[0];c.title=p[1]+' en tu mochila';
+   c.innerHTML='<span class="ic">'+p[2]+'</span><b>'+
+    p[1].toUpperCase()+'</b>';
+   c.onclick=()=>invOpenPiece(p[0]);}
+  bag.appendChild(c);}}
 function invRefresh(){
  const st=invState;if(!st)return;
  const stn=invCurStation(),files=INV_SET_FILES[stn.key];
@@ -8909,13 +9012,15 @@ function invRefresh(){
   if(estado==='equipado'){n++;tot[p[7]]=(tot[p[7]]||0)+invStatVal(p,stn);}
   else if(estado==='inventario')nInv++;else nMan++;
   const el=document.getElementById('inv-slot-'+p[0]);
-  if(el){el.className='inv-slot st-'+estado+(files?'':' locked');
+  if(el){el.className='inv-slot st-'+estado+(files?'':' locked')+
+   ((p[0]==='arma'||p[0]==='escudo')?' tall':'');
    const lab=el.querySelector('.st');
    if(lab)lab.textContent=files?INV_STATE_LABEL[estado]:'';}});
  st.rigs.forEach(rig=>{if(!rig.station)return;
   INV_PIECES.forEach(p=>{const o=rig.objects[p[0]];
    if(o)o.visible=invPieceState(rig.station.key+':'+p[0])==='maniqui';});});
  window.__invPieceState=st.pieceState;
+ invRenderBag(stn,files);
  document.getElementById('inv-setbar').textContent=files?
   ('Equipado '+n+'/13 · Inventario '+nInv+' · Maniquí '+nMan+
    (n>=4?' · Bonus de set activo +5%':'')):
