@@ -9592,7 +9592,8 @@ function invInit(){
    const files=filesArg||INV_SET_FILES[stn.key];
    if(!st.heroEquip)st.heroEquip={};
    INV_PIECES.forEach(p=>{
-    const slot=p[0],file=files&&files[slot];
+    const slot=p[0],raw=files&&files[slot];
+    const file=raw?(raw.indexOf('/')>=0?raw:'assets-3d/equipo/'+raw):null;
     const want=!!file&&invPieceState(stn.key+':'+slot)==='equipado';
     const cur=st.heroEquip[slot];
     if(want&&cur!==file){
