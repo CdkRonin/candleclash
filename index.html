@@ -1440,6 +1440,41 @@ body.cc-inv-landscape #app-nav,body.cc-inv-landscape #app-header{display:none!im
  #inv-stats{margin-top:3px;font-size:10px}
  .inv-btn-row .inv-btn{padding:6px 2px;margin-top:4px;font-size:10.5px}
 }
+
+/* --- Panel v8: maniquí anatómico + iconos PNG 2D --- */
+#inv-doll{grid-template-areas:
+ "arma collar casco pendientes escudo"
+ "arma hombreras pechera brazales escudo"
+ "arma guantes cinturon brazalete escudo"
+ "arma anillo botas . escudo"}
+#inv-doll .inv-slot{min-height:47px;gap:0}
+.inv-slot-img{width:38px;height:30px;object-fit:contain;pointer-events:none;
+ filter:drop-shadow(0 2px 5px rgba(0,0,0,.75))}
+#inv-doll .inv-slot.tall .inv-slot-img{width:46px;height:52px}
+#inv-slot-arma .inv-slot-img{transform:rotate(-90deg);width:120px;height:52px;
+ max-width:none}
+#inv-doll .inv-slot small{display:none}
+#inv-doll .inv-slot b{margin-top:1px}
+.inv-bag-cell{height:41px;gap:0}
+.inv-bag-img{width:34px;height:27px;object-fit:contain;pointer-events:none;
+ filter:drop-shadow(0 2px 4px rgba(0,0,0,.75))}
+@media(max-height:520px){
+ #inv-doll{gap:3px;padding:4px}
+ #inv-doll .inv-slot{min-height:50px;padding:1px}
+ .inv-slot-img{width:40px;height:29px}
+ #inv-doll .inv-slot.st-maniqui{opacity:.95;filter:saturate(.9)}
+ #inv-doll .inv-slot b{font-size:7.5px;line-height:1.05}
+ #inv-doll .inv-slot .st{font-size:6px;margin-top:0}
+ #inv-doll .inv-slot.tall .inv-slot-img{width:48px;height:54px}
+ #inv-slot-arma{overflow:visible}
+ #inv-slot-arma{justify-content:flex-end}
+ #inv-slot-arma b,#inv-slot-arma .st{position:relative;z-index:2;text-shadow:0 1px 4px #000,0 0 6px #000}
+ #inv-doll #inv-slot-arma .inv-slot-img{position:absolute;left:50%;top:40%;
+  width:140px;height:54px;max-width:none;
+  transform:translate(-50%,-50%) rotate(-90deg)}
+ .inv-bag-cell{height:40px}
+ .inv-bag-img{width:36px;height:28px}
+}
 </style>
 <div id="inv-scene"></div><div id="inv-vignette"></div>
 <div id="inv-top"><div><h2>SALA DE <span>EQUIPO</span></h2><p id="inv-status">Cargando la sala…</p><div id="inv-racebar"><label for="inv-race-select">Personaje:</label><select id="inv-race-select" onchange="invJumpRace(this.value)"></select></div></div><button id="inv-exit" onclick="showView('view-lobby')">✕ Salir</button></div>
@@ -8913,6 +8948,25 @@ const INV_SET_FILES={'elfo-legendario':{
  pendientes:'elfo-legendario-11-pendientes.glb',
  anillo:'elfo-legendario-12-anillo.glb',
  brazalete:'elfo-legendario-13-brazalete.glb'}};
+
+const INV_ICONS={'elfo-legendario':{
+ casco:'assets-3d/equipo-2d/elfo-legendario-01-casco.png',
+ hombreras:'assets-3d/equipo-2d/elfo-legendario-02-hombreras.png',
+ pechera:'assets-3d/equipo-2d/elfo-legendario-03-pechera.png',
+ brazales:'assets-3d/equipo-2d/elfo-legendario-04-brazales.png',
+ guantes:'assets-3d/equipo-2d/elfo-legendario-05-guantes.png',
+ cinturon:'assets-3d/equipo-2d/elfo-legendario-06-cinturon.png',
+ botas:'assets-3d/equipo-2d/elfo-legendario-07-botas.png',
+ escudo:'assets-3d/equipo-2d/elfo-legendario-08-escudo.png',
+ arma:'assets-3d/equipo-2d/elfo-legendario-09-arma.png',
+ collar:'assets-3d/equipo-2d/elfo-legendario-10-collar.png',
+ pendientes:'assets-3d/equipo-2d/elfo-legendario-11-pendientes.png',
+ anillo:'assets-3d/equipo-2d/elfo-legendario-12-anillo.png',
+ brazalete:'assets-3d/equipo-2d/elfo-legendario-13-brazalete.png'}};
+function invIconHtml(stn,p,cls){
+ const m=INV_ICONS[stn.key],src=m&&m[p[0]];
+ return src?'<img class="'+cls+'" src="'+src+'" alt="'+p[1]+
+  '" loading="lazy">':'<span class="ic">'+p[2]+'</span>';}
 const INV_SPACING=7.6, INV_STATIONS=90;
 function invStation(i){const r=INV_RACES[Math.floor(i/6)],k=INV_RANKS[i%6];
  return {i,race:r[0],raceId:r[1],rank:k[0],rankId:k[1],color:k[2],mult:k[3],
@@ -8985,7 +9039,7 @@ function invRenderPanel(){
    ((p[0]==='arma'||p[0]==='escudo')?' tall':'');
   d.id='inv-slot-'+p[0];d.style.gridArea=p[0];
   d.title=p[1];
-  d.innerHTML='<span class="ic">'+p[2]+'</span><b>'+p[1].toUpperCase()+'</b><small>'+
+  d.innerHTML=invIconHtml(stn,p,'inv-slot-img')+'<b>'+p[1].toUpperCase()+'</b><small>'+
    (files?p[7]+' +'+invStatVal(p,stn):'sin subir')+
    '</small><span class="st">'+(files?INV_STATE_LABEL[estado]:'')+'</span>';
   d.onclick=()=>invOpenPiece(p[0]);slots.appendChild(d);});
@@ -8999,7 +9053,7 @@ function invRenderBag(stn,files){
   const c=document.createElement(p?'button':'div');
   c.className='inv-bag-cell '+(p?'full':'empty');
   if(p){c.id='inv-bag-'+p[0];c.title=p[1]+' en tu mochila';
-   c.innerHTML='<span class="ic">'+p[2]+'</span><b>'+
+   c.innerHTML=invIconHtml(stn,p,'inv-bag-img')+'<b>'+
     p[1].toUpperCase()+'</b>';
    c.onclick=()=>invOpenPiece(p[0]);}
   bag.appendChild(c);}}
