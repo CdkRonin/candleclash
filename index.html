@@ -1232,37 +1232,62 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
     </div>
   </div>
 
-<div id="view-inventory" class="hidden px-4 pb-28 pt-4" style="max-width:min(94vw,960px);margin:auto">
-<h2 class="text-xl font-black mb-1">🎒 INVENTARIO</h2>
-<p class="text-xs text-muted mb-3">Cuerpo base nuevo del Elfo por partes. Toca cada pieza para sustituir su parte del cuerpo y verla puesta. Arrastra para girar.</p>
-<div class="bg-panel border border-gray-800 rounded-xl p-3 mb-3">
-<div id="inv-canvas-wrap" style="height:58vh;min-height:380px;border-radius:12px;overflow:hidden;background:#1a2130;touch-action:none"></div>
-<p id="inv-status" class="text-xs text-muted mt-2">Cargando cuerpo base…</p>
-<div class="flex gap-2 mt-2">
-<button onclick="invEquipAll()" class="flex-1 bg-bull text-black font-bold py-2 rounded-lg text-sm">Poner todo</button>
-<button onclick="invRemoveAll()" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Quitar todo</button>
+<div id="view-inventory" class="hidden">
+<style>
+#view-inventory{position:fixed;inset:0;z-index:40;background:#0E0E0E;color:#f5efe2;overflow:hidden}
+#inv-scene{position:absolute;inset:0;touch-action:none}
+#inv-scene canvas{display:block}
+#inv-top{position:absolute;top:0;left:0;right:0;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;background:linear-gradient(#000c,transparent)}
+#inv-top h2{font-size:22px;font-weight:900;letter-spacing:2px}
+#inv-top h2 span{background:linear-gradient(90deg,#C084FC,#F472B6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#inv-status{font-size:12px;color:rgba(245,239,226,.75);max-width:60vw}
+#inv-panel{position:absolute;top:76px;right:14px;width:300px;max-height:calc(100% - 170px);overflow:auto;background:rgba(21,21,16,.88);border:1px solid rgba(156,123,224,.55);border-radius:20px;padding:14px;backdrop-filter:blur(8px);box-shadow:0 18px 50px #000a}
+#inv-panel h3{font-size:13px;letter-spacing:2px;color:#dcc8ff;margin:0 0 4px}
+#inv-setbar{font-size:12px;color:#ffc2de;margin-bottom:10px}
+#inv-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.inv-slot{background:rgba(245,239,226,.05);border:1px solid rgba(245,239,226,.16);border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer;color:#f5efe2}
+.inv-slot .ic{font-size:24px;display:block}
+.inv-slot b{font-size:11px;display:block;margin-top:3px}
+.inv-slot small{font-size:9px;color:rgba(245,239,226,.6)}
+.inv-slot.eq{border-color:#F472B6;box-shadow:0 0 14px rgba(244,114,182,.45);background:rgba(216,70,110,.16)}
+#inv-stats{margin-top:10px;font-size:12px}
+#inv-stats div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted rgba(245,239,226,.18)}
+#inv-stats b{color:#7ee787}
+.inv-btn{width:100%;padding:10px;margin-top:8px;border-radius:12px;border:1px solid rgba(156,123,224,.6);background:rgba(110,79,200,.25);color:#f5efe2;font-weight:700;cursor:pointer}
+.inv-btn.main{background:linear-gradient(90deg,#C084FC,#F472B6);color:#fff;border:0}
+#inv-walk{position:absolute;left:16px;bottom:96px;display:flex;gap:12px;z-index:5}
+#inv-walk button{width:64px;height:64px;border-radius:50%;border:1px solid rgba(220,200,255,.7);background:rgba(21,21,16,.65);color:#fff;font-size:26px;backdrop-filter:blur(6px);touch-action:none}
+#inv-hint{position:absolute;left:16px;bottom:170px;font-size:12px;background:rgba(0,0,0,.55);padding:7px 10px;border-radius:10px;border:1px solid rgba(245,239,226,.16)}
+#inv-overlay{display:none;position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,.88) 75%);backdrop-filter:brightness(.6) saturate(.85);flex-direction:column;align-items:center;justify-content:center}
+#inv-ov-title{color:#ff4b3e;font-size:clamp(24px,5vw,44px);font-weight:900;letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 20px rgba(255,0,0,.55),0 2px 2px #000;text-align:center;padding:0 12px}
+#inv-ov-box{width:min(94vw,720px);height:min(52vh,520px);cursor:grab;touch-action:none}
+#inv-ov-stats{text-align:center;color:#ffc9bd;font-size:clamp(14px,2.6vw,19px);line-height:1.5;text-shadow:0 1px 3px #000}
+#inv-ov-stats b{color:#ffd8a8}
+#inv-ov-row{display:flex;gap:10px;margin-top:10px}
+#inv-ov-row button{width:180px;padding:12px;border-radius:12px;font-weight:800;cursor:pointer}
+#inv-ov-equip{background:linear-gradient(90deg,#C084FC,#F472B6);color:#fff;border:0}
+#inv-ov-close{background:rgba(21,21,16,.8);color:#f5efe2;border:1px solid rgba(245,239,226,.35)}
+@media(max-width:700px){
+ #inv-panel{top:auto;bottom:86px;right:8px;left:8px;width:auto;max-height:34%;padding:10px}
+ #inv-slots{grid-template-columns:repeat(5,1fr)}
+ .inv-slot .ic{font-size:19px}.inv-slot b{font-size:9px}
+ #inv-walk{bottom:calc(34% + 100px)}#inv-hint{display:none}
+ #inv-status{max-width:52vw}
+}
+</style>
+<div id="inv-scene"></div>
+<div id="inv-top"><div><h2>SALA DE <span>EQUIPO</span></h2><p id="inv-status">Cargando la sala…</p></div></div>
+<div id="inv-hint">Camina con ◀ ▶ · toca un maniquí para acercarte · toca una pieza para verla</div>
+<div id="inv-walk"><button id="inv-left" aria-label="Caminar izquierda">◀</button><button id="inv-right" aria-label="Caminar derecha">▶</button></div>
+<aside id="inv-panel"><h3>SET LEGENDARIO · ELFO</h3><div id="inv-setbar">Equipado 0/13</div>
+<div id="inv-slots"></div><div id="inv-stats"></div>
+<button class="inv-btn main" onclick="invEquipAll()">Equipar todo</button>
+<button class="inv-btn" onclick="invRemoveAll()">Quitar todo</button>
+<button class="inv-btn" onclick="invVolver()">Vista general</button></aside>
+<div id="inv-overlay"><div id="inv-ov-title"></div><div id="inv-ov-box"></div><div id="inv-ov-stats"></div>
+<div style="color:#dcc8ff;font-size:12px;margin-top:4px">Arrastra para girar · rueda para acercar</div>
+<div id="inv-ov-row"><button id="inv-ov-equip">Equipar</button><button id="inv-ov-close">Cerrar</button></div></div>
 </div>
-<div class="flex gap-2 mt-2">
-<button onclick="invPlay('idle')" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Parado</button>
-<button onclick="invPlay('jab')" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Jab</button>
-<button onclick="invPlay('cross')" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Cross</button>
-<button onclick="invPlay('kick')" class="flex-1 bg-panel2 border border-gray-600 font-bold py-2 rounded-lg text-sm">Patada</button>
-</div></div>
-<p class="text-xs font-bold mb-2">PIEZAS · SET LEGENDARIO ELFO</p>
-<div class="grid grid-cols-2 gap-2">
-<button id="inv-piece-casco" onclick="invTogglePiece('casco')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">👑</span><br><b class="text-sm">Casco texturizado</b><br><span class="text-[11px] text-muted">Sustituye: cabeza · toca para poner/quitar</span></button>
-<button id="inv-piece-hombreras" onclick="invTogglePiece('hombreras')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🦅</span><br><b class="text-sm">Hombreras</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
-<button id="inv-piece-pechera" onclick="invTogglePiece('pechera')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🛡️</span><br><b class="text-sm">Pechera</b><br><span class="text-[11px] text-muted">Sustituye: torso · toca para poner/quitar</span></button>
-<button id="inv-piece-brazales" onclick="invTogglePiece('brazales')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💪</span><br><b class="text-sm">Brazales</b><br><span class="text-[11px] text-muted">Sustituye: antebrazos · toca para poner/quitar</span></button>
-<button id="inv-piece-guantes" onclick="invTogglePiece('guantes')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🧤</span><br><b class="text-sm">Guantes</b><br><span class="text-[11px] text-muted">Sustituye: manos · toca para poner/quitar</span></button>
-<button id="inv-piece-cinturon" onclick="invTogglePiece('cinturon')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🪢</span><br><b class="text-sm">Cinturón</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
-<button id="inv-piece-pantalon" onclick="invTogglePiece('pantalon')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">👖</span><br><b class="text-sm">Pantalón</b><br><span class="text-[11px] text-muted">Sustituye: pelvis y piernas · toca para poner/quitar</span></button>
-<button id="inv-piece-botas" onclick="invTogglePiece('botas')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">🥾</span><br><b class="text-sm">Botas</b><br><span class="text-[11px] text-muted">Sustituye: pies · toca para poner/quitar</span></button>
-<button id="inv-piece-collar" onclick="invTogglePiece('collar')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">📿</span><br><b class="text-sm">Collar</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
-<button id="inv-piece-pendientes" onclick="invTogglePiece('pendientes')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💎</span><br><b class="text-sm">Pendientes</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
-<button id="inv-piece-anillo" onclick="invTogglePiece('anillo')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">💍</span><br><b class="text-sm">Anillo</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
-<button id="inv-piece-brazalete" onclick="invTogglePiece('brazalete')" class="bg-panel border border-gray-700 rounded-xl p-3 text-left"><span class="text-2xl">⭕</span><br><b class="text-sm">Brazalete</b><br><span class="text-[11px] text-muted">Sustituye: — · toca para poner/quitar</span></button>
-</div></div>
 </main>
 
 <!-- NAV -->
@@ -8664,156 +8689,241 @@ if('MutationObserver' in window){
 ccTauntInit();
 
 
-// INVENTARIO NUEVO (2026-12-18): cuerpo base Elfo por partes +
-// sustitución pieza por pieza. Cada pieza es un GLB skineado al mismo
-// esqueleto ActionForge; al ponerla se oculta la parte del cuerpo
-// que sustituye. Piezas con caras originales, sin diezmar.
-// Cobertura corregida 2026-12-18 (capturas de Yordi): el casco es
-// corona abierta, NO oculta cabeza ni cabello (quedaba flotando sin
-// cabeza); los brazales NO ocultan los antebrazos (no llegan al
-// codo y el brazo quedaba cortado, con el brazal flotando). Cabeza,
-// brazos y antebrazos quedan siempre visibles.
+// SALA DE EQUIPO (2026-12-21, diseño Yordi): pantalla completa,
+// personaje camina izquierda/derecha y la cámara lo sigue, maniquíes
+// con el set, panel CandleClash a la derecha (abajo en teléfono) y
+// overlay tipo reliquia al tocar una pieza. Equipar = la pieza se
+// hace invisible en el maniquí y queda marcada en el panel.
 let invState=null;
-const INV_BASE='assets-3d/inventario-base/';
-const INV_PIECES={
- casco:{label:'Casco',files:['pieza-casco_stablegen-v1.glb'],hide:[]},
- hombreras:{label:'Hombreras',files:['pieza-socket_hombrera_Left-v1.glb','pieza-socket_hombrera_Right-v1.glb'],hide:[]},
- pechera:{label:'Pechera',files:['pieza-pechera-v1.glb'],hide:['cuerpo_torso']},
- brazales:{label:'Brazales',files:['pieza-socket_brazal_Left-v1.glb','pieza-socket_brazal_Right-v1.glb'],hide:[]},
- guantes:{label:'Guantes',files:['pieza-guante_Left-v1.glb','pieza-guante_Right-v1.glb'],hide:['cuerpo_manos']},
- cinturon:{label:'Cinturón',files:['pieza-cinturon-v1.glb'],hide:[]},
- pantalon:{label:'Pantalón',files:['pieza-pantalon-v1.glb'],hide:['cuerpo_pelvis','cuerpo_piernas']},
- botas:{label:'Botas',files:['pieza-bota_Left-v1.glb','pieza-bota_Right-v1.glb'],hide:['cuerpo_pies']},
- collar:{label:'Collar',files:['pieza-10_collar-v1.glb'],hide:[]},
- pendientes:{label:'Pendientes',files:['pieza-pendiente_izq-v1.glb','pieza-pendiente_der-v1.glb'],hide:[]},
- anillo:{label:'Anillo',files:['pieza-anillo-v1.glb'],hide:[]},
- brazalete:{label:'Brazalete',files:['pieza-13_brazalete-v1.glb'],hide:[]}};
-function invStop(){ if(invState){cancelAnimationFrame(invState.raf); invState=null;} }
-function invStatus(t){ const e=document.getElementById('inv-status'); if(e)e.textContent=t; }
-function invMark(k,on){ const b=document.getElementById('inv-piece-'+k);
-  if(b)b.style.borderColor=on?'#eab308':''; }
-function invRefreshBody(){
-  const st=invState; if(!st||!st.root)return;
-  const hidden={};
-  Object.keys(st.equipped).forEach(k=>{ if(st.equipped[k])
-    INV_PIECES[k].hide.forEach(h=>hidden[h]=true); });
-  st.root.traverse(o=>{ if(o.name&&o.name.indexOf('cuerpo_')===0)
-    o.visible=!hidden[o.name]; });
+const INV_PIECES=[
+['casco','Casco','👑','elfo-legendario-casco-stablegen-v3.glb',-4.6,2.62,0,.62,'DEF',42],
+['hombreras','Hombreras','🦅','elfo-legendario-02-hombreras.glb',-4.6,2.28,0,.95,'DEF',38],
+['pechera','Pechera','🛡️','elfo-legendario-03-pechera.glb',-4.6,1.78,0,.9,'DEF',86],
+['brazales','Brazales','💪','elfo-legendario-04-brazales.glb',-4.6,1.42,.18,.85,'DEF',30],
+['guantes','Guantes','🧤','elfo-legendario-05-guantes.glb',-4.6,1.08,.18,.8,'ATQ',24],
+['cinturon','Cinturón','🪢','elfo-legendario-06-cinturon.glb',-4.6,1.22,0,.72,'VIDA',120],
+['botas','Botas','🥾','elfo-legendario-07-botas.glb',-4.6,.34,.12,.75,'VEL',18],
+['escudo','Escudo','🐲','elfo-legendario-08-escudo.glb',-1.2,1.55,.25,1.05,'DEF',64],
+['arma','Arco','🏹','elfo-legendario-09-arma.glb',.6,1.62,.2,1.35,'ATQ',97],
+['collar','Collar','📿','elfo-legendario-10-collar.glb',-2.6,2.35,.2,.5,'MAGIA',35],
+['brazalete','Brazalete','⭕','elfo-legendario-13-brazalete.glb',1.6,1.0,.25,.5,'ATQ',19],
+['pendientes','Pendientes','💎','elfo-legendario-11-pendientes.glb',3.4,.95,.35,.42,'MAGIA',22],
+['anillo','Anillo','💍','elfo-legendario-12-anillo.glb',3.9,.95,.35,.42,'CRIT',9]];
+function invStop(){if(invState){cancelAnimationFrame(invState.raf);invState=null;}}
+function invStatus(t){const e=document.getElementById('inv-status');if(e)e.textContent=t;}
+function invRefresh(){
+ const st=invState;if(!st)return;let n=0;const tot={};
+ INV_PIECES.forEach(p=>{const on=!!st.equipped[p[0]];if(on){n++;tot[p[8]]=(tot[p[8]]||0)+p[9];}
+  if(st.objects[p[0]])st.objects[p[0]].visible=!on;
+  const el=document.getElementById('inv-slot-'+p[0]);if(el)el.classList.toggle('eq',on);});
+ document.getElementById('inv-setbar').textContent='Equipado '+n+'/13'+(n>=4?' · Bonus de set activo +5%':'');
+ document.getElementById('inv-stats').innerHTML=Object.entries(tot).map(([k,v])=>'<div><span>'+k+'</span><b>+'+v+'</b></div>').join('')||'<div><span>Sin piezas equipadas</span></div>';
 }
-function invBindPiece(scene){
-  const st=invState; let added=[];
-  scene.traverse(o=>{
-    if(o.isSkinnedMesh&&o.skeleton){
-      const bones=[],inverses=[];
-      o.skeleton.bones.forEach((b,i)=>{
-        const bb=st.bonesByName[b.name];
-        if(bb){bones.push(bb);inverses.push(o.skeleton.boneInverses[i]);}
-      });
-      o.skeleton=new THREE.Skeleton(bones,inverses);
-      o.bindMode=THREE.DetachedBindMode;
-      o.frustumCulled=false;
-      if(o.material){o.material.side=THREE.DoubleSide;}
-      added.push(o);
-    }});
-  added.forEach(o=>st.root.add(o));
-  return added;
-}
+function invTogglePiece(key){const st=invState;if(!st)return;
+ st.equipped[key]=!st.equipped[key];invRefresh();
+ const p=INV_PIECES.find(x=>x[0]===key);
+ invStatus(st.equipped[key]?p[1]+' equipado: desapareció del maniquí y quedó en tu panel.':p[1]+' retirado: volvió al maniquí.');
+ const b=document.getElementById('inv-ov-equip');if(b&&st.selected===key)b.textContent=st.equipped[key]?'Retirar':'Equipar';}
+function invEquipAll(){const st=invState;if(!st)return;INV_PIECES.forEach(p=>st.equipped[p[0]]=true);invRefresh();invStatus('Set completo equipado.');}
+function invRemoveAll(){const st=invState;if(!st)return;INV_PIECES.forEach(p=>st.equipped[p[0]]=false);invRefresh();invStatus('Todo retirado: el set volvió a los maniquíes.');}
+function invVolver(){const st=invState;if(!st)return;st.focus=null;}
+function invPlay(){}
 function invInit(){
-  if(invState)return;
-  const st={raf:0,equipped:{},loaded:{},clips:{},bonesByName:{}};
-  invState=st;
-  f3dEnsureThree(function(){
-    if(invState!==st)return;
-    const wrap=document.getElementById('inv-canvas-wrap'); wrap.innerHTML='';
-    const renderer=new THREE.WebGLRenderer({antialias:true});
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-    renderer.setSize(wrap.clientWidth,wrap.clientHeight);
-    renderer.outputColorSpace=THREE.SRGBColorSpace;
-    wrap.appendChild(renderer.domElement);
-    const scene=new THREE.Scene(); st.scene=scene;
-    scene.background=new THREE.Color(0x1a2130);
-    const camera=new THREE.PerspectiveCamera(32,wrap.clientWidth/wrap.clientHeight,0.1,50);
-    camera.position.set(0,1.05,4.2); camera.lookAt(0,0.95,0);
-    scene.add(new THREE.HemisphereLight(0xeaf1ff,0x55432a,1.5));
-    const sun=new THREE.DirectionalLight(0xffe3b3,2.4); sun.position.set(2,4,3); scene.add(sun);
-    const fill=new THREE.DirectionalLight(0x9fc0ff,0.9); fill.position.set(-3,2,2); scene.add(fill);
-    let rotY=0,drag=false,lx=0;
-    renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;});
-    addEventListener('pointerup',()=>drag=false);
-    renderer.domElement.addEventListener('pointermove',e=>{if(drag){rotY+=(e.clientX-lx)*0.01;lx=e.clientX;}});
-    f3dNewLoader().load(INV_BASE+'elfo-cuerpo-base-v1.glb',function(g){
-      if(invState!==st)return;
-      st.root=g.scene; scene.add(st.root);
-      st.root.traverse(o=>{
-        if(o.isBone)st.bonesByName[o.name]=o;
-        if(o.isSkinnedMesh)o.frustumCulled=false;
-        if(o.isMesh&&o.material)o.material.side=THREE.DoubleSide;
-      });
-      st.mixer=new THREE.AnimationMixer(st.root);
-      g.animations.forEach(c=>st.clips[c.name]=c);
-      invPlay('idle');
-      invStatus('Cuerpo base listo. Toca una pieza para sustituir su parte. Arrastra para girar.');
-    },undefined,function(){invStatus('No cargó el cuerpo base.');});
-    const clock=new THREE.Clock();
-    (function loop(){ if(invState!==st)return; st.raf=requestAnimationFrame(loop);
-      const dt=clock.getDelta(); if(st.mixer)st.mixer.update(dt);
-      if(st.root)st.root.rotation.y=rotY;
-      renderer.render(scene,camera); })();
-  });
+ if(invState)return;
+ const st={raf:0,equipped:{},objects:{},selected:'pechera',px:0,dir:0,focus:null,loaded:0};
+ invState=st;
+ const slots=document.getElementById('inv-slots');slots.innerHTML='';
+ INV_PIECES.forEach(p=>{const d=document.createElement('button');d.className='inv-slot';d.id='inv-slot-'+p[0];
+  d.innerHTML='<span class="ic">'+p[2]+'</span><b>'+p[1]+'</b><small>'+p[8]+' +'+p[9]+'</small>';
+  d.onclick=()=>invOpenPiece(p[0]);slots.appendChild(d);});
+ invRefresh();
+ f3dEnsureThree(function(){
+  if(invState!==st)return;
+  const wrap=document.getElementById('inv-scene');wrap.innerHTML='';
+  const renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  wrap.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x0E0E0E);
+  scene.fog=new THREE.Fog(0x0E0E0E,11,24);
+  const camera=new THREE.PerspectiveCamera(45,1,.1,60);
+  scene.add(new THREE.HemisphereLight(0xf5efe2,0x241a30,1.35));
+  const key=new THREE.DirectionalLight(0xffd8a8,2.2);key.position.set(3,6,6);scene.add(key);
+  const rose=new THREE.PointLight(0xF472B6,20,14);rose.position.set(-5,3.4,3);scene.add(rose);
+  const lilac=new THREE.PointLight(0x9c7be0,20,14);lilac.position.set(5,3.4,3);scene.add(lilac);
+  function tex(draw){const c=document.createElement('canvas');c.width=c.height=512;draw(c.getContext('2d'));
+   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;}
+  const floorTex=tex(g=>{g.fillStyle='#17141f';g.fillRect(0,0,512,512);const n=4,s=128;
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=26+((x*7+y*13)%16);
+    g.fillStyle='rgb('+(v+16)+','+(v+8)+','+(v+26)+')';g.fillRect(x*s+3,y*s+3,s-6,s-6);
+    g.strokeStyle='#0a0812';g.lineWidth=5;g.strokeRect(x*s+3,y*s+3,s-6,s-6);
+    g.strokeStyle='rgba(156,123,224,.35)';g.lineWidth=2;g.strokeRect(x*s+13,y*s+13,s-26,s-26);}});
+  floorTex.repeat.set(7,3);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,10),new THREE.MeshStandardMaterial({map:floorTex,roughness:.85}));
+  floor.rotation.x=-Math.PI/2;floor.position.z=1.2;scene.add(floor);
+  const wallTex=tex(g=>{g.fillStyle='#14101d';g.fillRect(0,0,512,512);const bh=42,bw=104;
+   for(let y=0;y<13;y++)for(let x=-1;x<6;x++){const v=24+((x*11+y*17)%15);
+    g.fillStyle='rgb('+(v+14)+','+(v+6)+','+(v+24)+')';g.fillRect(x*bw+(y%2)*52+3,y*bh+3,bw-6,bh-6);}});
+  wallTex.repeat.set(5,1.7);
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(24,6.5),new THREE.MeshStandardMaterial({map:wallTex,roughness:.95}));
+  wall.position.set(0,3.25,-2.4);scene.add(wall);
+  const rug=new THREE.Mesh(new THREE.PlaneGeometry(13,2.7),new THREE.MeshStandardMaterial({color:0x3d1730,roughness:1}));
+  rug.rotation.x=-Math.PI/2;rug.position.set(0,.012,.6);scene.add(rug);
+  const wood=new THREE.MeshStandardMaterial({color:0x6b4423,roughness:.8});
+  const woodDark=new THREE.MeshStandardMaterial({color:0x402712,roughness:.85});
+  const gold=new THREE.MeshStandardMaterial({color:0xd8a84e,metalness:.7,roughness:.32});
+  function mannequin(x){const g=new THREE.Group();g.position.x=x;
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,2.7,10),woodDark);post.position.y=1.35;g.add(post);
+   const cross=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1.35,10),wood);cross.rotation.z=Math.PI/2;cross.position.y=2.22;g.add(cross);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),wood);head.position.y=2.62;head.scale.y=1.18;g.add(head);
+   const torso=new THREE.Mesh(new THREE.CylinderGeometry(.24,.17,.95,14),wood);torso.position.y=1.78;torso.scale.z=.72;g.add(torso);
+   const base=new THREE.Mesh(new THREE.CylinderGeometry(.48,.56,.12,18),woodDark);base.position.y=.06;g.add(base);
+   const hit=new THREE.Mesh(new THREE.CylinderGeometry(.66,.66,2.95,10),new THREE.MeshBasicMaterial({visible:false}));
+   hit.position.y=1.48;g.add(hit);
+   const ring=new THREE.Mesh(new THREE.RingGeometry(.62,.74,40),new THREE.MeshBasicMaterial({color:0xF472B6,transparent:true,opacity:.4,side:THREE.DoubleSide}));
+   ring.rotation.x=-Math.PI/2;ring.position.y=.02;g.add(ring);
+   g.traverse(o=>o.userData.mannequin=x);scene.add(g);}
+  mannequin(-4.6);mannequin(-2.6);
+  // perchero + cofre
+  const rack=new THREE.Group();rack.position.set(.1,0,-.15);
+  [-1.3,1.5].forEach(dx=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,2.7,8),woodDark);p.position.set(dx,1.35,0);rack.add(p);});
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3,8),wood);bar.rotation.z=Math.PI/2;bar.position.set(.1,2.55,0);rack.add(bar);scene.add(rack);
+  const chest=new THREE.Group();chest.position.set(3.65,0,.3);
+  const box=new THREE.Mesh(new THREE.BoxGeometry(1.15,.55,.7),woodDark);box.position.y=.32;chest.add(box);
+  const lid=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,1.15,14,1,false,0,Math.PI),wood);
+  lid.rotation.z=Math.PI/2;lid.rotation.y=Math.PI/2;lid.position.y=.6;chest.add(lid);
+  [-.38,0,.38].forEach(dx=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.08,.58,.72),gold);b.position.set(dx,.32,0);chest.add(b);});
+  chest.traverse(o=>o.userData.mannequin=3.65);scene.add(chest);
+  // antorchas + estandartes paleta CandleClash
+  st.flames=[];
+  [-7,-.2,6.8].forEach((x,i)=>{const t=new THREE.Group();t.position.set(x,2.7,-2.1);
+   t.add(new THREE.Mesh(new THREE.CylinderGeometry(.16,.07,.22,10),gold));
+   const fl=new THREE.Mesh(new THREE.ConeGeometry(.15,.55,10),new THREE.MeshBasicMaterial({color:i%2?0xff7fb0:0xffa63c,transparent:true,opacity:.92}));
+   fl.position.y=.38;t.add(fl);st.flames.push(fl);
+   const pl=new THREE.PointLight(i%2?0xF472B6:0xff8a2a,13,8);pl.position.y=.5;t.add(pl);scene.add(t);});
+  [-6.2,-.9,4.9].forEach((x,i)=>{const b=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.2),
+   new THREE.MeshStandardMaterial({color:i%2?0x6e4fc8:0xd8466e,side:THREE.DoubleSide,roughness:1}));
+   b.position.set(x,3.7,-2.25);scene.add(b);});
+  const dust=new THREE.BufferGeometry(),dp=[];
+  for(let i=0;i<320;i++)dp.push((Math.random()-.5)*17,Math.random()*4.6,(Math.random()-.5)*5+1);
+  dust.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));
+  scene.add(new THREE.Points(dust,new THREE.PointsMaterial({color:0xffc2de,size:.02,transparent:true,opacity:.5})));
+  // piezas del set en maniquíes/perchero/cofre
+  const loader=f3dNewLoader();
+  INV_PIECES.forEach(p=>{loader.load('assets-3d/equipo/'+p[3],g=>{
+   if(invState!==st)return;const o=g.scene;if(p[0]==='arma')o.rotation.z=Math.PI/2;
+   const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),s=bb.getSize(new THREE.Vector3());
+   const sc=p[7]/Math.max(s.x,s.y,s.z);o.scale.setScalar(sc);
+   o.position.set(p[4]-c.x*sc,p[5]-c.y*sc,p[6]-c.z*sc);
+   o.traverse(m=>{m.userData.piece=p[0];if(m.isMesh)m.material=new THREE.MeshStandardMaterial({color:0xdcc8a8,metalness:.45,roughness:.36,side:THREE.DoubleSide});});
+   st.objects[p[0]]=o;scene.add(o);st.loaded++;invRefresh();
+   invStatus('Piezas en la sala: '+st.loaded+'/13. Camina y toca una pieza.');
+  },undefined,()=>invStatus('No cargó '+p[1]));});
+  // personaje original Elfo v8 caminando
+  loader.load('assets-3d/af/elfo-min-v8.glb',g=>{
+   if(invState!==st)return;st.hero=g.scene;st.hero.position.set(0,0,1.15);scene.add(st.hero);
+   st.mixer=new THREE.AnimationMixer(st.hero);st.clips={};
+   g.animations.forEach(c=>st.clips[c.name.toLowerCase()]=c);
+   const pick=names=>{for(const n of names){const k=Object.keys(st.clips).find(x=>x.includes(n));if(k)return st.clips[k];}return null;};
+   st.idleClip=pick(['idle']);st.walkClip=pick(['walk','jog','run','move'])||st.idleClip;
+   st.action=null;invHeroAnim(false);
+  },undefined,()=>invStatus('No cargó el personaje.'));
+  function invHeroAnim(walking){
+   if(!st.mixer)return;const clip=walking?st.walkClip:st.idleClip;if(!clip||st.actionClip===clip)return;
+   st.actionClip=clip;if(st.action)st.action.fadeOut(.18);
+   st.action=st.mixer.clipAction(clip);st.action.reset().fadeIn(.18).play();}
+  st.heroAnim=invHeroAnim;
+  // caminar: botones + teclas
+  const hold=(id,dir)=>{const el=document.getElementById(id);
+   const on=e=>{e.preventDefault();st.dir=dir;st.focus=null;};
+   const off=()=>{if(st.dir===dir)st.dir=0;};
+   el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);
+   el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off);};
+  hold('inv-left',-1);hold('inv-right',1);
+  st.keyH=e=>{if(e.key==='ArrowLeft')st.dir=-1;if(e.key==='ArrowRight')st.dir=1;};
+  st.keyU=e=>{if(e.key==='ArrowLeft'&&st.dir<0)st.dir=0;if(e.key==='ArrowRight'&&st.dir>0)st.dir=0;};
+  addEventListener('keydown',st.keyH);addEventListener('keyup',st.keyU);
+  // tocar maniquí/pieza
+  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let downAt=0;
+  renderer.domElement.addEventListener('pointerdown',()=>downAt=Date.now());
+  renderer.domElement.addEventListener('pointerup',e=>{
+   if(Date.now()-downAt>350)return;
+   const r=renderer.domElement.getBoundingClientRect();
+   mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+   ray.setFromCamera(mouse,camera);
+   const hits=ray.intersectObjects(scene.children,true)
+    .filter(h=>h.object.visible&&(h.object.userData.piece||h.object.userData.mannequin!==undefined));
+   if(!hits.length)return;
+   const pieceHit=hits.find(h=>h.object.userData.piece);
+   if(st.focus!==null&&pieceHit){invOpenPiece(pieceHit.object.userData.piece);return;}
+   const u=hits[0].object.userData;
+   const x=u.piece?INV_PIECES.find(p=>p[0]===u.piece)[4]:u.mannequin;
+   st.focus=x;invStatus('De cerca. Toca una pieza para verla como reliquia.');});
+  // overlay reliquia
+  const ov=document.getElementById('inv-overlay'),obox=document.getElementById('inv-ov-box');
+  obox.innerHTML='';
+  const oren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  oren.setClearColor(0x000000,0);oren.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  obox.appendChild(oren.domElement);
+  const oscene=new THREE.Scene();
+  const ocam=new THREE.PerspectiveCamera(42,1,.1,50);ocam.position.set(0,.35,3.2);
+  oscene.add(new THREE.HemisphereLight(0xf5efe2,0x2a1630,1.6));
+  const ol=new THREE.DirectionalLight(0xffd8a8,2.6);ol.position.set(2,3,4);oscene.add(ol);
+  const ol2=new THREE.PointLight(0xF472B6,16,10);ol2.position.set(-2.5,1.5,2.5);oscene.add(ol2);
+  st.ov={ov,obox,oren,oscene,ocam,obj:null,drag:false,mx:0,my:0};
+  oren.domElement.addEventListener('pointerdown',e=>{st.ov.drag=true;st.ov.mx=e.clientX;st.ov.my=e.clientY;});
+  addEventListener('pointerup',()=>{if(st.ov)st.ov.drag=false;});
+  oren.domElement.addEventListener('pointermove',e=>{const o=st.ov;if(!o.drag||!o.obj)return;
+   o.obj.rotation.y+=(e.clientX-o.mx)*.012;o.obj.rotation.x+=(e.clientY-o.my)*.008;o.mx=e.clientX;o.my=e.clientY;});
+  oren.domElement.addEventListener('wheel',e=>{ocam.position.z=THREE.MathUtils.clamp(ocam.position.z+e.deltaY*.003,1.6,6);});
+  document.getElementById('inv-ov-close').onclick=()=>ov.style.display='none';
+  document.getElementById('inv-ov-equip').onclick=()=>invTogglePiece(st.selected);
+  ov.addEventListener('pointerdown',e=>{if(e.target===ov)ov.style.display='none';});
+  function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w)return;
+   renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+   const ow=obox.clientWidth,oh=obox.clientHeight;
+   if(ow){oren.setSize(ow,oh);ocam.aspect=ow/oh;ocam.updateProjectionMatrix();}}
+  st.resize=resize;addEventListener('resize',resize);resize();
+  const clock=new THREE.Clock();let camX=0;
+  (function loop(){if(invState!==st)return;st.raf=requestAnimationFrame(loop);
+   const dt=Math.min(clock.getDelta(),.05);
+   if(st.dir!==0){st.px=THREE.MathUtils.clamp(st.px+st.dir*dt*2.1,-6.4,5.6);}
+   if(st.hero){st.hero.position.x=st.px;
+    const targetRot=st.dir!==0?st.dir*1.25:0;
+    st.hero.rotation.y+=(targetRot-st.hero.rotation.y)*.12;
+    if(st.heroAnim)st.heroAnim(st.dir!==0);}
+   if(st.mixer)st.mixer.update(dt);
+   const focusX=st.focus!==null?st.focus:st.px;
+   camX+=(focusX-camX)*.055;
+   const narrow=camera.aspect<1,dist=st.focus!==null?(narrow?4.6:3.1):(narrow?10.5:6.4),cy=st.focus!==null?1.9:2.35,ty=st.focus!==null?1.5:1.35;
+   camera.position.set(camX,cy,dist);camera.lookAt(camX,ty,0);
+   st.flames.forEach((f,i)=>{f.scale.set(1+Math.sin(Date.now()*.012+i*2)*.18,1+Math.sin(Date.now()*.017+i)*.25,1);});
+   renderer.render(scene,camera);
+   if(ov.style.display==='flex'){if(st.ov.obj&&!st.ov.drag)st.ov.obj.rotation.y+=.008;oren.render(oscene,ocam);}
+  })();
+  window.__invSala={st,open:invOpenPiece};
+ });
 }
-function invPlay(kind){
-  const st=invState; if(!st||!st.mixer)return;
-  const names={idle:'idle_loop_fit',jab:'punch_jab_fit',cross:'punch_cross_fit',kick:'KickRight'};
-  const clip=st.clips[names[kind]]||Object.values(st.clips)[0];
-  if(!clip)return;
-  st.mixer.stopAllAction();
-  const a=st.mixer.clipAction(clip);
-  a.reset(); a.setLoop(kind==='idle'?THREE.LoopRepeat:THREE.LoopOnce);
-  a.clampWhenFinished=true; a.play();
-  if(kind!=='idle')setTimeout(()=>{if(invState===st)invPlay('idle');},
-    clip.duration*1000+250);
-}
-function invTogglePiece(key){
-  const st=invState,info=INV_PIECES[key]; if(!info)return;
-  if(!st){showView('view-inventory');setTimeout(()=>invTogglePiece(key),400);return;}
-  if(!st.root){invStatus('Cargando cuerpo base…');return;}
-  if(st.equipped[key]){
-    (st.loaded[key]||[]).forEach(o=>o.visible=false);
-    st.equipped[key]=false; invMark(key,false); invRefreshBody();
-    invStatus(info.label+' quitado: volvió la parte del cuerpo.'); return;
-  }
-  if(st.loaded[key]){
-    st.loaded[key].forEach(o=>o.visible=true);
-    st.equipped[key]=true; invMark(key,true); invRefreshBody();
-    invStatus(info.label+' puesto, sustituyendo su parte del cuerpo.'); return;
-  }
-  invStatus('Cargando '+info.label+'…');
-  let pending=info.files.length,meshes=[],failed=false;
-  info.files.forEach(f=>{
-    f3dNewLoader().load(INV_BASE+f,function(g){
-      if(invState!==st)return;
-      meshes=meshes.concat(invBindPiece(g.scene));
-      if(--pending===0&&!failed){
-        st.loaded[key]=meshes; st.equipped[key]=true;
-        invMark(key,true); invRefreshBody();
-        invStatus(info.label+' puesto, sustituyendo su parte del cuerpo. Arrastra para girar.');
-      }
-    },undefined,function(){ failed=true;
-      invStatus('No cargó: '+info.label+'.'); });
-  });
-}
-function invEquipAll(){
-  const st=invState;
-  if(!st){showView('view-inventory');setTimeout(invEquipAll,400);return;}
-  Object.keys(INV_PIECES).forEach(k=>{ if(!st.equipped[k])invTogglePiece(k); });
-}
-function invRemoveAll(){
-  const st=invState; if(!st)return;
-  Object.keys(INV_PIECES).forEach(k=>{
-    (st.loaded[k]||[]).forEach(o=>o.visible=false);
-    st.equipped[k]=false; invMark(k,false); });
-  invRefreshBody();
-  invStatus('Cuerpo base sin armadura. Toca una pieza para sustituir su parte.');
+function invOpenPiece(key){
+ const st=invState,p=INV_PIECES.find(x=>x[0]===key);if(!st||!p)return;
+ st.selected=key;
+ document.getElementById('inv-ov-title').textContent=p[1]+(p[1].endsWith('a')?' Legendaria':' Legendario');
+ document.getElementById('inv-ov-stats').innerHTML='Reliquia del Set del Elfo<br><b>'+p[8]+' +'+p[9]+'</b> · Durabilidad 100/100<br>Bonus de set: +5% daño con 4 piezas';
+ document.getElementById('inv-ov-equip').textContent=st.equipped[key]?'Retirar':'Equipar';
+ const ov=document.getElementById('inv-overlay');ov.style.display='flex';
+ if(st.resize)st.resize();
+ if(!st.ov)return;
+ if(st.ov.obj){st.ov.oscene.remove(st.ov.obj);st.ov.obj=null;}
+ f3dNewLoader().load('assets-3d/equipo/'+p[3],g=>{
+  if(invState!==st||st.selected!==key)return;
+  const inner=g.scene;if(key==='arma')inner.rotation.z=Math.PI/2;
+  const bb=new THREE.Box3().setFromObject(inner),c=bb.getCenter(new THREE.Vector3()),s=bb.getSize(new THREE.Vector3());
+  const sc=1.7/Math.max(s.x,s.y,s.z);inner.scale.setScalar(sc);
+  inner.position.set(-c.x*sc,-c.y*sc,-c.z*sc);
+  inner.traverse(m=>{if(m.isMesh)m.material=new THREE.MeshStandardMaterial({color:0xe8d3a8,metalness:.5,roughness:.3,side:THREE.DoubleSide});});
+  const wrapG=new THREE.Group();wrapG.add(inner);st.ov.obj=wrapG;st.ov.oscene.add(wrapG);
+  if(st.resize)st.resize();
+ });
 }
 
 </script>
