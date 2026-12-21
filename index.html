@@ -9083,6 +9083,7 @@ function invRefresh(){
  st.rigs.forEach(rig=>{if(!rig.station)return;
   INV_PIECES.forEach(p=>{const o=rig.objects[p[0]];
    if(o)o.visible=invPieceState(rig.station.key+':'+p[0])==='maniqui';});});
+ if(typeof invSyncHeroEquip==='function')invSyncHeroEquip(stn,files);
  window.__invPieceState=st.pieceState;
  invRenderBag(stn,files);
  document.getElementById('inv-setbar').textContent=files?
@@ -9583,7 +9584,29 @@ function invInit(){
    st.idleClip=pick(['idle']);
    st.walkClip=pick(['walk','jog','run','move'])||st.idleClip;
    st.action=null;invHeroAnim(false);
+   if(typeof invSyncHeroEquip==='function')invSyncHeroEquip();
   },undefined,()=>invStatus('No cargó el personaje.'));
+  function invSyncHeroEquip(stnArg,filesArg){
+   if(!st.hero||typeof ccEquipLoadByName!=='function')return;
+   const stn=stnArg||invCurStation();
+   const files=filesArg||INV_SET_FILES[stn.key];
+   if(!st.heroEquip)st.heroEquip={};
+   INV_PIECES.forEach(p=>{
+    const slot=p[0],file=files&&files[slot];
+    const want=!!file&&invPieceState(stn.key+':'+slot)==='equipado';
+    const cur=st.heroEquip[slot];
+    if(want&&cur!==file){
+     st.heroEquip[slot]=file;
+     ccEquipLoadByName(st.hero,file,function(w){
+      if(!w && st.heroEquip[slot]===file) delete st.heroEquip[slot];
+     });
+    }else if(!want&&cur){
+     delete st.heroEquip[slot];
+     if(typeof ccEquipRemove==='function')ccEquipRemove(st.hero,slot);
+    }
+   });
+  }
+  window.invSyncHeroEquip=invSyncHeroEquip;
   function invHeroAnim(walking){
    if(!st.mixer)return;
    const clip=walking?st.walkClip:st.idleClip;
