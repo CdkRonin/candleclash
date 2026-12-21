@@ -5727,7 +5727,7 @@ const CC_EQUIP_SLOTS = {
   // 2026-12-15): centro de cavidad = eje de la cara, con su giro.
   casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.79,0.74], faceAxis:true, pitch:-0.08,
                contact:{kind:'cavidad', seg:'banda-craneo', axes:'xz', inner:[0.88,1,0.95], body:[0.92,1,0.72], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.12,1.05,1.15], anchor:[0.5,0.84,0.66],
+  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.18,1.06,1.20], anchor:[0.5,0.84,0.66],
                contact:{kind:'cascara', seg:'torso', axes:'xyz', inner:[0.88,1.0,0.82], body:[1,1,0.80], gap:0.08}, cavity:[0.5,0.5,0.5] },
   pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5],
                contact:{kind:'cavidad', seg:'cadera-pierna', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
@@ -5745,7 +5745,7 @@ const CC_EQUIP_SLOTS = {
                contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.15}, cavity:[0.65,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
-  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.55,0.32],[0.5,1.55,0.32]], mirrorPair:true, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.4,1.20], anchor:[0.5,1.55,0.32],
+  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.25,0.5],[0.5,1.25,0.5]], mirrorPair:true, alignYaw:true, pitch:0.12, rot:[0,Math.PI/2,0], fit:[0.95,2.8,0.95], anchor:[0.5,1.25,0.5],
                contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.70], body:[1,1,1], gap:0.10}, cavity:[0.18,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
@@ -5762,7 +5762,7 @@ const CC_EQUIP_SLOTS = {
   // de diseno (fit), no de cavidad.
   escudo:    { bones:['lowerarm_l'], fit:[3.2,1.8,2.8], anchor:[0.65,0.5,0.6],
                contact:{kind:'agarre', seg:'antebrazo', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  arma:      { bones:['hand_r'], rot:[0,0,Math.PI/2], fit:[11,2.1,1], anchor:[0.5,0.5,0.5],
+  arma:      { bones:['hand_r'], rot:[0,0,Math.PI/2], fit:[11,2.1,1], anchor:[0.85,0.55,0.75],
                contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   grimorio:  { bones:['hand_l'], fit:[1.2,1.2,1.2], anchor:[0.5,0.5,0.5],
                contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
