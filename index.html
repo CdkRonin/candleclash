@@ -5770,7 +5770,7 @@ const CC_EQUIP_SLOTS = {
   // sube la pieza ~8 mm (los dedos caian 7 cm bajo el puno),
   // heightScale 0,062 (escala ~0,122, caja ~0,12x0,24x0,135: mano
   // + puno de la manga) e inflado 0,015 (~2 mm) en la tabla.
-  guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.5,0.62,0.60],[0.5,0.62,0.60]], mirrorPair:true, heightScale:0.062, rot:[0,0,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.62,0.5],
+  guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.5,0.50,0.52],[0.5,0.50,0.52]], mirrorPair:true, heightScale:0.058, rot:[0,Math.PI/2,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.62,0.5],
                contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.15}, cavity:[0.5,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
@@ -5801,7 +5801,7 @@ const CC_EQUIP_SLOTS = {
   // la cana sigue al hueso calf y el pie al hueso foot/ball con
   // pesos por altura (pegada al esqueleto, no rigida de un hueso),
   // y la cana se dobla sobre el eje rodilla->tobillo al equipar.
-  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.31,0.5],[0.5,0.23,0.5]], uniform:true, heightScale:0.092, inflateMeters:0.032, alignYaw:true, alignYawFactor:0.9, skinLeg:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
+  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.31,0.5],[0.5,0.23,0.5]], uniform:true, heightScale:0.088, inflateMeters:0.012, alignYaw:true, alignYawFactor:0.9, skinLeg:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
                contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.15,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
@@ -6297,8 +6297,8 @@ function ccEquipParseName(name){
 // (antes del skinning, en pose de reposo) y polygonOffset la dibuja
 // delante en contacto superficial. Arco/escudo quedan intactos:
 // Yordi verifico que esos dos ya cuadran.
-const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.005,pechera:0.015,
-  brazales:0.012,guantes:0.015,cinturon:0.005,botas:0.11,collar:0.004,
+const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.004,pechera:0.006,
+  brazales:0.004,guantes:0.003,cinturon:0.004,botas:0.01,collar:0.003,
   pendientes:0.0015,anillo:0.0015,brazaletes:0.004};
 function ccEquipAntiClip(m, slot, amtOverride){
   const amt=amtOverride||CC_EQUIP_INFLATE[slot]||0;
