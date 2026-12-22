@@ -5727,7 +5727,13 @@ const CC_EQUIP_SLOTS = {
   // 2026-12-15): centro de cavidad = eje de la cara, con su giro.
   casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.79,0.74], faceAxis:true, pitch:-0.08,
                contact:{kind:'cavidad', seg:'banda-craneo', axes:'xz', inner:[0.88,1,0.95], body:[0.92,1,0.72], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.18,1.04,1.20], anchor:[0.5,0.76,0.66], pitch:0.12,
+  // Pechera centrada (2026-12-21, veredicto Yordi: moverla un poco
+  // a la izquierda): con anchor x 0,5 el centro de la pieza caia en
+  // x +0,030 (centro de la caja spine_02/03, corrida por la pose),
+  // mientras el eje de la columna (spine_03 x~0,00, neck_01 x~-0,01)
+  // va ~3 cm a la izquierda en pantalla. anchor x 0,44 lleva el
+  // centro a x~+0,006, sobre el eje del torso.
+  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.18,1.04,1.20], anchor:[0.44,0.76,0.66], pitch:0.12,
                contact:{kind:'cascara', seg:'torso', axes:'xyz', inner:[0.88,1.0,0.82], body:[1,1,0.80], gap:0.08}, cavity:[0.5,0.5,0.5] },
   pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5],
                contact:{kind:'cavidad', seg:'cadera-pierna', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
@@ -5755,7 +5761,16 @@ const CC_EQUIP_SLOTS = {
                contact:{kind:'colgante', seg:'cuello', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   pendientes:{ pair:['Head','Head'], pairAnchors:[[0.06,0.38,0.5],[0.94,0.38,0.5]], mirrorPair:true, fit:[0.22,0.42,0.22], anchor:[0.5,0.38,0.5],
                contact:{kind:'colgante', seg:'oreja', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.5,0.55,0.72],[0.5,0.55,0.72]], mirrorPair:true, heightScale:0.07, rot:[0,0,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.55,0.5],
+  // Guantes centrados en la mano (2026-12-21, veredicto Yordi:
+  // fuera de lugar). Medido: anchor z 0,72 ponia el centro 2,4 cm
+  // delante del centro de la mano (z 0,169 contra 0,145) y el
+  // inflado 0,085 (~1,2 cm por lado ya escalado) lo volvia un vaso
+  // alrededor del puno; caja 0,135x0,274x0,152 para una mano de
+  // 0,075x0,118x0,109. anchor z 0,60 = centro de la mano +1 cm (los dedos tapan el puno; 0,50 lo dejaba detras), y 0,62
+  // sube la pieza ~8 mm (los dedos caian 7 cm bajo el puno),
+  // heightScale 0,062 (escala ~0,122, caja ~0,12x0,24x0,135: mano
+  // + puno de la manga) e inflado 0,015 (~2 mm) en la tabla.
+  guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.5,0.62,0.60],[0.5,0.62,0.60]], mirrorPair:true, heightScale:0.062, rot:[0,0,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.62,0.5],
                contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.15}, cavity:[0.5,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
@@ -5792,8 +5807,18 @@ const CC_EQUIP_SLOTS = {
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
                contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.78,1,0.78], body:[0.9,1,0.7], gap:0.12}, cavity:[0.5,0.5,0.5] },
+  // Brazales proporcionados (2026-12-21, veredicto Yordi: deformados
+  // muchisimo, muy grandes; para eso estan los valores). Medido:
+  // inner 0,64/gap 0,30/inflado 0,055 daba escala x/z 0,182/0,253 y
+  // caja 0,171x0,469x0,276, con el inflado en unidades de pieza
+  // (~1,4 cm por lado ya escalado): tubos enormes. Antes
+  // (inner 0,72/gap 0,15/inflado 0,006) era escala 0,143/0,206 y
+  // caja 0,145x0,428x0,224, proporcional pero asomaba verde.
+  // Punto medio medido: inner 0,70/gap 0,18 -> escala ~0,151/0,217
+  // (+5% sobre el proporcional, -13% bajo el exagerado) e inflado
+  // 0,012 (~2,5 mm por lado) para tapar el verde sin deformar.
   brazales:  { pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, rot:[0.40,0,0.58], fit:[1.22,1.15,1.22], anchor:[0.5,0.45,0.5],
-               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.64,1,0.64], body:[1,1,1], gap:0.30}, cavity:[0.5,0.5,0.5] },
+               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.70,1,0.70], body:[1,1,1], gap:0.18}, cavity:[0.5,0.5,0.5] },
   // Hombrera: cascara interior contra el hombro; el relieve
   // exterior es libre (por eso inner bajo: mucha pieza es adorno).
   // Elfo Legendario (2026-12-21): la escala por caja del upperarm
@@ -6273,7 +6298,7 @@ function ccEquipParseName(name){
 // delante en contacto superficial. Arco/escudo quedan intactos:
 // Yordi verifico que esos dos ya cuadran.
 const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.005,pechera:0.015,
-  brazales:0.055,guantes:0.085,cinturon:0.005,botas:0.11,collar:0.004,
+  brazales:0.012,guantes:0.015,cinturon:0.005,botas:0.11,collar:0.004,
   pendientes:0.0015,anillo:0.0015,brazaletes:0.004};
 function ccEquipAntiClip(m, slot, amtOverride){
   const amt=amtOverride||CC_EQUIP_INFLATE[slot]||0;
