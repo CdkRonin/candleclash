@@ -5801,8 +5801,8 @@ const CC_EQUIP_SLOTS = {
   // la cana sigue al hueso calf y el pie al hueso foot/ball con
   // pesos por altura (pegada al esqueleto, no rigida de un hueso),
   // y la cana se dobla sobre el eje rodilla->tobillo al equipar.
-  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.31,0.5],[0.5,0.23,0.5]], uniform:true, heightScale:0.088, inflateMeters:0.012, alignYaw:true, alignYawFactor:0.9, skinLeg:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.15,0.5,0.5] },
+  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.31,0.5],[0.5,0.23,0.5]], uniform:true, heightScale:0.100, inflateMeters:0.004, alignYaw:true, alignYawFactor:0.9, skinLeg:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.18,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
@@ -9229,7 +9229,7 @@ const INV_SET_FILES={'elfo-legendario':{
  brazales:'elfo-legendario-04-brazales-sg-v1.glb',
  guantes:'elfo-legendario-05-guantes-sg-v1.glb',
  cinturon:'elfo-legendario-06-cinturon-sg-v1.glb',
- botas:'elfo-legendario-07-botas-sg-v1.glb',
+ botas:'elfo-legendario-07-botas.glb',
  escudo:'elfo-legendario-08-escudo-sg-v1.glb',
  arma:'elfo-legendario-09-arma-sg-v1.glb',
  collar:'elfo-legendario-10-collar-sg-v1.glb',
