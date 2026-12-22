@@ -5781,7 +5781,15 @@ const CC_EQUIP_SLOTS = {
   // en el GLB (x~-0,35), centrado sobre el tobillo y derecho, punta
   // al frente del pie (alignYaw). El GLB trae el par junto: se
   // separa por mitades Z sin espejar, cada bota a su pie.
-  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.38,0.5],[0.5,0.30,0.5]], uniform:true, heightScale:0.105, alignYaw:true, alignYawFactor:0.45, bootRig:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
+  // Puestas vs inventario (Yordi 2026-12-22): mismo GLB, pero en
+  // el maniqui se exhibe a 0,70 m y puestas la escala uniforme
+  // 0,207 dejaba la punta 7 cm corta (tobillo->punta del pie
+  // 0,29 m contra 0,214 de bota: asomaba la bota verde) y la cana
+  // de 0,128 m de ancho dentro del pantalon: no se leia el diseno.
+  // Alto intacto (0,105: borde ~0,41 casi a la rodilla 0,43);
+  // largo x1,35 y ancho x1,32 para envolver pantalon y pie sin
+  // borrar la pierna ni deformar la malla.
+  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.38,0.5],[0.5,0.30,0.5]], uniform:true, heightScaleXYZ:[0.142,0.105,0.139], alignYaw:true, alignYawFactor:0.45, bootRig:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
                contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.30,0.27,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
@@ -6006,7 +6014,8 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     if(def.heightScaleXYZ) sc=def.heightScaleXYZ.map(function(k){return k*bh;});
     else { const hs=def.heightScale*bh; sc=[hs,hs,hs]; }
   }
-  if(scaleOverride) sc=[scaleOverride,scaleOverride,scaleOverride];
+  if(scaleOverride) sc=Array.isArray(scaleOverride)?scaleOverride.slice()
+    :[scaleOverride,scaleOverride,scaleOverride];
   const anchor=anchorOverride||def.anchor||[0.5,0.5,0.5];
   const center=new THREE.Vector3(
     part.min.x+pSize.x*anchor[0], part.min.y+pSize.y*anchor[1], part.min.z+pSize.z*anchor[2]);
@@ -6276,7 +6285,7 @@ function ccEquipFitPair(item, charRoot, slot){
   if(def.mirrorPair) clone.scale.x=-1;
   const a=ccEquipFit(leftItem,charRoot,slot,def.pair[0],pa[0]);
   const b=ccEquipFit(clone,charRoot,slot,def.pair[1],pa[1],!!def.mirrorPair,
-    def.uniform&&a&&a.userData.ccFit?a.userData.ccFit.scale[1]:null);
+    def.uniform&&a&&a.userData.ccFit?a.userData.ccFit.scale:null);
   return [a,b];
 }
 // ENSAMBLE AUTOMATICO POR NOMBRE DE PIEZA (2026-12-15): el nombre
