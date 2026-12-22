@@ -5782,7 +5782,7 @@ const CC_EQUIP_SLOTS = {
   // al frente del pie (alignYaw). El GLB trae el par junto: se
   // separa por mitades Z sin espejar, cada bota a su pie.
   botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.38,0.5],[0.5,0.30,0.5]], uniform:true, heightScale:0.105, alignYaw:true, alignYawFactor:0.45, bootRig:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.25,0.5,0.5] },
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.30,0.27,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
@@ -6027,7 +6027,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     footBone.getWorldPosition(bp);
     (footBone.children[0]||footBone).getWorldPosition(cp);
     const dir=cp.clone().sub(bp).applyQuaternion(charRoot.getWorldQuaternion(new THREE.Quaternion()).invert());
-    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.max(-0.32,Math.min(0.32,Math.atan2(dir.x,dir.z)*(def.alignYawFactor||0.45))); // bootRig: yaw limitado +-18 grados; seguir entero al pie en Idle giraba la derecha -57 grados (2026-12-22)
+    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z); // bootRig: direccion EXACTA tobillo->bola (orden Yordi 2026-12-22: conectar puntos de huesos; limitar/factorizar dejaba la punta fuera del pie)
     // Centro sobre el tobillo (hueso), no sobre la caja del pie:
     // la punta girada corre la caja hacia afuera y la bota quedaba
     // al lado de la pierna.
@@ -6142,27 +6142,50 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     const invRoot2=new THREE.Matrix4().copy(charRoot.matrixWorld).invert();
     const ankle=footBone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
     const knee=bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
+    const ball=ballBone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
+    // Union hueso con hueso (orden Yordi 2026-12-22): el punto de
+    // union de la bota (cavity: eje de cana a altura del tobillo)
+    // cae EXACTO sobre el hueso foot; la planta/punta se orienta
+    // tobillo->bola y la cana tobillo->rodilla. Dos matrices con
+    // el mismo ancla, mezcladas por el peso calf de cada vertice:
+    // la bota se dobla solo en el tobillo, como el pie.
+    const toeDir=ball.clone().sub(ankle); toeDir.y=0; toeDir.normalize();
+    const shaftDir=knee.clone().sub(ankle).normalize();
+    const basisM=function(xAxis,yAxis){
+      const zAxis=new THREE.Vector3().crossVectors(xAxis,yAxis).normalize();
+      const x2=new THREE.Vector3().crossVectors(yAxis,zAxis).normalize();
+      const m=new THREE.Matrix4().makeBasis(
+        x2.multiplyScalar(sc[0]),yAxis.clone().multiplyScalar(sc[1]),
+        zAxis.multiplyScalar(sc[2]));
+      m.setPosition(ankle); return m; };
+    const footM=basisM(toeDir,new THREE.Vector3(0,1,0));
+    const shaftM=basisM(toeDir,shaftDir);
     item.updateMatrix();
     wrap.remove(item); // el item crudo no se dibuja: solo el skinned
     const meshes=[]; item.traverse(function(o){ if(o.isMesh&&o.geometry) meshes.push(o); });
     meshes.forEach(function(o){
       o.updateMatrix();
-      const m=new THREE.Matrix4().multiplyMatrices(desiredM,
-        new THREE.Matrix4().multiplyMatrices(item.matrix,o.matrix));
+      const localM=new THREE.Matrix4().multiplyMatrices(item.matrix,o.matrix);
+      const mFoot=new THREE.Matrix4().multiplyMatrices(footM,localM);
+      const mShaft=new THREE.Matrix4().multiplyMatrices(shaftM,localM);
       const geo=o.geometry.clone();
       const pos=geo.attributes.position;
       const skinIndex=new Uint16Array(pos.count*4), skinWeight=new Float32Array(pos.count*4);
       const v=new THREE.Vector3();
       for(let i=0;i<pos.count;i++){
         const oy=pos.getY(i);
-        v.fromBufferAttribute(pos,i).applyMatrix4(m);
-        pos.setXYZ(i,v.x,v.y,v.z);
+        const raw=new THREE.Vector3().fromBufferAttribute(pos,i);
+        v.copy(raw).applyMatrix4(mFoot);
         const lw=legWeights(v,oy);
+        const vShaft=raw.clone().applyMatrix4(mShaft);
+        v.lerpVectors(v,vShaft,lw[0]);
+        pos.setXYZ(i,v.x,v.y,v.z);
         skinIndex[i*4]=0; skinIndex[i*4+1]=1; skinIndex[i*4+2]=2; skinIndex[i*4+3]=0;
         skinWeight[i*4]=lw[0]; skinWeight[i*4+1]=lw[1]; skinWeight[i*4+2]=lw[2]; skinWeight[i*4+3]=0;
       }
       geo.setAttribute('skinIndex',new THREE.BufferAttribute(skinIndex,4));
       geo.setAttribute('skinWeight',new THREE.BufferAttribute(skinWeight,4));
+      geo.computeVertexNormals();
       geo.computeBoundingBox(); geo.computeBoundingSphere();
       const sm=new THREE.SkinnedMesh(geo,o.material);
       sm.castShadow=true; sm.frustumCulled=false;
@@ -6180,7 +6203,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     wrap.matrix.copy(new THREE.Matrix4().copy(wrapParent.matrixWorld).invert());
     wrapParent.add(wrap);
     wrap.userData.ccFit={slot:slot,partSize:pSize.toArray(),itemSize:iSize.toArray(),scale:sc,center:center.toArray(),face:part.ccFace||null,yaw:yaw,bootRig:true,
-      bones:[bone.name,footBone.name,ballBone.name],legSamples:legSamples.length,ankle:ankle.toArray(),knee:knee.toArray()};
+      bones:[bone.name,footBone.name,ballBone.name],legSamples:legSamples.length,ankle:ankle.toArray(),knee:knee.toArray(),ball:ball.toArray(),toeDir:toeDir.toArray(),shaftDir:shaftDir.toArray()};
     ccEquipMaskRefresh(charRoot);
     return wrap;
   }
@@ -9828,8 +9851,9 @@ function invInit(){
       const holder=new THREE.Group();holder.add(o);
       if(mirror)holder.scale.x=-1;
       dress(holder,p[0],rig);return holder;};
-     if(p[12]){const a=mk(false);a.position.x=-p[12];grp.add(a);
-      const b=mk(true);b.position.x=p[12];grp.add(b);}
+     if(p[12]){const flip=p[0]==='hombreras'; // plumas +X: sin espejo a la derecha y espejo a la izquierda = hacia afuera (Yordi 2026-12-22)
+      const a=mk(flip);a.position.x=-p[12];grp.add(a);
+      const b=mk(!flip);b.position.x=p[12];grp.add(b);}
      else grp.add(mk(false));
      grp.position.set(p[3],p[4],p[5]-.35);
      grp.visible=invPieceState(stn.key+':'+p[0])==='maniqui';
