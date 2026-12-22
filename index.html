@@ -5772,37 +5772,17 @@ const CC_EQUIP_SLOTS = {
   // + puno de la manga) e inflado 0,015 (~2 mm) en la tabla.
   guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.5,0.50,0.52],[0.5,0.50,0.52]], mirrorPair:true, heightScale:0.058, rot:[0,Math.PI/2,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.62,0.5],
                contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.15}, cavity:[0.5,0.5,0.5] },
-  // Botas: interior de la bota = exterior del pie (ancho/largo);
-  // el alto de la cana es cobertura, no cavidad del pie.
-  // Sin mirrorPair: el GLB ya trae el par (una bota por lado, punta
-  // +X en ambas); espejar en X ponia una punta hacia atras (veredicto
-  // Yordi 2026-12-21). uniform: misma escala en los 3 ejes y en los
-  // dos pies; la caja del pie girado en Idle difiere por lado y la
-  // escala por eje desproporcionaba cada bota distinto.
-  // Colgadas de la PANTORRILLA, no del pie: colgadas del pie la
-  // cana rigida bascula con el tobillo al caminar y se despega de
-  // la pierna (veredicto Yordi 2026-12-21, botas sueltas/gigantes
-  // al reentrar). heightScale: escala uniforme fija segun la
-  // altura del cuerpo, NO segun la caja del pie en la pose del
-  // momento de cargar (caminando, el pie en punta inflaba la caja
-  // y la bota salia gigante; esa version quedaba pegada al hueso).
-  // Tamano contra el cuerpo (2026-12-21, veredicto Yordi: hasta la
-  // rodilla y desproporcionadas): rodilla (calf) a y 0,43 y tobillo
-  // a 0,11 en el Elfo; con heightScale 0,110 la bota media 0,467 de
-  // alto y su borde (0,46-0,48) pasaba la rodilla, con largo 0,37
-  // para un pie de ~0,27. heightScale 0,085 -> alto ~0,36 (borde
-  // ~0,36, bajo la rodilla, media pantorrilla como la lamina),
-  // largo ~0,28 y ancho ~0,12, escala uniforme en ambos pies.
-  // anchor y 0,30 baja el centro para que la suela siga en el suelo
-  // al encoger. cavity x 0,25 = eje de la cana medido en el GLB
-  // (centro de la cana x~-0,35 sobre caja -0,725..0,756; con 0,02
-  // se alineaba el talon con el tobillo y la cana quedaba ~6 cm
-  // delante de la pierna, veredicto Yordi 2026-12-21). skinLeg:
-  // la cana sigue al hueso calf y el pie al hueso foot/ball con
-  // pesos por altura (pegada al esqueleto, no rigida de un hueso),
-  // y la cana se dobla sobre el eje rodilla->tobillo al equipar.
-  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.31,0.5],[0.5,0.23,0.5]], uniform:true, heightScale:0.100, inflateMeters:0.004, alignYaw:true, alignYawFactor:0.9, skinLeg:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.18,0.5,0.5] },
+  // Botas StableGen (orden Yordi 2026-12-22): union nueva y limpia,
+  // sin deformar la malla ni inflarla. Rig de DOS huesos por bota:
+  // la cana sigue al hueso de la pierna (calf) y la planta/punta al
+  // hueso del pie (foot), con mezcla suave solo en el tobillo.
+  // Cana alta: borde casi a la rodilla (heightScale 0,100), escala
+  // uniforme en ambos pies. cavity x 0,25 = eje de la cana medido
+  // en el GLB (x~-0,35), centrado sobre el tobillo y derecho, punta
+  // al frente del pie (alignYaw). El GLB trae el par junto: se
+  // separa por mitades Z sin espejar, cada bota a su pie.
+  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.38,0.5],[0.5,0.30,0.5]], uniform:true, heightScale:0.105, alignYaw:true, alignYawFactor:0.9, bootRig:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.25,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
@@ -5968,7 +5948,7 @@ function ccEquipRemove(root, slot){
   if(root.userData && root.userData.ccEquipGen)
     root.userData.ccEquipGen[slot]=(root.userData.ccEquipGen[slot]||0)+1;
   const dead=[];
-  // skinLeg (botas) vive fuera del root: se busca en el padre pero
+  // bootRig (botas) vive fuera del root: se busca en el padre pero
   // solo se borra lo de ESTE personaje (ccOwner), no lo del rival.
   (root.parent||root).traverse(function(o){
     if(o.name!=='cc-equip-'+slot && o.name.indexOf('cc-equip-'+slot+'-')!==0) return;
@@ -6047,13 +6027,21 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     footBone.getWorldPosition(bp);
     (footBone.children[0]||footBone).getWorldPosition(cp);
     const dir=cp.clone().sub(bp).applyQuaternion(charRoot.getWorldQuaternion(new THREE.Quaternion()).invert());
-    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*(def.alignYawFactor||0.45); // skinLeg: la cana va centrada en el tobillo y sigue a calf, asi que el yaw puede seguir casi entero al pie
+    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*(def.alignYawFactor||0.45); // bootRig: la cana va centrada en el tobillo y sigue a calf, asi que el yaw puede seguir casi entero al pie
     // Centro sobre el tobillo (hueso), no sobre la caja del pie:
     // la punta girada corre la caja hacia afuera y la bota quedaba
     // al lado de la pierna.
     const invRoot=new THREE.Matrix4().copy(charRoot.matrixWorld).invert();
     const bpLocal=bp.clone().applyMatrix4(invRoot);
     center.x=bpLocal.x; center.z=bpLocal.z;
+    // bootRig: centro sobre el eje tobillo->rodilla (la pierna va
+    // inclinada en Idle; centrada solo en el tobillo la cana
+    // vertical quedaba corrida y dentro de la bota del traje).
+    if(def.bootRig){
+      const kneeLocal=bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot);
+      center.x+=(kneeLocal.x-bpLocal.x)*0.4;
+      center.z+=(kneeLocal.z-bpLocal.z)*0.4;
+    }
   }
   // offset (collar): desplazamiento del centro en metros desde el
   // ancla; el anchor en fracciones de una caja minuscula (cuello)
@@ -6074,7 +6062,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     // inflado anti-clip hace normalize(0)=NaN y la pieza desaparece.
     if(o.geometry && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const ms=Array.isArray(o.material)?o.material:[o.material];
-    ms.forEach(function(m){ if(m){ ccEquipAntiClip(m,slot); m.side=THREE.DoubleSide; if(!m.map&&m.color){m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6;}
+    ms.forEach(function(m){ if(m){ if(slot!=='botas') ccEquipAntiClip(m,slot); m.side=THREE.DoubleSide; if(!m.map&&m.color){m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6;}
       if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } }); } });
   wrap.add(item);
   // Matriz deseada en espacio local del personaje -> local del hueso.
@@ -6095,21 +6083,17 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
       .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(
         rot?rot[0]:0,rot?rot[1]:0,rot?rot[2]:0))),
     new THREE.Vector3(sc[0],sc[1],sc[2]));
-  // skinLeg (botas): en vez de colgar rigida de un hueso, la pieza
-  // se hornea en espacio local del personaje en la pose de equipar
-  // y se le dan pesos calf/foot/ball por altura de la pieza: la
-  // cana sigue a la pantorrilla y el pie al pie al caminar, pegada
-  // al esqueleto. Espacio: geometria en local del personaje,
-  // bind identidad y boneInverses = inversa del hueso LOCAL al
-  // personaje al equipar; el wrap va FUERA del root (con matriz
-  // inversa del padre) porque el shader ya aplica rootMW*delta:
-  // dentro del root/Armature la transformacion se aplicaba dos
-  // veces y la bota salia gigante (probado 2026-12-21). La cana
-  // ademas se dobla sobre el eje
-  // rodilla->tobillo (la pantorrilla va inclinada en Idle y la
-  // cana vertical quedaba corrida hacia afuera de la pierna).
-  if(def.skinLeg && bone.children.length){
-    const footBone=bone.children[0], ballBone=footBone.children[0]||footBone;
+  // bootRig (botas, union nueva 2026-12-22): rig de dos huesos.
+  // La geometria se hornea TAL CUAL en espacio local del personaje
+  // (sin doblar la cana, sin inflar, sin deformar) y se le dan pesos
+  // por altura de la pieza: cana -> hueso de la pierna (calf),
+  // planta/punta -> hueso del pie (foot), mezcla suave en el
+  // tobillo (oy -0,25..0,20, la zona estrecha medida del GLB).
+  // Bind identidad y boneInverses = inversa del hueso local al
+  // personaje al equipar; el wrap va fuera del root porque el
+  // shader ya aplica rootMW*delta (dentro se aplicaba dos veces).
+  if(def.bootRig && bone.children.length){
+    const footBone=bone.children[0];
     const invRoot2=new THREE.Matrix4().copy(charRoot.matrixWorld).invert();
     const ankle=footBone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
     const knee=bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
@@ -6125,33 +6109,19 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
       const skinIndex=new Uint16Array(pos.count*4), skinWeight=new Float32Array(pos.count*4);
       const v=new THREE.Vector3();
       for(let i=0;i<pos.count;i++){
-        const ox=pos.getX(i), oy=pos.getY(i);
+        const oy=pos.getY(i);
         v.fromBufferAttribute(pos,i).applyMatrix4(m);
-        // doblar la cana sobre el eje rodilla->tobillo
-        if(v.y>ankle.y && knee.y>ankle.y+0.05){
-          let f=Math.min(1,(v.y-ankle.y)/(knee.y-ankle.y));
-          f=f*f*(3-2*f);
-          v.x+=(knee.x-ankle.x)*f; v.z+=(knee.z-ankle.z)*f;
-        }
         pos.setXYZ(i,v.x,v.y,v.z);
-        // pesos: suela/punta al pie, cana a la pantorrilla
-        let t=(oy+0.65)/0.55; t=Math.max(0,Math.min(1,t)); t=t*t*(3-2*t);
-        let ballW=0;
-        if(ox>0.35&&oy<-0.7) ballW=Math.min(0.6,(ox-0.35)*1.2)*(1-t);
-        skinIndex[i*4]=0; skinIndex[i*4+1]=1; skinIndex[i*4+2]=2; skinIndex[i*4+3]=0;
-        skinWeight[i*4]=t; skinWeight[i*4+1]=1-t-ballW; skinWeight[i*4+2]=ballW; skinWeight[i*4+3]=0;
+        let t=(oy+0.25)/0.45; t=Math.max(0,Math.min(1,t)); t=t*t*(3-2*t);
+        skinIndex[i*4]=0; skinIndex[i*4+1]=1; skinIndex[i*4+2]=0; skinIndex[i*4+3]=0;
+        skinWeight[i*4]=t; skinWeight[i*4+1]=1-t; skinWeight[i*4+2]=0; skinWeight[i*4+3]=0;
       }
       geo.setAttribute('skinIndex',new THREE.BufferAttribute(skinIndex,4));
       geo.setAttribute('skinWeight',new THREE.BufferAttribute(skinWeight,4));
-      geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
-      // Material propio con inflado en METROS: el 0,11 de la tabla
-      // es en unidades de la pieza (x escala 0,167); horneada en
-      // metros inflaba 11 cm y la bota salia una masa.
-      const smMat=o.material.clone(); delete smMat.userData.ccInflate;
-      ccEquipAntiClip(smMat,slot,def.inflateMeters||0.014);
-      const sm=new THREE.SkinnedMesh(geo,smMat);
+      geo.computeBoundingBox(); geo.computeBoundingSphere();
+      const sm=new THREE.SkinnedMesh(geo,o.material);
       sm.castShadow=true; sm.frustumCulled=false;
-      const legBones=[bone,footBone,ballBone];
+      const legBones=[bone,footBone];
       const skel=new THREE.Skeleton(legBones,
         legBones.map(function(b){ return new THREE.Matrix4().copy(b.matrixWorld).invert()
           .multiply(charRoot.matrixWorld); }));
@@ -6164,8 +6134,8 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     wrap.matrixAutoUpdate=false;
     wrap.matrix.copy(new THREE.Matrix4().copy(wrapParent.matrixWorld).invert());
     wrapParent.add(wrap);
-    wrap.userData.ccFit={slot:slot,partSize:pSize.toArray(),itemSize:iSize.toArray(),scale:sc,center:center.toArray(),face:part.ccFace||null,yaw:yaw,skinnedLeg:true,
-      bones:[bone.name,footBone.name,ballBone.name],ankle:ankle.toArray(),knee:knee.toArray()};
+    wrap.userData.ccFit={slot:slot,partSize:pSize.toArray(),itemSize:iSize.toArray(),scale:sc,center:center.toArray(),face:part.ccFace||null,yaw:yaw,bootRig:true,
+      bones:[bone.name,footBone.name],ankle:ankle.toArray(),knee:knee.toArray()};
     ccEquipMaskRefresh(charRoot);
     return wrap;
   }
@@ -6298,7 +6268,7 @@ function ccEquipParseName(name){
 // delante en contacto superficial. Arco/escudo quedan intactos:
 // Yordi verifico que esos dos ya cuadran.
 const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.004,pechera:0.006,
-  brazales:0.004,guantes:0.003,cinturon:0.004,botas:0.01,collar:0.003,
+  brazales:0.004,guantes:0.003,cinturon:0.004,collar:0.003,
   pendientes:0.0015,anillo:0.0015,brazaletes:0.004};
 function ccEquipAntiClip(m, slot, amtOverride){
   const amt=amtOverride||CC_EQUIP_INFLATE[slot]||0;
@@ -6378,16 +6348,15 @@ function ccEquipMaskSetup(charRoot){
   })();
   if(!(shoulderW>0.10*H && shoulderW<0.45*H)) shoulderW=CC_MASK_REF*H;
   const colors=new Float32Array(pos.count*3);
-  let hairN=0, torsoN=0, bootsN=0;
+  let hairN=0, torsoN=0;
   for(let i=0;i<pos.count;i++){
-    let head=0, spine=0, spine03=0, pelvis=0, leg=0;
+    let head=0, spine=0, spine03=0, pelvis=0;
     for(let k=0;k<4;k++){
       const n=boneNames[si.getComponent(i,k)]||'', w=sw.getComponent(i,k);
       if(n==='head') head+=w;
       else if(n==='spine_03'){ spine+=w; spine03+=w; }
       else if(n==='spine_01'||n==='spine_02') spine+=w;
       else if(n==='pelvis') pelvis+=w;
-      else if(/^(calf|foot|ball)/.test(n)) leg+=w;
     }
     const ny=(pos.getY(i)-bb.min.y)/H;
     // nx/fz en unidades de ancho de hombros; umbrales = los de
@@ -6410,14 +6379,11 @@ function ccEquipMaskSetup(charRoot){
                  (fz<-0.026/CC_MASK_REF && ny>0.44 && ny<0.72));
     if(hair){ colors[i*3]=1; hairN++; }
     if(torso){ colors[i*3+1]=1; torsoN++; }
-    // Canal B: bota del traje (pantorrilla baja + pie). Sin esto
-    // la bota equipada queda dentro de la bota verde del modelo.
-    if(leg>0.35 && ny<0.22){ colors[i*3+2]=1; bootsN++; }
   }
   geo.setAttribute('aCcMask',new THREE.BufferAttribute(colors,3));
   const uniform={value:new THREE.Vector3(0,0,0)};
   mesh.userData.ccHideMask=uniform;
-  mesh.userData.ccMaskCounts={hair:hairN,torso:torsoN,boots:bootsN,verts:pos.count,
+  mesh.userData.ccMaskCounts={hair:hairN,torso:torsoN,verts:pos.count,
     shoulderW:shoulderW,height:H};
   // Material propio: si dos personajes compartieran material, la
   // mascara de uno ocultaria el torso del otro.
@@ -6438,7 +6404,7 @@ function ccEquipMaskSetup(charRoot){
           '(uCcHideMask.y>0.5 && vCcMask.g>0.5) || '+
           '(uCcHideMask.z>0.5 && vCcMask.b>0.5)) discard;');
     };
-    m.customProgramCacheKey=function(){ return 'cc-hide-mask-v3-botas'; };
+    m.customProgramCacheKey=function(){ return 'cc-hide-mask-v4'; };
     m.needsUpdate=true;
   });
   return mesh;
@@ -6452,9 +6418,8 @@ function ccEquipMaskRefresh(charRoot){
     if(o.name==='cc-equip-casco') casco=true;
     if(o.name==='cc-equip-pechera') pechera=true;
   });
-  // Botas SIN mascara (Yordi 2026-12-21): borrar la pierna bajo la
-  // cana dejaba la bota suelta/desfasada del cuerpo. La pierna se
-  // queda y la bota inflada (CC_EQUIP_INFLATE.botas) tapa el verde.
+  // Botas sin mascara: la pierna no se borra; la bota riggeada
+  // cubre la del traje por su propio tamano.
   mesh.userData.ccHideMask.value.set(casco?1:0,pechera?1:0,0);
 }
 function ccEquipSkinned(item, charRoot, slot){
@@ -6507,7 +6472,7 @@ function ccEquipSkinned(item, charRoot, slot){
     }
     o.castShadow=true;
     const ms=Array.isArray(o.material)?o.material:[o.material];
-    ms.forEach(function(m){ if(m){ ccEquipAntiClip(m,slot); m.side=THREE.DoubleSide;
+    ms.forEach(function(m){ if(m){ if(slot!=='botas') ccEquipAntiClip(m,slot); m.side=THREE.DoubleSide;
       if(!m.map&&m.color){ m.color.set(0xc9ccd4); if(typeof m.roughness==='number')m.roughness=0.6; }
       if(typeof m.metalness==='number') m.metalness=Math.min(m.metalness,0.35); } });
     wrap.add(o);
@@ -9229,7 +9194,7 @@ const INV_SET_FILES={'elfo-legendario':{
  brazales:'elfo-legendario-04-brazales-sg-v1.glb',
  guantes:'elfo-legendario-05-guantes-sg-v1.glb',
  cinturon:'elfo-legendario-06-cinturon-sg-v1.glb',
- botas:'elfo-legendario-07-botas.glb',
+ botas:'elfo-legendario-07-botas-sg-rig-v1.glb',
  escudo:'elfo-legendario-08-escudo-sg-v1.glb',
  arma:'elfo-legendario-09-arma-sg-v1.glb',
  collar:'elfo-legendario-10-collar-sg-v1.glb',
