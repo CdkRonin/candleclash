@@ -5736,9 +5736,23 @@ const CC_EQUIP_SLOTS = {
   // Collar: el segmento de contacto es el CUELLO, no el torso.
   // Medir con spine_03 escalaba el collar contra el ancho del
   // torso (0.41 m) y quedaba enorme, corrido y flotando sobre los
-  // hombros (2026-12-15); con neck_01 asienta centrado en el pecho.
+  // hombros (2026-12-15). Pero la caja de neck_01 sola tampoco
+  // sirve de escala: solo trae la garganta frontal (0,097x0,068x
+  // 0,041 medido 2026-12-21) y la pieza salia de 0,178x0,135x
+  // 0,114 m pegada bajo la barbilla, invisible en sala. La pieza
+  // es un anillo diagonal (colgante delante-abajo, cierre detras-
+  // arriba; caja GLB 1,72x1,70x1,99): escala determinista por
+  // altura del cuerpo como botas, con z menor porque el fondo
+  // util del cuerpo (cuello a pecho ~0,27) es mucho menor que el
+  // ancho de hombros (~0,34); x/y casi uniformes. offset en
+  // metros desde el ancla del cuello: baja el centro al pecho;
+  // el z deja el colgante sobre las solapas del traje (superficie
+  // frontal medida z~0,183 a y1,25-1,45; con el centro en la
+  // garganta la pieza quedaba dentro del traje) y el cierre tras
+  // el cuello, dentro del pelo.
   collar:    { bones:['neck_01','Neck','neck'], fit:[1.6,2.0,1.6], anchor:[0.5,0.35,0.55],
-               contact:{kind:'cavidad', seg:'cuello', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
+               heightScaleXYZ:[0.101,0.096,0.069], offset:[0,-0.093,-0.027],
+               contact:{kind:'colgante', seg:'cuello', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   pendientes:{ pair:['Head','Head'], pairAnchors:[[0.06,0.38,0.5],[0.94,0.38,0.5]], mirrorPair:true, fit:[0.22,0.42,0.22], anchor:[0.5,0.38,0.5],
                contact:{kind:'colgante', seg:'oreja', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.15,0.62,0.85],[0.85,0.62,0.85]], mirrorPair:true, rot:[0,0,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.62,0.85],
@@ -5765,10 +5779,15 @@ const CC_EQUIP_SLOTS = {
   // ~0,36, bajo la rodilla, media pantorrilla como la lamina),
   // largo ~0,28 y ancho ~0,12, escala uniforme en ambos pies.
   // anchor y 0,30 baja el centro para que la suela siga en el suelo
-  // al encoger; cavity x 0,02 adelanta la punta para tapar la punta
-  // verde del traje sin dejar talon de sobra atras.
-  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.34,0.5],[0.5,0.26,0.5]], uniform:true, heightScale:0.085, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.02,0.5,0.5] },
+  // al encoger. cavity x 0,25 = eje de la cana medido en el GLB
+  // (centro de la cana x~-0,35 sobre caja -0,725..0,756; con 0,02
+  // se alineaba el talon con el tobillo y la cana quedaba ~6 cm
+  // delante de la pierna, veredicto Yordi 2026-12-21). skinLeg:
+  // la cana sigue al hueso calf y el pie al hueso foot/ball con
+  // pesos por altura (pegada al esqueleto, no rigida de un hueso),
+  // y la cana se dobla sobre el eje rodilla->tobillo al equipar.
+  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.31,0.5],[0.5,0.23,0.5]], uniform:true, heightScale:0.085, alignYaw:true, alignYawFactor:0.9, skinLeg:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.25,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
@@ -5782,7 +5801,15 @@ const CC_EQUIP_SLOTS = {
   // Escudo/arma/grimorio/anillo/artefacto: no abrazan un segmento;
   // el area comun es el AGARRE (centro de la mano) y el tamano es
   // de diseno (fit), no de cavidad.
+  // Escudo (2026-12-21): equipaba pero detras del antebrazo y el
+  // torso (centro z 0,060, cara z max 0,171, a ras del pecho):
+  // solo asomaba un borde y parecia no equipado. Ademas fit z
+  // inflaba el grosor (escala 0,266/0,284/0,393). Escala uniforme
+  // determinista por altura y offset en metros: dorso en contacto
+  // con el frente del antebrazo (z~0,11), cara del dragon hacia
+  // adelante y legible en sala, como el arco.
   escudo:    { bones:['lowerarm_l'], fit:[3.2,1.8,2.8], anchor:[0.65,0.5,0.6],
+               heightScale:0.137, offset:[0.028,0.012,0.130],
                contact:{kind:'agarre', seg:'antebrazo', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   // Arco (2026-12-21): cavity = empuñadura medida en el GLB
   // (x centro, y -0.10, z +0.08 panza; cuerda en z-), no el centro
@@ -5902,7 +5929,13 @@ function ccEquipRemove(root, slot){
   if(root.userData && root.userData.ccEquipGen)
     root.userData.ccEquipGen[slot]=(root.userData.ccEquipGen[slot]||0)+1;
   const dead=[];
-  root.traverse(function(o){ if(o.name==='cc-equip-'+slot || o.name.indexOf('cc-equip-'+slot+'-')===0) dead.push(o); });
+  // skinLeg (botas) vive fuera del root: se busca en el padre pero
+  // solo se borra lo de ESTE personaje (ccOwner), no lo del rival.
+  (root.parent||root).traverse(function(o){
+    if(o.name!=='cc-equip-'+slot && o.name.indexOf('cc-equip-'+slot+'-')!==0) return;
+    let anc=o, mine=o.userData&&o.userData.ccOwner===root;
+    while(!mine&&anc){ if(anc===root) mine=true; anc=anc.parent; }
+    if(mine) dead.push(o); });
   dead.forEach(function(o){ if(o.parent) o.parent.remove(o); });
   if(dead.length) ccEquipMaskRefresh(root);
 }
@@ -5941,14 +5974,18 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
   if(def.uniform) sc=[sc[1],sc[1],sc[1]];
   // heightScale (botas): escala determinista por altura del cuerpo
   // en reposo (geometria), igual cargue en Idle o caminando.
-  if(def.heightScale){
+  if(def.heightScale||def.heightScaleXYZ){
     let bh=charRoot.userData.ccBodyHeight;
     if(!bh){ const bm=ccEquipBodyMesh(charRoot);
       if(bm){ bm.geometry.computeBoundingBox();
         bh=bm.geometry.boundingBox.max.y-bm.geometry.boundingBox.min.y; }
       if(!(bh>0.5&&bh<3)) bh=1.88;
       charRoot.userData.ccBodyHeight=bh; }
-    const hs=def.heightScale*bh; sc=[hs,hs,hs];
+    // heightScaleXYZ (collar): misma idea determinista, pero la
+    // pieza diagonal necesita menos fondo que ancho (medido en
+    // la fila); x/y quedan casi uniformes.
+    if(def.heightScaleXYZ) sc=def.heightScaleXYZ.map(function(k){return k*bh;});
+    else { const hs=def.heightScale*bh; sc=[hs,hs,hs]; }
   }
   if(scaleOverride) sc=[scaleOverride,scaleOverride,scaleOverride];
   const anchor=anchorOverride||def.anchor||[0.5,0.5,0.5];
@@ -5971,7 +6008,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     footBone.getWorldPosition(bp);
     (footBone.children[0]||footBone).getWorldPosition(cp);
     const dir=cp.clone().sub(bp).applyQuaternion(charRoot.getWorldQuaternion(new THREE.Quaternion()).invert());
-    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*0.45; // compromiso cana/punta: 0.25 dejaba la punta verde asomando de lado en el pie girado (veredicto Yordi 2026-12-21)
+    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*(def.alignYawFactor||0.45); // skinLeg: la cana va centrada en el tobillo y sigue a calf, asi que el yaw puede seguir casi entero al pie
     // Centro sobre el tobillo (hueso), no sobre la caja del pie:
     // la punta girada corre la caja hacia afuera y la bota quedaba
     // al lado de la pierna.
@@ -5979,6 +6016,10 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     const bpLocal=bp.clone().applyMatrix4(invRoot);
     center.x=bpLocal.x; center.z=bpLocal.z;
   }
+  // offset (collar): desplazamiento del centro en metros desde el
+  // ancla; el anchor en fracciones de una caja minuscula (cuello)
+  // pediria valores negativos enormes y fragiles entre razas.
+  if(def.offset){ center.x+=def.offset[0]; center.y+=def.offset[1]; center.z+=def.offset[2]; }
   const wrap=new THREE.Group();
   wrap.name='cc-equip-'+slot+(boneName?'-'+boneName:'');
   // Se alinea el CENTRO DE LA CAVIDAD (cavity dentro de la caja
@@ -6015,6 +6056,80 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
       .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(
         rot?rot[0]:0,rot?rot[1]:0,rot?rot[2]:0))),
     new THREE.Vector3(sc[0],sc[1],sc[2]));
+  // skinLeg (botas): en vez de colgar rigida de un hueso, la pieza
+  // se hornea en espacio local del personaje en la pose de equipar
+  // y se le dan pesos calf/foot/ball por altura de la pieza: la
+  // cana sigue a la pantorrilla y el pie al pie al caminar, pegada
+  // al esqueleto. Espacio: geometria en local del personaje,
+  // bind identidad y boneInverses = inversa del hueso LOCAL al
+  // personaje al equipar; el wrap va FUERA del root (con matriz
+  // inversa del padre) porque el shader ya aplica rootMW*delta:
+  // dentro del root/Armature la transformacion se aplicaba dos
+  // veces y la bota salia gigante (probado 2026-12-21). La cana
+  // ademas se dobla sobre el eje
+  // rodilla->tobillo (la pantorrilla va inclinada en Idle y la
+  // cana vertical quedaba corrida hacia afuera de la pierna).
+  if(def.skinLeg && bone.children.length){
+    const footBone=bone.children[0], ballBone=footBone.children[0]||footBone;
+    const invRoot2=new THREE.Matrix4().copy(charRoot.matrixWorld).invert();
+    const ankle=footBone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
+    const knee=bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
+    item.updateMatrix();
+    wrap.remove(item); // el item crudo no se dibuja: solo el skinned
+    const meshes=[]; item.traverse(function(o){ if(o.isMesh&&o.geometry) meshes.push(o); });
+    meshes.forEach(function(o){
+      o.updateMatrix();
+      const m=new THREE.Matrix4().multiplyMatrices(desiredM,
+        new THREE.Matrix4().multiplyMatrices(item.matrix,o.matrix));
+      const geo=o.geometry.clone();
+      const pos=geo.attributes.position;
+      const skinIndex=new Uint16Array(pos.count*4), skinWeight=new Float32Array(pos.count*4);
+      const v=new THREE.Vector3();
+      for(let i=0;i<pos.count;i++){
+        const ox=pos.getX(i), oy=pos.getY(i);
+        v.fromBufferAttribute(pos,i).applyMatrix4(m);
+        // doblar la cana sobre el eje rodilla->tobillo
+        if(v.y>ankle.y && knee.y>ankle.y+0.05){
+          let f=Math.min(1,(v.y-ankle.y)/(knee.y-ankle.y));
+          f=f*f*(3-2*f);
+          v.x+=(knee.x-ankle.x)*f; v.z+=(knee.z-ankle.z)*f;
+        }
+        pos.setXYZ(i,v.x,v.y,v.z);
+        // pesos: suela/punta al pie, cana a la pantorrilla
+        let t=(oy+0.65)/0.55; t=Math.max(0,Math.min(1,t)); t=t*t*(3-2*t);
+        let ballW=0;
+        if(ox>0.35&&oy<-0.7) ballW=Math.min(0.6,(ox-0.35)*1.2)*(1-t);
+        skinIndex[i*4]=0; skinIndex[i*4+1]=1; skinIndex[i*4+2]=2; skinIndex[i*4+3]=0;
+        skinWeight[i*4]=t; skinWeight[i*4+1]=1-t-ballW; skinWeight[i*4+2]=ballW; skinWeight[i*4+3]=0;
+      }
+      geo.setAttribute('skinIndex',new THREE.BufferAttribute(skinIndex,4));
+      geo.setAttribute('skinWeight',new THREE.BufferAttribute(skinWeight,4));
+      geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
+      // Material propio con inflado en METROS: el 0,11 de la tabla
+      // es en unidades de la pieza (x escala 0,167); horneada en
+      // metros inflaba 11 cm y la bota salia una masa.
+      const smMat=o.material.clone(); delete smMat.userData.ccInflate;
+      ccEquipAntiClip(smMat,slot,0.014);
+      const sm=new THREE.SkinnedMesh(geo,smMat);
+      sm.castShadow=true; sm.frustumCulled=false;
+      const legBones=[bone,footBone,ballBone];
+      const skel=new THREE.Skeleton(legBones,
+        legBones.map(function(b){ return new THREE.Matrix4().copy(b.matrixWorld).invert()
+          .multiply(charRoot.matrixWorld); }));
+      sm.bind(skel,new THREE.Matrix4());
+      wrap.add(sm);
+    });
+    wrap.userData.ccOwner=charRoot;
+    const wrapParent=charRoot.parent||charRoot;
+    wrapParent.updateMatrixWorld(true);
+    wrap.matrixAutoUpdate=false;
+    wrap.matrix.copy(new THREE.Matrix4().copy(wrapParent.matrixWorld).invert());
+    wrapParent.add(wrap);
+    wrap.userData.ccFit={slot:slot,partSize:pSize.toArray(),itemSize:iSize.toArray(),scale:sc,center:center.toArray(),face:part.ccFace||null,yaw:yaw,skinnedLeg:true,
+      bones:[bone.name,footBone.name,ballBone.name],ankle:ankle.toArray(),knee:knee.toArray()};
+    ccEquipMaskRefresh(charRoot);
+    return wrap;
+  }
   const world=new THREE.Matrix4().multiplyMatrices(charRoot.matrixWorld,desiredM);
   const local=new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(bone.matrixWorld).invert(),world);
   local.decompose(wrap.position,wrap.quaternion,wrap.scale);
@@ -6146,8 +6261,8 @@ function ccEquipParseName(name){
 const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.005,pechera:0.015,
   brazales:0.006,guantes:0.004,cinturon:0.005,botas:0.11,collar:0.004,
   pendientes:0.0015,anillo:0.0015,brazaletes:0.004};
-function ccEquipAntiClip(m, slot){
-  const amt=CC_EQUIP_INFLATE[slot]||0;
+function ccEquipAntiClip(m, slot, amtOverride){
+  const amt=amtOverride||CC_EQUIP_INFLATE[slot]||0;
   if(!amt||m.userData.ccInflate) return;
   m.userData.ccInflate=amt;
   m.polygonOffset=true; m.polygonOffsetFactor=-1; m.polygonOffsetUnits=-1;
