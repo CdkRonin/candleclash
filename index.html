@@ -5757,8 +5757,18 @@ const CC_EQUIP_SLOTS = {
   // altura del cuerpo, NO segun la caja del pie en la pose del
   // momento de cargar (caminando, el pie en punta inflaba la caja
   // y la bota salia gigante; esa version quedaba pegada al hueso).
-  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.46,0.5],[0.5,0.46,0.5]], uniform:true, heightScale:0.110, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.46,0.5],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.32,0.5,0.5] },
+  // Tamano contra el cuerpo (2026-12-21, veredicto Yordi: hasta la
+  // rodilla y desproporcionadas): rodilla (calf) a y 0,43 y tobillo
+  // a 0,11 en el Elfo; con heightScale 0,110 la bota media 0,467 de
+  // alto y su borde (0,46-0,48) pasaba la rodilla, con largo 0,37
+  // para un pie de ~0,27. heightScale 0,085 -> alto ~0,36 (borde
+  // ~0,36, bajo la rodilla, media pantorrilla como la lamina),
+  // largo ~0,28 y ancho ~0,12, escala uniforme en ambos pies.
+  // anchor y 0,30 baja el centro para que la suela siga en el suelo
+  // al encoger; cavity x 0,02 adelanta la punta para tapar la punta
+  // verde del traje sin dejar talon de sobra atras.
+  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.34,0.5],[0.5,0.26,0.5]], uniform:true, heightScale:0.085, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.02,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
@@ -5961,7 +5971,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     footBone.getWorldPosition(bp);
     (footBone.children[0]||footBone).getWorldPosition(cp);
     const dir=cp.clone().sub(bp).applyQuaternion(charRoot.getWorldQuaternion(new THREE.Quaternion()).invert());
-    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*0.25; // la cana manda sobre la pantorrilla (el pie va enmascarado); 0.55 giraba la punta de lado
+    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*0.45; // compromiso cana/punta: 0.25 dejaba la punta verde asomando de lado en el pie girado (veredicto Yordi 2026-12-21)
     // Centro sobre el tobillo (hueso), no sobre la caja del pie:
     // la punta girada corre la caja hacia afuera y la bota quedaba
     // al lado de la pierna.
@@ -6134,7 +6144,7 @@ function ccEquipParseName(name){
 // delante en contacto superficial. Arco/escudo quedan intactos:
 // Yordi verifico que esos dos ya cuadran.
 const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.005,pechera:0.015,
-  brazales:0.006,guantes:0.004,cinturon:0.005,botas:0.085,collar:0.004,
+  brazales:0.006,guantes:0.004,cinturon:0.005,botas:0.11,collar:0.004,
   pendientes:0.0015,anillo:0.0015,brazaletes:0.004};
 function ccEquipAntiClip(m, slot){
   const amt=CC_EQUIP_INFLATE[slot]||0;
