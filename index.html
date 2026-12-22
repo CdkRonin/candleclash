@@ -5727,7 +5727,7 @@ const CC_EQUIP_SLOTS = {
   // 2026-12-15): centro de cavidad = eje de la cara, con su giro.
   casco:     { bones:['Head','head'], fit:[1.10,0.91,0.80], anchor:[0.5,0.79,0.74], faceAxis:true, pitch:-0.08,
                contact:{kind:'cavidad', seg:'banda-craneo', axes:'xz', inner:[0.88,1,0.95], body:[0.92,1,0.72], gap:0.05}, cavity:[0.5,0.5,0.5] },
-  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.18,1.06,1.20], anchor:[0.5,0.84,0.66],
+  pechera:   { bones:['spine_03','spine_02','Chest','chest'], fit:[1.18,1.04,1.20], anchor:[0.5,0.76,0.66], pitch:0.12,
                contact:{kind:'cascara', seg:'torso', axes:'xyz', inner:[0.88,1.0,0.82], body:[1,1,0.80], gap:0.08}, cavity:[0.5,0.5,0.5] },
   pantalon:  { bones:['thigh_l','thigh_r','calf_l','calf_r','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'], fit:[1.12,1.02,1.15], anchor:[0.5,0.5,0.5],
                contact:{kind:'cavidad', seg:'cadera-pierna', axes:'xyz', inner:[0.94,1.0,0.91], body:[1,1,1], gap:0.05}, cavity:[0.5,0.5,0.5] },
@@ -5755,8 +5755,8 @@ const CC_EQUIP_SLOTS = {
                contact:{kind:'colgante', seg:'cuello', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   pendientes:{ pair:['Head','Head'], pairAnchors:[[0.06,0.38,0.5],[0.94,0.38,0.5]], mirrorPair:true, fit:[0.22,0.42,0.22], anchor:[0.5,0.38,0.5],
                contact:{kind:'colgante', seg:'oreja', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.15,0.62,0.85],[0.85,0.62,0.85]], mirrorPair:true, rot:[0,0,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.62,0.85],
-               contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.15}, cavity:[0.65,0.5,0.5] },
+  guantes:   { pair:['hand_l','hand_r'], pairAnchors:[[0.5,0.55,0.72],[0.5,0.55,0.72]], mirrorPair:true, heightScale:0.07, rot:[0,0,Math.PI], fit:[1.8,2.3,1.8], anchor:[0.5,0.55,0.5],
+               contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.15}, cavity:[0.5,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
   // Sin mirrorPair: el GLB ya trae el par (una bota por lado, punta
@@ -5786,17 +5786,31 @@ const CC_EQUIP_SLOTS = {
   // la cana sigue al hueso calf y el pie al hueso foot/ball con
   // pesos por altura (pegada al esqueleto, no rigida de un hueso),
   // y la cana se dobla sobre el eje rodilla->tobillo al equipar.
-  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.31,0.5],[0.5,0.23,0.5]], uniform:true, heightScale:0.085, alignYaw:true, alignYawFactor:0.9, skinLeg:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.25,0.5,0.5] },
+  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.31,0.5],[0.5,0.23,0.5]], uniform:true, heightScale:0.092, inflateMeters:0.032, alignYaw:true, alignYawFactor:0.9, skinLeg:true, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.30,0.5],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.15,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
                contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.78,1,0.78], body:[0.9,1,0.7], gap:0.12}, cavity:[0.5,0.5,0.5] },
   brazales:  { pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, rot:[0.40,0,0.58], fit:[1.22,1.15,1.22], anchor:[0.5,0.45,0.5],
-               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.72,1,0.72], body:[1,1,1], gap:0.15}, cavity:[0.5,0.5,0.5] },
+               contact:{kind:'cavidad', seg:'muneca-codo', axes:'xz', inner:[0.64,1,0.64], body:[1,1,1], gap:0.30}, cavity:[0.5,0.5,0.5] },
   // Hombrera: cascara interior contra el hombro; el relieve
   // exterior es libre (por eso inner bajo: mucha pieza es adorno).
-  hombreras: { pair:['upperarm_l','upperarm_r'], mirrorPair:true, fit:[1.25,0.95,1.25], anchor:[0.5,0.95,0.5],
+  // Elfo Legendario (2026-12-21): la escala por caja del upperarm
+  // deformaba la pieza (0,123-0,145/0,160/0,222: fondo inflado
+  // 1,8x, ancho aplastado), salia dispar por lado (0,242 contra
+  // 0,206 de ancho) y alta (tope y1,60, a la mandibula): de frente
+  // un manojo pequeno pegado al cuello y de lado una cupula. La
+  // pieza es UNA hombrera de plumas (GLB 1,64x1,99x1,19, punta
+  // alta en -X y plumas barriendo a +X hacia abajo): -X va al
+  // cuello y +X hacia afuera en cada lado (espejo en la derecha),
+  // como el diseno. Escala uniforme determinista por altura como
+  // botas/escudo (0,10 -> ~0,197: 0,32x0,39x0,235, igual en ambos
+  // lados) y pairAnchors medidos para centrar en |x|~0,25 e
+  // y~1,35 (tope ~1,54, puntas ~1,15 sobre el brazo, borde
+  // externo |x|~0,41): los anclas difieren por lado porque la
+  // caja del upperarm en Idle difiere (brazo derecho atras).
+  hombreras: { pair:['upperarm_l','upperarm_r'], pairAnchors:[[0.62,0.67,0.5],[0.05,0.64,0.5]], mirrorPair:true, heightScale:0.10, fit:[1.25,0.95,1.25], anchor:[0.5,0.65,0.5],
                contact:{kind:'cascara', seg:'hombro', axes:'xz', inner:[0.76,1,0.76], body:[1,1,1], gap:0.10}, cavity:[0.5,0.5,0.5] },
   // Escudo/arma/grimorio/anillo/artefacto: no abrazan un segmento;
   // el area comun es el AGARRE (centro de la mano) y el tamano es
@@ -5809,7 +5823,7 @@ const CC_EQUIP_SLOTS = {
   // con el frente del antebrazo (z~0,11), cara del dragon hacia
   // adelante y legible en sala, como el arco.
   escudo:    { bones:['lowerarm_l'], fit:[3.2,1.8,2.8], anchor:[0.65,0.5,0.6],
-               heightScale:0.137, offset:[0.028,0.012,0.130],
+               heightScale:0.128, offset:[-0.015,0.035,0.105],
                contact:{kind:'agarre', seg:'antebrazo', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   // Arco (2026-12-21): cavity = empuñadura medida en el GLB
   // (x centro, y -0.10, z +0.08 panza; cuerda en z-), no el centro
@@ -5820,7 +5834,7 @@ const CC_EQUIP_SLOTS = {
   // y Ry -0.55 gira el plano del arco: panza afuera/frente, cuerda
   // hacia el personaje, legible de frente y de lado. fit sube el
   // alto de 0.78 a ~1.06 m (antes no pasaba de la rodilla al pecho).
-  arma:      { bones:['hand_r'], rot:[0,-0.55,1.42], fit:[15,2.6,1.3], anchor:[0.25,0.45,0.70],
+  arma:      { bones:['hand_r'], rot:[0,-0.55,1.42], fit:[15,2.6,1.3], anchor:[0.02,0.45,0.70],
                contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.50,0.37,0.74] },
   grimorio:  { bones:['hand_l'], fit:[1.2,1.2,1.2], anchor:[0.5,0.5,0.5],
                contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
@@ -6109,7 +6123,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
       // es en unidades de la pieza (x escala 0,167); horneada en
       // metros inflaba 11 cm y la bota salia una masa.
       const smMat=o.material.clone(); delete smMat.userData.ccInflate;
-      ccEquipAntiClip(smMat,slot,0.014);
+      ccEquipAntiClip(smMat,slot,def.inflateMeters||0.014);
       const sm=new THREE.SkinnedMesh(geo,smMat);
       sm.castShadow=true; sm.frustumCulled=false;
       const legBones=[bone,footBone,ballBone];
@@ -6259,7 +6273,7 @@ function ccEquipParseName(name){
 // delante en contacto superficial. Arco/escudo quedan intactos:
 // Yordi verifico que esos dos ya cuadran.
 const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.005,pechera:0.015,
-  brazales:0.006,guantes:0.004,cinturon:0.005,botas:0.11,collar:0.004,
+  brazales:0.055,guantes:0.085,cinturon:0.005,botas:0.11,collar:0.004,
   pendientes:0.0015,anillo:0.0015,brazaletes:0.004};
 function ccEquipAntiClip(m, slot, amtOverride){
   const amt=amtOverride||CC_EQUIP_INFLATE[slot]||0;
