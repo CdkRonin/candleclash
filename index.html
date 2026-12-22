@@ -5750,7 +5750,14 @@ const CC_EQUIP_SLOTS = {
   // Yordi 2026-12-21). uniform: misma escala en los 3 ejes y en los
   // dos pies; la caja del pie girado en Idle difiere por lado y la
   // escala por eje desproporcionaba cada bota distinto.
-  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.65,0.32],[0.5,1.65,0.32]], uniform:true, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,1.65,0.32],
+  // Colgadas de la PANTORRILLA, no del pie: colgadas del pie la
+  // cana rigida bascula con el tobillo al caminar y se despega de
+  // la pierna (veredicto Yordi 2026-12-21, botas sueltas/gigantes
+  // al reentrar). heightScale: escala uniforme fija segun la
+  // altura del cuerpo, NO segun la caja del pie en la pose del
+  // momento de cargar (caminando, el pie en punta inflaba la caja
+  // y la bota salia gigante; esa version quedaba pegada al hueso).
+  botas:     { pair:['calf_l','calf_r'], pairAnchors:[[0.5,0.46,0.5],[0.5,0.46,0.5]], uniform:true, heightScale:0.110, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,0.46,0.5],
                contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.32,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
@@ -5880,6 +5887,10 @@ function ccBodyPartBox(root, boneNames){
   return box;
 }
 function ccEquipRemove(root, slot){
+  // Invalidar cargas en vuelo de este slot: quitar la pieza tambien
+  // cancela la version que todavia viene cargando.
+  if(root.userData && root.userData.ccEquipGen)
+    root.userData.ccEquipGen[slot]=(root.userData.ccEquipGen[slot]||0)+1;
   const dead=[];
   root.traverse(function(o){ if(o.name==='cc-equip-'+slot || o.name.indexOf('cc-equip-'+slot+'-')===0) dead.push(o); });
   dead.forEach(function(o){ if(o.parent) o.parent.remove(o); });
@@ -5918,6 +5929,17 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
   // uniform (botas): escala unica desde el alto, sin deformar la
   // pieza; scaleOverride iguala el segundo pie al primero.
   if(def.uniform) sc=[sc[1],sc[1],sc[1]];
+  // heightScale (botas): escala determinista por altura del cuerpo
+  // en reposo (geometria), igual cargue en Idle o caminando.
+  if(def.heightScale){
+    let bh=charRoot.userData.ccBodyHeight;
+    if(!bh){ const bm=ccEquipBodyMesh(charRoot);
+      if(bm){ bm.geometry.computeBoundingBox();
+        bh=bm.geometry.boundingBox.max.y-bm.geometry.boundingBox.min.y; }
+      if(!(bh>0.5&&bh<3)) bh=1.88;
+      charRoot.userData.ccBodyHeight=bh; }
+    const hs=def.heightScale*bh; sc=[hs,hs,hs];
+  }
   if(scaleOverride) sc=[scaleOverride,scaleOverride,scaleOverride];
   const anchor=anchorOverride||def.anchor||[0.5,0.5,0.5];
   const center=new THREE.Vector3(
@@ -5932,7 +5954,12 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
   // girados y la bota recta quedaba al lado de la pierna.
   if(def.alignYaw && bone.children.length){
     const bp=new THREE.Vector3(), cp=new THREE.Vector3();
-    bone.getWorldPosition(bp); bone.children[0].getWorldPosition(cp);
+    // Direccion de la punta: tobillo->punta (foot->ball), aunque la
+    // pieza cuelgue de la pantorrilla (calf->foot es casi vertical
+    // y su yaw horizontal es ruido).
+    const footBone=/^calf/.test(ccBoneKey(bone.name))?bone.children[0]:bone;
+    footBone.getWorldPosition(bp);
+    (footBone.children[0]||footBone).getWorldPosition(cp);
     const dir=cp.clone().sub(bp).applyQuaternion(charRoot.getWorldQuaternion(new THREE.Quaternion()).invert());
     if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*0.25; // la cana manda sobre la pantorrilla (el pie va enmascarado); 0.55 giraba la punta de lado
     // Centro sobre el tobillo (hueso), no sobre la caja del pie:
@@ -6107,7 +6134,7 @@ function ccEquipParseName(name){
 // delante en contacto superficial. Arco/escudo quedan intactos:
 // Yordi verifico que esos dos ya cuadran.
 const CC_EQUIP_INFLATE={casco:0.003,hombreras:0.005,pechera:0.015,
-  brazales:0.006,guantes:0.004,cinturon:0.005,botas:0.006,collar:0.004,
+  brazales:0.006,guantes:0.004,cinturon:0.005,botas:0.085,collar:0.004,
   pendientes:0.0015,anillo:0.0015,brazaletes:0.004};
 function ccEquipAntiClip(m, slot){
   const amt=CC_EQUIP_INFLATE[slot]||0;
@@ -6256,13 +6283,15 @@ function ccEquipMaskRefresh(charRoot){
   if(!charRoot) return;
   const mesh=ccEquipMaskSetup(charRoot);
   if(!mesh) return;
-  let casco=false, pechera=false, botas=false;
+  let casco=false, pechera=false;
   charRoot.traverse(function(o){
     if(o.name==='cc-equip-casco') casco=true;
     if(o.name==='cc-equip-pechera') pechera=true;
-    if(o.name.indexOf('cc-equip-botas')===0) botas=true;
   });
-  mesh.userData.ccHideMask.value.set(casco?1:0,pechera?1:0,botas?1:0);
+  // Botas SIN mascara (Yordi 2026-12-21): borrar la pierna bajo la
+  // cana dejaba la bota suelta/desfasada del cuerpo. La pierna se
+  // queda y la bota inflada (CC_EQUIP_INFLATE.botas) tapa el verde.
+  mesh.userData.ccHideMask.value.set(casco?1:0,pechera?1:0,0);
 }
 function ccEquipSkinned(item, charRoot, slot){
   let skinned=null;
@@ -6338,8 +6367,16 @@ function ccEquipLoadByName(charRoot, file, cb){
   const meta=ccEquipParseName(file);
   if(!meta||!charRoot){ if(cb)cb(null,meta); return; }
   ccEquipRemove(charRoot,meta.slot);
+  // Token por slot: si otra carga del mismo slot arranca (cruzar de
+  // estacion y volver, salir/entrar de la sala) la carga vieja se
+  // descarta al llegar; sin esto cada carga en vuelo se ensamblaba
+  // encima y quedaban versiones duplicadas de la pieza.
+  const genMap=charRoot.userData.ccEquipGen||(charRoot.userData.ccEquipGen={});
+  const gen=(genMap[meta.slot]=(genMap[meta.slot]||0)+1);
   (function attempt(current){
     f3dNewLoader().load(current,function(g){
+      if(genMap[meta.slot]!==gen) return; // carga superada: no ensamblar
+      ccEquipRemove(charRoot,meta.slot); // una sola version por slot
       const def=CC_EQUIP_SLOTS[meta.slot];
       const w=ccEquipSkinned(g.scene,charRoot,meta.slot)
         || (def&&def.pair?ccEquipFitPair(g.scene,charRoot,meta.slot)
@@ -6350,6 +6387,7 @@ function ccEquipLoadByName(charRoot, file, cb){
       }
       if(cb)cb(w,meta);
     },undefined,function(){
+      if(genMap[meta.slot]!==gen) return;
       const ri=meta.rank?CC_EQUIP_RANKS.indexOf(
         (ccEquipParseName(current)||{}).rank):-1;
       if(ri>0){
@@ -9075,7 +9113,12 @@ function invExitLandscape(){
   screen.orientation.unlock();}catch(e){}
  try{if(document.fullscreenElement&&document.exitFullscreen)
   document.exitFullscreen().catch(()=>{});}catch(e){}}
-function invStop(){invExitLandscape();if(invState){
+function invStop(){invExitLandscape();
+ // La sincronizacion global es un cierre de la sesion anterior: si
+ // queda viva, al reentrar invRefresh la llama sobre el heroe viejo
+ // antes de que cargue el nuevo.
+ if(window.invSyncHeroEquip)delete window.invSyncHeroEquip;
+ if(invState){
  cancelAnimationFrame(invState.raf);
  removeEventListener('keydown',invState.keyH);
  removeEventListener('keyup',invState.keyU);
