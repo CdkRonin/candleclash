@@ -5745,8 +5745,13 @@ const CC_EQUIP_SLOTS = {
                contact:{kind:'cavidad', seg:'mano', axes:'xz', inner:[0.60,1,0.60], body:[1,1,1], gap:0.15}, cavity:[0.65,0.5,0.5] },
   // Botas: interior de la bota = exterior del pie (ancho/largo);
   // el alto de la cana es cobertura, no cavidad del pie.
-  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.85,0.32],[0.5,1.85,0.32]], mirrorPair:true, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,1.85,0.32],
-               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.18,0.5,0.5] },
+  // Sin mirrorPair: el GLB ya trae el par (una bota por lado, punta
+  // +X en ambas); espejar en X ponia una punta hacia atras (veredicto
+  // Yordi 2026-12-21). uniform: misma escala en los 3 ejes y en los
+  // dos pies; la caja del pie girado en Idle difiere por lado y la
+  // escala por eje desproporcionaba cada bota distinto.
+  botas:     { pair:['foot_l','foot_r'], pairAnchors:[[0.5,1.65,0.32],[0.5,1.65,0.32]], uniform:true, alignYaw:true, pitch:0.12, rot:[0,-Math.PI/2,0], fit:[1.15,3.0,1.20], anchor:[0.5,1.65,0.32],
+               contact:{kind:'cavidad', seg:'pie', axes:'xz', inner:[0.90,1,0.72], body:[1,1,1], gap:0.10}, cavity:[0.32,0.5,0.5] },
   // Brazalete/brazal: interior cerrado = exterior del antebrazo;
   // el largo cubre una fraccion muneca->codo (fit en y).
   brazaletes:{ pair:['lowerarm_l','lowerarm_r'], mirrorPair:true, fit:[1.20,0.28,1.20], anchor:[0.5,0.25,0.5],
@@ -5762,8 +5767,17 @@ const CC_EQUIP_SLOTS = {
   // de diseno (fit), no de cavidad.
   escudo:    { bones:['lowerarm_l'], fit:[3.2,1.8,2.8], anchor:[0.65,0.5,0.6],
                contact:{kind:'agarre', seg:'antebrazo', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
-  arma:      { bones:['hand_r'], rot:[0,0,Math.PI/2], fit:[11,2.1,1], anchor:[0.85,0.55,0.75],
-               contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
+  // Arco (2026-12-21): cavity = empuñadura medida en el GLB
+  // (x centro, y -0.10, z +0.08 panza; cuerda en z-), no el centro
+  // de la caja: con cavity 0.5 el agarre caia 5.7 cm hacia adentro
+  // de la mano, pegado a la cadera. anchor x bajo = lado externo de
+  // la mano derecha (0.85 era el borde interno, hacia la pierna).
+  // rot: Rz 1.42 endereza la diagonal del GLB (puntas a 8.6 grados)
+  // y Ry -0.55 gira el plano del arco: panza afuera/frente, cuerda
+  // hacia el personaje, legible de frente y de lado. fit sube el
+  // alto de 0.78 a ~1.06 m (antes no pasaba de la rodilla al pecho).
+  arma:      { bones:['hand_r'], rot:[0,-0.55,1.42], fit:[15,2.6,1.3], anchor:[0.25,0.45,0.70],
+               contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.50,0.37,0.74] },
   grimorio:  { bones:['hand_l'], fit:[1.2,1.2,1.2], anchor:[0.5,0.5,0.5],
                contact:{kind:'agarre', seg:'mano', axes:'', inner:[1,1,1], body:[1,1,1], gap:0}, cavity:[0.5,0.5,0.5] },
   anillo:    { bones:['hand_r'], fit:[0.7,1.4,0.7], anchor:[0.5,0.35,1.10],
@@ -5874,7 +5888,7 @@ function ccEquipRemove(root, slot){
 // Cuelga `item` (Object3D ya cargado) del hueso del slot, escalado
 // y centrado sobre la parte del cuerpo medida. boneName opcional
 // para un lado concreto de un par. Devuelve el envoltorio o null.
-function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
+function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, scaleOverride){
   const def=CC_EQUIP_SLOTS[slot]; if(!def||!item||!charRoot) return null;
   const bones=boneName?[boneName]:(def.bones||def.pair||[]);
   const bone=ccFindBone(charRoot,bones); if(!bone) return null;
@@ -5901,6 +5915,10 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
   });
   const med=sc.slice().sort(function(a,b){return a-b;})[1];
   sc=sc.map(function(x){ return Math.min(Math.max(x,med*0.72),med*1.38); });
+  // uniform (botas): escala unica desde el alto, sin deformar la
+  // pieza; scaleOverride iguala el segundo pie al primero.
+  if(def.uniform) sc=[sc[1],sc[1],sc[1]];
+  if(scaleOverride) sc=[scaleOverride,scaleOverride,scaleOverride];
   const anchor=anchorOverride||def.anchor||[0.5,0.5,0.5];
   const center=new THREE.Vector3(
     part.min.x+pSize.x*anchor[0], part.min.y+pSize.y*anchor[1], part.min.z+pSize.z*anchor[2]);
@@ -5916,7 +5934,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored){
     const bp=new THREE.Vector3(), cp=new THREE.Vector3();
     bone.getWorldPosition(bp); bone.children[0].getWorldPosition(cp);
     const dir=cp.clone().sub(bp).applyQuaternion(charRoot.getWorldQuaternion(new THREE.Quaternion()).invert());
-    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*0.55; // compromiso pie/pantorrilla: yaw entero despegaba la cana
+    if(Math.abs(dir.x)+Math.abs(dir.z)>1e-4) yaw=Math.atan2(dir.x,dir.z)*0.25; // la cana manda sobre la pantorrilla (el pie va enmascarado); 0.55 giraba la punta de lado
     // Centro sobre el tobillo (hueso), no sobre la caja del pie:
     // la punta girada corre la caja hacia afuera y la bota quedaba
     // al lado de la pierna.
@@ -6021,11 +6039,15 @@ function ccEquipFitPair(item, charRoot, slot){
   // (centro de cavidad); clonar despues heredaba ese desplazamiento
   // y el lado espejado quedaba corrido (botas/guantes, 2026-12-15).
   let leftItem=item, clone;
-  if(slot==='botas'){ leftItem=ccEquipSplitBoots(item,true); clone=ccEquipSplitBoots(item,false); }
+  // Mitad Z<0 = bota izquierda y Z>0 = derecha: con rot.y=-90 el
+  // lado decorativo exterior (+Z en la derecha, -Z en la izquierda)
+  // queda hacia afuera en cada pie, sin espejar ninguna.
+  if(slot==='botas'){ leftItem=ccEquipSplitBoots(item,false); clone=ccEquipSplitBoots(item,true); }
   else clone=item.clone(true);
   if(def.mirrorPair) clone.scale.x=-1;
   const a=ccEquipFit(leftItem,charRoot,slot,def.pair[0],pa[0]);
-  const b=ccEquipFit(clone,charRoot,slot,def.pair[1],pa[1],!!def.mirrorPair);
+  const b=ccEquipFit(clone,charRoot,slot,def.pair[1],pa[1],!!def.mirrorPair,
+    def.uniform&&a&&a.userData.ccFit?a.userData.ccFit.scale[1]:null);
   return [a,b];
 }
 // ENSAMBLE AUTOMATICO POR NOMBRE DE PIEZA (2026-12-15): el nombre
