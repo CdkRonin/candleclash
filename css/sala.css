@@ -45,7 +45,20 @@ body.cc-inv-landscape #app-nav,body.cc-inv-landscape #app-header{display:none!im
 #inv-joy{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:12px;z-index:6}
 #inv-hint{position:absolute;left:14px;bottom:124px;font-size:11px;background:rgba(0,0,0,.5);padding:6px 9px;border-radius:9px;border:1px solid rgba(234,236,239,.16);z-index:5}
 #inv-rotate-hint{display:none;position:absolute;inset:0;z-index:15;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.5);color:#fff;font-weight:800;font-size:17px;padding:20px;pointer-events:none;text-shadow:0 2px 8px #000}
-@media (orientation:portrait) and (pointer:coarse){#inv-rotate-hint{display:flex}}
+@media (orientation:portrait) and (pointer:coarse){
+ /* Giro automatico sin gesto (2026-12-24): antes el clic de
+    navegacion en la misma pagina daba el gesto para fullscreen+
+    lock; con rutas separadas /inventario carga sin gesto y Chrome
+    lo rechaza. La sala se rota por CSS y se ve horizontal sola;
+    si un toque logra fullscreen+lock, esta media deja de aplicar. */
+ #inv-rotate-hint{display:none}
+ #view-inventory{inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;
+  transform:translate(-50%,-50%) rotate(90deg)}
+ #inv-panel{width:min(272px,36dvh)}
+ #inv-status{max-width:52dvh}
+ #inv-ov-box{width:min(94dvh,680px);height:min(52dvw,500px)}
+ #inv-race-select{max-width:46dvh}
+}
 #inv-overlay{display:none;position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at center,rgba(11,14,17,.38),rgba(0,0,0,.9) 78%);backdrop-filter:brightness(.55) saturate(.85);flex-direction:column;align-items:center;justify-content:center;padding:8px 0}
 #inv-ov-title{color:#FF3D00;font-size:clamp(22px,5vh,42px);font-weight:900;letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 22px rgba(255,61,0,.55),0 2px 2px #000;text-align:center;padding:0 12px}
 #inv-ov-box{width:min(94vw,680px);height:min(52vh,500px);cursor:grab;touch-action:none}
