@@ -70,16 +70,27 @@ function invStation(i){const r=INV_RACES[Math.floor(i/6)],k=INV_RANKS[i%6];
  return {i,race:r[0],raceId:r[1],rank:k[0],rankId:k[1],color:k[2],mult:k[3],
   x:i*INV_SPACING,key:r[1]+'-'+k[1]};}
 function invStatVal(p,stn){return Math.round(p[8]*stn.mult/4.5);}
-let invLandscape=false;
+let invLandscape=false,invLandscapeArmado=false;
+function invTryLandscape(){
+ if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches)return;
+ if(matchMedia('(orientation:landscape)').matches)return;
+ try{const el=document.documentElement;
+  const lock=()=>{try{if(screen.orientation&&screen.orientation.lock)
+   screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};
+  if(document.fullscreenElement){lock();return;}
+  const p=el.requestFullscreen?el.requestFullscreen():null;
+  if(p&&p.then)p.then(lock).catch(()=>{});else lock();}catch(e){}}
 function invEnterLandscape(){
  if(invLandscape)return;invLandscape=true;
  document.body.classList.add('cc-inv-landscape');
- if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches)return;
- try{const el=document.documentElement;
-  const p=el.requestFullscreen?el.requestFullscreen():null;
-  const lock=()=>{try{if(screen.orientation&&screen.orientation.lock)
-   screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};
-  if(p&&p.then)p.then(lock).catch(lock);else lock();}catch(e){}}
+ invTryLandscape();
+ // Al cargar /inventario no hay gesto del usuario y Chrome
+ // rechaza pantalla completa + bloqueo: el primer toque en
+ // cualquier parte gira solo, como antes al entrar por clic.
+ if(!invLandscapeArmado){invLandscapeArmado=true;
+  const gesto=()=>{if(invLandscape)invTryLandscape();};
+  addEventListener('pointerdown',gesto,true);
+  addEventListener('touchend',gesto,true);}}
 function invExitLandscape(){
  if(!invLandscape)return;invLandscape=false;
  document.body.classList.remove('cc-inv-landscape');
@@ -625,7 +636,8 @@ function invInit(){
    if(!files)return;
    const token=rig.token;
    INV_PIECES.forEach(p=>{
-    loader.load('assets-3d/equipo/'+files[p[0]],gl=>{
+    ccEquipTemplate('assets-3d/equipo/'+files[p[0]],tpl=>{
+     const gl={scene:tpl};
      if(invState!==st||rig.token!==token)return;
      const grp=new THREE.Group();
      const mk=mirror=>{const o=gl.scene.clone(true);
@@ -648,7 +660,7 @@ function invInit(){
      if(st.panelStation===stn.i)
       invStatus(stn.race+' · '+stn.rank+': '+rig.loaded+
        '/13 piezas. Camina y toca una pieza.');
-    },undefined,()=>{if(invState===st&&st.panelStation===stn.i)
+    },()=>{if(invState===st&&st.panelStation===stn.i)
       invStatus('No cargó '+p[1]);});});}
   for(let j=0;j<5;j++)st.rigs.push(buildRig());
   function syncRigs(centerIdx){
@@ -707,9 +719,23 @@ function invInit(){
     const cur=st.heroEquip[slot];
     if(want&&cur!==file){
      st.heroEquip[slot]=file;
-     ccEquipLoadByName(st.hero,file,function(w){
-      if(!w && st.heroEquip[slot]===file) delete st.heroEquip[slot];
-     });
+     // Cola: equipar todo no ensambla las 13 en el mismo frame
+     // (medir cuerpo + ajuste por pieza); 2 por frame, sin pegado.
+     if(!st.equipQueue)st.equipQueue=[];
+     st.equipQueue.push({slot:slot,file:file,key:stn.key});
+     if(!st.equipBusy){st.equipBusy=true;
+      const paso=()=>{if(invState!==st){st.equipBusy=false;return;}
+       let n=0;
+       while(st.equipQueue.length&&n<2){const q=st.equipQueue.shift();
+        if(invPieceState(q.key+':'+q.slot)!=='equipado'||
+         st.heroEquip[q.slot]!==q.file)continue;
+        n++;
+        ccEquipLoadByName(st.hero,q.file,function(w){
+         if(!w && st.heroEquip[q.slot]===q.file)
+          delete st.heroEquip[q.slot];});}
+       if(st.equipQueue.length)requestAnimationFrame(paso);
+       else st.equipBusy=false;};
+      requestAnimationFrame(paso);}
     }else if(!want&&cur){
      delete st.heroEquip[slot];
      if(typeof ccEquipRemove==='function')ccEquipRemove(st.hero,slot);
@@ -851,9 +877,16 @@ function invInit(){
   syncRigs(st.panelStation);syncDecor(st.px);
   invStatus('Elfo · Legendario: cargando piezas… Camina con el joystick.');
   const clock=new THREE.Clock();
-  let camX=st.px,distCur=8.4,cyCur=2.5,tyCur=1.6,lastCenter=-1;
+  let camX=st.px,distCur=8.4,cyCur=2.5,tyCur=1.6,lastCenter=-1,lastFrame=0;
   (function loop(){if(invState!==st)return;
    st.raf=requestAnimationFrame(loop);
+   // Quieto (sin caminar ni acercar): 30 fps, misma calidad,
+   // mitad de GPU en el A05. Caminando/overlay: cada frame.
+   const overlayOpen=ov.style.display==='flex';
+   const activo=st.speed!==0||st.focus!==null||overlayOpen;
+   const nowMs=performance.now();
+   if(!activo&&nowMs-lastFrame<32)return;
+   lastFrame=nowMs;
    const dt=Math.min(clock.getDelta(),.1),now=Date.now();
    if(st.speed!==0)st.px=THREE.MathUtils.clamp(
     st.px+st.speed*dt,-3.4,(INV_STATIONS-1)*INV_SPACING+3.4);
@@ -905,14 +938,16 @@ function invInit(){
    // ve; lo que queda fuera del frustum o totalmente tras el
    // panel lateral (ocluido) se apaga este frame.
    camera.updateMatrixWorld();
-   const frustum=new THREE.Frustum().setFromProjectionMatrix(
-    new THREE.Matrix4().multiplyMatrices(
+   if(!st._frustum){st._frustum=new THREE.Frustum();
+    st._cullM=new THREE.Matrix4();st._cullS=new THREE.Sphere();}
+   const frustum=st._frustum.setFromProjectionMatrix(
+    st._cullM.multiplyMatrices(
      camera.projectionMatrix,camera.matrixWorldInverse));
    const panelLeftX=camX+shift+visW*(.5-frac);
    let culled=0,shown=0;
    const cull=(obj,x,y,z,r,activo)=>{
-    const sph=new THREE.Sphere(new THREE.Vector3(x,y,z),r);
-    const vis=activo!==false&&frustum.intersectsSphere(sph)&&
+    st._cullS.center.set(x,y,z);st._cullS.radius=r;
+    const vis=activo!==false&&frustum.intersectsSphere(st._cullS)&&
      (x-r<=panelLeftX);
     obj.visible=vis;if(vis)shown++;else culled++;};
    st.rigs.forEach(rig=>{if(rig.station)
@@ -924,10 +959,11 @@ function invInit(){
    sectionBanners.forEach(b=>cull(b.grp,b.grp.position.x,4.4,-2,2.3,b.activo));
    st.flames.forEach((fl,fi)=>{if(!torches[fi].visible)fl.pl.visible=false;});
    window.__invCulling={shown:shown,culled:culled};
-   renderer.render(scene,camera);
+   // Con la reliquia abierta la sala queda tapada: no se dibuja.
+   if(!overlayOpen)renderer.render(scene,camera);
    window.__invCulling.drawCalls=renderer.info.render.calls;
    window.__invCulling.triangles=renderer.info.render.triangles;
-   if(ov.style.display==='flex'){
+   if(overlayOpen){
     if(st.ov.obj&&!st.ov.drag)st.ov.obj.rotation.y+=.009;
     oring.rotation.z=now*.0006;oren.render(oscene,ocam);}
   })();
