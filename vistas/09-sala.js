@@ -1,5 +1,5 @@
 document.currentScript.outerHTML = `<div id="view-inventory" class="hidden">
-<link href="css/sala.css?v=20261223-modular1" rel="stylesheet">
+<link href="css/sala.css?v=20261224-equipar2" rel="stylesheet">
 <div id="inv-scene"></div><div id="inv-vignette"></div>
 <div id="inv-top"><div><h2>SALA DE <span>EQUIPO</span></h2><p id="inv-status">Cargando la sala…</p><div id="inv-racebar"><label for="inv-race-select">Personaje:</label><select id="inv-race-select" onchange="invJumpRace(this.value)"></select></div></div><button id="inv-exit" onclick="showView('view-lobby')">✕ Salir</button></div>
 <div id="inv-hint">Camina con el joystick · toca un maniquí para acercarte · toca una pieza para verla</div>
