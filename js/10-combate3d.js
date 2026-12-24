@@ -2037,7 +2037,7 @@ function f3dStop() {
   f3dExitLandscape();
   // Salir del combate libre: se quitan teclas, joystick y el
   // temporizador de vuelta, y se esconden sus controles.
-  f3dFreeStop();
+  if(typeof f3dFreeStop==='function')f3dFreeStop();
   f3dRunning = false;
   if (f3dRAF) cancelAnimationFrame(f3dRAF);
   f3dRAF = 0;

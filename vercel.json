@@ -34,5 +34,42 @@
       ],
       "source": "/assets-3d/(.*)"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/login",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/lobby",
+      "destination": "/lobby.html"
+    },
+    {
+      "source": "/barracas",
+      "destination": "/barracas.html"
+    },
+    {
+      "source": "/forja",
+      "destination": "/forja.html"
+    },
+    {
+      "source": "/inventario",
+      "destination": "/inventario.html"
+    },
+    {
+      "source": "/arena",
+      "destination": "/arena.html"
+    },
+    {
+      "source": "/mercado",
+      "destination": "/mercado.html"
+    }
   ]
 }

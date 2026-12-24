@@ -2,12 +2,14 @@
 // los bloques <script> sin src de index.html (si quedan) y cada archivo
 // local js/*.js y vistas/*.js que index.html carga con src.
 // Uso: node scripts/check-inline-scripts.mjs (desde la raíz del frontend).
-import { readFileSync, writeFileSync, mkdtempSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
-const html = readFileSync("index.html", "utf8");
+// Rutas separadas (2026-12-24): cada pagina es su documento.
+const pages = readdirSync(".").filter((f) => f.endsWith(".html"));
+const html = pages.map((f) => readFileSync(f, "utf8")).join("\n");
 let checked = 0;
 let failed = 0;
 
@@ -24,10 +26,10 @@ function check(name, file) {
 }
 
 // Archivos propios cargados con src (js/ y vistas/); assets-3d es de terceros.
-const srcs = [...html.matchAll(/<script[^>]*\bsrc="((?:js|vistas)\/[^"]+\.js)(?:\?[^"]*)?"/g)].map((m) => m[1]);
+const srcs = [...new Set([...html.matchAll(/<script[^>]*\bsrc="\/?((?:js|vistas)\/[^"]+\.js)(?:\?[^"]*)?"/g)].map((m) => m[1]))];
 for (const src of srcs) {
   if (!existsSync(src)) {
-    console.error(`${src}: MISSING (index.html lo carga y no existe)`);
+    console.error(`${src}: MISSING (una pagina lo carga y no existe)`);
     failed++;
     continue;
   }

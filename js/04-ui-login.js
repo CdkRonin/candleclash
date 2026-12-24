@@ -45,6 +45,7 @@ function nftCard(nft, opts={}) {
 // NAVEGACIÓN
 // =============================================
 function showView(id) {
+  if(ccIrA(id))return; // otra pagina: navegar, no mostrar aqui
   ['view-login','view-lobby','view-barracks','view-forge','view-arena','view-market','view-inventory','view-fight3d'].forEach(v=>{
     document.getElementById(v)?.classList.add('hidden');
   });
@@ -63,17 +64,17 @@ function showView(id) {
   }
   // El filtro de Barracas no persiste de forma confusa: al salir de la
   // vista se limpia, así al volver se ven todos los gladiadores.
-  if(id!=='view-barracks' && currentRarityFilter!=='all') filterRarity('all');
-  if(id==='view-barracks') renderBarracks();
-  if(id==='view-lobby')    renderLobby();
-  if(id==='view-arena')    renderArenaSelect();
-  if(id==='view-forge')    resetAllForge();
-  if(id==='view-market')   renderMarket();
-  if(id==='view-inventory') invInit(); else invStop();
+  if(id!=='view-barracks' && currentRarityFilter!=='all' && typeof filterRarity==='function') filterRarity('all');
+  if(id==='view-barracks' && typeof renderBarracks==='function') renderBarracks();
+  if(id==='view-lobby' && typeof renderLobby==='function')    renderLobby();
+  if(id==='view-arena' && typeof renderArenaSelect==='function')    renderArenaSelect();
+  if(id==='view-forge' && typeof resetAllForge==='function')    resetAllForge();
+  if(id==='view-market' && typeof renderMarket==='function')   renderMarket();
+  if(id==='view-inventory'){if(typeof invInit==='function')invInit();} else if(typeof invStop==='function')invStop();
   // Al entrar a la pelea 3D, subir arriba del todo: si la página
   // venía bajada (p. ej. desde la Arena), las barras de vida
   // quedaban cortadas por la cabecera, como en la captura de Yordi.
-  if(id==='view-fight3d') { window.scrollTo(0, 0); f3dInit(); } else f3dStop();
+  if(id==='view-fight3d') { window.scrollTo(0, 0); if(typeof f3dInit==='function')f3dInit(); } else if(typeof f3dStop==='function')f3dStop();
 }
 
 // =============================================
@@ -150,15 +151,18 @@ function connectGuest() {
   enterApp();
 }
 function enterApp() {
-  document.getElementById('app-header').classList.remove('hidden');
-  document.getElementById('app-nav').classList.remove('hidden');
+  try{sessionStorage.setItem('cc_dentro','1');}catch(e){}
+  if(ccRutaActual()==='/login'){ccGuardarEstado();location.assign('/lobby');return;}
+  document.getElementById('app-header')?.classList.remove('hidden');
+  document.getElementById('app-nav')?.classList.remove('hidden');
   if(apiToken) syncProfileFromServer(); // energía real del servidor
   else energyState=guestEnergyState();  // invitado: energía local
   updateHeader();
   showView('view-lobby');
 }
 function updateHeader() {
-  document.getElementById('hdr-tick').textContent    = PLAYER.tick.toLocaleString()+' $TICK';
+  const _t=document.getElementById('hdr-tick'); if(!_t)return;
+  _t.textContent    = PLAYER.tick.toLocaleString()+' $TICK';
   document.getElementById('hdr-usdt').textContent    = PLAYER.usdt.toLocaleString()+' USDT';
   document.getElementById('hdr-trophies').textContent= '🏆 '+PLAYER.trophies.toLocaleString();
   const eEl=document.getElementById('hdr-energy');
@@ -198,9 +202,11 @@ function copyWallet(){
 // (Arreglo auditoría frontend 2026-11-29: antes no había forma de
 // cerrar sesión; el JWT quedaba en localStorage hasta caducar.)
 function logout(){
-  apiToken=null; apiWallet=null; sessionRestored=false;
+  apiToken=null; apiWallet=null; sessionRestored=false; ccSaliendo=true;
   localStorage.removeItem('cc_token'); localStorage.removeItem('cc_wallet');
-  location.reload();
+  try{sessionStorage.removeItem('cc_dentro');
+      sessionStorage.removeItem('cc_estado_ruta');}catch(e){}
+  location.assign('/login');
 }
 
 // =============================================

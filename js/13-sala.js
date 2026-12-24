@@ -276,7 +276,7 @@ function invInit(){
     g.fillStyle='rgba(0,0,0,.4)';g.fillRect(px+3,py+bh-7,bw-6,4);
     for(let i=0;i<26;i++){g.fillStyle='rgba(0,0,0,'+(.05+Math.random()*.12)+')';
      g.fillRect(px+6+Math.random()*(bw-14),py+6+Math.random()*(bh-14),2,2);}}},
-   CORRIDOR/4,2.2);
+   1,2.2);
   const floorTex=tex(512,512,g=>{g.fillStyle='#100d16';
    g.fillRect(0,0,512,512);const s=128;
    for(let y=0;y<4;y++)for(let x=0;x<4;x++){
@@ -288,7 +288,7 @@ function invInit(){
     g.strokeStyle='rgba(255,215,0,.16)';g.lineWidth=2;
     g.strokeRect(x*s+14,y*s+14,s-28,s-28);
     g.fillStyle='rgba(255,240,210,.07)';g.fillRect(x*s+3,y*s+3,s-6,4);}},
-   CORRIDOR/4,3.4);
+   1,3.4);
   const woodTex=tex(256,256,g=>{g.fillStyle='#5d3a1e';
    g.fillRect(0,0,256,256);
    for(let i=0;i<70;i++){
@@ -355,20 +355,30 @@ function invInit(){
   const gold=new THREE.MeshStandardMaterial({color:0xd8a84e,metalness:.75,roughness:.3});
   const wood=new THREE.MeshStandardMaterial({map:woodTex,roughness:.78});
   const woodDark=new THREE.MeshStandardMaterial({map:woodTex,color:0x9a7a5c,roughness:.85});
-  // ---- pasillo largo: piso, pared, viga (una sola malla) ----
-  const midX=CORRIDOR/2-INV_SPACING/2;
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(CORRIDOR+30,11),
-   new THREE.MeshStandardMaterial({map:floorTex,roughness:.55,metalness:.08}));
-  floor.rotation.x=-Math.PI/2;floor.position.set(midX,0,1.4);scene.add(floor);
-  const wall=new THREE.Mesh(new THREE.PlaneGeometry(CORRIDOR+30,7.4),
-   new THREE.MeshStandardMaterial({map:wallTex,roughness:.95}));
-  wall.position.set(midX,3.7,-2.3);scene.add(wall);
-  const beam=new THREE.Mesh(new THREE.BoxGeometry(CORRIDOR+30,.5,.5),woodDark);
-  beam.position.set(midX,6.15,-2.05);scene.add(beam);
-  const skirt=new THREE.Mesh(new THREE.BoxGeometry(CORRIDOR+30,.34,.18),stoneDark);
-  skirt.position.set(midX,.17,-2.18);scene.add(skirt);
-  const skirtTrim=new THREE.Mesh(new THREE.BoxGeometry(CORRIDOR+30,.05,.2),gold);
-  skirtTrim.position.set(midX,.36,-2.18);scene.add(skirtTrim);
+  // ---- pasillo por segmentos reciclados (culling 2026-12-24) ----
+  // Antes piso/pared/viga eran mallas de 684 m: se dibujaban
+  // enteras siempre. Ahora 7 segmentos del ancho de una estacion
+  // se reciclan junto a la camara y el frustum culling apaga los
+  // que quedan fuera de pantalla o tras el panel.
+  const segments=[];
+  for(let j=0;j<7;j++){const seg=new THREE.Group();
+   const wTex=wallTex.clone();wTex.needsUpdate=true;
+   wTex.repeat.set(INV_SPACING/4,2.2);
+   const fTex=floorTex.clone();fTex.needsUpdate=true;
+   fTex.repeat.set(INV_SPACING/4,3.4);
+   const floor=new THREE.Mesh(new THREE.PlaneGeometry(INV_SPACING,11),
+    new THREE.MeshStandardMaterial({map:fTex,roughness:.55,metalness:.08}));
+   floor.rotation.x=-Math.PI/2;floor.position.set(0,0,1.4);seg.add(floor);
+   const wall=new THREE.Mesh(new THREE.PlaneGeometry(INV_SPACING,7.4),
+    new THREE.MeshStandardMaterial({map:wTex,roughness:.95}));
+   wall.position.set(0,3.7,-2.3);seg.add(wall);
+   const beam=new THREE.Mesh(new THREE.BoxGeometry(INV_SPACING,.5,.5),woodDark);
+   beam.position.set(0,6.15,-2.05);seg.add(beam);
+   const skirt=new THREE.Mesh(new THREE.BoxGeometry(INV_SPACING,.34,.18),stoneDark);
+   skirt.position.set(0,.17,-2.18);seg.add(skirt);
+   const skirtTrim=new THREE.Mesh(new THREE.BoxGeometry(INV_SPACING,.05,.2),gold);
+   skirtTrim.position.set(0,.36,-2.18);seg.add(skirtTrim);
+   scene.add(seg);segments.push({grp:seg,wTex,fTex,x:null});}
   // ---- decoracion reciclada cerca de la camara ----
   const pillars=[];
   for(let j=0;j<8;j++){const pil=new THREE.Group();
@@ -424,7 +434,7 @@ function invInit(){
   dustG.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));
   const dust=new THREE.Points(dustG,new THREE.PointsMaterial(
    {color:0xFFD700,size:.022,transparent:true,opacity:.45}));
-  scene.add(dust);
+  dust.frustumCulled=false;scene.add(dust);
   // ---- tarjeta de raza (textura bajo demanda) ----
   function cardTexture(raceId){
    if(!st.cardTex[raceId]){
@@ -655,11 +665,15 @@ function invInit(){
    torches.forEach((t,j)=>t.position.x=(base-2+j)*INV_SPACING+INV_SPACING/2);
    rugs.forEach((r,j)=>r.position.x=(base-2+j)*INV_SPACING);
    dust.position.x=camX;
+   segments.forEach((seg,j)=>{const x=(base-3+j)*INV_SPACING;
+    if(seg.x!==x){seg.x=x;seg.grp.position.x=x;
+     const off=((x-INV_SPACING/2)/4)%1;
+     seg.wTex.offset.x=off;seg.fTex.offset.x=off;}});
    const race=Math.min(14,Math.max(0,Math.floor(base/6)));
    sectionBanners.forEach((b,j)=>{
     const r=race-1+j;
-    if(r<0||r>14){b.grp.visible=false;return;}
-    b.grp.visible=true;
+    if(r<0||r>14){b.activo=false;b.grp.visible=false;return;}
+    b.activo=true;
     b.grp.position.x=(r*6+2.5)*INV_SPACING;
     if(b.race!==r){b.race=r;
      b.cardMat.map=cardTexture(INV_RACES[r][1]);
@@ -670,6 +684,7 @@ function invInit(){
   loader.load('assets-3d/af/elfo-min-v8.glb',gl=>{
    if(invState!==st)return;st.hero=gl.scene;
    st.hero.position.set(st.px,0,.85);scene.add(st.hero);
+   st.hero.traverse(o=>{o.frustumCulled=false;});
    st.mixer=new THREE.AnimationMixer(st.hero);st.clips={};
    gl.animations.forEach(c=>st.clips[c.name.toLowerCase()]=c);
    const pick=names=>{for(const n of names){
@@ -886,7 +901,32 @@ function invInit(){
    st.banners.forEach(b=>{
     b.grp.rotation.x=Math.sin(now*.0009+b.ph)*.03;});
    dust.rotation.y=now*.000012;
+   // FRUSTUM + OCCLUSION CULLING: solo se dibuja lo que la camara
+   // ve; lo que queda fuera del frustum o totalmente tras el
+   // panel lateral (ocluido) se apaga este frame.
+   camera.updateMatrixWorld();
+   const frustum=new THREE.Frustum().setFromProjectionMatrix(
+    new THREE.Matrix4().multiplyMatrices(
+     camera.projectionMatrix,camera.matrixWorldInverse));
+   const panelLeftX=camX+shift+visW*(.5-frac);
+   let culled=0,shown=0;
+   const cull=(obj,x,y,z,r,activo)=>{
+    const sph=new THREE.Sphere(new THREE.Vector3(x,y,z),r);
+    const vis=activo!==false&&frustum.intersectsSphere(sph)&&
+     (x-r<=panelLeftX);
+    obj.visible=vis;if(vis)shown++;else culled++;};
+   st.rigs.forEach(rig=>{if(rig.station)
+    cull(rig.group,rig.station.x,1.9,-.2,4.3);});
+   segments.forEach(seg=>cull(seg.grp,seg.x||0,3,0,5.2));
+   pillars.forEach(p=>cull(p,p.position.x,3,-2.1,3.3));
+   torches.forEach(t=>cull(t,t.position.x,3.2,-1.9,1.2));
+   rugs.forEach(r=>cull(r,r.position.x,0,.75,4.1));
+   sectionBanners.forEach(b=>cull(b.grp,b.grp.position.x,4.4,-2,2.3,b.activo));
+   st.flames.forEach((fl,fi)=>{if(!torches[fi].visible)fl.pl.visible=false;});
+   window.__invCulling={shown:shown,culled:culled};
    renderer.render(scene,camera);
+   window.__invCulling.drawCalls=renderer.info.render.calls;
+   window.__invCulling.triangles=renderer.info.render.triangles;
    if(ov.style.display==='flex'){
     if(st.ov.obj&&!st.ov.drag)st.ov.obj.rotation.y+=.009;
     oring.rotation.z=now*.0006;oren.render(oscene,ocam);}

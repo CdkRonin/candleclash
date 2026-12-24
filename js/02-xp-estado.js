@@ -142,11 +142,11 @@ function toggleSquadMember(id){
     if(squadIds.length>=3){ alert('El escuadrón ya tiene 3 gladiadores. Toca uno para quitarlo.'); return; }
     squadIds.push(id);
   }
-  renderArenaSelect();
+  if(typeof renderArenaSelect==='function')renderArenaSelect();
 }
 function renderSquadPanel(){
   const panel=document.getElementById('squad-panel'); if(!panel) return;
-  const show = battleMode==='paid' && !!apiToken;
+  const show = typeof battleMode!=='undefined' && battleMode==='paid' && !!apiToken;
   panel.classList.toggle('hidden', !show);
   if(!show) return;
   const slots=document.getElementById('squad-slots');
@@ -241,7 +241,7 @@ function tickEnergy(){
     const changed = s.energy!==energyState.energy;
     energyState=s;
     updateHeader(); updateFightButton();
-    if(changed && !document.getElementById('view-arena')?.classList.contains('hidden')) renderArenaSelect();
+    if(changed && typeof renderArenaSelect==='function' && !document.getElementById('view-arena')?.classList.contains('hidden')) renderArenaSelect();
     return;
   }
   if(energyState.energy<ENERGY_MAX){
@@ -282,7 +282,7 @@ async function syncProfileFromServer(){
     PLAYER.windowRemaining=u.window_remaining;
     if(typeof u.energy==='number') setEnergyFromServer(u.energy, u.energy_next_in_min||0);
     starterPackClaimed=!!u.starter_pack_claimed;
-    updateReclutaButton();
+    if(typeof updateReclutaButton==='function')updateReclutaButton();
     updateHeader(); updateFightButton();
     refreshServerMissions(); // misiones reales: progreso/reclamo del servidor
   } catch(e) { /* sin conexión: se queda el estado local */ }

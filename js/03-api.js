@@ -99,7 +99,9 @@ function apiGladiatorToLocal(doc) {
 async function loadMyGladiators() {
   const docs = await apiFetch('/api/gladiators/my');
   inventory = docs.map(apiGladiatorToLocal);
-  renderBarracks(); renderArenaSelect(); updateHeader();
+  if(typeof renderBarracks==='function')renderBarracks();
+  if(typeof renderArenaSelect==='function')renderArenaSelect();
+  updateHeader();
 }
 
 // Cuerpo del POST /api/gladiators/mint. Solo se mandan los campos
@@ -128,7 +130,7 @@ async function mintGladiator(race, lineage, name) {
       body: JSON.stringify(buildMintBody(race, lineage, name)),
     });
     inventory.push(apiGladiatorToLocal(doc));
-    renderBarracks(); updateHeader();
+    if(typeof renderBarracks==='function')renderBarracks(); updateHeader();
     alert(`⚔ ¡Gladiador reclutado!\n${doc.display_name || (doc.race + ' · ' + doc.lineage)} · Cobre · Lv1`);
   } catch(e) { alert('No se pudo reclutar: '+e.message); }
   finally { minting = false; }
@@ -184,7 +186,9 @@ function createDemoGladiator(race, lineage, name) {
     name: nm || null, display_name: nm || (race + ' · ' + lineage),
     ability: RACE_ABILITIES[race] || RACE_ABILITIES['Humano']};
   inventory.push(nft);
-  renderBarracks(); renderArenaSelect(); updateHeader();
+  if(typeof renderBarracks==='function')renderBarracks();
+  if(typeof renderArenaSelect==='function')renderArenaSelect();
+  updateHeader();
   return nft;
 }
 function confirmCreateGladiator() {
@@ -199,7 +203,9 @@ function randomCreateGladiator() {
   else {
     const nft = rollNFT(); // demo aleatorio, como las cajas simuladas
     inventory.push(nft);
-    renderBarracks(); renderArenaSelect(); updateHeader();
+    if(typeof renderBarracks==='function')renderBarracks();
+    if(typeof renderArenaSelect==='function')renderArenaSelect();
+    updateHeader();
   }
 }
 

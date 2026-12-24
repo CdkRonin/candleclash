@@ -184,6 +184,7 @@ function hero3dLoadGLB(id){
   var token=++hero3d.token;
   var url='assets-3d/af/'+id+'-min-v8.glb';
   try{
+    if(typeof f3dNewLoader!=='function'){hero3dFail();return;}
     var loader=f3dNewLoader();
     loader.load(url, function(gltf){
       if(token!==hero3d.token) return;
