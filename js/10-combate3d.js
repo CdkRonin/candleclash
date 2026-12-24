@@ -840,9 +840,17 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     // esqueleto y boneInverses = las IBM tal cual. Equipar en
     // cualquier pose da la misma bota; la animacion la mueve
     // desde reposo, igual que al cuerpo.
-    const legSamples=[]; const legGrid={};
-    let bindInv=null; // [calf,foot,ball] IBM en espacio local del root
-    (function(){
+    // Igual que pechera/casco (plantilla compartida): la pierna en
+    // reposo no cambia, asi que muestras+arbol se construyen UNA
+    // vez por personaje/lado y se reutilizan en cada equipado.
+    // Antes se re-escaneaba el cuerpo entero por pie y por equipado.
+    const legSide=/(_l|left)$/.test(ccBoneKey(bone.name))?'l':'r';
+    const legCacheAll=charRoot.userData.ccLegCache||(charRoot.userData.ccLegCache={});
+    const legCached=legCacheAll[legSide];
+    const legSamples=legCached?legCached.samples:[];
+    let bindInv=legCached?legCached.bindInv:null; // [calf,foot,ball] IBM
+    let legKD=legCached?legCached.kd:null;
+    if(!legCached) (function(){
       const bm=ccEquipBodyMesh(charRoot); if(!bm||!bm.skeleton) return;
       const names=bm.skeleton.bones.map(function(b){return ccBoneKey(b.name);});
       const side=/(_l|left)$/.test(ccBoneKey(bone.name))?'l':'r';
@@ -860,21 +868,36 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
         // Pose de reposo: la geometria bind ya esta en espacio
         // local del personaje (bindMatrix del loader).
         v.fromBufferAttribute(pos,i).applyMatrix4(bm.bindMatrix);
-        const smp={x:v.x,y:v.y,z:v.z,w:[w[0]/tot,w[1]/tot,w[2]/tot]};
-        legSamples.push(smp);
-        const key=Math.floor(v.x/0.05)+','+Math.floor(v.y/0.05)+','+Math.floor(v.z/0.05);
-        (legGrid[key]=legGrid[key]||[]).push(smp);
+        legSamples.push({x:v.x,y:v.y,z:v.z,w:[w[0]/tot,w[1]/tot,w[2]/tot]});
       }
     })();
+    if(!legCached&&legSamples.length){
+      // Rejilla hash de 2 cm del vecino mas cercano. Antes: rejilla
+      // de 5 cm escaneando 27 celdas llenas por vertice, y luego KD
+      // recursivo: ambos congelaban ~2 s en el A05 al equipar,
+      // mientras pechera/casco solo clonan la plantilla (0 ms).
+      legKD=new Map();
+      for(let i=0;i<legSamples.length;i++){ const q=legSamples[i];
+        const key=(Math.floor(q.x*50)+64)*16384+Math.floor(q.y*50)*128+(Math.floor(q.z*50)+64);
+        let cell=legKD.get(key); if(!cell){ cell=[]; legKD.set(key,cell); }
+        cell.push(q);
+      }
+      legCacheAll[legSide]={samples:legSamples,kd:legKD,bindInv:bindInv};
+    }
     function legWeights(v,oy){
       let best=null,bd=1e9;
-      const cx=Math.floor(v.x/0.05),cy=Math.floor(v.y/0.05),cz=Math.floor(v.z/0.05);
-      for(let r=1;r<=3&&!best;r++)
-        for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)for(let dz=-r;dz<=r;dz++){
-          const cell=legGrid[(cx+dx)+','+(cy+dy)+','+(cz+dz)]; if(!cell)continue;
-          for(let i=0;i<cell.length;i++){const q=cell[i],d=(q.x-v.x)**2+(q.y-v.y)**2+(q.z-v.z)**2;
-            if(d<bd){bd=d;best=q;}}
-        }
+      if(legKD){
+        const cx=Math.floor(v.x*50),cy=Math.floor(v.y*50),cz=Math.floor(v.z*50);
+        for(let r=1;r<=6&&(!best||bd>(r*0.02)*(r*0.02));r++)
+          for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)for(let dz=-r;dz<=r;dz++){
+            if(r>1&&Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz))<r) continue;
+            const cell=legKD.get((cx+dx+64)*16384+(cy+dy)*128+(cz+dz+64));
+            if(!cell) continue;
+            for(let i=0;i<cell.length;i++){ const q=cell[i];
+              const d=(q.x-v.x)**2+(q.y-v.y)**2+(q.z-v.z)**2;
+              if(d<bd){ bd=d; best=q; } }
+          }
+      }
       if(best) return best.w;
       let t=(oy+0.25)/0.45; t=Math.max(0,Math.min(1,t)); t=t*t*(3-2*t);
       return [t,1-t,0];
@@ -907,33 +930,70 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     item.updateMatrix();
     wrap.remove(item); // el item crudo no se dibuja: solo el skinned
     const meshes=[]; item.traverse(function(o){ if(o.isMesh&&o.geometry) meshes.push(o); });
+    // Geometria horneada cacheada por personaje/lado/pieza/escala:
+    // en reposo el resultado es identico en cada equipado, asi que
+    // re-equipar (entrar/salir del set) clona la plantilla como
+    // pechera/casco, sin re-hornear 40k vertices.
+    const bakedAll=charRoot.userData.ccBootBaked||(charRoot.userData.ccBootBaked={});
     meshes.forEach(function(o){
       o.updateMatrix();
       const localM=new THREE.Matrix4().multiplyMatrices(item.matrix,o.matrix);
       const mFoot=new THREE.Matrix4().multiplyMatrices(footM,localM);
       const mShaft=new THREE.Matrix4().multiplyMatrices(shaftM,localM);
-      const geo=o.geometry.clone();
-      const pos=geo.attributes.position;
+      const bakedKey=legSide+'|'+o.geometry.uuid+'|'+sc.join(',');
+      let geo=bakedAll[bakedKey];
+      if(!geo){
+      geo=o.geometry.clone();
+      const pos=geo.attributes.position, pa=pos.array;
       const skinIndex=new Uint16Array(pos.count*4), skinWeight=new Float32Array(pos.count*4);
-      const v=new THREE.Vector3(),raw=new THREE.Vector3(),vShaft=new THREE.Vector3();
-      const lwCache={}; // GLB sin soldar: 150k verts, ~25k posiciones unicas
+      // Normales originales del GLB transformadas (como pechera/
+      // casco, que las conservan), no computeVertexNormals sobre
+      // 25k triangulos por pie en cada equipado.
+      const nrm=geo.attributes.normal, na=nrm?nrm.array:null;
+      const fe=mFoot.elements, se=mShaft.elements;
+      const nfe=nrm?new THREE.Matrix3().getNormalMatrix(mFoot).elements:null;
+      const nse=nrm?new THREE.Matrix3().getNormalMatrix(mShaft).elements:null;
+      // Bucle directo sobre arrays tipados y clave numerica: con
+      // Vector3 + clave string por vertice el primer horneado
+      // congelaba la pantalla en el A05.
+      const lwCache=new Map(), vTmp={x:0,y:0,z:0};
       for(let i=0;i<pos.count;i++){
-        const oy=pos.getY(i);
-        raw.fromBufferAttribute(pos,i);
-        v.copy(raw).applyMatrix4(mFoot);
-        const key=Math.round(v.x*2000)+','+Math.round(v.y*2000)+','+Math.round(v.z*2000);
-        let lw=lwCache[key];
-        if(!lw){ lw=legWeights(v,oy); lwCache[key]=lw; }
-        vShaft.copy(raw).applyMatrix4(mShaft);
-        v.lerp(vShaft,lw[0]);
-        pos.setXYZ(i,v.x,v.y,v.z);
-        skinIndex[i*4]=0; skinIndex[i*4+1]=1; skinIndex[i*4+2]=2; skinIndex[i*4+3]=0;
-        skinWeight[i*4]=lw[0]; skinWeight[i*4+1]=lw[1]; skinWeight[i*4+2]=lw[2]; skinWeight[i*4+3]=0;
+        const i3=i*3, rx=pa[i3], ry=pa[i3+1], rz=pa[i3+2];
+        const fx=fe[0]*rx+fe[4]*ry+fe[8]*rz+fe[12];
+        const fy=fe[1]*rx+fe[5]*ry+fe[9]*rz+fe[13];
+        const fz=fe[2]*rx+fe[6]*ry+fe[10]*rz+fe[14];
+        // Peso cacheado en celdas de 5 mm: el campo de pesos varia
+        // suave (tobillo) y asi el vecino mas cercano se busca
+        // miles de veces menos; la banda de 5 mm no se ve.
+        const key=(Math.round(fx*200)+128)*65536
+          +Math.round(fy*200)*256+(Math.round(fz*200)+128);
+        let lw=lwCache.get(key);
+        if(!lw){ vTmp.x=fx; vTmp.y=fy; vTmp.z=fz; lw=legWeights(vTmp,ry); lwCache.set(key,lw); }
+        const w0=lw[0];
+        pa[i3]=fx+(se[0]*rx+se[4]*ry+se[8]*rz+se[12]-fx)*w0;
+        pa[i3+1]=fy+(se[1]*rx+se[5]*ry+se[9]*rz+se[13]-fy)*w0;
+        pa[i3+2]=fz+(se[2]*rx+se[6]*ry+se[10]*rz+se[14]-fz)*w0;
+        if(na){
+          const nx=na[i3], ny=na[i3+1], nz=na[i3+2];
+          let ox=(nfe[0]*nx+nfe[3]*ny+nfe[6]*nz);
+          let oy2=(nfe[1]*nx+nfe[4]*ny+nfe[7]*nz);
+          let oz=(nfe[2]*nx+nfe[5]*ny+nfe[8]*nz);
+          ox+=((nse[0]*nx+nse[3]*ny+nse[6]*nz)-ox)*w0;
+          oy2+=((nse[1]*nx+nse[4]*ny+nse[7]*nz)-oy2)*w0;
+          oz+=((nse[2]*nx+nse[5]*ny+nse[8]*nz)-oz)*w0;
+          const il=1/Math.sqrt(ox*ox+oy2*oy2+oz*oz||1);
+          na[i3]=ox*il; na[i3+1]=oy2*il; na[i3+2]=oz*il;
+        }
+        const i4=i*4;
+        skinIndex[i4]=0; skinIndex[i4+1]=1; skinIndex[i4+2]=2; skinIndex[i4+3]=0;
+        skinWeight[i4]=w0; skinWeight[i4+1]=lw[1]; skinWeight[i4+2]=lw[2]; skinWeight[i4+3]=0;
       }
       geo.setAttribute('skinIndex',new THREE.BufferAttribute(skinIndex,4));
       geo.setAttribute('skinWeight',new THREE.BufferAttribute(skinWeight,4));
-      geo.computeVertexNormals();
+      if(!nrm) geo.computeVertexNormals();
       geo.computeBoundingBox(); geo.computeBoundingSphere();
+      bakedAll[bakedKey]=geo;
+      }
       const sm=new THREE.SkinnedMesh(geo,o.material);
       sm.castShadow=true; sm.frustumCulled=false;
       const legBones=[bone,footBone,ballBone];
@@ -974,37 +1034,50 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
 // 1,48x1,99x1,71). Clonar el item entero en cada pie ponia dos pares
 // miniatura dentro de las botas del traje. Se filtra la geometria por
 // el signo Z del centroide de cada triangulo para quedarnos con una.
+const ccBootSplitCache=new WeakMap(); // mitad por geometria plantilla
 function ccEquipSplitBoots(item, keepPositiveZ){
   const out=item.clone(true);
   out.traverse(function(o){
     if(!o.isMesh||!o.geometry||!o.geometry.attributes.position) return;
-    const geo=o.geometry.clone(), pos=geo.attributes.position;
-    const keepTri=function(a,b,c){
-      const z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3;
-      return keepPositiveZ ? z>0 : z<0;
-    };
+    // Mitad cacheada: separar/compactar el par una sola vez, como
+    // la plantilla de pechera/casco; antes se compactaban los
+    // 39.632 vertices en cada equipado.
+    let halves=ccBootSplitCache.get(o.geometry);
+    if(halves&&halves[keepPositiveZ?'p':'n']){
+      o.geometry=halves[keepPositiveZ?'p':'n']; return;
+    }
+    const srcGeo=o.geometry;
+    const geo=new THREE.BufferGeometry(), pos=srcGeo.attributes.position;
     // ANOMALIA (2026-12-24): filtrar solo el indice dejaba TODOS
     // los vertices del par en cada bota (39.632 medidos en el GLB
     // vivo): bootRig horneaba el par entero dos veces y la GPU
     // subia el doble. Se compacta a los vertices usados por los
     // triangulos de esta mitad (~mitad), sin tocar forma ni UV.
-    const srcIdx=geo.index?geo.index.array:null, kept=[];
+    const srcIdx=srcGeo.index?srcGeo.index.array:null;
     const triCount=srcIdx?srcIdx.length:pos.count;
+    const kept=new Uint32Array(triCount); let keptN=0;
+    const pz=pos.array;
     for(let i=0;i<triCount;i+=3){
       const a=srcIdx?srcIdx[i]:i, b=srcIdx?srcIdx[i+1]:i+1, c=srcIdx?srcIdx[i+2]:i+2;
-      if(keepTri(a,b,c)) kept.push(a,b,c);
+      const z=(pz[a*3+2]+pz[b*3+2]+pz[c*3+2])/3;
+      if(keepPositiveZ?z>0:z<0){ kept[keptN++]=a; kept[keptN++]=b; kept[keptN++]=c; }
     }
-    const remap=new Int32Array(pos.count).fill(-1), used=[];
-    kept.forEach(function(src){ if(remap[src]<0){ remap[src]=used.length; used.push(src); } });
-    Object.keys(geo.attributes).forEach(function(name){
-      const at=geo.attributes[name], arr=new at.array.constructor(used.length*at.itemSize);
-      used.forEach(function(src,j){
-        for(let k=0;k<at.itemSize;k++) arr[j*at.itemSize+k]=at.array[src*at.itemSize+k];
-      });
+    const remap=new Int32Array(pos.count).fill(-1);
+    const used=new Uint32Array(pos.count); let usedN=0;
+    for(let i=0;i<keptN;i++){ const src=kept[i];
+      if(remap[src]<0){ remap[src]=usedN; used[usedN++]=src; } }
+    Object.keys(srcGeo.attributes).forEach(function(name){
+      const at=srcGeo.attributes[name], arr=new at.array.constructor(usedN*at.itemSize);
+      for(let j=0;j<usedN;j++){ const src=used[j]*at.itemSize, dst=j*at.itemSize;
+        for(let k=0;k<at.itemSize;k++) arr[dst+k]=at.array[src+k]; }
       geo.setAttribute(name,new THREE.BufferAttribute(arr,at.itemSize));
     });
-    geo.setIndex(kept.map(function(src){ return remap[src]; }));
+    const outIdx=new Uint32Array(keptN);
+    for(let i=0;i<keptN;i++) outIdx[i]=remap[kept[i]];
+    geo.setIndex(new THREE.BufferAttribute(outIdx,1));
     geo.computeBoundingBox(); geo.computeBoundingSphere();
+    halves=halves||{}; halves[keepPositiveZ?'p':'n']=geo;
+    ccBootSplitCache.set(srcGeo,halves);
     o.geometry=geo;
   });
   return out;
@@ -1334,6 +1407,39 @@ function ccEquipTemplate(file,cb,errCb){
     const w=ccEquipTplWait[file];delete ccEquipTplWait[file];
     w.forEach(function(x){if(x[1])x[1](e);});
   });
+}
+// Pre-horneado de botas en idle (2026-12-24): pechera/casco
+// equipan clonando la plantilla (0 ms); botas necesitan hornear
+// pesos calf/foot/ball una vez. Se hornea por pie en tiempo
+// ocioso tras cargar la Sala, para que Equipar todo no congele
+// la pantalla; despues equipar es clonar la geometria cacheada,
+// igual que el resto. Si el usuario equipa antes, se aborta sin
+// tocar su pieza (guarda de generacion del slot).
+function ccEquipPrebakeBoots(charRoot,file){
+  if(!charRoot||!file) return;
+  const genMap=charRoot.userData.ccEquipGen||(charRoot.userData.ccEquipGen={});
+  const gen0=genMap.botas||0;
+  const idle=window.requestIdleCallback
+    ?function(fn){requestIdleCallback(fn,{timeout:3000});}
+    :function(fn){setTimeout(fn,60);};
+  ccEquipTemplate(file,function(tpl){
+    const def=CC_EQUIP_SLOTS.botas, pa=def.pairAnchors||[null,null];
+    let scale=null;
+    const paso=function(side){
+      if((genMap.botas||0)!==gen0) return; // ya equipo/quitaron: no tocar
+      if(side>1) return;
+      idle(function(){
+        if((genMap.botas||0)!==gen0) return;
+        const item=ccEquipSplitBoots(tpl.clone(true),side===1);
+        const w=ccEquipFit(item,charRoot,'botas',def.pair[side],pa[side],
+          false,side===1?scale:null);
+        if(side===0&&w&&w.userData.ccFit) scale=w.userData.ccFit.scale;
+        if((genMap.botas||0)===gen0) ccEquipRemove(charRoot,'botas');
+        paso(side+1);
+      });
+    };
+    paso(0);
+  },function(){});
 }
 function ccEquipLoadByName(charRoot, file, cb){
   const meta=ccEquipParseName(file);

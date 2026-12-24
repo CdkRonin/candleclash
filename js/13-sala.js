@@ -706,6 +706,11 @@ function invInit(){
    st.walkClip=pick(['walk','jog','run','move'])||st.idleClip;
    st.action=null;invHeroAnim(false);
    if(typeof invSyncHeroEquip==='function')invSyncHeroEquip();
+   // Pre-hornear botas en idle: equipar todo no debe congelar.
+   const stn0=invCurStation(),files0=INV_SET_FILES[stn0.key];
+   if(files0&&files0.botas&&typeof ccEquipPrebakeBoots==='function'&&
+      invPieceState(stn0.key+':botas')!=='equipado')
+    ccEquipPrebakeBoots(st.hero,'assets-3d/equipo/'+files0.botas);
   },undefined,()=>invStatus('No cargó el personaje.'));
   function invSyncHeroEquip(stnArg,filesArg){
    if(!st.hero||typeof ccEquipLoadByName!=='function')return;
