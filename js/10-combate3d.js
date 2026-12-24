@@ -590,6 +590,17 @@ function ccFindBone(root, names){
 // Caja de la parte del cuerpo en espacio LOCAL del personaje
 // (asi no importa si en combate mira a un lado o al otro).
 function ccBodyPartBox(root, boneNames){
+  // Cache corta: equipar todo mide 13 segmentos seguidos sobre la
+  // misma pose; sin cache cada pieza re-escaneaba el cuerpo entero.
+  const cacheKey=(boneNames||[]).join(',');
+  const cache=root.userData.ccPartBoxCache||(root.userData.ccPartBoxCache={});
+  const hit=cache[cacheKey];
+  if(hit&&Date.now()-hit.t<2000)return hit.box;
+  const box0=ccBodyPartBoxRaw(root,boneNames);
+  if(box0)cache[cacheKey]={t:Date.now(),box:box0};
+  return box0;
+}
+function ccBodyPartBoxRaw(root, boneNames){
   const want=(boneNames||[]).map(ccBoneKey);
   root.updateMatrixWorld(true);
   const invRoot=new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -610,14 +621,18 @@ function ccBodyPartBox(root, boneNames){
     o.skeleton.update();
     const boneMats=o.skeleton.bones.map(function(b,i){
       return new THREE.Matrix4().fromArray(o.skeleton.boneMatrices,i*16); });
-    for(let i=0;i<pos.count;i++){
+    const stride=pos.count>30000?4:1; // caja por percentiles: muestreo basta
+    for(let i=0;i<pos.count;i+=stride){
       let w=0;
       for(let k=0;k<4;k++){ const bi=si.getComponent(i,k); if(idx[bi]) w+=sw.getComponent(i,k); }
       if(w<0.35) continue;
       tmp.fromBufferAttribute(pos,i).applyMatrix4(o.bindMatrix);
       v.set(0,0,0);
       for(let k=0;k<4;k++){ const bi=si.getComponent(i,k), wt=sw.getComponent(i,k);
-        if(wt) v.addScaledVector(new THREE.Vector3().copy(tmp).applyMatrix4(boneMats[bi]),wt); }
+        if(wt){ const e=boneMats[bi].elements;
+          v.x+=(e[0]*tmp.x+e[4]*tmp.y+e[8]*tmp.z+e[12])*wt;
+          v.y+=(e[1]*tmp.x+e[5]*tmp.y+e[9]*tmp.z+e[13])*wt;
+          v.z+=(e[2]*tmp.x+e[6]*tmp.y+e[10]*tmp.z+e[14])*wt; } }
       v.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld).applyMatrix4(invRoot);
       pts[0].push(v.x); pts[1].push(v.y); pts[2].push(v.z); samples.push([v.x,v.y,v.z]); n++;
     }
@@ -885,14 +900,17 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
       const geo=o.geometry.clone();
       const pos=geo.attributes.position;
       const skinIndex=new Uint16Array(pos.count*4), skinWeight=new Float32Array(pos.count*4);
-      const v=new THREE.Vector3();
+      const v=new THREE.Vector3(),raw=new THREE.Vector3(),vShaft=new THREE.Vector3();
+      const lwCache={}; // GLB sin soldar: 150k verts, ~25k posiciones unicas
       for(let i=0;i<pos.count;i++){
         const oy=pos.getY(i);
-        const raw=new THREE.Vector3().fromBufferAttribute(pos,i);
+        raw.fromBufferAttribute(pos,i);
         v.copy(raw).applyMatrix4(mFoot);
-        const lw=legWeights(v,oy);
-        const vShaft=raw.clone().applyMatrix4(mShaft);
-        v.lerpVectors(v,vShaft,lw[0]);
+        const key=Math.round(v.x*2000)+','+Math.round(v.y*2000)+','+Math.round(v.z*2000);
+        let lw=lwCache[key];
+        if(!lw){ lw=legWeights(v,oy); lwCache[key]=lw; }
+        vShaft.copy(raw).applyMatrix4(mShaft);
+        v.lerp(vShaft,lw[0]);
         pos.setXYZ(i,v.x,v.y,v.z);
         skinIndex[i*4]=0; skinIndex[i*4+1]=1; skinIndex[i*4+2]=2; skinIndex[i*4+3]=0;
         skinWeight[i*4]=lw[0]; skinWeight[i*4+1]=lw[1]; skinWeight[i*4+2]=lw[2]; skinWeight[i*4+3]=0;
@@ -1286,6 +1304,12 @@ function ccEquipTemplate(file,cb,errCb){
   if(ccEquipTplWait[file]){ccEquipTplWait[file].push([cb,errCb]);return;}
   ccEquipTplWait[file]=[[cb,errCb]];
   f3dNewLoader().load(file,function(g){
+    const meta0=ccEquipParseName(file);
+    g.scene.traverse(function(o){ if(o.isMesh){
+      if(o.geometry&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
+      const ms=Array.isArray(o.material)?o.material:[o.material];
+      ms.forEach(function(m){ if(m){ if(meta0&&meta0.slot!=='botas')ccEquipAntiClip(m,meta0.slot);
+        if(m.side!==THREE.DoubleSide)m.side=THREE.DoubleSide; } }); } });
     ccEquipTplCache[file]=g.scene;
     const w=ccEquipTplWait[file];delete ccEquipTplWait[file];
     w.forEach(function(x){x[0](g.scene);});
