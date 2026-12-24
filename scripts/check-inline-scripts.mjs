@@ -24,7 +24,7 @@ function check(name, file) {
 }
 
 // Archivos propios cargados con src (js/ y vistas/); assets-3d es de terceros.
-const srcs = [...html.matchAll(/<script[^>]*\bsrc="((?:js|vistas)\/[^"]+\.js)"/g)].map((m) => m[1]);
+const srcs = [...html.matchAll(/<script[^>]*\bsrc="((?:js|vistas)\/[^"]+\.js)(?:\?[^"]*)?"/g)].map((m) => m[1]);
 for (const src of srcs) {
   if (!existsSync(src)) {
     console.error(`${src}: MISSING (index.html lo carga y no existe)`);
