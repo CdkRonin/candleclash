@@ -90,7 +90,8 @@ function invEnterLandscape(){
  if(!invLandscapeArmado){invLandscapeArmado=true;
   const gesto=()=>{if(invLandscape)invTryLandscape();};
   addEventListener('pointerdown',gesto,true);
-  addEventListener('touchend',gesto,true);}}
+  addEventListener('touchend',gesto,true);
+  addEventListener('click',gesto,true);}}
 function invExitLandscape(){
  if(!invLandscape)return;invLandscape=false;
  document.body.classList.remove('cc-inv-landscape');
@@ -613,15 +614,14 @@ function invInit(){
   function clearPieces(rig){
    rig.token++;rig.loaded=0;rig.objects={};
    const pg=rig.piecesGroup;
-   while(pg.children.length){const o=pg.children[0];pg.remove(o);
-    o.traverse(m=>{if(m.isMesh){if(m.geometry)m.geometry.dispose();
-     if(m.material&&m.material!==pieceMat){
-      if(m.material.map)m.material.map.dispose();
-      m.material.dispose();}}});}}
+   // Sin dispose: geometria/material/textura son de la plantilla
+   // cacheada compartida con equipar; disponerlos forzaba re-subir
+   // todo a GPU al equipar (pegado escudo/arco/accesorios).
+   while(pg.children.length)pg.remove(pg.children[0]);}
   function dress(o,key,rig){o.traverse(m=>{
    m.userData.piece=key;m.userData.rig=rig;
-   if(m.isMesh){if(m.material&&m.material.map)
-     m.material.side=THREE.DoubleSide;
+   if(m.isMesh){if(m.material&&m.material.map){
+     if(m.material.side!==THREE.DoubleSide)m.material.side=THREE.DoubleSide;}
     else m.material=pieceMat;}});}
   function assignRig(rig,stationIdx){
    const stn=invStation(stationIdx);
@@ -726,7 +726,7 @@ function invInit(){
      if(!st.equipBusy){st.equipBusy=true;
       const paso=()=>{if(invState!==st){st.equipBusy=false;return;}
        let n=0;
-       while(st.equipQueue.length&&n<2){const q=st.equipQueue.shift();
+       while(st.equipQueue.length&&n<1){const q=st.equipQueue.shift();
         if(invPieceState(q.key+':'+q.slot)!=='equipado'||
          st.heroEquip[q.slot]!==q.file)continue;
         n++;
@@ -755,10 +755,13 @@ function invInit(){
   const joy=document.getElementById('inv-joy');
   const knob=document.getElementById('inv-joy-knob');
   let joyActive=false;
-  function joyMove(clientX){
+  function invRotado(){return matchMedia('(orientation:portrait) and (pointer:coarse)').matches;}
+  function joyMove(clientX,clientY){
    const rect=joy.getBoundingClientRect();
-   const cx=rect.left+rect.width/2,max=rect.width/2;
-   const dx=Math.max(-max,Math.min(max,clientX-cx));
+   const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+   const max=(invRotado()?rect.height:rect.width)/2;
+   const raw=invRotado()?(clientY-cy):(clientX-cx);
+   const dx=Math.max(-max,Math.min(max,raw));
    if(knob)knob.style.transform=
     'translate(calc(-50% + '+dx+'px), -50%)';
    const v=dx/max;
@@ -769,8 +772,8 @@ function invInit(){
    if(knob)knob.style.transform='translate(-50%,-50%)';}
   joy.onpointerdown=e=>{e.preventDefault();
    try{joy.setPointerCapture(e.pointerId);}catch(err){}
-   joyActive=true;joyMove(e.clientX);};
-  joy.onpointermove=e=>{if(joyActive)joyMove(e.clientX);};
+   joyActive=true;joyMove(e.clientX,e.clientY);};
+  joy.onpointermove=e=>{if(joyActive)joyMove(e.clientX,e.clientY);};
   joy.onpointerup=joyEnd;joy.onpointercancel=joyEnd;
   st.keyH=e=>{if(e.key==='ArrowLeft'){st.speed=-3.4;st.dir=-1;st.focus=null;}
    if(e.key==='ArrowRight'){st.speed=3.4;st.dir=1;st.focus=null;}};
@@ -787,7 +790,9 @@ function invInit(){
    if(Date.now()-downAt>400||!downXY||
     Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>14)return;
    const r=renderer.domElement.getBoundingClientRect();
-   mouse.set(((e.clientX-r.left)/r.width)*2-1,
+   if(invRotado())mouse.set(((e.clientY-r.top)/r.height)*2-1,
+    -((r.right-e.clientX)/r.width)*2+1);
+   else mouse.set(((e.clientX-r.left)/r.width)*2-1,
     -((e.clientY-r.top)/r.height)*2+1);
    ray.setFromCamera(mouse,camera);
    const hits=ray.intersectObjects(scene.children,true).filter(h=>{
