@@ -828,27 +828,38 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
     // vertice de la bota copia los pesos calf/foot/ball del vertice
     // del cuerpo mas cercano, renormalizados. Antes: mezcla solo
     // por altura de la pieza, sin ball.
+    // ANOMALIA (2026-12-24, Yordi: botas se deforman al entrar/
+    // salir del set, el resto no): todo se horneaba en la POSE DEL
+    // MOMENTO de equipar (muestras de pierna, tobillo/rodilla/bola
+    // y boneInverses). Equipar caminando/girando dejaba la bota
+    // horneada con la rodilla doblada y al volver a Idle quedaba
+    // deformada (medido: alto 0,513 vs 0,419 y bajo el piso).
+    // El resto de piezas cuelga rigido de un hueso y no sufre esto.
+    // Arreglo: hornear SIEMPRE en pose de reposo (bind) del GLB:
+    // muestras = geometria bind, anclas = inversa de las IBM del
+    // esqueleto y boneInverses = las IBM tal cual. Equipar en
+    // cualquier pose da la misma bota; la animacion la mueve
+    // desde reposo, igual que al cuerpo.
     const legSamples=[]; const legGrid={};
+    let bindInv=null; // [calf,foot,ball] IBM en espacio local del root
     (function(){
       const bm=ccEquipBodyMesh(charRoot); if(!bm||!bm.skeleton) return;
       const names=bm.skeleton.bones.map(function(b){return ccBoneKey(b.name);});
       const side=/(_l|left)$/.test(ccBoneKey(bone.name))?'l':'r';
       const want=['calf_'+side,'foot_'+side,'ball_'+side].map(function(n){return names.indexOf(n);});
       if(want[0]<0||want[1]<0) return;
+      if(bm.skeleton.boneInverses&&want[2]>=0)
+        bindInv=want.map(function(i){return bm.skeleton.boneInverses[i].clone();});
       const pos=bm.geometry.attributes.position, si=bm.geometry.attributes.skinIndex, sw=bm.geometry.attributes.skinWeight;
-      bm.skeleton.update();
-      const boneMats=bm.skeleton.bones.map(function(b,i){return new THREE.Matrix4().fromArray(bm.skeleton.boneMatrices,i*16);});
-      const invRoot3=new THREE.Matrix4().copy(charRoot.matrixWorld).invert();
-      const tmp=new THREE.Vector3(), v=new THREE.Vector3(), tmp2=new THREE.Vector3();
+      const v=new THREE.Vector3();
       for(let i=0;i<pos.count;i++){
         const w=[0,0,0]; let tot=0;
         for(let k=0;k<4;k++){ const bi=si.getComponent(i,k), wt=sw.getComponent(i,k);
           for(let j=0;j<3;j++) if(bi===want[j]){ w[j]+=wt; tot+=wt; } }
         if(tot<0.2) continue;
-        tmp.fromBufferAttribute(pos,i).applyMatrix4(bm.bindMatrix); v.set(0,0,0);
-        for(let k=0;k<4;k++){ const bi=si.getComponent(i,k), wt=sw.getComponent(i,k);
-          if(wt) v.addScaledVector(tmp2.copy(tmp).applyMatrix4(boneMats[bi]),wt); }
-        v.applyMatrix4(bm.bindMatrixInverse).applyMatrix4(bm.matrixWorld).applyMatrix4(invRoot3);
+        // Pose de reposo: la geometria bind ya esta en espacio
+        // local del personaje (bindMatrix del loader).
+        v.fromBufferAttribute(pos,i).applyMatrix4(bm.bindMatrix);
         const smp={x:v.x,y:v.y,z:v.z,w:[w[0]/tot,w[1]/tot,w[2]/tot]};
         legSamples.push(smp);
         const key=Math.floor(v.x/0.05)+','+Math.floor(v.y/0.05)+','+Math.floor(v.z/0.05);
@@ -869,9 +880,13 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
       return [t,1-t,0];
     }
     const invRoot2=new THREE.Matrix4().copy(charRoot.matrixWorld).invert();
-    const ankle=footBone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
-    const knee=bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
-    const ball=ballBone.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2);
+    // Anclas en pose de reposo (inversa de la IBM); respaldo a la
+    // pose actual solo si el esqueleto no trae IBM.
+    const bindPos=function(idx,b){
+      if(bindInv) return new THREE.Vector3().setFromMatrixPosition(
+        new THREE.Matrix4().copy(bindInv[idx]).invert());
+      return b.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot2); };
+    const ankle=bindPos(1,footBone), knee=bindPos(0,bone), ball=bindPos(2,ballBone);
     // Union hueso con hueso (orden Yordi 2026-12-22): el punto de
     // union de la bota (cavity: eje de cana a altura del tobillo)
     // cae EXACTO sobre el hueso foot; la planta/punta se orienta
@@ -922,8 +937,11 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
       const sm=new THREE.SkinnedMesh(geo,o.material);
       sm.castShadow=true; sm.frustumCulled=false;
       const legBones=[bone,footBone,ballBone];
+      // boneInverses = IBM de reposo (geometria horneada en
+      // reposo); respaldo a la pose de equipar si no hay IBM.
       const skel=new THREE.Skeleton(legBones,
-        legBones.map(function(b){ return new THREE.Matrix4().copy(b.matrixWorld).invert()
+        bindInv?bindInv.map(function(m){return m.clone();})
+        :legBones.map(function(b){ return new THREE.Matrix4().copy(b.matrixWorld).invert()
           .multiply(charRoot.matrixWorld); }));
       sm.bind(skel,new THREE.Matrix4());
       wrap.add(sm);
