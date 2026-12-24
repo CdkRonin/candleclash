@@ -839,7 +839,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
       bm.skeleton.update();
       const boneMats=bm.skeleton.bones.map(function(b,i){return new THREE.Matrix4().fromArray(bm.skeleton.boneMatrices,i*16);});
       const invRoot3=new THREE.Matrix4().copy(charRoot.matrixWorld).invert();
-      const tmp=new THREE.Vector3(), v=new THREE.Vector3();
+      const tmp=new THREE.Vector3(), v=new THREE.Vector3(), tmp2=new THREE.Vector3();
       for(let i=0;i<pos.count;i++){
         const w=[0,0,0]; let tot=0;
         for(let k=0;k<4;k++){ const bi=si.getComponent(i,k), wt=sw.getComponent(i,k);
@@ -847,7 +847,7 @@ function ccEquipFit(item, charRoot, slot, boneName, anchorOverride, mirrored, sc
         if(tot<0.2) continue;
         tmp.fromBufferAttribute(pos,i).applyMatrix4(bm.bindMatrix); v.set(0,0,0);
         for(let k=0;k<4;k++){ const bi=si.getComponent(i,k), wt=sw.getComponent(i,k);
-          if(wt) v.addScaledVector(new THREE.Vector3().copy(tmp).applyMatrix4(boneMats[bi]),wt); }
+          if(wt) v.addScaledVector(tmp2.copy(tmp).applyMatrix4(boneMats[bi]),wt); }
         v.applyMatrix4(bm.bindMatrixInverse).applyMatrix4(bm.matrixWorld).applyMatrix4(invRoot3);
         const smp={x:v.x,y:v.y,z:v.z,w:[w[0]/tot,w[1]/tot,w[2]/tot]};
         legSamples.push(smp);
@@ -965,29 +965,28 @@ function ccEquipSplitBoots(item, keepPositiveZ){
       const z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3;
       return keepPositiveZ ? z>0 : z<0;
     };
-    if(geo.index){
-      const idx=geo.index.array, kept=[];
-      for(let i=0;i<idx.length;i+=3)
-        if(keepTri(idx[i],idx[i+1],idx[i+2])) kept.push(idx[i],idx[i+1],idx[i+2]);
-      geo.setIndex(kept);
-    }else{
-      const kept=[];
-      for(let i=0;i<pos.count;i+=3) if(keepTri(i,i+1,i+2)) kept.push(i,i+1,i+2);
-      Object.keys(geo.attributes).forEach(function(name){
-        const at=geo.attributes[name], arr=new at.array.constructor(kept.length*at.itemSize);
-        kept.forEach(function(src,j){
-          for(let k=0;k<at.itemSize;k++) arr[j*at.itemSize+k]=at.array[src*at.itemSize+k];
-        });
-        geo.setAttribute(name,new THREE.BufferAttribute(arr,at.itemSize));
-      });
+    // ANOMALIA (2026-12-24): filtrar solo el indice dejaba TODOS
+    // los vertices del par en cada bota (39.632 medidos en el GLB
+    // vivo): bootRig horneaba el par entero dos veces y la GPU
+    // subia el doble. Se compacta a los vertices usados por los
+    // triangulos de esta mitad (~mitad), sin tocar forma ni UV.
+    const srcIdx=geo.index?geo.index.array:null, kept=[];
+    const triCount=srcIdx?srcIdx.length:pos.count;
+    for(let i=0;i<triCount;i+=3){
+      const a=srcIdx?srcIdx[i]:i, b=srcIdx?srcIdx[i+1]:i+1, c=srcIdx?srcIdx[i+2]:i+2;
+      if(keepTri(a,b,c)) kept.push(a,b,c);
     }
-    // computeBoundingBox mira TODOS los vertices, incluidos los de
-    // la otra bota ya filtrados del indice: caja manual de lo kept.
-    geo.boundingBox=new THREE.Box3();
-    const keptIdx=geo.index?geo.index.array:kept;
-    const v=new THREE.Vector3();
-    for(let i=0;i<keptIdx.length;i++){ v.fromBufferAttribute(pos,keptIdx[i]); geo.boundingBox.expandByPoint(v); }
-    geo.boundingSphere=geo.boundingBox.getBoundingSphere(new THREE.Sphere());
+    const remap=new Int32Array(pos.count).fill(-1), used=[];
+    kept.forEach(function(src){ if(remap[src]<0){ remap[src]=used.length; used.push(src); } });
+    Object.keys(geo.attributes).forEach(function(name){
+      const at=geo.attributes[name], arr=new at.array.constructor(used.length*at.itemSize);
+      used.forEach(function(src,j){
+        for(let k=0;k<at.itemSize;k++) arr[j*at.itemSize+k]=at.array[src*at.itemSize+k];
+      });
+      geo.setAttribute(name,new THREE.BufferAttribute(arr,at.itemSize));
+    });
+    geo.setIndex(kept.map(function(src){ return remap[src]; }));
+    geo.computeBoundingBox(); geo.computeBoundingSphere();
     o.geometry=geo;
   });
   return out;
