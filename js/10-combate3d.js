@@ -1274,6 +1274,26 @@ function ccEquipSkinned(item, charRoot, slot){
 // que el personaje no salga sin pieza en combate. meta.file/rank
 // reflejan el archivo realmente cargado y meta.fallbackFrom el
 // pedido original.
+// Plantilla parseada por archivo (2026-12-24): la Sala carga las
+// 13 piezas en el maniqui y al equipar se volvian a descargar y
+// parsear las mismas (50k caras + texturas cada una) = pegado de
+// ~5 s en el A05 al dar Equipar todo. Ahora el GLB se parsea una
+// sola vez y cada uso clona la plantilla (geometria y textura
+// compartidas, ya subidas a GPU por el maniqui).
+const ccEquipTplCache={}, ccEquipTplWait={};
+function ccEquipTemplate(file,cb,errCb){
+  if(ccEquipTplCache[file]){cb(ccEquipTplCache[file]);return;}
+  if(ccEquipTplWait[file]){ccEquipTplWait[file].push([cb,errCb]);return;}
+  ccEquipTplWait[file]=[[cb,errCb]];
+  f3dNewLoader().load(file,function(g){
+    ccEquipTplCache[file]=g.scene;
+    const w=ccEquipTplWait[file];delete ccEquipTplWait[file];
+    w.forEach(function(x){x[0](g.scene);});
+  },undefined,function(e){
+    const w=ccEquipTplWait[file];delete ccEquipTplWait[file];
+    w.forEach(function(x){if(x[1])x[1](e);});
+  });
+}
 function ccEquipLoadByName(charRoot, file, cb){
   const meta=ccEquipParseName(file);
   if(!meta||!charRoot){ if(cb)cb(null,meta); return; }
@@ -1285,19 +1305,20 @@ function ccEquipLoadByName(charRoot, file, cb){
   const genMap=charRoot.userData.ccEquipGen||(charRoot.userData.ccEquipGen={});
   const gen=(genMap[meta.slot]=(genMap[meta.slot]||0)+1);
   (function attempt(current){
-    f3dNewLoader().load(current,function(g){
+    ccEquipTemplate(current,function(tpl){
       if(genMap[meta.slot]!==gen) return; // carga superada: no ensamblar
       ccEquipRemove(charRoot,meta.slot); // una sola version por slot
       const def=CC_EQUIP_SLOTS[meta.slot];
-      const w=ccEquipSkinned(g.scene,charRoot,meta.slot)
-        || (def&&def.pair?ccEquipFitPair(g.scene,charRoot,meta.slot)
-                           :ccEquipFit(g.scene,charRoot,meta.slot));
+      const item=tpl.clone(true);
+      const w=ccEquipSkinned(item,charRoot,meta.slot)
+        || (def&&def.pair?ccEquipFitPair(item,charRoot,meta.slot)
+                           :ccEquipFit(item,charRoot,meta.slot));
       if(current!==file){
         meta.fallbackFrom=file; meta.file=current;
         meta.rank=ccEquipParseName(current).rank;
       }
       if(cb)cb(w,meta);
-    },undefined,function(){
+    },function(){
       if(genMap[meta.slot]!==gen) return;
       const ri=meta.rank?CC_EQUIP_RANKS.indexOf(
         (ccEquipParseName(current)||{}).rank):-1;
