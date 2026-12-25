@@ -23,7 +23,7 @@ const F3D_CHARS = [
   { id: 'forjado',   name: 'Forjado',   file: 'assets-3d/forjado-min.glb' },
   { id: 'ciborg',    name: 'Cíborg',    file: 'assets-3d/ciborg-min.glb' },
   { id: 'humano',    name: 'Humano',    file: 'assets-3d/humano-min.glb' },
-  { id: 'elfo',      name: 'Elfo',      file: 'assets-3d/elfo-min.glb' },
+  { id: 'elfo',      name: 'Elfo',      file: 'assets-3d/af/elfo-nuevo-v1.glb' },
   { id: 'orco',      name: 'Orco',      file: 'assets-3d/orco-min.glb' },
   { id: 'goblin',    name: 'Goblin',    file: 'assets-3d/goblin-min.glb',    h: 0.68 },
   { id: 'alienigena', name: 'Alienígena', file: 'assets-3d/alienigena-min.glb' },
@@ -1808,7 +1808,7 @@ function f3dLoadPair(pair, cb, pilot) {
     if (i >= defs.length) { cb(); return; }
     const def = defs[i++];
     if (f3dCache[def.id]) { next(); return; }
-    f3dLoadCharacter(def, next, pilot ? ('assets-3d/af/' + def.id + '-min-v8.glb') : null);
+    f3dLoadCharacter(def, next, pilot ? (def.id === 'elfo' ? def.file : 'assets-3d/af/' + def.id + '-min-v8.glb') : null); // Elfo nuevo (Yordi 2026-12-25): el anterior se borro
   };
   next();
 }
