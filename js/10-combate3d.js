@@ -1647,6 +1647,7 @@ function f3dLoadArena() {
       root.traverse(function (o) {
         if (o.isMesh) {
           o.castShadow = false; o.receiveShadow = true;
+          o.layers.enable(1); // luz bajita solo arena (Yordi 22:45)
           const mats = Array.isArray(o.material) ? o.material : [o.material];
           mats.forEach(function (m) {
             if (!m) return;
@@ -1752,6 +1753,14 @@ function f3dBuildScene() {
   const rim = new THREE.DirectionalLight(0x9fc0ff, 0.7);
   rim.position.set(0, 4, -6);
   scene.add(rim);
+  // Luz bajita bajita (Yordi 2026-12-26 22:45): relleno muy bajo,
+  // desde abajo/frente, SOLO capa 1 (arena + pasto/hongos), para
+  // levantar las sombras de la arena sin tocar personajes ni
+  // perder el contraste recien logrado.
+  const luzBaja = new THREE.DirectionalLight(0xffe8c8, 0.22);
+  luzBaja.position.set(0, 1.0, 9);
+  luzBaja.layers.set(1);
+  scene.add(luzBaja);
   // Fondo degradado que llena la pantalla tras la arena (Yordi
   // 2026-12-13): sin lados vacíos en ninguna arena ni pantalla.
   // No se toca el tamaño de la arena; es solo el telón de fondo.
@@ -1798,27 +1807,27 @@ function f3dBuildScene() {
     }
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(95, 47),
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(150, 75),
       new THREE.MeshBasicMaterial({ map: tex, depthWrite: false, toneMapped: false }));
-    bg.name = 'f3d-backdrop'; bg.position.set(0, 9, -19);
+    bg.name = 'f3d-backdrop'; bg.position.set(0, 13, -24);
     scene.add(bg);
   } catch (bgErr) {}
   // Suelo extendido de pasto + honguitos 3D simples (instanciados,
   // 3 draw calls) a los lados de la plataforma.
   try {
-    const pasto = new THREE.Mesh(new THREE.CircleGeometry(30, 40),
+    const pasto = new THREE.Mesh(new THREE.CircleGeometry(48, 48),
       new THREE.MeshStandardMaterial({ color: 0x1e5c33, roughness: 1 }));
     pasto.name = 'f3d-pasto'; pasto.rotation.x = -Math.PI / 2;
-    pasto.position.y = -0.38; pasto.receiveShadow = true;
+    pasto.position.y = -0.38; pasto.receiveShadow = true; pasto.layers.enable(1);
     scene.add(pasto);
     let seed2 = 31; const rnd2 = function () { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
-    const N = 46, dummy = new THREE.Object3D();
+    const N = 80, dummy = new THREE.Object3D();
     const tallos = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.08, 0.34, 6),
       new THREE.MeshStandardMaterial({ color: 0xf2e3c2, roughness: 0.9 }), N);
     const sombreros = new THREE.InstancedMesh(new THREE.ConeGeometry(0.24, 0.22, 10),
       new THREE.MeshStandardMaterial({ color: 0xd94f3d, roughness: 0.7, emissive: 0x551108 }), N);
     for (let i = 0; i < N; i++) {
-      const ang = rnd2() * Math.PI * 2, rad = 5.6 + rnd2() * 6.5;
+      const ang = rnd2() * Math.PI * 2, rad = 5.6 + rnd2() * 13;
       const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad * 0.55 - 0.6;
       const esc = 0.7 + rnd2() * 1.5;
       dummy.position.set(x, -0.38 + 0.17 * esc, z); dummy.scale.setScalar(esc);
@@ -1828,18 +1837,19 @@ function f3dBuildScene() {
       sombreros.setMatrixAt(i, dummy.matrix);
     }
     tallos.name = 'f3d-hongos-tallo'; sombreros.name = 'f3d-hongos-sombrero';
+    tallos.layers.enable(1); sombreros.layers.enable(1);
     scene.add(tallos); scene.add(sombreros);
-    const M = 220;
+    const M = 340;
     const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.42, 5),
       new THREE.MeshStandardMaterial({ color: 0x2e8b47, roughness: 1 }), M);
     for (let i = 0; i < M; i++) {
-      const ang = rnd2() * Math.PI * 2, rad = 5.2 + rnd2() * 9;
+      const ang = rnd2() * Math.PI * 2, rad = 5.2 + rnd2() * 17;
       dummy.position.set(Math.cos(ang) * rad, -0.2, Math.sin(ang) * rad * 0.55 - 0.6);
       dummy.scale.setScalar(0.7 + rnd2() * 1.3);
       dummy.rotation.set((rnd2() - 0.5) * 0.5, 0, (rnd2() - 0.5) * 0.5);
       dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
     }
-    matas.name = 'f3d-matas'; scene.add(matas);
+    matas.name = 'f3d-matas'; matas.layers.enable(1); scene.add(matas);
   } catch (pastoErr) {}
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(5.4, 48),
@@ -1897,10 +1907,10 @@ function f3dFrameCamera() {
   // a los luchadores a la mitad, no se hace).
   let targetY = 0.85;
   if (f3dArenaTop) {
-    targetY = 1.15;
+    targetY = 1.35; // Yordi 22:45: mas lejos, ver arena completa y sombras
     const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(3.65, halfH * 1.26, Math.max(halfH, need)); // un paso mas lejos con fondo 2.5D (Yordi 22:33)
+    halfH = Math.min(4.6, halfH * 1.55, Math.max(halfH, need)); // Yordi 22:45: alejar mucho mas, piso pasto/hongos cubre la vista
   }
   // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
   // con ?cam=paralela para comparar, el angulo principal no cambia.
