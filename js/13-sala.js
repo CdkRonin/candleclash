@@ -693,7 +693,7 @@ function invInit(){
      b.plq.draw(INV_RACES[r][0].toUpperCase(),'#FFD700');}});}
   // ---- personaje Elfo nuevo caminando (Yordi 2026-12-25) ----
   st.heroBlob=blob(scene,st.px,.85,1.15,.85);
-  loader.load('assets-3d/af/elfo-nuevo-v1.glb',gl=>{
+  loader.load('assets-3d/af/elfo-nuevo-v2.glb',gl=>{
    if(invState!==st)return;st.hero=gl.scene;
    st.hero.position.set(st.px,0,.85);scene.add(st.hero);
    st.hero.traverse(o=>{o.frustumCulled=false;});
