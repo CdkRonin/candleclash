@@ -1772,20 +1772,20 @@ function f3dBuildScene() {
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
     const g = cv.getContext('2d');
     const gr = g.createLinearGradient(0, 0, 0, 512);
-    gr.addColorStop(0, '#0d2b33'); gr.addColorStop(0.45, '#17453c');
-    gr.addColorStop(0.75, '#1d5c3a'); gr.addColorStop(1, '#123d26');
+    gr.addColorStop(0, '#7fb6c9'); gr.addColorStop(0.35, '#3d7f78');
+    gr.addColorStop(0.65, '#2c6e4a'); gr.addColorStop(1, '#173f28');
     g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
     let seed = 7; const rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     // luna suave
     g.fillStyle = 'rgba(255,244,200,0.85)';
-    g.beginPath(); g.arc(800, 80, 34, 0, 7); g.fill();
+    g.beginPath(); g.arc(660, 120, 40, 0, 7); g.fill();
     g.fillStyle = 'rgba(255,244,200,0.18)';
-    g.beginPath(); g.arc(800, 80, 62, 0, 7); g.fill();
+    g.beginPath(); g.arc(660, 120, 72, 0, 7); g.fill();
     // capas de pinos: lejos claro, cerca oscuro (parallax pintado)
-    [[300, 90, '#1c5a44'], [360, 130, '#14452f'], [430, 180, '#0c3320']].forEach(function (capa) {
+    [[370, 150, '#2a6b52'], [425, 195, '#173f2c'], [485, 245, '#0a2417']].forEach(function (capa) {
       const base = capa[0], alto = capa[1];
       g.fillStyle = capa[2];
-      for (let x = -40; x < 1064; x += 26 + rnd() * 30) {
+      for (let x = -40; x < 1064; x += 20 + rnd() * 22) {
         const h = alto * (0.7 + rnd() * 0.6), w = h * 0.42;
         g.beginPath();
         g.moveTo(x, base - h); g.lineTo(x - w / 2, base); g.lineTo(x + w / 2, base);
@@ -1796,7 +1796,7 @@ function f3dBuildScene() {
     });
     // honguitos brillantes y luciernagas
     for (let i = 0; i < 90; i++) {
-      const x = rnd() * 1024, y = 400 + rnd() * 100, r = 2 + rnd() * 5;
+      const x = rnd() * 1024, y = 430 + rnd() * 70, r = 5 + rnd() * 9;
       g.fillStyle = i % 3 ? 'rgba(255,120,90,0.9)' : 'rgba(120,255,200,0.9)';
       g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.fill();
       g.fillStyle = 'rgba(255,240,210,0.9)'; g.fillRect(x - 1, y, 2, r);
@@ -1807,18 +1807,18 @@ function f3dBuildScene() {
     }
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(150, 75),
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(46, 23),
       new THREE.MeshBasicMaterial({ map: tex, depthWrite: false, toneMapped: false }));
-    bg.name = 'f3d-backdrop'; bg.position.set(0, 13, -24);
+    bg.name = 'f3d-backdrop'; bg.position.set(0, 5.5, -17);
     scene.add(bg);
   } catch (bgErr) {}
   // Suelo extendido de pasto + honguitos 3D simples (instanciados,
   // 3 draw calls) a los lados de la plataforma.
   try {
     const pasto = new THREE.Mesh(new THREE.CircleGeometry(48, 48),
-      new THREE.MeshStandardMaterial({ color: 0x1e5c33, roughness: 1 }));
+      new THREE.MeshStandardMaterial({ color: 0x2e7d43, roughness: 1, emissive: 0x0d2f18 }));
     pasto.name = 'f3d-pasto'; pasto.rotation.x = -Math.PI / 2;
-    pasto.position.y = -0.38; pasto.receiveShadow = true; pasto.layers.enable(1);
+    pasto.position.y = -0.30; pasto.receiveShadow = true; pasto.layers.enable(1);
     scene.add(pasto);
     let seed2 = 31; const rnd2 = function () { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
     const N = 80, dummy = new THREE.Object3D();
@@ -1827,13 +1827,13 @@ function f3dBuildScene() {
     const sombreros = new THREE.InstancedMesh(new THREE.ConeGeometry(0.24, 0.22, 10),
       new THREE.MeshStandardMaterial({ color: 0xd94f3d, roughness: 0.7, emissive: 0x551108 }), N);
     for (let i = 0; i < N; i++) {
-      const ang = rnd2() * Math.PI * 2, rad = 5.6 + rnd2() * 13;
-      const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad * 0.55 - 0.6;
-      const esc = 0.7 + rnd2() * 1.5;
-      dummy.position.set(x, -0.38 + 0.17 * esc, z); dummy.scale.setScalar(esc);
+      const lado = i % 2 ? 1 : -1;
+      const x = lado * (2.4 + rnd2() * 3.4), z = -1.5 + rnd2() * 5.5;
+      const esc = 1.1 + rnd2() * 1.8;
+      dummy.position.set(x, -0.30 + 0.17 * esc, z); dummy.scale.setScalar(esc);
       dummy.rotation.set(0, rnd2() * 3, 0); dummy.updateMatrix();
       tallos.setMatrixAt(i, dummy.matrix);
-      dummy.position.y = -0.38 + 0.40 * esc; dummy.updateMatrix();
+      dummy.position.y = -0.30 + 0.40 * esc; dummy.updateMatrix();
       sombreros.setMatrixAt(i, dummy.matrix);
     }
     tallos.name = 'f3d-hongos-tallo'; sombreros.name = 'f3d-hongos-sombrero';
@@ -1843,9 +1843,9 @@ function f3dBuildScene() {
     const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.42, 5),
       new THREE.MeshStandardMaterial({ color: 0x2e8b47, roughness: 1 }), M);
     for (let i = 0; i < M; i++) {
-      const ang = rnd2() * Math.PI * 2, rad = 5.2 + rnd2() * 17;
-      dummy.position.set(Math.cos(ang) * rad, -0.2, Math.sin(ang) * rad * 0.55 - 0.6);
-      dummy.scale.setScalar(0.7 + rnd2() * 1.3);
+      const ladoM = i % 2 ? 1 : -1;
+      dummy.position.set(ladoM * (2.0 + rnd2() * 4.2), -0.12, -2 + rnd2() * 6.5);
+      dummy.scale.setScalar(1.2 + rnd2() * 1.8);
       dummy.rotation.set((rnd2() - 0.5) * 0.5, 0, (rnd2() - 0.5) * 0.5);
       dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
     }
@@ -1907,10 +1907,10 @@ function f3dFrameCamera() {
   // a los luchadores a la mitad, no se hace).
   let targetY = 0.85;
   if (f3dArenaTop) {
-    targetY = 1.35; // Yordi 22:45: mas lejos, ver arena completa y sombras
+    targetY = 2.4; // Yordi 22:58: alejar mas, ver toda la arena con techo
     const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(4.6, halfH * 1.55, Math.max(halfH, need)); // Yordi 22:45: alejar mucho mas, piso pasto/hongos cubre la vista
+    halfH = Math.min(5.8, halfH * 2.0, Math.max(halfH, need)); // Yordi 22:58: toda la arena; luchadores ~17% del alto
   }
   // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
   // con ?cam=paralela para comparar, el angulo principal no cambia.
