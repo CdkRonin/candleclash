@@ -278,8 +278,8 @@ function ccSyncLightToggle() {
 }
 function ccApplyLightToFight() {
   if (!f3dRenderer) return;
-  f3dRenderer.setPixelRatio(ccLightMode ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
-  if (f3dSun) f3dSun.castShadow = !ccLightMode;
+  f3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ccLightMode ? 1.25 : 1.5));
+  if (f3dSun) { const sz = ccLightMode ? 512 : 1024; if (f3dSun.shadow.mapSize.x !== sz) { f3dSun.shadow.mapSize.set(sz, sz); if (f3dSun.shadow.map) { f3dSun.shadow.map.dispose(); f3dSun.shadow.map = null; } } f3dSun.castShadow = true; }
   f3dFrameCamera();
 }
 function ccSetLightMode(on) {
@@ -341,8 +341,21 @@ function ccDetectWeakPhone() {
 // y se promedian 300; si sostiene menos de 25 fps, se ofrece el modo
 // ligero al salir de la pelea (ccPendingLightOffer -> f3dStop).
 function ccFpsReset() { ccFpsLast = 0; ccFpsWarm = 0; ccFpsFrames = 0; ccFpsTime = 0; }
+let ccPerfFrames = [], ccPerfStart = 0, ccPerfFirst = 0, ccGpuName = '';
+function ccPerfSave() {
+  try {
+    if (ccPerfFrames.length < 60) return;
+    const arr = ccPerfFrames.slice().sort(function (a, b) { return a - b; });
+    const sum = arr.reduce(function (a, b) { return a + b; }, 0);
+    if (!ccGpuName) { try { const gl = f3dRenderer && f3dRenderer.getContext(); const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); ccGpuName = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : ''; } catch (e) {} }
+    localStorage.setItem('cc-perf', JSON.stringify({ fecha: Date.now(), fpsMedio: Math.round(1000 / (sum / arr.length) * 10) / 10, p95FrameMs: Math.round(arr[Math.floor(arr.length * 0.95)] * 10) / 10, primerFrameMs: ccPerfFirst ? Math.round(ccPerfFirst - ccPerfStart) : null, dpr: Math.min(window.devicePixelRatio || 1, ccLightMode ? 1.25 : 1.5), ligero: ccLightMode, gpu: ccGpuName }));
+  } catch (e) {}
+}
 function ccFpsProbe(t) {
-  if (ccLightDecided || ccLightMode || ccPendingLightOffer) return;
+  if (!ccPerfStart) ccPerfStart = t;
+  if (!ccPerfFirst && ccFpsLast) ccPerfFirst = t;
+  if (ccFpsLast) { const pd = t - ccFpsLast; if (pd > 0 && pd < 1000) { ccPerfFrames.push(pd); if (ccPerfFrames.length >= 600) { ccPerfSave(); ccPerfFrames = []; } } }
+  if (ccLightDecided || ccLightMode || ccPendingLightOffer) { ccFpsLast = t; return; }
   if (ccFpsLast) {
     const d = t - ccFpsLast;
     if (ccFpsWarm < 60) ccFpsWarm++;
@@ -1581,6 +1594,7 @@ const F3D_ARENAS = [
   { id:'gnomo-piloto', file:'assets-3d/arenas-min/gnomo-arena-piloto-50k-v2.glb', scale:14.545, topZ:0.160, centerX:0.145, centerZ:1.396 },
 ];
 let f3dArena = null, f3dArenaFailed = false, f3dArenaDef = null;
+let f3dArenaTop = null; // {y,z} vertice mas alto real de la arena cargada
 const f3dArenaCache = {};
 function f3dPickArena() {
   // Al azar, sin repetir la anterior si hay más de una.
@@ -1592,6 +1606,24 @@ function f3dPickArena() {
   f3dArenaFailed = false;
   if (f3dScene) f3dLoadArena();
   return def;
+}
+function f3dMeasureArenaTop(root) {
+  try {
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    let topY = box.max.y, topZ = (box.min.z + box.max.z) / 2;
+    const v = new THREE.Vector3();
+    root.traverse(function (o) {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (v.y >= topY - 0.001) { topY = v.y; topZ = v.z; }
+      }
+    });
+    f3dArenaTop = { y: topY, z: topZ };
+  } catch (e) { f3dArenaTop = null; }
+  f3dFrameCamera();
 }
 function f3dShowArenaRoot(root) {
   if (f3dArena && f3dArena !== root) f3dScene.remove(f3dArena);
@@ -1605,7 +1637,7 @@ function f3dShowArenaRoot(root) {
 function f3dLoadArena() {
   if (!f3dScene) return;
   const def = f3dArenaDef || f3dPickArena();
-  if (f3dArenaCache[def.id]) { f3dShowArenaRoot(f3dArenaCache[def.id]); return; }
+  if (f3dArenaCache[def.id]) { f3dShowArenaRoot(f3dArenaCache[def.id]); if (!f3dArenaTop) f3dMeasureArenaTop(f3dArenaCache[def.id]); return; }
   if (f3dArenaCache[def.id] === false) { f3dArenaFailed = true; return; }
   f3dArenaCache[def.id] = 'loading';
   try {
@@ -1623,7 +1655,7 @@ function f3dLoadArena() {
             m.side = THREE.DoubleSide;
             if (typeof m.metalness === 'number') m.metalness = 0;
             if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 0.15;
-            if (m.color) m.color.setScalar(0.62);
+            if (m.color) m.color.setRGB(0.82, 0.74, 0.66); // tinte calido Azul, no gris plano
           });
         }
       });
@@ -1641,7 +1673,7 @@ function f3dLoadArena() {
       root.position.y = -def.topZ * def.scale * az;
       f3dArenaCache[def.id] = root;
       // Solo se muestra si sigue siendo la arena de esta batalla.
-      if (f3dArenaDef && f3dArenaDef.id === def.id) f3dShowArenaRoot(root);
+      if (f3dArenaDef && f3dArenaDef.id === def.id) { f3dShowArenaRoot(root); f3dMeasureArenaTop(root); }
     }, ccProgresoCarga('arena'), function () { ccCargaBatalla(100);
       f3dArenaCache[def.id] = false;
       if (f3dArenaDef && f3dArenaDef.id === def.id) {
@@ -1681,12 +1713,12 @@ function f3dBuildScene() {
     f3dInfo('Este navegador no pudo iniciar WebGL, necesario para ver los personajes en 3D.');
     return false;
   }
-  renderer.setPixelRatio(ccLightMode ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ccLightMode ? 1.25 : 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
+  renderer.toneMappingExposure = 1.12; // Azul 2026-12-26: menos lavado
   stage.appendChild(renderer.domElement);
   // Ambiente de estudio (igual que arena-3d): sin mapa de entorno
   // los materiales PBR se ven casi negros aunque haya luces.
@@ -1694,26 +1726,26 @@ function f3dBuildScene() {
     try {
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-      if ('environmentIntensity' in scene) scene.environmentIntensity = 0.5;
+      if ('environmentIntensity' in scene) scene.environmentIntensity = 0.3;
     } catch (envErr) { /* sin entorno, las luces reforzadas bastan */ }
   }, 60);
   // Cámara FIJA lateral (Yordi 2026-12-07): sin OrbitControls, la
   // cámara no se mueve durante la pelea real 1v1. El 3v3 necesitará
   // otro encuadre más adelante.
-  scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x55432a, 1.1));
-  scene.add(new THREE.AmbientLight(0xfff4e0, 0.3));
+  scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x55432a, 0.75));
+  scene.add(new THREE.AmbientLight(0xfff4e0, 0.12));
   const sun = new THREE.DirectionalLight(0xffe3b3, 2.4);
   sun.position.set(3, 6, 4);
-  sun.castShadow = !ccLightMode;
+  sun.castShadow = true; // ligero: sombra 512, no sin sombra (Azul)
   f3dSun = sun;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(ccLightMode ? 512 : 1024, ccLightMode ? 512 : 1024);
   sun.shadow.camera.left = -6.5; sun.shadow.camera.right = 6.5;
   sun.shadow.camera.top = 6.5; sun.shadow.camera.bottom = -6.5;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xcfe0ff, 0.85);
+  const fill = new THREE.DirectionalLight(0xcfe0ff, 0.5);
   fill.position.set(-4, 2.5, 5);
   scene.add(fill);
-  const front = new THREE.DirectionalLight(0xffffff, 0.7);
+  const front = new THREE.DirectionalLight(0xffffff, 0.35);
   front.position.set(0, 2.2, 7);
   scene.add(front);
   const rim = new THREE.DirectionalLight(0x9fc0ff, 0.7);
@@ -1781,6 +1813,20 @@ function f3dFrameCamera() {
   // En vertical se recorta la plataforma por los lados antes que
   // achicar a los luchadores (tope de media altura 2.9).
   let halfH = Math.min(2.9, Math.max(2.05, 5.0 / aspect));
+  // Encuadre Azul 2026-12-26: con la caja real de la arena se sube
+  // el objetivo a 1.15 y se abre halfH para incluir el techo
+  // (+0.3 m), con tope 3.4 y sin achicar luchadores mas de ~15%
+  // (el techo real Gnomo mide 6.5 m: incluirlo entero achicaria
+  // a los luchadores a la mitad, no se hace).
+  let targetY = 0.85;
+  if (f3dArenaTop) {
+    targetY = 1.15;
+    const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
+    const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
+    halfH = Math.min(3.4, halfH * 1.18, Math.max(halfH, need));
+  }
+  f3dCamera.position.y = f3dCamBase.y;
+  f3dCamera.lookAt(0, targetY, 0);
   // FOV para que la media altura visible en z=0 siga siendo halfH
   // (distancia camara-luchadores ~15.5 m).
   f3dCamera.aspect = aspect;
@@ -2210,7 +2256,7 @@ function f3dStart() {
   if (f3dRunning) return;
   f3dRunning = true;
   f3dLastTick = 0; f3dAcc = 0;
-  ccFpsReset();
+  ccFpsReset(); ccPerfFrames = []; ccPerfStart = 0; ccPerfFirst = 0;
   f3dRAF = requestAnimationFrame(f3dTick);
 }
 
@@ -2220,7 +2266,7 @@ function f3dStop() {
   // Salir del combate libre: se quitan teclas, joystick y el
   // temporizador de vuelta, y se esconden sus controles.
   if(typeof f3dFreeStop==='function')f3dFreeStop();
-  f3dRunning = false;
+  f3dRunning = false; ccPerfSave();
   if (f3dRAF) cancelAnimationFrame(f3dRAF);
   f3dRAF = 0;
   // Salir de la vista 3D durante una batalla real: el 3D deja de
@@ -2262,6 +2308,9 @@ function f3dExitLandscape() {
 // empiece la pelea. Si el 3D falla, NO se llama: no hay pelea en 2D
 // (Orden Yordi 2026-12-10), se muestra el aviso con REINTENTAR.
 function f3dStartRealBattle(opts, onReady) {
+  // Azul: ofrecer modo ligero ANTES de la primera pelea si el
+  // telefono es debil y aun no decide (nunca imponerlo).
+  if (!ccLightDecided && !ccLightMode) { try { if (ccDetectWeakPhone()) ccMaybeOfferLight(); } catch (e) {} }
   const i1 = F3D_CHARS.findIndex(function (c) { return c.id === f3dRaceId(opts.p1Race); });
   const i2 = F3D_CHARS.findIndex(function (c) { return c.id === f3dRaceId(opts.p2Race); });
   if (i1 < 0 || i2 < 0) { f3dShowRetry('Esta raza aún no tiene modelo 3D.'); return false; }
