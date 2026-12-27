@@ -1554,7 +1554,7 @@ const F3D_ARENAS = [
   // rotacion para probar calidad en su A05. Las demas arenas siguen
   // en el repo, fuera de la lista. Constantes medidas en Blender:
   // escala 14.545, topZ 0.160, centro GLB (0.010,-0.096) x escala.
-  { id:'gnomo-piloto', file:'assets-3d/arenas-min/gnomo-arena-piloto-50k-v1.glb', scale:14.545, topZ:0.160, centerX:0.145, centerZ:1.396 },
+  { id:'gnomo-piloto', file:'assets-3d/arenas-min/gnomo-arena-piloto-50k-v2.glb', scale:14.545, topZ:0.160, centerX:0.145, centerZ:1.396 },
 ];
 let f3dArena = null, f3dArenaFailed = false, f3dArenaDef = null;
 const f3dArenaCache = {};
@@ -1598,8 +1598,8 @@ function f3dLoadArena() {
             // sin doubleSided: sin esto se ven huecos al fondo morado.
             m.side = THREE.DoubleSide;
             if (typeof m.metalness === 'number') m.metalness = 0;
-            if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 0.35;
-            if (m.color) m.color.setScalar(0.88);
+            if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 0.15;
+            if (m.color) m.color.setScalar(0.62);
           });
         }
       });
