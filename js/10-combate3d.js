@@ -11,6 +11,30 @@
 // Velocidad (Yordi 2026-12-05: a 1x se veían lentos): ataques
 // y reacción a 1.5x, caminar a 1.2x, Idle 1x, Muerte 1.25x.
 // Los clips corren a 30 FPS; el timeScale se aplica sobre eso.
+
+// Pantalla de carga batalla (Yordi 2026-12-26): porcentaje en vez
+// de pantalla negra + tiempos locales, sin enviar datos.
+function ccCargaBatalla(pct, txt) {
+  var el = document.getElementById('cc-carga-batalla');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'cc-carga-batalla';
+    el.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(10,6,20,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:16px sans-serif;gap:12px';
+    el.innerHTML = '<div id="cc-carga-txt">Cargando batalla</div><div style="width:70%;height:10px;background:#333;border-radius:6px"><div id="cc-carga-barra" style="height:100%;width:0;background:#a855f7;border-radius:6px"></div></div><div id="cc-carga-pct">0%</div>';
+    document.body.appendChild(el);
+  }
+  el.style.display = pct >= 100 ? 'none' : 'flex';
+  var b = document.getElementById('cc-carga-barra'), p = document.getElementById('cc-carga-pct'), t = document.getElementById('cc-carga-txt');
+  if (b) b.style.width = pct + '%';
+  if (p) p.textContent = pct + '%';
+  if (t && txt) t.textContent = txt;
+}
+function ccProgresoCarga(nombre) {
+  return function (ev) {
+    if (ev && ev.total > 0) ccCargaBatalla(Math.min(95, Math.round(ev.loaded / ev.total * 100)), 'Cargando ' + nombre);
+  };
+}
+
 const F3D_CHARS = [
   { id: 'enano',     name: 'Enano',     file: 'assets-3d/enano-min.glb',     h: 0.68 },
   { id: 'draconido', name: 'Dracónido', file: 'assets-3d/draconido-min.glb' },
@@ -1586,7 +1610,7 @@ function f3dLoadArena() {
   f3dArenaCache[def.id] = 'loading';
   try {
     const loader = f3dNewLoader();
-    loader.load(def.file, function (gltf) {
+    ccCargaBatalla(5,'Cargando arena'); loader.load(def.file, function (gltf) { ccCargaBatalla(100);
       const root = gltf.scene;
       root.traverse(function (o) {
         if (o.isMesh) {
@@ -1618,7 +1642,7 @@ function f3dLoadArena() {
       f3dArenaCache[def.id] = root;
       // Solo se muestra si sigue siendo la arena de esta batalla.
       if (f3dArenaDef && f3dArenaDef.id === def.id) f3dShowArenaRoot(root);
-    }, undefined, function () {
+    }, ccProgresoCarga('arena'), function () { ccCargaBatalla(100);
       f3dArenaCache[def.id] = false;
       if (f3dArenaDef && f3dArenaDef.id === def.id) {
         f3dArenaFailed = true;
@@ -1810,7 +1834,7 @@ function f3dLoadCharacter(def, done, fileOverride) {
   // f3dLoadRealPairIfNeeded avisa con REINTENTAR (f3dRealFail).
   const file = fileOverride || def.file;
   const loader = f3dNewLoader();
-  loader.load(file, function (gltf) {
+  ccCargaBatalla(5,'Cargando luchador'); loader.load(file, function (gltf) { ccCargaBatalla(100);
     const root = gltf.scene;
     let hips = null;
     root.traverse(function (o) {
@@ -1860,7 +1884,7 @@ function f3dLoadCharacter(def, done, fileOverride) {
     });
     f3dCache[def.id] = entry;
     done();
-  }, undefined, function () {
+  }, ccProgresoCarga(def.name), function () { ccCargaBatalla(100);
     if (fileOverride && file !== def.file) {
       f3dInfo('El modelo nuevo de ' + def.name + ' no cargó; usando el modelo anterior.');
       f3dLoadCharacter(def, done);
