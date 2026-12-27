@@ -1655,7 +1655,8 @@ function f3dLoadArena() {
             m.side = THREE.DoubleSide;
             if (typeof m.metalness === 'number') m.metalness = 0;
             if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 0.15;
-            if (m.color) m.color.setRGB(0.82, 0.74, 0.66); // tinte calido Azul, no gris plano
+            if (m.color) m.color.setRGB(0.90, 0.70, 0.50); // contraste Yordi 22:33: tinte mas saturado solo arena, luz personajes intacta
+            if (typeof m.roughness === 'number') m.roughness = 0.82;
           });
         }
       });
@@ -1754,16 +1755,92 @@ function f3dBuildScene() {
   // Fondo degradado que llena la pantalla tras la arena (Yordi
   // 2026-12-13): sin lados vacíos en ninguna arena ni pantalla.
   // No se toca el tamaño de la arena; es solo el telón de fondo.
+  // Fondo 2.5D bosque Gnomo procedural (Yordi 2026-12-26 22:33):
+  // al alejar la camara ya no se ve fondo azul ni piso cortado.
+  // Canvas propio, sin assets externos: cielo crepusculo, capas de
+  // arboles en silueta y honguitos brillantes.
   try {
-    const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256;
-    const g = cv.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, '#120e24'); gr.addColorStop(0.55, '#2c1e42'); gr.addColorStop(1, '#201626');
-    g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(80, 40),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), depthWrite: false, toneMapped: false }));
-    bg.name = 'f3d-backdrop'; bg.position.set(0, 8, -16);
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+    const g = cv.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0, '#0d2b33'); gr.addColorStop(0.45, '#17453c');
+    gr.addColorStop(0.75, '#1d5c3a'); gr.addColorStop(1, '#123d26');
+    g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+    let seed = 7; const rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    // luna suave
+    g.fillStyle = 'rgba(255,244,200,0.85)';
+    g.beginPath(); g.arc(800, 80, 34, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,244,200,0.18)';
+    g.beginPath(); g.arc(800, 80, 62, 0, 7); g.fill();
+    // capas de pinos: lejos claro, cerca oscuro (parallax pintado)
+    [[300, 90, '#1c5a44'], [360, 130, '#14452f'], [430, 180, '#0c3320']].forEach(function (capa) {
+      const base = capa[0], alto = capa[1];
+      g.fillStyle = capa[2];
+      for (let x = -40; x < 1064; x += 26 + rnd() * 30) {
+        const h = alto * (0.7 + rnd() * 0.6), w = h * 0.42;
+        g.beginPath();
+        g.moveTo(x, base - h); g.lineTo(x - w / 2, base); g.lineTo(x + w / 2, base);
+        g.closePath(); g.fill();
+        g.fillRect(x - 3, base, 6, 26);
+      }
+      g.fillRect(0, base + 20, 1024, 512 - base);
+    });
+    // honguitos brillantes y luciernagas
+    for (let i = 0; i < 90; i++) {
+      const x = rnd() * 1024, y = 400 + rnd() * 100, r = 2 + rnd() * 5;
+      g.fillStyle = i % 3 ? 'rgba(255,120,90,0.9)' : 'rgba(120,255,200,0.9)';
+      g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.fill();
+      g.fillStyle = 'rgba(255,240,210,0.9)'; g.fillRect(x - 1, y, 2, r);
+    }
+    for (let i = 0; i < 70; i++) {
+      g.fillStyle = 'rgba(255,230,150,' + (0.35 + rnd() * 0.6) + ')';
+      g.beginPath(); g.arc(rnd() * 1024, 60 + rnd() * 340, 1.6, 0, 7); g.fill();
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(95, 47),
+      new THREE.MeshBasicMaterial({ map: tex, depthWrite: false, toneMapped: false }));
+    bg.name = 'f3d-backdrop'; bg.position.set(0, 9, -19);
     scene.add(bg);
   } catch (bgErr) {}
+  // Suelo extendido de pasto + honguitos 3D simples (instanciados,
+  // 3 draw calls) a los lados de la plataforma.
+  try {
+    const pasto = new THREE.Mesh(new THREE.CircleGeometry(30, 40),
+      new THREE.MeshStandardMaterial({ color: 0x1e5c33, roughness: 1 }));
+    pasto.name = 'f3d-pasto'; pasto.rotation.x = -Math.PI / 2;
+    pasto.position.y = -0.38; pasto.receiveShadow = true;
+    scene.add(pasto);
+    let seed2 = 31; const rnd2 = function () { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
+    const N = 46, dummy = new THREE.Object3D();
+    const tallos = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.08, 0.34, 6),
+      new THREE.MeshStandardMaterial({ color: 0xf2e3c2, roughness: 0.9 }), N);
+    const sombreros = new THREE.InstancedMesh(new THREE.ConeGeometry(0.24, 0.22, 10),
+      new THREE.MeshStandardMaterial({ color: 0xd94f3d, roughness: 0.7, emissive: 0x551108 }), N);
+    for (let i = 0; i < N; i++) {
+      const ang = rnd2() * Math.PI * 2, rad = 5.6 + rnd2() * 6.5;
+      const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad * 0.55 - 0.6;
+      const esc = 0.7 + rnd2() * 1.5;
+      dummy.position.set(x, -0.38 + 0.17 * esc, z); dummy.scale.setScalar(esc);
+      dummy.rotation.set(0, rnd2() * 3, 0); dummy.updateMatrix();
+      tallos.setMatrixAt(i, dummy.matrix);
+      dummy.position.y = -0.38 + 0.40 * esc; dummy.updateMatrix();
+      sombreros.setMatrixAt(i, dummy.matrix);
+    }
+    tallos.name = 'f3d-hongos-tallo'; sombreros.name = 'f3d-hongos-sombrero';
+    scene.add(tallos); scene.add(sombreros);
+    const M = 220;
+    const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.42, 5),
+      new THREE.MeshStandardMaterial({ color: 0x2e8b47, roughness: 1 }), M);
+    for (let i = 0; i < M; i++) {
+      const ang = rnd2() * Math.PI * 2, rad = 5.2 + rnd2() * 9;
+      dummy.position.set(Math.cos(ang) * rad, -0.2, Math.sin(ang) * rad * 0.55 - 0.6);
+      dummy.scale.setScalar(0.7 + rnd2() * 1.3);
+      dummy.rotation.set((rnd2() - 0.5) * 0.5, 0, (rnd2() - 0.5) * 0.5);
+      dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
+    }
+    matas.name = 'f3d-matas'; scene.add(matas);
+  } catch (pastoErr) {}
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(5.4, 48),
     new THREE.MeshStandardMaterial({ color: 0x39415a, roughness: 0.95 })
@@ -1823,9 +1900,12 @@ function f3dFrameCamera() {
     targetY = 1.15;
     const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(3.4, halfH * 1.18, Math.max(halfH, need));
+    halfH = Math.min(3.65, halfH * 1.26, Math.max(halfH, need)); // un paso mas lejos con fondo 2.5D (Yordi 22:33)
   }
-  f3dCamera.position.y = f3dCamBase.y;
+  // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
+  // con ?cam=paralela para comparar, el angulo principal no cambia.
+  const paralela = /[?&]cam=paralela/.test(location.search);
+  f3dCamera.position.y = paralela ? targetY : f3dCamBase.y;
   f3dCamera.lookAt(0, targetY, 0);
   // FOV para que la media altura visible en z=0 siga siendo halfH
   // (distancia camara-luchadores ~15.5 m).
