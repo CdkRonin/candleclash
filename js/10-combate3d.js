@@ -1550,21 +1550,11 @@ function f3dEnsureThree(cb) {
 // la caché immutable. Si una arena no carga, la pelea sigue 3D
 // sobre el suelo plano.
 const F3D_ARENAS = [
-  { id:'ciborg',     file:'assets-3d/arenas-min/ciborg-arena-v3-min.glb',    scale:10.79,  topZ:0.045, centerX:0,      centerZ:1.618, rotY:Math.PI },
-  { id:'humano',     file:'assets-3d/arenas-min/humano-arena-v3-min.glb',     scale:12.5,   topZ:0.022, centerX:0.22,   centerZ:1.18 },
-  { id:'orco',       file:'assets-3d/arenas-min/orco-arena-v3-min.glb',       scale:10.5,   topZ:0.041, centerX:-0.17,  centerZ:1.20 },
-  { id:'enano',      file:'assets-3d/arenas-min/enano-arena-v3-min.glb',      scale:14.545, topZ:0.043, centerX:0.41,   centerZ:4.45 },
-  { id:'gnomo',      file:'assets-3d/arenas-min/gnomo-arena-v3-min.glb',      scale:9.11,   topZ:0.107, centerX:0,      centerZ:2.095 },
-  { id:'minotauro',  file:'assets-3d/arenas-min/minotauro-arena-v3-min.glb',  scale:10.38,  topZ:0.046, centerX:-0.104, centerZ:2.595 },
-  { id:'alienigena', file:'assets-3d/arenas-min/alienigena-arena-v3-min.glb', scale:11.20,  topZ:0.015, centerX:0.64,   centerZ:2.16 },
-  { id:'tiefling',   file:'assets-3d/arenas-min/tiefling-arena-v3-min.glb',   scale:10.08,  topZ:0.024, centerX:-0.14,  centerZ:2.28 },
-  { id:'forjado',    file:'assets-3d/arenas-min/forjado-arena-v3-min.glb',    scale:13.5,   topZ:0.019, centerX:-0.04,  centerZ:4.85 },
-  { id:'lagarto',    file:'assets-3d/arenas-min/lagarto-arena-v3-min.glb',    scale:13,     topZ:0.024, centerX:-0.14,  centerZ:4.84 },
-  { id:'elfo',       file:'assets-3d/arenas-min/elfo-arena-v3-min.glb',       scale:8.72,   topZ:0.073, centerX:-0.174, centerZ:1.831 },
-  { id:'goblin',     file:'assets-3d/arenas-min/goblin-arena-v3-min.glb',     scale:12.62,  topZ:0.031, centerX:-0.126, centerZ:5.174 },
-  { id:'mediano',    file:'assets-3d/arenas-min/mediano-arena-v3-min.glb',    scale:12.62,  topZ:0.054, centerX:0.631,  centerZ:5.048 },
-  { id:'tabaxi',     file:'assets-3d/arenas-min/tabaxi-arena-v3-min.glb',     scale:10.25,  topZ:0.094, centerX:-0.103, centerZ:3.792 },
-  { id:'draconido',  file:'assets-3d/arenas-min/draconido-arena-v3-min.glb',                 scale:10,     topZ:0.114, centerX:0,      centerZ:-0.03 },
+  // Piloto Gnomo 50k 8 vistas (Yordi 2026-12-26): unica arena en
+  // rotacion para probar calidad en su A05. Las demas arenas siguen
+  // en el repo, fuera de la lista. Constantes medidas en Blender:
+  // escala 14.545, topZ 0.160, centro GLB (0.010,-0.096) x escala.
+  { id:'gnomo-piloto', file:'assets-3d/arenas-min/gnomo-arena-piloto-50k-v1.glb', scale:14.545, topZ:0.160, centerX:0.145, centerZ:1.396 },
 ];
 let f3dArena = null, f3dArenaFailed = false, f3dArenaDef = null;
 const f3dArenaCache = {};
