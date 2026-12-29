@@ -278,18 +278,45 @@ try {
   ccLightMode = _lm === '1';
 } catch (e) { /* sin localStorage: modo normal */ }
 let ccLightOfferShown = false, ccPendingLightOffer = false;
+// ccAdaptativo20261229: niveles 0..3 por FPS real. Baja DPR/sombra/
+ // luces/particulas/colision si lento, sube si fluido. Sin diezmar.
+let ccNivelRend = ccLightMode ? 2 : 0, ccRendFrames = 0, ccRendTime = 0, ccRendWarm = 0, ccRendGood = 0;
+const CC_REND = [
+ { dpr: 1.5, sombra: 1024, sombraCada: 2, lucesExtra: 4, particulas: 1, colisionCada: 1 },
+ { dpr: 1.25, sombra: 512, sombraCada: 3, lucesExtra: 2, particulas: 0.6, colisionCada: 2 },
+ { dpr: 1.0, sombra: 512, sombraCada: 4, lucesExtra: 1, particulas: 0.35, colisionCada: 2 },
+ { dpr: 0.85, sombra: 0, sombraCada: 999, lucesExtra: 0, particulas: 0.2, colisionCada: 3 }
+];
+function ccAplicarNivelRend() {
+  const cfg = CC_REND[ccNivelRend]; window.ccNivelRend = ccNivelRend;
+  if (!f3dRenderer) return;
+  f3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.dpr));
+  if (typeof f3dFrameCamera === 'function') f3dFrameCamera();
+  if (f3dSun) {
+    f3dSun.castShadow = cfg.sombra > 0;
+    if (cfg.sombra > 0 && f3dSun.shadow.mapSize.x !== cfg.sombra) { f3dSun.shadow.mapSize.set(cfg.sombra, cfg.sombra); if (f3dSun.shadow.map) { f3dSun.shadow.map.dispose(); f3dSun.shadow.map = null; } }
+    f3dRenderer.shadowMap.needsUpdate = true;
+  }
+  (window.ccLucesExtra || []).forEach(function (l, i) { l.visible = i < cfg.lucesExtra; });
+}
+function ccMonitorRend(d) {
+  if (!(d > 0 && d < 1000)) return;
+  if (ccRendWarm < 45) { ccRendWarm++; return; }
+  ccRendFrames++; ccRendTime += d;
+  if (ccRendFrames < 75) return;
+  const fps = ccRendFrames / (ccRendTime / 1000);
+  ccRendFrames = 0; ccRendTime = 0; window.ccFpsRend = Math.round(fps * 10) / 10;
+  if (fps < 28 && ccNivelRend < 3) { ccNivelRend++; ccRendGood = 0; ccAplicarNivelRend(); }
+  else if (fps > 52 && ccNivelRend > (ccLightMode ? 2 : 0)) { if (++ccRendGood >= 3) { ccNivelRend--; ccRendGood = 0; ccAplicarNivelRend(); } }
+  else ccRendGood = 0;
+}
 let ccFpsLast = 0, ccFpsWarm = 0, ccFpsFrames = 0, ccFpsTime = 0;
 
 function ccSyncLightToggle() {
   const b = document.getElementById('cc-light-toggle');
   if (b) b.classList.toggle('on', ccLightMode);
 }
-function ccApplyLightToFight() {
-  if (!f3dRenderer) return;
-  f3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ccLightMode ? 1.25 : 1.5));
-  if (f3dSun) { const sz = ccLightMode ? 512 : 1024; if (f3dSun.shadow.mapSize.x !== sz) { f3dSun.shadow.mapSize.set(sz, sz); if (f3dSun.shadow.map) { f3dSun.shadow.map.dispose(); f3dSun.shadow.map = null; } } f3dSun.castShadow = true; }
-  f3dFrameCamera();
-}
+function ccApplyLightToFight() { ccNivelRend = ccLightMode ? Math.max(ccNivelRend, 2) : ccNivelRend; ccAplicarNivelRend(); } // ccAdaptativo20261229
 function ccSetLightMode(on) {
   ccLightMode = !!on;
   ccLightDecided = true;
@@ -356,10 +383,11 @@ function ccPerfSave() {
     const arr = ccPerfFrames.slice().sort(function (a, b) { return a - b; });
     const sum = arr.reduce(function (a, b) { return a + b; }, 0);
     if (!ccGpuName) { try { const gl = f3dRenderer && f3dRenderer.getContext(); const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); ccGpuName = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : ''; } catch (e) {} }
-    localStorage.setItem('cc-perf', JSON.stringify({ fecha: Date.now(), fpsMedio: Math.round(1000 / (sum / arr.length) * 10) / 10, p95FrameMs: Math.round(arr[Math.floor(arr.length * 0.95)] * 10) / 10, primerFrameMs: ccPerfFirst ? Math.round(ccPerfFirst - ccPerfStart) : null, dpr: Math.min(window.devicePixelRatio || 1, ccLightMode ? 1.25 : 1.5), ligero: ccLightMode, gpu: ccGpuName, render: window.ccPerfInfo || null })); // ccRendimiento20261229 draw calls/tris reales en cc-perf
+    localStorage.setItem('cc-perf', JSON.stringify({ fecha: Date.now(), fpsMedio: Math.round(1000 / (sum / arr.length) * 10) / 10, p95FrameMs: Math.round(arr[Math.floor(arr.length * 0.95)] * 10) / 10, primerFrameMs: ccPerfFirst ? Math.round(ccPerfFirst - ccPerfStart) : null, dpr: CC_REND[ccNivelRend].dpr, nivelRend: ccNivelRend, ligero: ccLightMode, gpu: ccGpuName, render: window.ccPerfInfo || null })); // ccRendimiento20261229 draw calls/tris reales en cc-perf
   } catch (e) {}
 }
 function ccFpsProbe(t) {
+  if (ccFpsLast) ccMonitorRend(t - ccFpsLast); // ccAdaptativo20261229
   if (!ccPerfStart) ccPerfStart = t;
   if (!ccPerfFirst && ccFpsLast) ccPerfFirst = t;
   if (ccFpsLast) { const pd = t - ccFpsLast; if (pd > 0 && pd < 1000) { ccPerfFrames.push(pd); if (ccPerfFrames.length >= 600) { ccPerfSave(); ccPerfFrames = []; } } }
@@ -1733,7 +1761,7 @@ function f3dBuildScene() {
     f3dInfo('Este navegador no pudo iniciar WebGL, necesario para ver los personajes en 3D.');
     return false;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ccLightMode ? 1.25 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CC_REND[ccNivelRend].dpr)); // ccAdaptativo20261229
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; // ccRendimiento20261229: sombra 1024 intacta, se redibuja cada 2 cuadros (mitad del pase de ~1M tris)
@@ -1760,7 +1788,7 @@ function f3dBuildScene() {
   sun.position.set(3, 6, 4);
   sun.castShadow = true; // ligero: sombra 512, no sin sombra (Azul)
   f3dSun = sun;
-  sun.shadow.mapSize.set(ccLightMode ? 512 : 1024, ccLightMode ? 512 : 1024);
+  sun.shadow.mapSize.set(CC_REND[ccNivelRend].sombra || 512, CC_REND[ccNivelRend].sombra || 512); sun.castShadow = CC_REND[ccNivelRend].sombra > 0; // ccAdaptativo20261229
   sun.shadow.camera.left = -6.5; sun.shadow.camera.right = 6.5;
   sun.shadow.camera.top = 6.5; sun.shadow.camera.bottom = -6.5;
   scene.add(sun);
@@ -1781,6 +1809,7 @@ function f3dBuildScene() {
   luzBaja.position.set(0, 1.0, 9);
   luzBaja.layers.set(1);
   scene.add(luzBaja);
+  window.ccLucesExtra = [rim, fill, front, luzBaja]; ccAplicarNivelRend(); // ccAdaptativo20261229: nivel0 todas, lento apaga extras
   // Fondo degradado que llena la pantalla tras la arena (Yordi
   // 2026-12-13): sin lados vacíos en ninguna arena ni pantalla.
   // No se toca el tamaño de la arena; es solo el telón de fondo.
@@ -2147,7 +2176,7 @@ const CC_SIN_PISO = { Levitacion: 1, EsquivaAtras: 1, Roll: 1, BackJump: 1,
   CaidaC: 1, Levantarse: 1, Empujon: 1, Death: 1, Fall: 1, ExplosionPoder: 1 };
 function ccPisoArenaY(f) {
   if (!f3dArena || !ccPisoRay) return 0;
-  const clave = Math.round(f.x * 4) + ':' + Math.round((f.z || 0) * 4);
+  const ccCelda = ccNivelRend >= 2 ? 2 : 4; const clave = Math.round(f.x * ccCelda) + ':' + Math.round((f.z || 0) * ccCelda); // ccAdaptativo20261229 raycast cache mas gruesa si lento
   if (clave in ccPisoCache) return ccPisoCache[clave];
   let y = 0;
   try {
@@ -2161,6 +2190,7 @@ function ccPisoArenaY(f) {
   ccPisoCache[clave] = y;
   return y;
 }
+function ccEsCaida(f) { return !!(f && (f.state === 'CaidaC' || f.state === 'Levantarse' || f.state === 'Fall' || f.state === 'Death')); } // ccCaidaSinHundir20261229
 function ccColisionPiso(f, dt) {
   if (!f || !f.entry || !f.entry.root) return;
   const entry = f.entry, root = entry.root, esc = f.scale || 1;
@@ -2170,7 +2200,7 @@ function ccColisionPiso(f, dt) {
     const d = destino - root.position.y;
     root.position.y += Math.max(-pasoMax, Math.min(pasoMax, d));
   };
-  if (f.ko || f.dead || CC_SIN_PISO[f.state] || !entry.ccGroundGroups || !entry.ccGroundGroups.length) {
+  if (((f.ko || f.dead) && !ccEsCaida(f)) || (CC_SIN_PISO[f.state] && !ccEsCaida(f)) || !entry.ccGroundGroups || !entry.ccGroundGroups.length) { // ccCaidaSinHundir20261229 caida/levantarse si se mide
     mover(baseY); // base intacta; la animacion eleva/cae sola
     return;
   }
@@ -2204,6 +2234,15 @@ function ccColisionPiso(f, dt) {
     // Tope de correccion: no tirar del cuerpo si la pose despega
     // ambos pies (salto dentro de un clip de suelo) ni hundirlo.
     destino = Math.max(baseY - 0.22 * esc, Math.min(baseY + 0.22 * esc, destino));
+    if (ccEsCaida(f)) {
+      // ccCaidaSinHundir20261229 (Enano hundido): punto bajo animado
+      // NUNCA bajo superficie; si la animacion lo mete, raiz sube ya
+      // (sin paso lento). Si va arriba, no se pega: cae natural.
+      const minimo = pisoY - esc * minLocalY;
+      if (root.position.y < minimo) root.position.y = minimo;
+      else if (destino > root.position.y) mover(Math.min(destino, minimo));
+      return;
+    }
     mover(destino);
   } catch (e) { mover(baseY); }
 }
@@ -2577,13 +2616,7 @@ function f3dSeparate() {
 
 function f3dTick(t) {
   if (!f3dRunning) return;
-  // Modo ligero: tope de 30 fps (se salta el frame si aún no toca;
-  // el acumulador de paso fijo absorbe el doble de tiempo al siguiente).
-  if (ccLightMode && f3dLastTick && t - f3dLastTick < 30) {
-    f3dRAF = requestAnimationFrame(f3dTick);
-    return;
-  }
-  ccFpsProbe(t);
+  ccFpsProbe(t); // ccAdaptativo20261229 sin tope 30fps: baja costo, no cuadros
   try {
     const dtMs = f3dLastTick ? Math.min(Math.max(t - f3dLastTick, 0), 250) : 16.7;
     f3dLastTick = t;
@@ -2635,14 +2668,14 @@ function f3dTick(t) {
       }
     }
     // ccColisionPiso: contacto exacto planta-arena cada cuadro.
-    if (f3dFighters[0] && f3dFighters[1] && f3dHitstopT <= 0) {
-      ccColisionPiso(f3dFighters[0], dtMs / 1000);
-      ccColisionPiso(f3dFighters[1], dtMs / 1000);
+    if (f3dFighters[0] && f3dFighters[1] && f3dHitstopT <= 0 && ((window.ccFrameRend || 0) % CC_REND[ccNivelRend].colisionCada === 0 || ccEsCaida(f3dFighters[0]) || ccEsCaida(f3dFighters[1]))) { // ccAdaptativo20261229 colision menos seguido si lento, caida siempre
+      ccColisionPiso(f3dFighters[0], dtMs / 1000 * CC_REND[ccNivelRend].colisionCada);
+      ccColisionPiso(f3dFighters[1], dtMs / 1000 * CC_REND[ccNivelRend].colisionCada);
     }
     ccVfxUpdate(dtMs / 1000);
     if (f3dRenderer && f3dScene && f3dCamera) {
       window.ccFrameRend = (window.ccFrameRend || 0) + 1; // ccFixRender20261229: WebGLRenderer no tiene userData, eso lanzaba antes de renderizar
-      if (window.ccFrameRend % 2 === 0) f3dRenderer.shadowMap.needsUpdate = true;
+      if (window.ccFrameRend % CC_REND[ccNivelRend].sombraCada === 0) f3dRenderer.shadowMap.needsUpdate = true; // ccAdaptativo20261229
       f3dRenderer.render(f3dScene, f3dCamera);
       if (window.ccFrameRend % 60 === 0) { const ri = f3dRenderer.info.render; window.ccPerfInfo = { calls: ri.calls, triangles: ri.triangles, geometries: f3dRenderer.info.memory.geometries, textures: f3dRenderer.info.memory.textures }; }
     }
@@ -2949,7 +2982,7 @@ function ccVfxNext(list) {
 function ccVfxSparks(x, y, z, color, count, speed, up) {
   const pool = ccVfxInit(); if (!pool) return;
   const sp = ccVfxNext(pool.sparks);
-  const n = Math.min(48, Math.max(6, Math.round(count * (ccLightMode ? 0.5 : 1))));
+  const n = Math.min(48, Math.max(6, Math.round(count * CC_REND[ccNivelRend].particulas)));
   sp.n = n; sp.t = sp.dur = up ? 0.8 : 0.45; sp.grav = up ? 1.6 : -3.2;
   sp.pts.material.color.setHex(color);
   sp.pts.material.size = up ? 0.045 : 0.055;
