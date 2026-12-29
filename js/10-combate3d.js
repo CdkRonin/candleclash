@@ -1642,6 +1642,41 @@ function f3dShowArenaRoot(root) {
     if (o) o.visible = false;
   });
 }
+
+// Quitar hongos decorativos frente/lados de la plataforma (Yordi
+// 2026-12-29: «quitar esos hongos de la arena»). Vienen dentro del
+// GLB piloto (una sola malla), asi que se filtran triangulos por
+// centroide mundial: fuera todo lo bajo en primer plano (z>0.85,
+// y<2.2) y lo bajo de los lados (|x|>4.2, y<1.6, z>-1.5). Las
+// casas hongo grandes del fondo (z trasero, y alto) se quedan.
+function ccQuitarHongosArena(root) {
+  let quitados = 0, total = 0;
+  try {
+    root.updateMatrixWorld(true);
+    const v = new THREE.Vector3();
+    root.traverse(function (o) {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      const geo = o.geometry, pos = geo.attributes.position;
+      const idx = geo.index ? geo.index.array : null;
+      if (!idx) return;
+      const keep = [];
+      for (let i = 0; i + 2 < idx.length; i += 3) {
+        total++;
+        let cx = 0, cy = 0, cz = 0;
+        for (let k = 0; k < 3; k++) {
+          v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(o.matrixWorld);
+          cx += v.x / 3; cy += v.y / 3; cz += v.z / 3;
+        }
+        const frente = cz > 0.85 && cy < 2.2;
+        const lado = Math.abs(cx) > 4.2 && cy < 1.6 && cz > -1.5;
+        if (frente || lado) { quitados++; continue; }
+        keep.push(idx[i], idx[i + 1], idx[i + 2]);
+      }
+      if (quitados) geo.setIndex(keep);
+    });
+  } catch (e) {}
+  return { quitados: quitados, total: total };
+}
 function f3dLoadArena() {
   if (!f3dScene) return;
   const def = f3dArenaDef || f3dPickArena();
@@ -1681,6 +1716,7 @@ function f3dLoadArena() {
       root.position.x = -(def.centerX || 0) * az;
       root.position.z = -(def.centerZ || 0) * az;
       root.position.y = -def.topZ * def.scale * az;
+      const ccHongos = ccQuitarHongosArena(root); root.userData.ccHongosQuitados = ccHongos.quitados;
       f3dArenaCache[def.id] = root;
       // Solo se muestra si sigue siendo la arena de esta batalla.
       if (f3dArenaDef && f3dArenaDef.id === def.id) { f3dShowArenaRoot(root); f3dMeasureArenaTop(root); }
