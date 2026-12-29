@@ -182,7 +182,7 @@ function hero3dLoad(id){
 function hero3dLoadGLB(id){
   if(!hero3d.renderer || !hero3d.scene) return;
   var token=++hero3d.token;
-  var url=(id==='elfo'?'assets-3d/af/elfo-nuevo-v2.glb':'assets-3d/af/'+id+'-min-v8.glb'); // Elfo nuevo (Yordi 2026-12-25)
+  var url=(id==='elfo'?'assets-3d/af/elfo-nuevo-v2.glb':'assets-3d/af/'+id+'-nuevo-v2.glb'); // Elfo nuevo (Yordi 2026-12-25)
   try{
     if(typeof f3dNewLoader!=='function'){hero3dFail();return;}
     var loader=f3dNewLoader();
@@ -203,6 +203,7 @@ function hero3dLoadGLB(id){
         hero3d.root=root;
         hero3d.clips={};
         gltf.animations.forEach(function(c){ hero3d.clips[c.name]=c; });
+        if(hero3d.clips.Guardia){ hero3d.clips.Idle=hero3d.clips.Guardia; hero3d.clips.Punching=hero3d.clips.PunoDirecto; }
         hero3d.mixer=new THREE.AnimationMixer(root);
         if(hero3d.clips.Idle){
           hero3d.mixer.clipAction(hero3d.clips.Idle).play();
@@ -212,7 +213,7 @@ function hero3dLoadGLB(id){
         var st=document.getElementById('hero-stage'); if(st) st.classList.add('cc-3d-on');
         // Precarga del siguiente (solo calienta la cache HTTP, no se instancian 2 GLB).
         var next=HERO_FIGHTERS[(heroIdx+1)%HERO_FIGHTERS.length];
-        if(next && next.id!==id){ try{ fetch(next.id==='elfo'?'assets-3d/af/elfo-nuevo-v2.glb':'assets-3d/af/'+next.id+'-min-v8.glb').catch(function(){}); }catch(e){} }
+        if(next && next.id!==id){ try{ fetch(next.id==='elfo'?'assets-3d/af/elfo-nuevo-v2.glb':'assets-3d/af/'+next.id+'-nuevo-v2.glb').catch(function(){}); }catch(e){} }
       }catch(e){ hero3dFail(); }
     }, undefined, function(){ hero3dFail(); });
   }catch(e){ hero3dFail(); }
