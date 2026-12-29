@@ -2828,22 +2828,28 @@ function ccAlceUlt(att, def, onImpact) {
     ccAlceTex[v.nombre] = tex;
   }
   const tex = ccAlceTex[v.nombre];
-  tex.repeat.set(1 / v.cols, 1 / v.rows);
-  tex.offset.set(0, 1 - 1 / v.rows);
+  // ccAlceUnCuadro: ShaderMaterial NO aplica tex.repeat/tex.offset
+  // (eso solo lo hacen los materiales internos de Three). Sin pasar
+  // el recorte por uniforms, el shader muestreaba el atlas entero
+  // 0..1 y salia el mosaico de siluetas diminutas (navegador
+  // 2026-12-29). El recorte de UN cuadro va en uOffset/uRepeat.
+  tex.wrapS = THREE.ClampToEdgeWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
   // ccAlceSilueta: el atlas trae escena oscura de fondo, no negro
   // puro; con mezcla aditiva y plano gigante se veia masa/rectangulo
   // verde pixelado tapando al rival (navegador 2026-12-29). Shader
   // propio: alfa solo donde hay color saturado/verde del alce, fondo
   // de la escena fuera, bordes del cuadro desvanecidos.
-  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; // ccAlceUnCuadro: sin mipmaps no sangra el cuadro vecino
   const mat = new THREE.ShaderMaterial({
-    uniforms: { map: { value: tex } },
+    uniforms: { map: { value: tex },
+      uOffset: { value: new THREE.Vector2(0, 1 - 1 / v.rows) },
+      uRepeat: { value: new THREE.Vector2(1 / v.cols, 1 / v.rows) } },
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: [
-      'uniform sampler2D map; varying vec2 vUv;',
+      'uniform sampler2D map; uniform vec2 uOffset; uniform vec2 uRepeat; varying vec2 vUv;',
       'void main(){',
-      '  vec4 c = texture2D(map, vUv);',
+      '  vec4 c = texture2D(map, uOffset + vUv * uRepeat);', // ccAlceUnCuadro
       '  float mx = max(c.r, max(c.g, c.b));',
       '  float mn = min(c.r, min(c.g, c.b));',
       '  float sat = (mx - mn) / max(mx, 0.001);',
@@ -2874,7 +2880,7 @@ function ccAlceUlt(att, def, onImpact) {
   // En ?prueba=definitiva el alce va lento (x3.5, ~13-15 s) para
   // poder capturarlo/grabarlo; en juego normal dura lo de siempre.
   const ccDurAlce = v.dur * ((typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva()) ? 3.5 : 1); // ccAlcePruebaLento
-  ccAlceActivo = { mesh: mesh, tex: tex, v: v, dur: ccDurAlce, t: 0, impactoHecho: false, onImpact: onImpact || null };
+  ccAlceActivo = { mesh: mesh, tex: tex, mat: mat, v: v, dur: ccDurAlce, t: 0, impactoHecho: false, onImpact: onImpact || null };
   // Respaldo por reloj: aunque el render vaya lento, el impacto y
   // el dano caen igual (ccBotonDefinitivaGarantizada).
   const ccActivoRef = ccAlceActivo;
@@ -2894,7 +2900,7 @@ function ccAlceUpdate(dt) {
   if (k >= 1) { f3dScene.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh.material.dispose(); ccAlceActivo = null; return; }
   const fr = Math.min(a.v.frames - 1, Math.floor(k * a.v.frames));
   const col = fr % a.v.cols, row = Math.floor(fr / a.v.cols);
-  a.tex.offset.set(col / a.v.cols, 1 - (row + 1) / a.v.rows);
+  a.mat.uniforms.uOffset.value.set(col / a.v.cols, 1 - (row + 1) / a.v.rows); // ccAlceUnCuadro
   if (!a.impactoHecho && k >= a.v.impacto) {
     a.impactoHecho = true;
     if (a.onImpact) a.onImpact();
