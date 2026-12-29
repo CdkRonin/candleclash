@@ -2735,7 +2735,59 @@ function ccVfxRing(x, z, color, scale) {
   r.mesh.scale.setScalar(scale || 1);
   r.mesh.visible = true;
 }
+// Definitiva Elfo alce (Yordi 2026-12-29: «Haz uno con cada uno»):
+// dos versiones del efecto en atlas WebP de cuadros de video
+// (Flow 192 cuadros, Ronin 240 cuadros), alternando en cada uso
+// para comparar. Fondo negro + mezcla aditiva = transparencia.
+// Carga perezosa: el atlas solo se descarga al usar la definitiva.
+const CC_ALCE_VERSIONES = [
+  { nombre: 'Flow',  url: 'assets-3d/vfx/elfo-alce-flow.webp',  cols: 16, rows: 12, frames: 192, dur: 3.6, impacto: 0.80, ratio: 144 / 256 },
+  { nombre: 'Ronin', url: 'assets-3d/vfx/elfo-alce-ronin.webp', cols: 16, rows: 15, frames: 240, dur: 4.2, impacto: 0.60, ratio: 158 / 256 }
+];
+let ccAlceTurno = 0;
+let ccAlceActivo = null;
+const ccAlceTex = {};
+function ccAlceUlt(att, def, onImpact) {
+  if (typeof THREE === 'undefined' || !f3dScene || !att || !def) return null;
+  const v = CC_ALCE_VERSIONES[ccAlceTurno % 2];
+  ccAlceTurno++;
+  if (!ccAlceTex[v.nombre]) {
+    const tex = new THREE.TextureLoader().load(v.url);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    ccAlceTex[v.nombre] = tex;
+  }
+  const tex = ccAlceTex[v.nombre];
+  tex.repeat.set(1 / v.cols, 1 / v.rows);
+  tex.offset.set(0, 1 - 1 / v.rows);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.96,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+  const dir = def.x >= att.x ? 1 : -1;
+  const ancho = Math.max(3.2, Math.abs(def.x - att.x) + 2.4);
+  mesh.scale.set(ancho * dir, ancho * v.ratio, 1);
+  mesh.position.set((att.x + def.x) / 2, ancho * v.ratio * 0.42, Math.max(att.z || 0, def.z || 0) + 0.35);
+  mesh.renderOrder = 22;
+  f3dScene.add(mesh);
+  if (ccAlceActivo) { f3dScene.remove(ccAlceActivo.mesh); }
+  ccAlceActivo = { mesh: mesh, tex: tex, v: v, t: 0, impactoHecho: false, onImpact: onImpact || null };
+  return v.nombre;
+}
+function ccAlceUpdate(dt) {
+  const a = ccAlceActivo;
+  if (!a) return;
+  a.t += dt;
+  const k = a.t / a.v.dur;
+  if (k >= 1) { f3dScene.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh.material.dispose(); ccAlceActivo = null; return; }
+  const fr = Math.min(a.v.frames - 1, Math.floor(k * a.v.frames));
+  const col = fr % a.v.cols, row = Math.floor(fr / a.v.cols);
+  a.tex.offset.set(col / a.v.cols, 1 - (row + 1) / a.v.rows);
+  if (!a.impactoHecho && k >= a.v.impacto) {
+    a.impactoHecho = true;
+    if (a.onImpact) a.onImpact();
+  }
+}
 function ccVfxUpdate(dt) {
+  if (dt > 0) ccAlceUpdate(Math.min(dt, 0.05));
   const pool = ccVfxPool; if (!pool || !(dt > 0)) return;
   dt = Math.min(dt, 0.05);
   pool.slashes.forEach(function (sl) {
