@@ -125,6 +125,7 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
             fr.mareado = { slot: def.slot, until: performance.now() + 4000, seq: [] };
             def.hitstunT = Math.max(def.hitstunT, 2375);
             f3dPlayClip(def, 'Mareado');
+            if (typeof ccVfxAura === 'function') ccVfxAura(def, false);
             f3dInfo('💫 ¡Mareado! Serie puño-patada-puño para la definitiva');
           }
         }
@@ -266,6 +267,8 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
         if (def0.entry && def0.entry.clips.Empujon) f3dPlayClip(def0, 'Empujon');
         f3dUpdateHP();
       }
+      if (typeof ccVfxAura === 'function') ccVfxAura(att0, true);
+      if (typeof ccVfxImpact === 'function' && def0) ccVfxImpact(att0, def0, 'PatadaGirando', true);
       f3dInfo('🌟 ¡Habilidad definitiva!');
       return true;
     }
@@ -351,6 +354,7 @@ function f3dFreeAbility(slot) {
   fr.cd[slot].Ability = now + (ab.cooldown || 4) * 2000;
   const fl = fr.flags[slot];
   f3dFlash('ability');
+  if (typeof ccVfxAura === 'function') ccVfxAura(f, false);
   f3dInfo('✨ ' + (slot === 0 ? r.p1Name : r.p2Name) + ' usa ' + ab.nombre);
   // Tajo de espada (jugador, GLB con SwordA): la habilidad se VE
   // como un tajo. En las razas de bloqueo ('block') el tajo
