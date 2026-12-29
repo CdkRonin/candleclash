@@ -259,17 +259,27 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
       const att0 = f3dFighters[0], def0 = f3dFighters[1];
       const esp = { gnomo:'ConsumirPoder', tiefling:'Levitacion', minotauro:'GolpeSuelo', forjado:'CargarPoder', ciborg:'ExplosionPoder' };
       const clipEsp = att0 && att0.def && esp[att0.def.id];
+      const esElfo = !!(att0 && att0.def && att0.def.id === 'elfo' && typeof ccAlceUlt === 'function');
       if (att0 && clipEsp && att0.entry && att0.entry.clips[clipEsp]) f3dPlayClip(att0, clipEsp);
+      else if (esElfo && att0.entry && att0.entry.clips.SwordA) f3dPlayClip(att0, 'SwordA');
       else if (att0) f3dPlayClip(att0, 'Gancho');
-      if (def0 && def0.hp > 0) {
-        def0.hp = Math.max(1, def0.hp - Math.round(def0.maxHp * 0.12));
-        def0.hitstunT = Math.max(def0.hitstunT, 2600);
-        if (def0.entry && def0.entry.clips.Empujon) f3dPlayClip(def0, 'Empujon');
-        f3dUpdateHP();
-      }
+      const aplicarDanoDef = function () {
+        if (def0 && def0.hp > 0) {
+          def0.hp = Math.max(1, def0.hp - Math.round(def0.maxHp * 0.12));
+          def0.hitstunT = Math.max(def0.hitstunT, 2600);
+          if (def0.entry && def0.entry.clips.Empujon) f3dPlayClip(def0, 'Empujon');
+          f3dUpdateHP();
+        }
+        if (typeof ccVfxImpact === 'function' && def0) ccVfxImpact(att0, def0, 'PatadaGirando', true);
+      };
       if (typeof ccVfxAura === 'function') ccVfxAura(att0, true);
-      if (typeof ccVfxImpact === 'function' && def0) ccVfxImpact(att0, def0, 'PatadaGirando', true);
-      f3dInfo('🌟 ¡Habilidad definitiva!');
+      if (esElfo) {
+        const versionAlce = ccAlceUlt(att0, def0, aplicarDanoDef);
+        f3dInfo('🌟 Definitiva Elfo: ' + versionAlce);
+      } else {
+        aplicarDanoDef();
+        f3dInfo('🌟 ¡Habilidad definitiva!');
+      }
       return true;
     }
     if (fr.mareado.seq.length >= 3) fr.mareado.seq = [];
