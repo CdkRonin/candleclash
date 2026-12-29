@@ -627,7 +627,9 @@ function f3dFreeBind() {
     }
     if (fr.paused) return;
     const c = e.code, b = fr.bind;
-    if (c === 'ArrowLeft' || c === b.back) { fr.keys.left = true; e.preventDefault(); }
+    if (c === 'ArrowUp') { fr.keys.up = true; e.preventDefault(); }
+    else if (c === 'ArrowDown') { fr.keys.down = true; e.preventDefault(); }
+    else if (c === 'ArrowLeft' || c === b.back) { fr.keys.left = true; e.preventDefault(); }
     else if (c === 'ArrowRight' || c === b.forward) { fr.keys.right = true; e.preventDefault(); }
     else if (c === b.punch) { if (!e.repeat) f3dFreeAttack(0, 'Punching'); e.preventDefault(); }
     else if (c === b.kick) { if (!e.repeat) f3dFreeAttack(0, 'Kicking'); e.preventDefault(); }
@@ -638,7 +640,9 @@ function f3dFreeBind() {
   f3dFreeKeyUp = function (e) {
     if (!f3dFree) return;
     const fr = f3dFree, c = e.code, b = fr.bind;
-    if (c === 'ArrowLeft' || c === b.back) fr.keys.left = false;
+    if (c === 'ArrowUp') fr.keys.up = false;
+    else if (c === 'ArrowDown') fr.keys.down = false;
+    else if (c === 'ArrowLeft' || c === b.back) fr.keys.left = false;
     else if (c === 'ArrowRight' || c === b.forward) fr.keys.right = false;
     else if (c === b.block) f3dFreeSetBlock(false);
   };
@@ -652,10 +656,10 @@ function f3dFreeBind() {
       try { joy.setPointerCapture(e.pointerId); } catch (err) {}
       if (!f3dFree) return;
       f3dFree.joyActive = true;
-      f3dFreeJoyMove(e.clientX);
+      f3dFreeJoyMove(e.clientX, e.clientY);
     });
     joy.addEventListener('pointermove', function (e) {
-      if (f3dFree && f3dFree.joyActive) f3dFreeJoyMove(e.clientX);
+      if (f3dFree && f3dFree.joyActive) f3dFreeJoyMove(e.clientX, e.clientY);
     });
     const joyEnd = function () {
       if (!f3dFree) return;
@@ -682,22 +686,26 @@ function f3dFreeBind() {
   bindBtn('f3-btn-roll', function () { f3dFreeRoll(0); });
 }
 
-function f3dFreeJoyMove(clientX) {
+function f3dFreeJoyMove(clientX, clientY) {
   const joy = document.getElementById('f3-joy');
   if (!joy || !f3dFree) return;
   const rect = joy.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
   const max = rect.width / 2;
   let dx = Math.max(-max, Math.min(max, clientX - cx));
+  let dy = Math.max(-max, Math.min(max, (clientY || cy) - cy));
   const knob = document.getElementById('f3-joy-knob');
-  if (knob) knob.style.transform = 'translate(calc(-50% + ' + dx + 'px), -50%)';
+  if (knob) knob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
   f3dFree.move = dx > 12 ? 1 : dx < -12 ? -1 : 0;
+  // Lateral: joystick arriba/abajo = paso de lado (Yordi 2026-12-28).
+  f3dFree.strafe = dy < -12 ? -1 : dy > 12 ? 1 : 0;
 }
 
 function f3dFreeJoyEnd() {
   const knob = document.getElementById('f3-joy-knob');
   if (knob) knob.style.transform = 'translate(-50%,-50%)';
-  if (f3dFree) f3dFree.move = 0;
+  if (f3dFree) { f3dFree.move = 0; f3dFree.strafe = 0; }
 }
 
 // Un cuadro del combate libre (lo llama f3dTick): movimiento del
@@ -729,12 +737,26 @@ function f3dFreeTick() {
   // ---- Jugador: movimiento ----
   let mv = fr.move;
   if (fr.keys.left) mv = -1; else if (fr.keys.right) mv = 1;
+  let strafe = fr.strafe || 0;
+  if (fr.keys.up) strafe = -1; else if (fr.keys.down) strafe = 1;
   const hasQueued = r.pendingQ && r.pendingQ.some(function (p) { return p.att === pf; });
   if (pf.hitstunT <= 0 && !pf.ko && !pf.dead && pf.state !== 'Roll' && pf.state !== 'BackJump') {
     if (fr.blockHeld) {
       // Con la guardia arriba no se camina; se refresca la pose.
       pf.moveDir = 1;
       if (pf.state !== 'Blocking') f3dPlayClip(pf, 'Blocking');
+    } else if (strafe !== 0 && mv === 0 && pf.entry && pf.entry.clips &&
+               (strafe < 0 ? pf.entry.clips.PasoIzquierda : pf.entry.clips.PasoDerecha)) {
+      // Paso lateral (4/5 de Yordi): arriba/izquierda y
+      // abajo/derecha mueven en profundidad sin bajar la guardia.
+      pf.strafeDir = strafe;
+      const clipLat = strafe < 0 ? 'PasoIzquierda' : 'PasoDerecha';
+      if (pf.state !== clipLat && !f3dFreeIsMidAttack(pf)) f3dPlayClip(pf, clipLat);
+    } else if (mv < 0 && pf.entry && pf.entry.clips && pf.entry.clips.CaminarAtras) {
+      // Atras caminando (eleccion Yordi 2026-12-28), ya no salto.
+      f3dFreeCancelQueued(0);
+      pf.moveDir = -1;
+      if (pf.state !== 'CaminarAtras' && !f3dFreeIsMidAttack(pf)) f3dPlayClip(pf, 'CaminarAtras');
     } else if (mv < 0 && f3dFreeHasBackJump(pf)) {
       // Atras = salto hacia atras (Yordi 2026-12-14), no caminar
       // con el clip de adelante. Al retroceder se cancela el golpe
@@ -758,8 +780,10 @@ function f3dFreeTick() {
         // los que se veían. Al terminar el clip, la marcha retoma sola.
         if (pf.state !== 'Walking' && !f3dFreeIsMidAttack(pf)) f3dPlayClip(pf, 'Walking');
       }
-    } else if (!hasQueued && pf.state === 'Walking') {
-      pf.moveDir = 1;
+    } else if (!hasQueued && (pf.state === 'Walking' || pf.state === 'CaminarGrande' ||
+               pf.state === 'CaminarAtras' || pf.state === 'PasoIzquierda' ||
+               pf.state === 'PasoDerecha')) {
+      pf.moveDir = 1; pf.strafeDir = 0;
       f3dPlayClip(pf, 'Idle');
     }
   }
@@ -807,7 +831,9 @@ function f3dFreeAI(now) {
   if (now < ai.retreatUntil) {
     af.moveDir = -1;
     f3dFreeCancelQueued(1);
-    if (f3dFreeHasBackJump(af)) {
+    if (af.entry && af.entry.clips && af.entry.clips.CaminarAtras) {
+      if (af.state !== 'CaminarAtras' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'CaminarAtras');
+    } else if (f3dFreeHasBackJump(af)) {
       if (!f3dFreeBackJump(1) && af.state === 'Walking' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'Idle');
     } else if (af.state !== 'Walking' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'Walking');
     return;
@@ -838,7 +864,7 @@ function f3dFreeAI(now) {
       if (f3dFreeAttack(1, kind)) ai.nextAtk = now + 700 + Math.random() * 600;
       else ai.nextAtk = now + 300; // no pudo (enfriamiento): reintenta pronto
     }
-  } else if (af.state === 'Walking' && !aiQueued) {
+  } else if ((af.state === 'Walking' || af.state === 'CaminarGrande' || af.state === 'CaminarAtras') && !aiQueued) {
     // Esperando el siguiente golpe: quieta, salvo que camine hacia
     // el alcance por un golpe en espera.
     f3dPlayClip(af, 'Idle');
