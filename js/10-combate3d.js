@@ -1736,61 +1736,55 @@ function f3dBuildScene() {
     // nada de pinos cono planos. Canvas propio 2048, sin assets externos.
     const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
     const g = cv.getContext('2d');
-    // Cielo claro arriba, colinas lejos y arboles SEPARADOS con
-    // tronco grueso oscuro y copa propia: se tienen que distinguir
-    // uno por uno, no una pared verde (Yordi 2026-12-29).
+    // Cielo claro SOLO de fondo; los arboles van en 3D delante,
+    // separados, con tronco oscuro y copa propia y cielo entre
+    // ellos: nada de textura pared verde (Yordi 2026-12-29).
     const gr = g.createLinearGradient(0, 0, 0, 1024);
-    gr.addColorStop(0, '#aee6ff'); gr.addColorStop(0.42, '#d8f3d0');
-    gr.addColorStop(0.72, '#8fce7e'); gr.addColorStop(1, '#2e7d3b');
+    gr.addColorStop(0, '#8fd4ff'); gr.addColorStop(0.45, '#cdeffd');
+    gr.addColorStop(0.78, '#e8f7d8'); gr.addColorStop(1, '#b7e3a8');
     g.fillStyle = gr; g.fillRect(0, 0, 2048, 1024);
-    let seed = 7; const rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const sol = g.createRadialGradient(1560, 170, 10, 1560, 170, 300);
-    sol.addColorStop(0, 'rgba(255,248,205,0.98)'); sol.addColorStop(0.25, 'rgba(255,240,190,0.5)'); sol.addColorStop(1, 'rgba(255,240,190,0)');
+    const sol = g.createRadialGradient(1580, 150, 10, 1580, 150, 320);
+    sol.addColorStop(0, 'rgba(255,250,210,0.98)'); sol.addColorStop(0.3, 'rgba(255,242,190,0.45)'); sol.addColorStop(1, 'rgba(255,242,190,0)');
     g.fillStyle = sol; g.fillRect(1100, 0, 948, 620);
-    // Colinas lejanas suaves (detras de los arboles).
-    g.fillStyle = 'rgba(70,150,90,0.55)';
-    g.beginPath(); g.moveTo(0, 760);
-    for (let x = 0; x <= 2048; x += 128) g.quadraticCurveTo(x + 64, 660 + rnd() * 70, x + 128, 740 + rnd() * 40);
-    g.lineTo(2048, 1024); g.lineTo(0, 1024); g.closePath(); g.fill();
-    function arbol(x, base, alto, copaClara, copaOscura) {
-      const ancho = alto * 0.055;
-      // Tronco grueso casi negro, con raices y ramas visibles.
-      g.fillStyle = '#160d06';
-      g.beginPath();
-      g.moveTo(x - ancho * 1.7, base); g.lineTo(x - ancho * 0.55, base - alto * 0.62);
-      g.lineTo(x + ancho * 0.55, base - alto * 0.62); g.lineTo(x + ancho * 1.7, base);
-      g.closePath(); g.fill();
-      g.strokeStyle = '#160d06'; g.lineCap = 'round';
-      for (let i = 0; i < 6; i++) {
-        const y = base - alto * (0.42 + i * 0.075), dir = i % 2 ? 1 : -1;
-        g.lineWidth = ancho * (0.62 - i * 0.07); g.beginPath(); g.moveTo(x, y);
-        g.quadraticCurveTo(x + dir * alto * 0.15, y - alto * 0.07, x + dir * alto * (0.24 + rnd() * 0.06), y - alto * (0.16 + rnd() * 0.05)); g.stroke();
-      }
-      // Copa: racimos redondos con borde oscuro y luz arriba; el
-      // hueco de cielo entre arboles es lo que los distingue.
-      for (let i = 0; i < 26; i++) {
-        const a = rnd() * Math.PI * 2, d = Math.pow(rnd(), 0.55);
-        const cx = x + Math.cos(a) * alto * 0.30 * d, cy = base - alto * 0.82 + Math.sin(a) * alto * 0.17 * d;
-        const r = alto * (0.085 + rnd() * 0.075);
-        const rg = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
-        rg.addColorStop(0, copaClara); rg.addColorStop(0.62, copaOscura); rg.addColorStop(1, 'rgba(6,46,20,0.92)');
-        g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
-      }
-    }
-    // Lejos: mas pequenos y claros. Cerca: grandes, separados, con
-    // dos arboles en el centro del encuadre vertical del telefono.
-    [180, 560, 940, 1320, 1700, 1980].forEach(function (x) { arbol(x, 900, 560 + rnd() * 90, '#c9f79b', '#4da85e'); });
-    [60, 430, 820, 1230, 1620, 1990].forEach(function (x) { arbol(x, 1030, 830 + rnd() * 110, '#eaffb0', '#1f9d4d'); });
-    // Suelo del fondo solo en la franja baja.
-    g.fillStyle = 'rgba(18,92,38,0.92)'; g.fillRect(0, 965, 2048, 59);
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    // Plano acorde al encuadre real (ccFondoArboles): el de antes
-    // (42x21 en y=5) solo mostraba la franja baja ampliada.
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(17, 8.5),
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(34, 17),
       new THREE.MeshBasicMaterial({ map: tex, depthWrite: false, toneMapped: false }));
-    bg.name = 'f3d-backdrop-bosque'; bg.position.set(0, -0.9, -9.5);
+    bg.name = 'f3d-backdrop-cielo'; bg.position.set(0, 2.2, -13);
     scene.add(bg);
+    // Arboles 3D (ccArboles3D): dos filas separadas; troncos
+    // cilindricos casi negros, ramas y copas de esferas verdes
+    // con luz, huecos de cielo entre arbol y arbol.
+    const troncoMat = new THREE.MeshStandardMaterial({ color: 0x241105, roughness: 1 });
+    const copaMats = [0x1f9d4d, 0x35c759, 0x178a3c, 0x57d977].map(function (c) {
+      return new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true, emissive: 0x0a3d18, emissiveIntensity: 0.35 });
+    });
+    let aseed = 31; const arnd = function () { aseed = (aseed * 16807) % 2147483647; return aseed / 2147483647; };
+    function arbol3D(x, z, alto) {
+      const grupo = new THREE.Group(); grupo.name = 'cc-arbol-3d';
+      const tronco = new THREE.Mesh(new THREE.CylinderGeometry(alto * 0.035, alto * 0.075, alto * 0.62, 8), troncoMat);
+      tronco.position.y = alto * 0.31; grupo.add(tronco);
+      for (let i = 0; i < 4; i++) {
+        const rama = new THREE.Mesh(new THREE.CylinderGeometry(alto * 0.014, alto * 0.03, alto * 0.34, 6), troncoMat);
+        const dir = i % 2 ? 1 : -1;
+        rama.position.set(dir * alto * 0.11, alto * (0.52 + i * 0.07), 0);
+        rama.rotation.z = dir * 0.85; grupo.add(rama);
+      }
+      for (let i = 0; i < 7; i++) {
+        const r = alto * (0.17 + arnd() * 0.10);
+        const copa = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), copaMats[i % copaMats.length]);
+        const ang = (i / 7) * Math.PI * 2;
+        copa.position.set(Math.cos(ang) * alto * 0.17, alto * (0.78 + arnd() * 0.16), Math.sin(ang) * alto * 0.10);
+        copa.scale.y = 0.82; grupo.add(copa);
+      }
+      const cima = new THREE.Mesh(new THREE.IcosahedronGeometry(alto * 0.24, 1), copaMats[1]);
+      cima.position.y = alto * 0.98; cima.scale.y = 0.85; grupo.add(cima);
+      grupo.position.set(x, -0.55, z);
+      scene.add(grupo);
+    }
+    // Fila lejana clara y fila cercana grande, bien separadas.
+    [-8.5, -5.2, -1.8, 1.8, 5.2, 8.5].forEach(function (x) { arbol3D(x, -8.6, 4.6 + arnd() * 0.7); });
+    [-7.2, -3.9, -0.6, 2.8, 6.2].forEach(function (x) { arbol3D(x, -6.4, 5.6 + arnd() * 0.8); }); // ccArboles3D
   } catch (bgErr) {}
   // Plataforma de piedra de pelea + pasto VERDE abajo/alrededor
   // (Yordi 2026-12-29): cima de piedra sin pasto; anillo, faldon y
@@ -2814,6 +2808,16 @@ const CC_ALCE_VERSIONES = [
 let ccAlceTurno = 0;
 let ccAlceActivo = null;
 const ccAlceTex = {};
+function ccPrecargarAlce() {
+  if (typeof THREE === 'undefined') return;
+  CC_ALCE_VERSIONES.forEach(function (v) {
+    if (!ccAlceTex[v.nombre]) {
+      const tex = new THREE.TextureLoader().load(v.url);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      ccAlceTex[v.nombre] = tex;
+    }
+  });
+} // ccBotonDefinitivaGarantizada
 function ccAlceUlt(att, def, onImpact) {
   if (typeof THREE === 'undefined' || !f3dScene || !att || !def) return null;
   const v = CC_ALCE_VERSIONES[ccAlceTurno % 2];
@@ -2830,9 +2834,11 @@ function ccAlceUlt(att, def, onImpact) {
     blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
   const dir = def.x >= att.x ? 1 : -1;
-  const ancho = Math.max(3.2, Math.abs(def.x - att.x) + 2.4);
+  const ccEsPruebaAlce = (typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva());
+  // En prueba mas grande y al frente: se tiene que ver salir.
+  const ancho = Math.max(ccEsPruebaAlce ? 4.6 : 3.2, Math.abs(def.x - att.x) + 2.4);
   mesh.scale.set(ancho * dir, ancho * v.ratio, 1);
-  mesh.position.set((att.x + def.x) / 2, ancho * v.ratio * 0.42, Math.max(att.z || 0, def.z || 0) + 0.35);
+  mesh.position.set((att.x + def.x) / 2, ancho * v.ratio * 0.42, Math.max(att.z || 0, def.z || 0) + (ccEsPruebaAlce ? 1.1 : 0.35)); // ccBotonDefinitivaGarantizada
   mesh.renderOrder = 22;
   f3dScene.add(mesh);
   if (ccAlceActivo) { f3dScene.remove(ccAlceActivo.mesh); }
@@ -2840,6 +2846,15 @@ function ccAlceUlt(att, def, onImpact) {
   // poder capturarlo/grabarlo; en juego normal dura lo de siempre.
   const ccDurAlce = v.dur * ((typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva()) ? 3.5 : 1); // ccAlcePruebaLento
   ccAlceActivo = { mesh: mesh, tex: tex, v: v, dur: ccDurAlce, t: 0, impactoHecho: false, onImpact: onImpact || null };
+  // Respaldo por reloj: aunque el render vaya lento, el impacto y
+  // el dano caen igual (ccBotonDefinitivaGarantizada).
+  const ccActivoRef = ccAlceActivo;
+  setTimeout(function () {
+    if (ccAlceActivo === ccActivoRef && !ccActivoRef.impactoHecho) {
+      ccActivoRef.impactoHecho = true;
+      if (ccActivoRef.onImpact) ccActivoRef.onImpact();
+    }
+  }, ccDurAlce * v.impacto * 1000);
   return v.nombre;
 }
 function ccAlceUpdate(dt) {
