@@ -1847,7 +1847,7 @@ function f3dBuildScene() {
     }
     for (let x = -80; x < 2150; x += 150 + rnd() * 130) arbol(x, 900, 520 + rnd() * 180, 'rgba(70,92,78,0.75)', ['rgba(126,190,140,0.82)','rgba(72,140,96,0.85)','rgba(45,105,72,0.0)']);
     g.fillStyle = 'rgba(220,245,230,0.16)'; g.fillRect(0, 610, 2048, 150);
-    for (let x = -60; x < 2150; x += 210 + rnd() * 170) arbol(x, 1024, 700 + rnd() * 230, '#26382b', ['#79b96f','#356b43','rgba(20,55,34,0)']);
+    for (let x = -60; x < 2150; x += 150 + rnd() * 120) arbol(x, 1024, 760 + rnd() * 240, '#17281c', ['#9ed47e','#2f6b3e','rgba(12,42,24,0)']);
     g.fillStyle = 'rgba(210,240,220,0.10)'; g.fillRect(0, 790, 2048, 110);
     for (let i = 0; i < 130; i++) {
       g.fillStyle = 'rgba(255,232,150,' + (0.25 + rnd() * 0.65) + ')';
@@ -1855,9 +1855,9 @@ function f3dBuildScene() {
     }
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(46, 23),
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(34, 17),
       new THREE.MeshBasicMaterial({ map: tex, depthWrite: false, toneMapped: false }));
-    bg.name = 'f3d-backdrop-bosque'; bg.position.set(0, 5.5, -17);
+    bg.name = 'f3d-backdrop-bosque'; bg.position.set(0, 4.4, -11);
     scene.add(bg);
   } catch (bgErr) {}
   // Plataforma bajo la arena llena de pasto (Yordi 2026-12-29):
@@ -1890,13 +1890,13 @@ function f3dBuildScene() {
     ptex.colorSpace = THREE.SRGBColorSpace; ptex.anisotropy = 8;
     ptex.wrapS = ptex.wrapT = THREE.RepeatWrapping; ptex.repeat.set(3, 3);
     const borde = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 1 });
-    const cima = new THREE.MeshStandardMaterial({ map: ptex, roughness: 1 });
+    const cima = new THREE.MeshStandardMaterial({ color: 0x9a7d5c, roughness: 1 }); // superficie pelea SIN pasto (Yordi 2026-12-29)
     const plataforma = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 8.1, 0.55, 72), [borde, cima, borde]);
     plataforma.name = 'f3d-plataforma-pasto';
     plataforma.position.y = -0.30; plataforma.receiveShadow = true;
     plataforma.layers.enable(1); scene.add(plataforma);
-    const sueloLejos = new THREE.Mesh(new THREE.CircleGeometry(48, 48),
-      new THREE.MeshStandardMaterial({ color: 0x245c34, roughness: 1 }));
+    const sueloLejos = new THREE.Mesh(new THREE.RingGeometry(5.0, 48, 64),
+      new THREE.MeshStandardMaterial({ map: ptex, roughness: 1 })); // pasto SOLO abajo alrededor
     sueloLejos.name = 'f3d-pasto-lejos'; sueloLejos.rotation.x = -Math.PI / 2;
     sueloLejos.position.y = -0.58; sueloLejos.receiveShadow = true; sueloLejos.layers.enable(1);
     scene.add(sueloLejos);
@@ -1906,10 +1906,10 @@ function f3dBuildScene() {
     const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.075, 0.38, 5),
       new THREE.MeshStandardMaterial({ color: 0x3f9e4d, roughness: 1 }), M);
     for (let i = 0; i < M; i++) {
-      const ang = rnd2() * Math.PI * 2, rad = 2.7 + rnd2() * 4.4;
+      const ang = rnd2() * Math.PI * 2, rad = 5.6 + rnd2() * 3.2;
       let x = Math.cos(ang) * rad, z = Math.sin(ang) * rad * 0.72;
       if (z > 0.9 && Math.abs(x) < 3.4) z = -z; // nada frente tapando
-      dummy.position.set(x, 0.10, z);
+      dummy.position.set(x, -0.42, z);
       dummy.scale.set(1 + rnd2(), 1.1 + rnd2() * 1.7, 1 + rnd2());
       dummy.rotation.set((rnd2() - 0.5) * 0.45, rnd2() * 3, (rnd2() - 0.5) * 0.45);
       dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
@@ -1975,7 +1975,7 @@ function f3dFrameCamera() {
   // con los luchadores de buen tamano y aire sobre las cabezas.
   // En vertical se recorta la plataforma por los lados antes que
   // achicar a los luchadores (tope de media altura 2.9).
-  let halfH = Math.min(2.9, Math.max(2.05, 5.0 / aspect));
+  let halfH = Math.min(2.2, Math.max(1.85, 3.6 / aspect)); // Yordi 2026-12-29: personajes grandes en pantalla
   // Encuadre Azul 2026-12-26: con la caja real de la arena se sube
   // el objetivo a 1.15 y se abre halfH para incluir el techo
   // (+0.3 m), con tope 3.4 y sin achicar luchadores mas de ~15%
@@ -1983,10 +1983,10 @@ function f3dFrameCamera() {
   // a los luchadores a la mitad, no se hace).
   let targetY = 0.85;
   if (f3dArenaTop) {
-    targetY = 2.4; // Yordi 22:58: alejar mas, ver toda la arena con techo
+    targetY = 1.05; // Yordi 2026-12-29: encuadre en luchadores, no en techo
     const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(5.8, halfH * 2.0, Math.max(halfH, need)); // Yordi 22:58: toda la arena; luchadores ~17% del alto
+    halfH = Math.min(2.2, halfH); // sin abrir por la arena: luchadores ~27% del alto
   }
   // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
   // con ?cam=paralela para comparar, el angulo principal no cambia.
@@ -2039,6 +2039,42 @@ function f3dLoadPair(pair, cb, pilot) {
   next();
 }
 
+
+// Pies apoyados (Yordi 2026-12-29: algunos flotaban): medir el
+// minimo Y real con skinning en Idle/Guardia y bajar/subir la
+// raiz para que la planta quede en y=0 de la arena.
+function ccGroundOffset(entry) {
+  try {
+    const clip = entry.clips.Idle || entry.clips.Guardia;
+    let act = null;
+    if (clip) { act = entry.mixer.clipAction(clip); act.reset(); act.play(); entry.mixer.update(0); }
+    entry.root.updateMatrixWorld(true);
+    const ys = [], v = new THREE.Vector3(), tmp = new THREE.Vector3();
+    entry.root.traverse(function (o) {
+      if (!o.isSkinnedMesh || !o.skeleton) return;
+      const pos = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+      if (!pos || !si || !sw) return;
+      o.skeleton.update();
+      const boneMats = o.skeleton.bones.map(function (b, i) { return new THREE.Matrix4().fromArray(o.skeleton.boneMatrices, i * 16); });
+      for (let i = 0; i < pos.count; i += 6) {
+        tmp.fromBufferAttribute(pos, i).applyMatrix4(o.bindMatrix);
+        v.set(0, 0, 0);
+        for (let k = 0; k < 4; k++) { const wt = sw.getComponent(i, k); if (!wt) continue;
+          const e = boneMats[si.getComponent(i, k)].elements;
+          v.x += (e[0]*tmp.x+e[4]*tmp.y+e[8]*tmp.z+e[12])*wt;
+          v.y += (e[1]*tmp.x+e[5]*tmp.y+e[9]*tmp.z+e[13])*wt;
+          v.z += (e[2]*tmp.x+e[6]*tmp.y+e[10]*tmp.z+e[14])*wt; }
+        v.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld);
+        ys.push(v.y);
+      }
+    });
+    if (act) act.stop();
+    if (ys.length < 50) return 0;
+    ys.sort(function (a, b) { return a - b; });
+    const minY = ys[Math.floor(ys.length * 0.001)];
+    return Math.max(-0.30, Math.min(0.30, -minY));
+  } catch (e) { return 0; }
+}
 function f3dLoadCharacter(def, done, fileOverride) {
   // fileOverride: GLB piloto (assets-3d/af/<raza>.glb). Si falla, se
   // reintenta UNA vez con el GLB viejo (def.file) antes de rendirse;
@@ -2101,6 +2137,7 @@ function f3dLoadCharacter(def, done, fileOverride) {
       // reintentó con el viejo, file es el viejo y pilot es false).
       pilot: file !== def.file,
     };
+    entry.groundY = ccGroundOffset(entry);
     if (clips.Walking && !clips.Guardia) f3dSetupLocomotion(entry, hips, clips.Walking);
     // Al terminar un clip de un solo disparo, vuelve a Idle si
     // nadie tocó otro botón entretanto.
@@ -2235,7 +2272,7 @@ function f3dSetFighters() {
     if (!entry) return f; // aún no cargó: se pone al cargar
     f.entry = entry;
     entry.fighter = f;
-    entry.root.position.set(f.x, 0, 0);
+    entry.root.position.set(f.x, (entry.groundY || 0) * f.scale, 0); // pies en suelo arena
     // Escala por raza (Enano/Mediano/Gnomo 0.68): se aplica a la
     // raíz de la escena; los pies quedan en y=0 porque la escala
     // es sobre el origen de la raíz.
