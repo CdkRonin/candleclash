@@ -45,8 +45,8 @@ function f3dFreeDamage(attSlot, defSlot, kind) {
   const d = (fr.stats && fr.stats[defSlot]) || { atq: 100, def: 0 };
   const afl = fr.flags[attSlot], dfl = fr.flags[defSlot];
   let dmg = Math.max(5, Math.round((a.atq * (0.80 + Math.random() * 0.45)) - (d.def * 0.55)));
-  if (kind === 'Kicking' || kind === 'KickRight') dmg = Math.round(dmg * 1.4);
-  if (kind === 'Uppercut') dmg = Math.round(dmg * 1.25); // remate de la cadena de puños
+  if (kind === 'Kicking' || kind === 'KickRight' || kind.indexOf('Patada') === 0) dmg = Math.round(dmg * 1.4);
+  if (kind === 'Uppercut' || kind === 'Gancho' || kind === 'PatadaGirando') dmg = Math.round(dmg * 1.25);
   let crit = false;
   if (afl.critNext) { crit = true; afl.critNext = false; }
   else if (Math.random() < 0.18) crit = true;
@@ -104,6 +104,30 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
         if (fr.flags[def.slot].blockNext) fr.flags[def.slot].blockNext = false;
       } else if (dmg > 0 && !f3dFreeIsRolling(def)) {
         def.hp = Math.max(0, def.hp - dmg);
+        // Combos Yordi 2026-12-28: contar lo RECIBIDO.
+        fr.combo = fr.combo || [{p:0,k:0,ps:0,ks:0},{p:0,k:0,ps:0,ks:0}];
+        const cb = fr.combo[att.slot];
+        if (kind === 'PunoDirecto' && !cb.ps) cb.p++;
+        if (kind === 'PatadaLado' && !cb.ks) cb.k++;
+        const finalCombo = (kind === 'Gancho' && cb.ps === 2) || (kind === 'PatadaGirando' && cb.ks === 3);
+        if (def.hp > 0 && !def.ko) {
+          if (finalCombo) {
+            cb.ps = 0; cb.ks = 0; cb.p = 0; cb.k = 0;
+            def.hitstunT = Math.max(def.hitstunT, 2200);
+            if (def.entry && def.entry.clips.CaidaC) f3dPlayClip(def, 'CaidaC');
+          } else if (def.entry && def.entry.clips.GolpePecho) {
+            f3dPlayClip(def, 'GolpePecho');
+          }
+          // Mareado: ventana de habilidad definitiva al bajar de 30%.
+          if (!fr.mareadoDone) fr.mareadoDone = [false, false];
+          if (!fr.mareadoDone[def.slot] && def.hp <= def.maxHp * 0.3 && def.entry && def.entry.clips.Mareado) {
+            fr.mareadoDone[def.slot] = true;
+            fr.mareado = { slot: def.slot, until: performance.now() + 4000, seq: [] };
+            def.hitstunT = Math.max(def.hitstunT, 2375);
+            f3dPlayClip(def, 'Mareado');
+            f3dInfo('💫 ¡Mareado! Serie puño-patada-puño para la definitiva');
+          }
+        }
       }
       f3dUpdateHP();
     },
@@ -153,21 +177,18 @@ function f3dStepSpeed(dist) { return Math.sqrt(Math.max(0, dist) * 24); }
 // verdad: apretar en enfriamiento no avanza ni rompe la cadena,
 // igual que la alternancia de brazos.
 function f3dFreePunchChain(slot, att) {
-  const fr = f3dFree; if (!fr) return { kind: 'CrossFlowLeft', step: 0, tsMul: 1 };
-  const now = performance.now();
+  const fr = f3dFree; if (!fr) return { kind: 'PunoDirecto', step: 0, tsMul: 1 };
   const spec = f3dChainSpec(slot);
-  let stage = 0;
-  if (fr.punchChainAt[slot] && now <= fr.punchChainAt[slot] + spec.window) stage = (fr.punchChain[slot] + 1) % 3;
-  let kind, step = 0;
-  if (stage === 0) kind = 'CrossFlowLeft';
-  else if (stage === 1) kind = 'CrossFlow';
-  else {
-    kind = (att && att.entry && att.entry.clips && att.entry.clips.Uppercut) ? 'Uppercut' : 'CrossFlowLeft';
-    step = spec.finStep;
-  }
-  const ts = (F3D_TS[kind] || 1) * spec.speed * F3D_FREE_PUNCH_TS;
-  fr.punchChain[slot] = stage;
-  fr.punchChainAt[slot] = now + (f3dStartup(att, kind) / ts) * 1000;
+  fr.combo = fr.combo || [{p:0,k:0,ps:0,ks:0},{p:0,k:0,ps:0,ks:0}];
+  const cb = fr.combo[slot];
+  const hasNew = att && att.entry && att.entry.clips && att.entry.clips.PunoDirecto;
+  if (!hasNew) return { kind: 'CrossFlowLeft', step: 0, tsMul: spec.speed * F3D_FREE_PUNCH_TS };
+  // Combo puños (Yordi): solo si el rival recibió 3 directos;
+  // entonces directo -> cruzado -> gancho y el rival cae.
+  let kind = 'PunoDirecto', step = 0;
+  if (cb.ps === 1) { kind = 'PunoCruzado'; cb.ps = 2; }
+  else if (cb.ps === 2) { kind = 'Gancho'; step = spec.finStep; }
+  else if (cb.p >= 3) { kind = 'PunoDirecto'; cb.ps = 1; cb.p = 0; }
   return { kind: kind, step: step, tsMul: spec.speed * F3D_FREE_PUNCH_TS };
 }
 
@@ -175,18 +196,19 @@ function f3dFreePunchChain(slot, att) {
 // (derecha) → Kicking con paso (remate). Cada patada avanza un
 // poco; el remate, más. Misma ventana que los puños.
 function f3dFreeKickChain(slot, att) {
-  const fr = f3dFree; if (!fr) return { kind: 'Kicking', step: 0, tsMul: 1 };
-  const now = performance.now();
+  const fr = f3dFree; if (!fr) return { kind: 'PatadaLado', step: 0, tsMul: 1 };
   const spec = f3dChainSpec(slot);
-  let stage = 0;
-  if (fr.kickChainAt[slot] && now <= fr.kickChainAt[slot] + spec.window) stage = (fr.kickChain[slot] + 1) % 3;
-  let kind, step;
-  if (stage === 0) { kind = 'Kicking'; step = spec.kickStep; }
-  else if (stage === 1) { kind = 'KickRight'; step = spec.kickStep; }
-  else { kind = 'Kicking'; step = spec.finStep; }
-  const ts = (F3D_TS[kind] || 1) * spec.speed;
-  fr.kickChain[slot] = stage;
-  fr.kickChainAt[slot] = now + (f3dStartup(att, kind) / ts) * 1000;
+  fr.combo = fr.combo || [{p:0,k:0,ps:0,ks:0},{p:0,k:0,ps:0,ks:0}];
+  const cb = fr.combo[slot];
+  const hasNew = att && att.entry && att.entry.clips && att.entry.clips.PatadaLado;
+  if (!hasNew) return { kind: 'Kicking', step: spec.kickStep, tsMul: spec.speed };
+  // Combo patadas (Yordi): lado -> lado (recibidas) -> frente ->
+  // circular -> girando y el rival cae. Sin 2 de lado no se activa.
+  let kind = 'PatadaLado', step = spec.kickStep;
+  if (cb.ks === 1) { kind = 'PatadaFrente'; cb.ks = 2; }
+  else if (cb.ks === 2) { kind = 'PatadaCircular'; cb.ks = 3; }
+  else if (cb.ks === 3) { kind = 'PatadaGirando'; step = spec.finStep; }
+  else if (cb.k >= 2) { kind = 'PatadaFrente'; cb.ks = 2; cb.k = 0; }
   return { kind: kind, step: step, tsMul: spec.speed };
 }
 
@@ -198,6 +220,8 @@ function f3dFreeKickChain(slot, att) {
 // alternancia se perderia al machacar el boton.
 function f3dFreePunchKind(slot) {
   const fr = f3dFree; if (!fr) return 'CrossFlowLeft';
+  const att = f3dFighters[slot];
+  if (att && att.entry && att.entry.clips && att.entry.clips.PunoDirecto) return 'PunoDirecto';
   const k = fr.punchAlt[slot] ? 'CrossFlow' : 'CrossFlowLeft';
   fr.punchAlt[slot] = fr.punchAlt[slot] ? 0 : 1;
   return k;
@@ -225,6 +249,28 @@ function f3dReplayPunchKind(att) {
 // salta el enfriamiento (golpe extra de habilidad).
 function f3dFreeAttack(slot, kind, force, fromQueue) {
   const r = f3dReal, fr = f3dFree;
+  // Ventana Mareado: serie puño-patada-puño = definitiva.
+  if (slot === 0 && fr && fr.mareado && fr.mareado.slot === 1 && performance.now() < fr.mareado.until) {
+    fr.mareado.seq.push(kind);
+    const seq = fr.mareado.seq.join(',');
+    if (seq === 'Punching,Kicking,Punching') {
+      fr.mareado = null;
+      const att0 = f3dFighters[0], def0 = f3dFighters[1];
+      const esp = { gnomo:'ConsumirPoder', tiefling:'Levitacion', minotauro:'GolpeSuelo', forjado:'CargarPoder', ciborg:'ExplosionPoder' };
+      const clipEsp = att0 && att0.def && esp[att0.def.id];
+      if (att0 && clipEsp && att0.entry && att0.entry.clips[clipEsp]) f3dPlayClip(att0, clipEsp);
+      else if (att0) f3dPlayClip(att0, 'Gancho');
+      if (def0 && def0.hp > 0) {
+        def0.hp = Math.max(1, def0.hp - Math.round(def0.maxHp * 0.12));
+        def0.hitstunT = Math.max(def0.hitstunT, 2600);
+        if (def0.entry && def0.entry.clips.Empujon) f3dPlayClip(def0, 'Empujon');
+        f3dUpdateHP();
+      }
+      f3dInfo('🌟 ¡Habilidad definitiva!');
+      return true;
+    }
+    if (fr.mareado.seq.length >= 3) fr.mareado.seq = [];
+  }
   if (!r || !fr || r.over || fr.ended || fr.paused) return false;
   const att = f3dFighters[slot], def = f3dFighters[1 - slot];
   if (!att || !def || att.ko || att.dead || def.ko) return false;
@@ -270,6 +316,8 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
   } else if (kind === 'Punching') {
     kind = f3dFreePunchKind(slot);
     tsMul = F3D_FREE_PUNCH_TS; // la IA pega a la misma velocidad de clip que el jugador (su ritmo sigue en F3D_FREE_AI_CD, 350 ms)
+  } else if (kind === 'Kicking' && att.entry && att.entry.clips && att.entry.clips.PatadaLado) {
+    kind = 'PatadaLado';
   } else if (kind === 'Kicking' && att.entry && att.entry.clips && att.entry.clips.KickRight) {
     // La IA alterna pierna (patadas reales 2026-12-14).
     kind = fr.kickAlt[slot] ? 'KickRight' : 'Kicking';
@@ -309,12 +357,16 @@ function f3dFreeAbility(slot) {
   // sustituye a la pose de guardia; el efecto (blockNext) sigue
   // funcionando igual. Sin el clip (GLB viejo), la habilidad
   // sigue con su efecto y su pose de siempre.
-  const hasSwordA = slot === 0 && f.entry && f.entry.clips && !!f.entry.clips.SwordA;
+  const espMap = { gnomo:'ConsumirPoder', tiefling:'Levitacion', minotauro:'GolpeSuelo', forjado:'CargarPoder', ciborg:'ExplosionPoder' };
+  const clipEsp = f.def && espMap[f.def.id];
+  const hasEsp = !!(clipEsp && f.entry && f.entry.clips && f.entry.clips[clipEsp]);
+  if (hasEsp) f3dPlayClip(f, clipEsp);
+  const hasSwordA = !hasEsp && slot === 0 && f.entry && f.entry.clips && !!f.entry.clips.SwordA;
   if (hasSwordA) f3dPlayClip(f, 'SwordA');
   if (ab.kind === 'heal') {
     const amount = Math.min(Math.floor(f.maxHp * ab.value), f.maxHp - f.hp);
     if (amount > 0) { f.hp += amount; f3dUpdateHP(); f3dFloat(slot, '+' + amount.toLocaleString() + ' HP', 'dmg-heal'); }
-  } else if (ab.kind === 'block') { fl.blockNext = true; if (!hasSwordA && !f.ko && !f.dead) f3dPlayClip(f, 'Blocking'); }
+  } else if (ab.kind === 'block') { fl.blockNext = true; if (!hasSwordA && !hasEsp && !f.ko && !f.dead) f3dPlayClip(f, 'Blocking'); }
   else if (ab.kind === 'reduce') { fl.reduceNext = ab.value || 0.5; }
   else if (ab.kind === 'crit') { fl.critNext = true; }
   else if (ab.kind === 'damage_mult') { fl.dmgMult = ab.value || 1.4; }
