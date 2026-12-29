@@ -260,7 +260,7 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 // Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
 // CONTACTO y la repetición espera a que termine el clip, así que
 // acelerar es subir la velocidad del clip, no cortar nada).
-const F3D_TS = { Guardia: 1.0, PunoDirecto: 2.8, PunoCruzado: 2.8, Gancho: 2.8, PatadaLado: 2.8, PatadaFrente: 2.8, PatadaCircular: 2.8, PatadaGirando: 2.8, GolpePecho: 2.4, CaidaC: 1.5, Levantarse: 1.5, EsquivaAtras: 2.0, Mareado: 1.0, Empujon: 2.0, ConsumirPoder: 1.5, Levitacion: 1.5, GolpeSuelo: 1.8, CargarPoder: 1.8, ExplosionPoder: 1.5, Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8, SwordA: 2.8, JabFlow: 2.8, CrossFlow: 2.8, CrossFlowLeft: 2.8, KickRight: 3.5, BackJump: 3.5, Victory: 2.0, Fall: 1.4, Uppercut: 2.6 };
+const F3D_TS = { CaminarGrande: 1.6, CaminarAtras: 1.6, PasoIzquierda: 1.6, PasoDerecha: 1.6, Guardia: 1.0, PunoDirecto: 2.8, PunoCruzado: 2.8, Gancho: 2.8, PatadaLado: 2.8, PatadaFrente: 2.8, PatadaCircular: 2.8, PatadaGirando: 2.8, GolpePecho: 2.4, CaidaC: 1.5, Levantarse: 1.5, EsquivaAtras: 2.0, Mareado: 1.0, Empujon: 2.0, ConsumirPoder: 1.5, Levitacion: 1.5, GolpeSuelo: 1.8, CargarPoder: 1.8, ExplosionPoder: 1.5, Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8, SwordA: 2.8, JabFlow: 2.8, CrossFlow: 2.8, CrossFlowLeft: 2.8, KickRight: 3.5, BackJump: 3.5, Victory: 2.0, Fall: 1.4, Uppercut: 2.6 };
 const F3D_ONESHOT = { PunoDirecto: true, PunoCruzado: true, Gancho: true, PatadaLado: true, PatadaFrente: true, PatadaCircular: true, PatadaGirando: true, GolpePecho: true, CaidaC: true, Levantarse: true, EsquivaAtras: true, Mareado: true, Empujon: true, ConsumirPoder: true, Levitacion: true, GolpeSuelo: true, CargarPoder: true, ExplosionPoder: true, Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true, Hook: true, HookLeft: true, SwordA: true, JabFlow: true, CrossFlow: true, CrossFlowLeft: true, KickRight: true, BackJump: true, Victory: true, Fall: true, Uppercut: true };
 
 // ============================================================
@@ -1937,7 +1937,7 @@ function f3dNewFighter(slot, def, maxHp) {
   return {
     slot: slot, def: def, entry: null,
     state: 'Idle', hp: maxHp || F3D_HP, maxHp: maxHp || F3D_HP, ko: false, dead: false,
-    x: F3D_HOME_X[slot], vx: 0, facing: slot === 0 ? 1 : -1,
+    x: F3D_HOME_X[slot], vx: 0, z: 0, vz: 0, facing: slot === 0 ? 1 : -1,
     hitstunT: 0, holdUntil: 0, aiNext: 0, aiAlt: false, attack: null,
     // Dirección de marcha en combate libre: 1 hacia el rival, -1
     // alejándose (la pone el jugador o la IA; por defecto, 1).
@@ -2008,7 +2008,11 @@ function f3dLoadCharacter(def, done, fileOverride) {
     // Alias para la maquinaria existente (sin bloqueo: Blocking
     // usa la pose de Guardia; el bloqueo ya hecho queda pendiente).
     if (clips.Guardia) {
-      clips.Idle = clips.Guardia; clips.Walking = clips.Guardia;
+      clips.Idle = clips.Guardia;
+      // Caminar de combate (Yordi 2026-12-28): adelante =
+      // CaminarGrande en prueba; si no se ve bien, se cambia
+      // por PasoIzquierda/PasoDerecha. Sin trotar.
+      clips.Walking = clips.CaminarGrande || clips.Guardia;
       clips.Blocking = clips.Guardia; clips.Victory = clips.Guardia;
       clips.Punching = clips.PunoDirecto; clips.CrossFlowLeft = clips.PunoDirecto;
       clips.CrossFlow = clips.PunoCruzado; clips.Hook = clips.Gancho;
@@ -2260,12 +2264,16 @@ function f3dStepF(f) {
     // asi que pegado a la pared salta en el sitio sin salirse.
     targetVx = -f.facing * F3D_BACKJUMP_SPEED * ((f && f.scale) || 1);
     acc = F3D_WALK_ACC;
-  } else if (f.state === 'Walking') {
-    // Combate libre: moveDir -1 solo queda como respaldo sin clip
-    // BackJump (GLB viejo); con el clip, atras es salto, no marcha.
-    // la parada en la separación mínima solo vale yendo hacia el
-    // rival. Sin moveDir (repetición) siempre es hacia adelante.
-    const dir = (f.moveDir && f.moveDir < 0) ? -1 : 1;
+  } else if (f.state === 'Walking' || f.state === 'CaminarGrande' ||
+             f.state === 'CaminarAtras' || f.state === 'PasoIzquierda' ||
+             f.state === 'PasoDerecha') {
+    // Caminar de combate (Yordi 2026-12-28): adelante
+    // CaminarGrande, atras CaminarAtras, lateral en profundidad
+    // PasoIzquierda/PasoDerecha (eje z, lo pone el combate libre
+    // en f.strafeDir). Sin moveDir (repeticion) siempre adelante.
+    const dir = f.state === 'CaminarAtras' ? -1
+      : (f.state === 'PasoIzquierda' || f.state === 'PasoDerecha') ? 0
+      : (f.moveDir && f.moveDir < 0) ? -1 : 1;
     targetVx = f.facing * f3dWalkSpeed(f) * dir;
     acc = F3D_WALK_ACC;
     // Caminar hacia el rival se detiene en la separación mínima
@@ -2274,15 +2282,20 @@ function f3dStepF(f) {
   }
   f.vx = f3dApproach(f.vx, targetVx, acc * dt);
   f.x += f.vx * dt;
+  // Lateral (paso de lado): velocidad en z acotada a la arena.
+  const targetVz = (f.state === 'PasoIzquierda' || f.state === 'PasoDerecha')
+    ? (f.strafeDir || 0) * f3dWalkSpeed(f) * 0.8 : 0;
+  f.vz = f3dApproach(f.vz || 0, targetVz, F3D_WALK_ACC * dt);
+  f.z = f3dClamp((f.z || 0) + f.vz * dt, -0.9, 0.9);
   f.x = f3dClamp(f.x, F3D_MIN_X, F3D_MAX_X);
   if ((f.x === F3D_MIN_X && f.vx < 0) || (f.x === F3D_MAX_X && f.vx > 0)) f.vx = 0;
   // Al llegar a la separación mínima, deja de caminar.
-  if (f.state === 'Walking' && Math.abs(f.vx) < 0.05 && Math.abs(other.x - f.x) <= f3dPairMinSep() + 0.02) {
+  if ((f.state === 'Walking' || f.state === 'CaminarGrande') && Math.abs(f.vx) < 0.05 && Math.abs(other.x - f.x) <= f3dPairMinSep() + 0.02) {
     f3dPlayClip(f, 'Idle');
   }
   f.facing = other.x >= f.x ? 1 : -1;
   f3dFace(f);
-  if (f.entry) { f.entry.root.position.x = f.x; f.entry.root.position.z = 0; }
+  if (f.entry) { f.entry.root.position.x = f.x; f.entry.root.position.z = f.z || 0; }
 }
 
 // Separación mínima entre centros (se resuelve ANTES de
