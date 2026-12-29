@@ -75,7 +75,7 @@ function ccCheckMareado(def) {
   if (!(def.maxHp > 0) || def.hp > def.maxHp * 0.3) return false;
   r.ccMareadoDone[def.slot] = true;
   const now = performance.now();
-  if (fr) { fr.mareadoDone = r.ccMareadoDone; fr.mareado = { slot: def.slot, until: now + 6000, seq: [] }; }
+  if (fr) { fr.mareadoDone = r.ccMareadoDone; fr.mareado = { slot: def.slot, until: now + ((typeof ccEsPruebaDefinitiva==='function' && ccEsPruebaDefinitiva()) ? 30000 : 6000), seq: [] }; }
   def.ccMareadoUntil = now + 2375;
   def.hitstunT = Math.max(def.hitstunT || 0, 2375);
   // Pausa visible en todos los modos: nadie remata mientras se ve.
@@ -98,7 +98,7 @@ function ccPruebaDefinitiva() {
   af.hp = Math.ceil(af.maxHp * 0.31); pf.hp = pf.maxHp;
   if (f3dFree) { f3dFree.cd[0].Ability = 0; f3dFree.flags[0].critNext = false; }
   f3dUpdateHP();
-  f3dInfo('🧪 Prueba definitiva: rival al 31%, energía llena. Un golpe y entra ¡MAREADO!');
+  f3dInfo('🧪 Prueba definitiva: energía llena, rival al 31% y pausado. Un golpe, ¡MAREADO!, serie puño-patada-puño');
   return true;
 }
 
@@ -861,6 +861,13 @@ function f3dFreeAI(now) {
   if (!af || !pf || af.ko || af.dead) return;
   if (af.hitstunT > 0) return; // aturdida: ni se mueve ni pega
   if (r.ccMareadoPauseUntil && now < r.ccMareadoPauseUntil) return; // pausa Mareado visible
+  if (typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva()) {
+    // Prueba definitiva: rival pausado hasta el Mareado y durante
+    // la ventana, para poder hacer la serie sin latencia en contra.
+    const done = r.ccMareadoDone && r.ccMareadoDone[1];
+    const enVentana = fr.mareado && fr.mareado.slot === 1 && now < fr.mareado.until;
+    if (!done || enVentana) { af.moveDir = 0; fr.aiGuard = false; if (!enVentana && af.state !== 'Idle' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'Idle'); return; }
+  }
   const ai = fr.ai;
   if (af.state === 'BackJump') { fr.aiGuard = false; return; } // en el aire: aterriza primero
   const dist = Math.abs(pf.x - af.x);
