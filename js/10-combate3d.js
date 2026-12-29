@@ -1925,7 +1925,7 @@ function f3dBuildScene() {
     // grande a la izquierda y a la derecha; encima, centrada, la
     // arena de hongo; en el piso, pasto bonito a izquierda y
     // derecha de la arena. Superficie de pelea sin pasto (y=0).
-    const PISO_W = 13.5, PISO_D = 7.6, PISO_TOP = -0.92;
+    const PISO_W = 13.5, PISO_D = 7.6, PISO_TOP = -1.32; // piso bajo la arena, pasto a los lados sin tapar la pelea
     const piso = new THREE.Mesh(new THREE.BoxGeometry(PISO_W, 0.55, PISO_D),
       [tierraMat, tierraMat, pastoMat, tierraMat, tierraMat, tierraMat]);
     piso.name = 'cc-piso-grande-pasto';
@@ -1950,7 +1950,7 @@ function f3dBuildScene() {
     let seed2 = 31; const rnd2 = function () { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
     const dummy = new THREE.Object3D();
     const M = 900;
-    const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 0.62, 5),
+    const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.055, 0.34, 5),
       new THREE.MeshStandardMaterial({ color: 0x2fd653, emissive: 0x0d5c22, emissiveIntensity: 0.55, roughness: 1 }), M);
     for (let i = 0; i < M; i++) {
       // ccPisoGrandePasto: matas de pasto bonito SOLO a izquierda
@@ -1958,8 +1958,8 @@ function f3dBuildScene() {
       const lado = i % 2 ? 1 : -1;
       const x = lado * (3.7 + rnd2() * 2.7);
       const z = -3.3 + rnd2() * 6.6;
-      dummy.position.set(x, -0.78, z);
-      dummy.scale.set(1 + rnd2(), 1.1 + rnd2() * 1.7, 1 + rnd2());
+      dummy.position.set(x, -1.18, z);
+      dummy.scale.set(1 + rnd2() * 0.7, 0.9 + rnd2() * 0.9, 1 + rnd2() * 0.7);
       dummy.rotation.set((rnd2() - 0.5) * 0.45, rnd2() * 3, (rnd2() - 0.5) * 0.45);
       dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
     }
@@ -1969,7 +1969,7 @@ function f3dBuildScene() {
       new THREE.MeshStandardMaterial({ color: 0x8a8f7d, roughness: 1 }), 70);
     for (let i = 0; i < 70; i++) {
       const ladoP = i % 2 ? 1 : -1;
-      dummy.position.set(ladoP * (3.8 + rnd2() * 2.5), -0.86, -3.2 + rnd2() * 6.4); // piedras en el pasto izquierda/derecha
+      dummy.position.set(ladoP * (3.8 + rnd2() * 2.5), -1.26, -3.2 + rnd2() * 6.4); // piedras en el pasto izquierda/derecha
       dummy.scale.setScalar(0.7 + rnd2() * 1.5);
       dummy.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
       dummy.updateMatrix(); piedras.setMatrixAt(i, dummy.matrix);
@@ -1981,7 +1981,7 @@ function f3dBuildScene() {
     const florCol = [new THREE.Color(0xffd93b), new THREE.Color(0xff8fc7), new THREE.Color(0xffffff), new THREE.Color(0xb18cff)];
     for (let i = 0; i < 260; i++) {
       const ladoF = i % 2 ? 1 : -1;
-      dummy.position.set(ladoF * (3.75 + rnd2() * 2.6), -0.82 + rnd2() * 0.12, -3.3 + rnd2() * 6.6);
+      dummy.position.set(ladoF * (3.75 + rnd2() * 2.6), -1.22 + rnd2() * 0.1, -3.3 + rnd2() * 6.6);
       dummy.scale.setScalar(0.8 + rnd2() * 1.1);
       dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix(); flores.setMatrixAt(i, dummy.matrix);
@@ -2037,7 +2037,7 @@ function f3dFrameCamera() {
   // con los luchadores de buen tamano y aire sobre las cabezas.
   // En vertical se recorta la plataforma por los lados antes que
   // achicar a los luchadores (tope de media altura 2.9).
-  let halfH = Math.min(2.45, Math.max(2.0, 3.9 / aspect)); // ccPisoGrandePasto: luchadores grandes y piso con pasto a los lados en cuadro
+  let halfH = Math.min(2.35, Math.max(1.95, 3.75 / aspect)); // ccPisoGrandePasto: luchadores grandes y piso con pasto a los lados en cuadro
   // Encuadre Azul 2026-12-26: con la caja real de la arena se sube
   // el objetivo a 1.15 y se abre halfH para incluir el techo
   // (+0.3 m), con tope 3.4 y sin achicar luchadores mas de ~15%
@@ -2045,10 +2045,10 @@ function f3dFrameCamera() {
   // a los luchadores a la mitad, no se hace).
   let targetY = 0.78; // ccPisoGrandePasto
   if (f3dArenaTop) {
-    targetY = 0.85; // encuadre en luchadores + piso, no en techo
+    targetY = 0.95; // encuadre en luchadores + piso, no en techo
     const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(2.45, halfH);
+    halfH = Math.min(2.35, halfH);
   }
   // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
   // con ?cam=paralela para comparar, el angulo principal no cambia.
