@@ -63,6 +63,27 @@ function f3dFreeDamage(attSlot, defSlot, kind) {
   return { dmg: dmg, crit: crit };
 }
 
+// Mareado (Yordi 2026-12-28/29): al cruzar 30% HP entra una vez
+// por personaje, visible, con ventana de serie para definitiva.
+// Antes applyChanges ponia Mareado y f3dApplyContact lo pisaba al
+// instante con Hit Reaction y hitstun corto: nunca se veia.
+function ccCheckMareado(def) {
+  const fr = f3dFree;
+  if (!fr || !def || def.ko || def.dead || !(def.hp > 0)) return false;
+  if (!fr.mareadoDone) fr.mareadoDone = [false, false];
+  if (fr.mareadoDone[def.slot]) return false;
+  if (!(def.maxHp > 0) || def.hp > def.maxHp * 0.3) return false;
+  fr.mareadoDone[def.slot] = true;
+  fr.mareado = { slot: def.slot, until: performance.now() + 6000, seq: [] };
+  def.ccMareadoUntil = performance.now() + 2375;
+  def.hitstunT = Math.max(def.hitstunT || 0, 2375);
+  if (def.entry && def.entry.clips && def.entry.clips.Mareado) f3dPlayClip(def, 'Mareado');
+  else if (def.entry && def.entry.clips && def.entry.clips['Hit Reaction']) f3dPlayClip(def, 'Hit Reaction');
+  if (typeof ccVfxAura === 'function') ccVfxAura(def, false);
+  f3dInfo('💫 ¡Mareado! Serie puño-patada-puño para la definitiva');
+  return true;
+}
+
 // Contacto de un golpe libre, para la maquinaria de la repetición
 // (f3dFireAttack → f3dCheckClipContact → f3dFireContact →
 // f3dApplyContact): la vida, el texto y el flotante caen en el
@@ -111,23 +132,17 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
         if (kind === 'PatadaLado' && !cb.ks) cb.k++;
         const finalCombo = (kind === 'Gancho' && cb.ps === 2) || (kind === 'PatadaGirando' && cb.ks === 3);
         if (def.hp > 0 && !def.ko) {
-          if (finalCombo) {
+          const ccEntraMareado = !((fr.mareadoDone || [])[def.slot]) && def.maxHp > 0 && def.hp <= def.maxHp * 0.3;
+          if (ccEntraMareado) {
+            // Mareado manda sobre GolpePecho/CaidaC en este golpe.
+          } else if (finalCombo) {
             cb.ps = 0; cb.ks = 0; cb.p = 0; cb.k = 0;
             def.hitstunT = Math.max(def.hitstunT, 2200);
             if (def.entry && def.entry.clips.CaidaC) f3dPlayClip(def, 'CaidaC');
           } else if (def.entry && def.entry.clips.GolpePecho) {
             f3dPlayClip(def, 'GolpePecho');
           }
-          // Mareado: ventana de habilidad definitiva al bajar de 30%.
-          if (!fr.mareadoDone) fr.mareadoDone = [false, false];
-          if (!fr.mareadoDone[def.slot] && def.hp <= def.maxHp * 0.3 && def.entry && def.entry.clips.Mareado) {
-            fr.mareadoDone[def.slot] = true;
-            fr.mareado = { slot: def.slot, until: performance.now() + 4000, seq: [] };
-            def.hitstunT = Math.max(def.hitstunT, 2375);
-            f3dPlayClip(def, 'Mareado');
-            if (typeof ccVfxAura === 'function') ccVfxAura(def, false);
-            f3dInfo('💫 ¡Mareado! Serie puño-patada-puño para la definitiva');
-          }
+          ccCheckMareado(def);
         }
       }
       f3dUpdateHP();
@@ -270,7 +285,6 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
           if (def0.entry && def0.entry.clips.Empujon) f3dPlayClip(def0, 'Empujon');
           f3dUpdateHP();
         }
-        if (typeof ccVfxImpact === 'function' && def0) ccVfxImpact(att0, def0, 'PatadaGirando', true);
       };
       if (typeof ccVfxAura === 'function') ccVfxAura(att0, true);
       if (esElfo) {
@@ -731,6 +745,7 @@ function f3dFreeTick() {
   if (fr.paused) return;
   const pf = f3dFighters[0], af = f3dFighters[1];
   if (!pf || !af) return;
+  ccCheckMareado(pf); ccCheckMareado(af);
   const now = performance.now();
   // Fin: el KO lo marcó el contacto (f3dApplyKO → r.over) y el
   // cartel ya está visible. A los 2,6 s se vuelve a la Arena, sin
