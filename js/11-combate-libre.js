@@ -68,19 +68,37 @@ function f3dFreeDamage(attSlot, defSlot, kind) {
 // Antes applyChanges ponia Mareado y f3dApplyContact lo pisaba al
 // instante con Hit Reaction y hitstun corto: nunca se veia.
 function ccCheckMareado(def) {
-  const fr = f3dFree;
-  if (!fr || !def || def.ko || def.dead || !(def.hp > 0)) return false;
-  if (!fr.mareadoDone) fr.mareadoDone = [false, false];
-  if (fr.mareadoDone[def.slot]) return false;
+  const r = f3dReal, fr = f3dFree;
+  if (!r || !def || def.ko || def.dead || !(def.hp > 0)) return false;
+  if (!r.ccMareadoDone) r.ccMareadoDone = [false, false];
+  if (r.ccMareadoDone[def.slot]) return false;
   if (!(def.maxHp > 0) || def.hp > def.maxHp * 0.3) return false;
-  fr.mareadoDone[def.slot] = true;
-  fr.mareado = { slot: def.slot, until: performance.now() + 6000, seq: [] };
-  def.ccMareadoUntil = performance.now() + 2375;
+  r.ccMareadoDone[def.slot] = true;
+  const now = performance.now();
+  if (fr) { fr.mareadoDone = r.ccMareadoDone; fr.mareado = { slot: def.slot, until: now + 6000, seq: [] }; }
+  def.ccMareadoUntil = now + 2375;
   def.hitstunT = Math.max(def.hitstunT || 0, 2375);
+  // Pausa visible en todos los modos: nadie remata mientras se ve.
+  r.ccMareadoPauseUntil = now + 2375;
+  r.animBusyUntil = Math.max(r.animBusyUntil || 0, now + 2375);
   if (def.entry && def.entry.clips && def.entry.clips.Mareado) f3dPlayClip(def, 'Mareado');
   else if (def.entry && def.entry.clips && def.entry.clips['Hit Reaction']) f3dPlayClip(def, 'Hit Reaction');
   if (typeof ccVfxAura === 'function') ccVfxAura(def, false);
-  f3dInfo('💫 ¡Mareado! Serie puño-patada-puño para la definitiva');
+  if (typeof f3dShowKOBanner === 'function') {
+    f3dShowKOBanner('💫 ¡MAREADO!');
+    setTimeout(function () { if (f3dReal === r && !r.over && typeof f3dHideKOBanner === 'function') f3dHideKOBanner(); }, 2375);
+  }
+  f3dInfo('💫 ¡MAREADO! Serie puño-patada-puño para la definitiva');
+  return true;
+}
+function ccPruebaDefinitiva() {
+  if (!/[?&]prueba=definitiva(?:&|$)/.test(location.search)) return false;
+  const pf = f3dFighters[0], af = f3dFighters[1];
+  if (!pf || !af || !(af.maxHp > 0)) return false;
+  af.hp = Math.ceil(af.maxHp * 0.31); pf.hp = pf.maxHp;
+  if (f3dFree) { f3dFree.cd[0].Ability = 0; f3dFree.flags[0].critNext = false; }
+  f3dUpdateHP();
+  f3dInfo('🧪 Prueba definitiva: rival al 31%, energía llena. Un golpe y entra ¡MAREADO!');
   return true;
 }
 
@@ -627,6 +645,7 @@ function f3dFreeStart() {
   if (kEl) kEl.classList.toggle('hidden', touch);
   if (!touch) f3dFreeUpdateKbHints();
   f3dInfo('Combate libre · muévete y pega cuando quieras');
+  ccPruebaDefinitiva();
   f3dFreeBind();
   f3dFree.onKeyDown = f3dFreeKeyDown;
   f3dFree.onKeyUp = f3dFreeKeyUp;
@@ -841,6 +860,7 @@ function f3dFreeAI(now) {
   const af = f3dFighters[1], pf = f3dFighters[0];
   if (!af || !pf || af.ko || af.dead) return;
   if (af.hitstunT > 0) return; // aturdida: ni se mueve ni pega
+  if (r.ccMareadoPauseUntil && now < r.ccMareadoPauseUntil) return; // pausa Mareado visible
   const ai = fr.ai;
   if (af.state === 'BackJump') { fr.aiGuard = false; return; } // en el aire: aterriza primero
   const dist = Math.abs(pf.x - af.x);
