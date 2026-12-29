@@ -2641,10 +2641,10 @@ function f3dTick(t) {
     }
     ccVfxUpdate(dtMs / 1000);
     if (f3dRenderer && f3dScene && f3dCamera) {
-      f3dRenderer.userData.ccFrame = (f3dRenderer.userData.ccFrame || 0) + 1;
-      f3dRenderer.shadowMap.needsUpdate = (f3dRenderer.userData.ccFrame % 2 === 0); // ccRendimiento20261229
+      window.ccFrameRend = (window.ccFrameRend || 0) + 1; // ccFixRender20261229: WebGLRenderer no tiene userData, eso lanzaba antes de renderizar
+      if (window.ccFrameRend % 2 === 0) f3dRenderer.shadowMap.needsUpdate = true;
       f3dRenderer.render(f3dScene, f3dCamera);
-      if (f3dRenderer.userData.ccFrame % 60 === 0) { const ri = f3dRenderer.info.render; window.ccPerfInfo = { calls: ri.calls, triangles: ri.triangles, geometries: f3dRenderer.info.memory.geometries, textures: f3dRenderer.info.memory.textures }; }
+      if (window.ccFrameRend % 60 === 0) { const ri = f3dRenderer.info.render; window.ccPerfInfo = { calls: ri.calls, triangles: ri.triangles, geometries: f3dRenderer.info.memory.geometries, textures: f3dRenderer.info.memory.textures }; }
     }
   } catch (e) {
     if (e && e.message !== f3dLastErr) { f3dLastErr = e.message; console.error('[fight3d]', e); }
