@@ -1777,87 +1777,119 @@ function f3dBuildScene() {
   // Canvas propio, sin assets externos: cielo crepusculo, capas de
   // arboles en silueta y honguitos brillantes.
   try {
-    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+    // Fondo bosque de calidad (Yordi 2026-12-29): troncos con ramas,
+    // copas en capas con luz y niebla; nada de pinos cono planos ni
+    // honguitos pintados. Canvas propio 2048, sin assets externos.
+    const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
     const g = cv.getContext('2d');
-    const gr = g.createLinearGradient(0, 0, 0, 512);
-    gr.addColorStop(0, '#7fb6c9'); gr.addColorStop(0.35, '#3d7f78');
-    gr.addColorStop(0.65, '#2c6e4a'); gr.addColorStop(1, '#173f28');
-    g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+    const gr = g.createLinearGradient(0, 0, 0, 1024);
+    gr.addColorStop(0, '#9fd3d8'); gr.addColorStop(0.32, '#4f9a86');
+    gr.addColorStop(0.68, '#2e6b4c'); gr.addColorStop(1, '#173f28');
+    g.fillStyle = gr; g.fillRect(0, 0, 2048, 1024);
     let seed = 7; const rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    // luna suave
-    g.fillStyle = 'rgba(255,244,200,0.85)';
-    g.beginPath(); g.arc(660, 120, 40, 0, 7); g.fill();
-    g.fillStyle = 'rgba(255,244,200,0.18)';
-    g.beginPath(); g.arc(660, 120, 72, 0, 7); g.fill();
-    // capas de pinos: lejos claro, cerca oscuro (parallax pintado)
-    [[370, 150, '#2a6b52'], [425, 195, '#173f2c'], [485, 245, '#0a2417']].forEach(function (capa) {
-      const base = capa[0], alto = capa[1];
-      g.fillStyle = capa[2];
-      for (let x = -40; x < 1064; x += 20 + rnd() * 22) {
-        const h = alto * (0.7 + rnd() * 0.6), w = h * 0.42;
-        g.beginPath();
-        g.moveTo(x, base - h); g.lineTo(x - w / 2, base); g.lineTo(x + w / 2, base);
-        g.closePath(); g.fill();
-        g.fillRect(x - 3, base, 6, 26);
+    const sol = g.createRadialGradient(1320, 210, 10, 1320, 210, 260);
+    sol.addColorStop(0, 'rgba(255,246,205,0.95)'); sol.addColorStop(0.25, 'rgba(255,240,190,0.45)'); sol.addColorStop(1, 'rgba(255,240,190,0)');
+    g.fillStyle = sol; g.fillRect(900, 0, 900, 620);
+    function arbol(x, base, alto, tono, copa) {
+      const ancho = alto * 0.055;
+      g.strokeStyle = tono; g.lineCap = 'round';
+      g.lineWidth = ancho; g.beginPath(); g.moveTo(x, base);
+      g.quadraticCurveTo(x + ancho * 1.4, base - alto * 0.55, x + ancho * 0.4, base - alto * 0.82); g.stroke();
+      for (let i = 0; i < 7; i++) {
+        const y = base - alto * (0.45 + i * 0.07), dir = i % 2 ? 1 : -1;
+        g.lineWidth = ancho * (0.42 - i * 0.035); g.beginPath(); g.moveTo(x + ancho * 0.6, y);
+        g.quadraticCurveTo(x + dir * alto * 0.16, y - alto * 0.08, x + dir * alto * (0.22 + rnd() * 0.1), y - alto * (0.14 + rnd() * 0.08)); g.stroke();
       }
-      g.fillRect(0, base + 20, 1024, 512 - base);
-    });
-    // honguitos brillantes y luciernagas
-    for (let i = 0; i < 90; i++) {
-      const x = rnd() * 1024, y = 430 + rnd() * 70, r = 5 + rnd() * 9;
-      g.fillStyle = i % 3 ? 'rgba(255,120,90,0.9)' : 'rgba(120,255,200,0.9)';
-      g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.fill();
-      g.fillStyle = 'rgba(255,240,210,0.9)'; g.fillRect(x - 1, y, 2, r);
+      for (let i = 0; i < 46; i++) {
+        const a = rnd() * Math.PI * 2, d = Math.pow(rnd(), 0.6);
+        const cx = x + Math.cos(a) * alto * 0.34 * d, cy = base - alto * 0.88 + Math.sin(a) * alto * 0.20 * d;
+        const r = alto * (0.07 + rnd() * 0.10);
+        const rg = g.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r);
+        rg.addColorStop(0, copa[0]); rg.addColorStop(0.65, copa[1]); rg.addColorStop(1, copa[2]);
+        g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+      }
     }
-    for (let i = 0; i < 70; i++) {
-      g.fillStyle = 'rgba(255,230,150,' + (0.35 + rnd() * 0.6) + ')';
-      g.beginPath(); g.arc(rnd() * 1024, 60 + rnd() * 340, 1.6, 0, 7); g.fill();
+    for (let x = -80; x < 2150; x += 150 + rnd() * 130) arbol(x, 900, 520 + rnd() * 180, 'rgba(70,92,78,0.75)', ['rgba(126,190,140,0.82)','rgba(72,140,96,0.85)','rgba(45,105,72,0.0)']);
+    g.fillStyle = 'rgba(220,245,230,0.16)'; g.fillRect(0, 610, 2048, 150);
+    for (let x = -60; x < 2150; x += 210 + rnd() * 170) arbol(x, 1024, 700 + rnd() * 230, '#26382b', ['#79b96f','#356b43','rgba(20,55,34,0)']);
+    g.fillStyle = 'rgba(210,240,220,0.10)'; g.fillRect(0, 790, 2048, 110);
+    for (let i = 0; i < 130; i++) {
+      g.fillStyle = 'rgba(255,232,150,' + (0.25 + rnd() * 0.65) + ')';
+      g.beginPath(); g.arc(rnd() * 2048, 120 + rnd() * 700, 1.4 + rnd() * 2.2, 0, 7); g.fill();
     }
     const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const bg = new THREE.Mesh(new THREE.PlaneGeometry(46, 23),
       new THREE.MeshBasicMaterial({ map: tex, depthWrite: false, toneMapped: false }));
-    bg.name = 'f3d-backdrop'; bg.position.set(0, 5.5, -17);
+    bg.name = 'f3d-backdrop-bosque'; bg.position.set(0, 5.5, -17);
     scene.add(bg);
   } catch (bgErr) {}
-  // Suelo extendido de pasto + honguitos 3D simples (instanciados,
-  // 3 draw calls) a los lados de la plataforma.
+  // Plataforma bajo la arena llena de pasto (Yordi 2026-12-29):
+  // sin hongos instanciados frente tapando la pelea. Textura de
+  // pasto propia en canvas, borde de tierra/piedra, matas solo
+  // atras y a los lados, nunca frente al centro.
   try {
-    const pasto = new THREE.Mesh(new THREE.CircleGeometry(48, 48),
-      new THREE.MeshStandardMaterial({ color: 0x2e7d43, roughness: 1, emissive: 0x0d2f18 }));
-    pasto.name = 'f3d-pasto'; pasto.rotation.x = -Math.PI / 2;
-    pasto.position.y = -0.30; pasto.receiveShadow = true; pasto.layers.enable(1);
-    scene.add(pasto);
-    let seed2 = 31; const rnd2 = function () { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
-    const N = 80, dummy = new THREE.Object3D();
-    const tallos = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.08, 0.34, 6),
-      new THREE.MeshStandardMaterial({ color: 0xf2e3c2, roughness: 0.9 }), N);
-    const sombreros = new THREE.InstancedMesh(new THREE.ConeGeometry(0.24, 0.22, 10),
-      new THREE.MeshStandardMaterial({ color: 0xd94f3d, roughness: 0.7, emissive: 0x551108 }), N);
-    for (let i = 0; i < N; i++) {
-      const lado = i % 2 ? 1 : -1;
-      const x = lado * (2.4 + rnd2() * 3.4), z = -1.5 + rnd2() * 5.5;
-      const esc = 1.1 + rnd2() * 1.8;
-      dummy.position.set(x, -0.30 + 0.17 * esc, z); dummy.scale.setScalar(esc);
-      dummy.rotation.set(0, rnd2() * 3, 0); dummy.updateMatrix();
-      tallos.setMatrixAt(i, dummy.matrix);
-      dummy.position.y = -0.30 + 0.40 * esc; dummy.updateMatrix();
-      sombreros.setMatrixAt(i, dummy.matrix);
+    const pcv = document.createElement('canvas'); pcv.width = pcv.height = 1024;
+    const pg = pcv.getContext('2d');
+    pg.fillStyle = '#2f7a3e'; pg.fillRect(0, 0, 1024, 1024);
+    let pseed = 97; const prnd = function () { pseed = (pseed * 16807) % 2147483647; return pseed / 2147483647; };
+    for (let i = 0; i < 260; i++) {
+      const x = prnd() * 1024, y = prnd() * 1024, r = 30 + prnd() * 110;
+      const rg = pg.createRadialGradient(x, y, 2, x, y, r);
+      rg.addColorStop(0, prnd() > 0.5 ? 'rgba(92,170,76,0.35)' : 'rgba(24,84,40,0.35)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)'); pg.fillStyle = rg;
+      pg.beginPath(); pg.arc(x, y, r, 0, 7); pg.fill();
     }
-    tallos.name = 'f3d-hongos-tallo'; sombreros.name = 'f3d-hongos-sombrero';
-    tallos.layers.enable(1); sombreros.layers.enable(1);
-    scene.add(tallos); scene.add(sombreros);
-    const M = 340;
-    const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.42, 5),
-      new THREE.MeshStandardMaterial({ color: 0x2e8b47, roughness: 1 }), M);
+    for (let i = 0; i < 9000; i++) {
+      const x = prnd() * 1024, y = prnd() * 1024, h = 7 + prnd() * 16;
+      pg.strokeStyle = ['#57a84b','#79c65e','#2e6e35','#a8d977'][i % 4];
+      pg.lineWidth = 1.6; pg.beginPath(); pg.moveTo(x, y);
+      pg.quadraticCurveTo(x + (prnd() - 0.5) * 6, y - h * 0.6, x + (prnd() - 0.5) * 10, y - h); pg.stroke();
+    }
+    for (let i = 0; i < 240; i++) {
+      pg.fillStyle = ['#fff3a6','#ffb7d5','#ffffff'][i % 3];
+      pg.beginPath(); pg.arc(prnd() * 1024, prnd() * 1024, 2 + prnd() * 2.5, 0, 7); pg.fill();
+    }
+    const ptex = new THREE.CanvasTexture(pcv);
+    ptex.colorSpace = THREE.SRGBColorSpace; ptex.anisotropy = 8;
+    ptex.wrapS = ptex.wrapT = THREE.RepeatWrapping; ptex.repeat.set(3, 3);
+    const borde = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 1 });
+    const cima = new THREE.MeshStandardMaterial({ map: ptex, roughness: 1 });
+    const plataforma = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 8.1, 0.55, 72), [borde, cima, borde]);
+    plataforma.name = 'f3d-plataforma-pasto';
+    plataforma.position.y = -0.30; plataforma.receiveShadow = true;
+    plataforma.layers.enable(1); scene.add(plataforma);
+    const sueloLejos = new THREE.Mesh(new THREE.CircleGeometry(48, 48),
+      new THREE.MeshStandardMaterial({ color: 0x245c34, roughness: 1 }));
+    sueloLejos.name = 'f3d-pasto-lejos'; sueloLejos.rotation.x = -Math.PI / 2;
+    sueloLejos.position.y = -0.58; sueloLejos.receiveShadow = true; sueloLejos.layers.enable(1);
+    scene.add(sueloLejos);
+    let seed2 = 31; const rnd2 = function () { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
+    const dummy = new THREE.Object3D();
+    const M = 420;
+    const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.075, 0.38, 5),
+      new THREE.MeshStandardMaterial({ color: 0x3f9e4d, roughness: 1 }), M);
     for (let i = 0; i < M; i++) {
-      const ladoM = i % 2 ? 1 : -1;
-      dummy.position.set(ladoM * (2.0 + rnd2() * 4.2), -0.12, -2 + rnd2() * 6.5);
-      dummy.scale.setScalar(1.2 + rnd2() * 1.8);
-      dummy.rotation.set((rnd2() - 0.5) * 0.5, 0, (rnd2() - 0.5) * 0.5);
+      const ang = rnd2() * Math.PI * 2, rad = 2.7 + rnd2() * 4.4;
+      let x = Math.cos(ang) * rad, z = Math.sin(ang) * rad * 0.72;
+      if (z > 0.9 && Math.abs(x) < 3.4) z = -z; // nada frente tapando
+      dummy.position.set(x, 0.10, z);
+      dummy.scale.set(1 + rnd2(), 1.1 + rnd2() * 1.7, 1 + rnd2());
+      dummy.rotation.set((rnd2() - 0.5) * 0.45, rnd2() * 3, (rnd2() - 0.5) * 0.45);
       dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
     }
-    matas.name = 'f3d-matas'; matas.layers.enable(1); scene.add(matas);
+    matas.name = 'f3d-matas-pasto'; matas.layers.enable(1); scene.add(matas);
+    // Piedras del borde, atras y lados.
+    const piedras = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.16, 0),
+      new THREE.MeshStandardMaterial({ color: 0x8a8f7d, roughness: 1 }), 70);
+    for (let i = 0; i < 70; i++) {
+      const ang = Math.PI * (0.05 + rnd2() * 0.9), rad = 6.7 + rnd2() * 0.7;
+      dummy.position.set(Math.cos(ang) * rad, -0.08, -Math.abs(Math.sin(ang) * rad * 0.72));
+      dummy.scale.setScalar(0.7 + rnd2() * 1.5);
+      dummy.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
+      dummy.updateMatrix(); piedras.setMatrixAt(i, dummy.matrix);
+    }
+    piedras.name = 'f3d-piedras-borde'; piedras.layers.enable(1); scene.add(piedras);
   } catch (pastoErr) {}
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(5.4, 48),
@@ -2862,6 +2894,8 @@ function f3dApplyContact(ctx) {
   const r = f3dReal; if (!r || !ctx || ctx.seq <= r.hpSeq) return;
   ctx.applyChanges();
   const def = ctx.def, att = ctx.att;
+  if (def && !ctx.blocked && !ctx.dodged && typeof ccCheckMareado === 'function') ccCheckMareado(def);
+  if (att && ctx.reflected && typeof ccCheckMareado === 'function') ccCheckMareado(att);
   if (ctx.dodged) {
     // El golpe llega cuando el defensor está en plena voltereta:
     // se esquiva. Sin daño, sin aturdimiento, sin retroceso ni
@@ -3235,6 +3269,7 @@ function f3dFireAttack(att, def, kind, contact) {
 
 function f3dRealPendingStep() {
   const r = f3dReal; if (!r) return;
+  if (r.ccMareadoPauseUntil && performance.now() < r.ccMareadoPauseUntil && r.kind !== 'free') return;
   if (!r.pendingQ || !r.pendingQ.length) { r.pending = null; return; }
   const p = r.pendingQ[0];
   const att = p.att, def = p.def;
