@@ -2802,8 +2802,8 @@ function ccVfxRing(x, z, color, scale) {
 // para comparar. Fondo negro + mezcla aditiva = transparencia.
 // Carga perezosa: el atlas solo se descarga al usar la definitiva.
 const CC_ALCE_VERSIONES = [
-  { nombre: 'Flow',  url: 'assets-3d/vfx/elfo-alce-flow.webp',  cols: 16, rows: 12, frames: 192, dur: 3.6, impacto: 0.80, ratio: 144 / 256, cuadroClaro: 120, centroX: 0.27, inicio: 104, fin: 148 }, // ccAlceLimpio: solo galope limpio, sin formacion llama ni explosion
-  { nombre: 'Ronin', url: 'assets-3d/vfx/elfo-alce-ronin.webp', cols: 16, rows: 15, frames: 240, dur: 4.2, impacto: 0.60, ratio: 158 / 256, cuadroClaro: 110, centroX: 0.50, inicio: 84, fin: 138 } // ccAlceLimpio
+  { nombre: 'Flow',  url: 'assets-3d/vfx/elfo-alce-flow-alfa.webp',  cols: 8, rows: 6, frames: 44, dur: 3.6, impacto: 0.80, ratio: 122 / 172, cuadroClaro: 16, centroX: 0.50, inicio: 0, fin: 44 }, // ccAlceAlfaReal atlas transparente recortado al animal, // ccAlceLimpio: solo galope limpio, sin formacion llama ni explosion
+  { nombre: 'Ronin', url: 'assets-3d/vfx/elfo-alce-ronin-alfa.webp', cols: 8, rows: 5, frames: 40, dur: 4.2, impacto: 0.60, ratio: 158 / 232, cuadroClaro: 8, centroX: 0.50, inicio: 0, fin: 40 } // ccAlceAlfaReal // ccAlceLimpio
 ];
 let ccAlceTurno = 0;
 let ccAlceActivo = null;
@@ -2840,33 +2840,12 @@ function ccAlceUlt(att, def, onImpact) {
   // propio: alfa solo donde hay color saturado/verde del alce, fondo
   // de la escena fuera, bordes del cuadro desvanecidos.
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; // ccAlceUnCuadro: sin mipmaps no sangra el cuadro vecino
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { map: { value: tex },
-      uOffset: { value: new THREE.Vector2(((v.inicio || 0) % v.cols) / v.cols, 1 - (Math.floor((v.inicio || 0) / v.cols) + 1) / v.rows) }, // ccAlceLimpio: primer render ya en galope
-      uRepeat: { value: new THREE.Vector2(1 / v.cols, 1 / v.rows) } },
-    transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, // ccAlceVisible: al frente, luchadores no lo tapan
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: [
-      'uniform sampler2D map; uniform vec2 uOffset; uniform vec2 uRepeat; varying vec2 vUv;',
-      'void main(){',
-      '  vec4 c = texture2D(map, uOffset + vUv * uRepeat);', // ccAlceUnCuadro
-      '  float mx = max(c.r, max(c.g, c.b));',
-      '  float mn = min(c.r, min(c.g, c.b));',
-      '  float sat = (mx - mn) / max(mx, 0.001);',
-      '  float verde = c.g - max(c.r, c.b) * 0.8;',
-      '  float a = clamp((sat - 0.35) * 2.2, 0.0, 1.0) * clamp((mx - 0.12) * 3.0, 0.0, 1.0);',
-      '  a = max(a, clamp((verde - 0.05) * 3.5, 0.0, 1.0));',
-      '  a = max(a, clamp((mx - 0.82) * 5.0, 0.0, 1.0) * clamp((sat - 0.2) * 3.0, 0.0, 1.0));',
-      '  a = smoothstep(0.18, 0.55, a);', // ccAlceLimpio: umbral firme, fuera estela tenue, cuerpo solido
-      '  vec2 e = smoothstep(0.0, 0.06, vUv) * smoothstep(1.0, 0.94, vUv);',
-      '  a *= e.x * e.y;',
-      '  if (a < 0.03) discard;', // ccAlceLimpio
-      '  vec3 col = mix(vec3(dot(c.rgb, vec3(0.333))), c.rgb, 1.55) * 1.08;', // ccAlceLimpio: color profundo, no lavado blanco
-      '  col = mix(col, vec3(0.05, 0.85, 0.25), 0.18 * a);', // ccAlceLimpio: tinte verde espiritu
-      '  gl_FragColor = vec4(col, a * 0.98);', // ccAlceLimpio opacidad mayor
-      '}'
-    ].join('\n')
-  }); // ccAlceSilueta
+  // ccAlceAlfaReal: atlas WebP con alfa real recortado al animal;
+  // material basico sin shader de silueta (ese deformaba/estiraba).
+  tex.repeat.set(1 / v.cols, 1 / v.rows);
+  tex.offset.set(0, 1 - 1 / v.rows);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.03,
+    depthWrite: false, depthTest: false, side: THREE.DoubleSide }); // ccAlceAlfaReal
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
   const dir = def.x >= att.x ? 1 : -1;
   const ccEsPruebaAlce = (typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva());
@@ -2876,12 +2855,12 @@ function ccAlceUlt(att, def, onImpact) {
   // ccAlceVisible: el alce ocupa solo parte del cuadro del atlas;
   // plano 2,4-3,0 m lo dejaba pequeno (solo cuernos en capturas).
   // Prueba 4,4 m y normal 3,6-4,0 m, al frente z+0,55.
-  const ancho = ccEsPruebaAlce ? 4.4 : Math.min(4.0, Math.max(3.6, Math.abs(def.x - att.x) + 1.8)); // ccAlceVisible
+  const ancho = ccEsPruebaAlce ? 2.4 : 2.2; // ccAlceAlfaReal: tamano acorde luchadores 1,2 m, sin estirar
   mesh.scale.set(ancho * dir, ancho * v.ratio, 1);
   // ccAlceVisible: en Flow el alce ocupa la mitad izquierda del
   // cuadro (centroX 0,27); desplazar el plano para centrar el
   // ANIMAL entre luchadores, no el cuadro vacio.
-  mesh.position.set((att.x + def.x) / 2 + dir * ancho * (0.5 - (v.centroX || 0.5)), ancho * v.ratio * 0.52, Math.max(att.z || 0, def.z || 0) + 0.55); // ccAlceVisible
+  mesh.position.set((att.x + def.x) / 2, ancho * v.ratio / 2, Math.max(att.z || 0, def.z || 0) + 0.35); // ccAlceAlfaReal: centrado, pies en suelo
   mesh.renderOrder = 30; // ccAlceVisible
   f3dScene.add(mesh);
   if (ccAlceActivo) { f3dScene.remove(ccAlceActivo.mesh); }
@@ -2934,7 +2913,7 @@ function ccAlceUpdate(dt) {
   if (k >= 1) { f3dScene.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh.material.dispose(); ccAlceActivo = null; return; }
   const fr = Math.min((a.v.fin || a.v.frames) - 1, (a.v.inicio || 0) + Math.floor(k * Math.max(1, (a.v.fin || a.v.frames) - (a.v.inicio || 0)))); // ccAlceLimpio: solo rango galope
   const col = fr % a.v.cols, row = Math.floor(fr / a.v.cols);
-  a.mat.uniforms.uOffset.value.set(col / a.v.cols, 1 - (row + 1) / a.v.rows); // ccAlceUnCuadro
+  a.tex.offset.set(col / a.v.cols, 1 - (row + 1) / a.v.rows); // ccAlceAlfaReal un cuadro
   if (!a.impactoHecho && k >= a.v.impacto) {
     a.impactoHecho = true;
     if (a.onImpact) a.onImpact();
