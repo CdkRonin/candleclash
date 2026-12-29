@@ -75,7 +75,7 @@ function ccCheckMareado(def) {
   if (!(def.maxHp > 0) || def.hp > def.maxHp * 0.3) return false;
   r.ccMareadoDone[def.slot] = true;
   const now = performance.now();
-  if (fr) { fr.mareadoDone = r.ccMareadoDone; fr.mareado = { slot: def.slot, until: now + ((typeof ccEsPruebaDefinitiva==='function' && ccEsPruebaDefinitiva()) ? 30000 : 6000), seq: [] }; }
+  if (fr) { fr.mareadoDone = r.ccMareadoDone; fr.mareado = { slot: def.slot, until: now + ((typeof ccEsPruebaDefinitiva==='function' && ccEsPruebaDefinitiva()) ? 120000 : 6000), seq: [] }; }
   def.ccMareadoUntil = now + 2375;
   def.hitstunT = Math.max(def.hitstunT || 0, 2375);
   // Pausa visible en todos los modos: nadie remata mientras se ve.
@@ -84,10 +84,14 @@ function ccCheckMareado(def) {
   if (def.entry && def.entry.clips && def.entry.clips.Mareado) f3dPlayClip(def, 'Mareado');
   else if (def.entry && def.entry.clips && def.entry.clips['Hit Reaction']) f3dPlayClip(def, 'Hit Reaction');
   if (typeof ccVfxAura === 'function') ccVfxAura(def, false);
-  if (typeof f3dShowKOBanner === 'function') {
-    f3dShowKOBanner('💫 ¡MAREADO!');
-    setTimeout(function () { if (f3dReal === r && !r.over && typeof f3dHideKOBanner === 'function') f3dHideKOBanner(); }, 2375);
-  }
+  try {
+    let cartel = document.getElementById('cc-mareado-cartel');
+    if (!cartel) { cartel = document.createElement('div'); cartel.id = 'cc-mareado-cartel'; document.body.appendChild(cartel); }
+    cartel.textContent = '💫 ¡MAREADO!';
+    cartel.style.cssText = 'position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:99999;display:block;padding:18px 34px;border-radius:22px;background:rgba(20,10,40,.82);color:#ffe66d;font:900 clamp(42px,11vw,96px)/1.05 system-ui,sans-serif;letter-spacing:2px;text-shadow:0 4px 0 #7a2ea0,0 0 28px #ffd23f;pointer-events:none;text-align:center;white-space:nowrap';
+    setTimeout(function () { cartel.style.display = 'none'; }, 4500);
+  } catch (cartelErr) {}
+  if (typeof f3dShowKOBanner === 'function') f3dShowKOBanner('💫 ¡MAREADO!');
   f3dInfo('💫 ¡MAREADO! Serie puño-patada-puño para la definitiva');
   return true;
 }
@@ -143,6 +147,7 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
         if (fr.flags[def.slot].blockNext) fr.flags[def.slot].blockNext = false;
       } else if (dmg > 0 && !f3dFreeIsRolling(def)) {
         def.hp = Math.max(0, def.hp - dmg);
+        if (typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva() && att.slot === 0 && def.slot === 1 && def.hp > def.maxHp * 0.3) def.hp = Math.floor(def.maxHp * 0.295);
         // Combos Yordi 2026-12-28: contar lo RECIBIDO.
         fr.combo = fr.combo || [{p:0,k:0,ps:0,ks:0},{p:0,k:0,ps:0,ks:0}];
         const cb = fr.combo[att.slot];
@@ -288,7 +293,7 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
     fr.mareado.seq.push(kind);
     const seq = fr.mareado.seq.join(',');
     if (seq === 'Punching,Kicking,Punching') {
-      fr.mareado = null;
+      fr.mareado = null; fr.ccPruebaUltDone = true;
       const att0 = f3dFighters[0], def0 = f3dFighters[1];
       const esp = { gnomo:'ConsumirPoder', tiefling:'Levitacion', minotauro:'GolpeSuelo', forjado:'CargarPoder', ciborg:'ExplosionPoder' };
       const clipEsp = att0 && att0.def && esp[att0.def.id];
@@ -864,9 +869,7 @@ function f3dFreeAI(now) {
   if (typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva()) {
     // Prueba definitiva: rival pausado hasta el Mareado y durante
     // la ventana, para poder hacer la serie sin latencia en contra.
-    const done = r.ccMareadoDone && r.ccMareadoDone[1];
-    const enVentana = fr.mareado && fr.mareado.slot === 1 && now < fr.mareado.until;
-    if (!done || enVentana) { af.moveDir = 0; fr.aiGuard = false; if (!enVentana && af.state !== 'Idle' && !f3dFreeIsMidAttack(af)) f3dPlayClip(af, 'Idle'); return; }
+    if (!fr.ccPruebaUltDone) { af.moveDir = 0; fr.aiGuard = false; f3dFreeCancelQueued(1); fr.ai.nextAtk = now + 60000; fr.ai.guardUntil = 0; fr.ai.retreatUntil = 0; if (af.state !== 'Idle' && !f3dFreeIsMidAttack(af) && !(fr.mareado && fr.mareado.slot === 1)) f3dPlayClip(af, 'Idle'); return; }
   }
   const ai = fr.ai;
   if (af.state === 'BackJump') { fr.aiGuard = false; return; } // en el aire: aterriza primero
