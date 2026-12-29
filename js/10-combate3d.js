@@ -402,13 +402,19 @@ function f3dInfo(msg) {
   const el = document.getElementById('f3-status');
   if (el) el.textContent = msg;
 }
-function f3dShowKOBanner(text) {
+let ccKOBannerToken = 0; // ccMareadoCartelExpira
+function f3dShowKOBanner(text, ms) {
   const el = document.getElementById('f3-ko-banner');
   if (!el) return;
+  const token = ++ccKOBannerToken;
   el.textContent = text;
   el.style.display = 'flex';
+  // ccMareadoCartelExpira: avisos temporales (Mareado) expiran por
+  // reloj real; KO/empate sin ms quedan hasta la siguiente batalla.
+  if (ms > 0) setTimeout(function () { if (ccKOBannerToken === token) el.style.display = 'none'; }, ms);
 }
 function f3dHideKOBanner() {
+  ccKOBannerToken++;
   const el = document.getElementById('f3-ko-banner');
   if (el) el.style.display = 'none';
 }
