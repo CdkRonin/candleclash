@@ -36,21 +36,21 @@ function ccProgresoCarga(nombre) {
 }
 
 const F3D_CHARS = [
-  { id: 'enano',     name: 'Enano',     file: 'assets-3d/enano-min.glb',     h: 0.68 },
-  { id: 'draconido', name: 'Dracónido', file: 'assets-3d/draconido-min.glb' },
-  { id: 'tiefling',  name: 'Tiefling',  file: 'assets-3d/tiefling-min.glb' },
-  { id: 'tabaxi',    name: 'Tabaxi',    file: 'assets-3d/tabaxi-min.glb' },
-  { id: 'minotauro', name: 'Minotauro', file: 'assets-3d/minotauro-min.glb' },
-  { id: 'mediano',   name: 'Mediano',   file: 'assets-3d/mediano-min.glb',   h: 0.68 },
-  { id: 'gnomo',     name: 'Gnomo',     file: 'assets-3d/gnomo-min.glb',     h: 0.68 },
-  { id: 'lagarto',   name: 'H.Lagarto', file: 'assets-3d/lagarto-min.glb' },
-  { id: 'forjado',   name: 'Forjado',   file: 'assets-3d/forjado-min.glb' },
-  { id: 'ciborg',    name: 'Cíborg',    file: 'assets-3d/ciborg-min.glb' },
-  { id: 'humano',    name: 'Humano',    file: 'assets-3d/humano-min.glb' },
+  { id: 'enano',     name: 'Enano',     file: 'assets-3d/af/enano-nuevo-v2.glb',     h: 0.68 },
+  { id: 'draconido', name: 'Dracónido', file: 'assets-3d/af/draconido-nuevo-v2.glb' },
+  { id: 'tiefling',  name: 'Tiefling',  file: 'assets-3d/af/tiefling-nuevo-v2.glb' },
+  { id: 'tabaxi',    name: 'Tabaxi',    file: 'assets-3d/af/tabaxi-nuevo-v2.glb' },
+  { id: 'minotauro', name: 'Minotauro', file: 'assets-3d/af/minotauro-nuevo-v2.glb' },
+  { id: 'mediano',   name: 'Mediano',   file: 'assets-3d/af/mediano-nuevo-v2.glb',   h: 0.68 },
+  { id: 'gnomo',     name: 'Gnomo',     file: 'assets-3d/af/gnomo-nuevo-v2.glb',     h: 0.68 },
+  { id: 'lagarto',   name: 'H.Lagarto', file: 'assets-3d/af/lagarto-nuevo-v2.glb' },
+  { id: 'forjado',   name: 'Forjado',   file: 'assets-3d/af/forjado-nuevo-v2.glb' },
+  { id: 'ciborg',    name: 'Cíborg',    file: 'assets-3d/af/ciborg-nuevo-v2.glb' },
+  { id: 'humano',    name: 'Humano',    file: 'assets-3d/af/humano-nuevo-v2.glb' },
   { id: 'elfo',      name: 'Elfo',      file: 'assets-3d/af/elfo-nuevo-v2.glb' },
-  { id: 'orco',      name: 'Orco',      file: 'assets-3d/orco-min.glb' },
-  { id: 'goblin',    name: 'Goblin',    file: 'assets-3d/goblin-min.glb',    h: 0.68 },
-  { id: 'alienigena', name: 'Alienígena', file: 'assets-3d/alienigena-min.glb' },
+  { id: 'orco',      name: 'Orco',      file: 'assets-3d/af/orco-nuevo-v2.glb' },
+  { id: 'goblin',    name: 'Goblin',    file: 'assets-3d/af/goblin-nuevo-v2.glb',    h: 0.68 },
+  { id: 'alienigena', name: 'Alienígena', file: 'assets-3d/af/alienigena-nuevo-v2.glb' },
 ];
 const F3D_HP = 100;
 // Razas con modelo 3D (15 de 15). Sin modelo no hay pelea 3D.
@@ -150,6 +150,14 @@ const F3D_ATK = {
   // jugador en Libre; 33f, impacto f15 (gancho ascendente a la
   // barbilla). Más aturdimiento y retroceso que el puño normal.
   Uppercut: { range: 1.05, startup: 0.533, active: 0.25, dmg: 12, hitstun: 450, hitstop: 100, kb: 1.2 },
+  // Animaciones elegidas por Yordi 2026-12-28 (grupos 1-3).
+  PunoDirecto:{ range: 1.05, startup: 0.35, active: 0.25, dmg: 9, hitstun: 300, hitstop: 70, kb: 0.7 },
+  PunoCruzado:{ range: 1.05, startup: 0.40, active: 0.25, dmg: 9, hitstun: 300, hitstop: 70, kb: 0.7 },
+  Gancho:     { range: 1.05, startup: 0.20, active: 0.25, dmg: 12, hitstun: 450, hitstop: 100, kb: 1.2 },
+  PatadaLado: { range: 1.30, startup: 0.45, active: 0.35, dmg: 13, hitstun: 400, hitstop: 100, kb: 1.0 },
+  PatadaFrente:{ range: 1.30, startup: 0.45, active: 0.35, dmg: 13, hitstun: 400, hitstop: 100, kb: 1.0 },
+  PatadaCircular:{ range: 1.30, startup: 0.50, active: 0.35, dmg: 13, hitstun: 400, hitstop: 100, kb: 1.0 },
+  PatadaGirando:{ range: 1.30, startup: 0.70, active: 0.35, dmg: 15, hitstun: 500, hitstop: 120, kb: 1.4 },
 };
 // Fotograma de impacto MEDIDO en Blender por raza (30 fps): el
 // fotograma en que el puño/pie que golpea llega a su máxima
@@ -252,8 +260,8 @@ const F3D_KO_KB = 4.5, F3D_KO_HITSTOP = 250;
 // Kombat — golpes rápidos, poco tiempo muerto; la vida baja en el
 // CONTACTO y la repetición espera a que termine el clip, así que
 // acelerar es subir la velocidad del clip, no cortar nada).
-const F3D_TS = { Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8, SwordA: 2.8, JabFlow: 2.8, CrossFlow: 2.8, CrossFlowLeft: 2.8, KickRight: 3.5, BackJump: 3.5, Victory: 2.0, Fall: 1.4, Uppercut: 2.6 };
-const F3D_ONESHOT = { Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true, Hook: true, HookLeft: true, SwordA: true, JabFlow: true, CrossFlow: true, CrossFlowLeft: true, KickRight: true, BackJump: true, Victory: true, Fall: true, Uppercut: true };
+const F3D_TS = { Guardia: 1.0, PunoDirecto: 2.8, PunoCruzado: 2.8, Gancho: 2.8, PatadaLado: 2.8, PatadaFrente: 2.8, PatadaCircular: 2.8, PatadaGirando: 2.8, GolpePecho: 2.4, CaidaC: 1.5, Levantarse: 1.5, EsquivaAtras: 2.0, Mareado: 1.0, Empujon: 2.0, ConsumirPoder: 1.5, Levitacion: 1.5, GolpeSuelo: 1.8, CargarPoder: 1.8, ExplosionPoder: 1.5, Idle: 1.0, Walking: 2.2, Punching: 2.8, Kicking: 2.8, 'Hit Reaction': 2.4, Death: 1.5, Blocking: 2.0, Roll: 2.0, Hook: 2.8, HookLeft: 2.8, SwordA: 2.8, JabFlow: 2.8, CrossFlow: 2.8, CrossFlowLeft: 2.8, KickRight: 3.5, BackJump: 3.5, Victory: 2.0, Fall: 1.4, Uppercut: 2.6 };
+const F3D_ONESHOT = { PunoDirecto: true, PunoCruzado: true, Gancho: true, PatadaLado: true, PatadaFrente: true, PatadaCircular: true, PatadaGirando: true, GolpePecho: true, CaidaC: true, Levantarse: true, EsquivaAtras: true, Mareado: true, Empujon: true, ConsumirPoder: true, Levitacion: true, GolpeSuelo: true, CargarPoder: true, ExplosionPoder: true, Punching: true, Kicking: true, 'Hit Reaction': true, Death: true, Blocking: true, Roll: true, Hook: true, HookLeft: true, SwordA: true, JabFlow: true, CrossFlow: true, CrossFlowLeft: true, KickRight: true, BackJump: true, Victory: true, Fall: true, Uppercut: true };
 
 // ============================================================
 // MODO LIGERO (rendimiento en teléfonos viejos, 2026-12-11)
@@ -1958,7 +1966,7 @@ function f3dLoadPair(pair, cb, pilot) {
     if (i >= defs.length) { cb(); return; }
     const def = defs[i++];
     if (f3dCache[def.id]) { next(); return; }
-    f3dLoadCharacter(def, next, pilot ? (def.id === 'elfo' ? def.file : 'assets-3d/af/' + def.id + '-min-v8.glb') : null); // Elfo nuevo (Yordi 2026-12-25): el anterior se borro
+    f3dLoadCharacter(def, next, def.file); // Elfo nuevo (Yordi 2026-12-25): el anterior se borro
   };
   next();
 }
@@ -1996,6 +2004,20 @@ function f3dLoadCharacter(def, done, fileOverride) {
     f3dMixers.push(mixer);
     const clips = {};
     gltf.animations.forEach(function (c) { clips[c.name] = c; });
+    // Personajes nuevos 2026-12-28: clips elegidos por Yordi.
+    // Alias para la maquinaria existente (sin bloqueo: Blocking
+    // usa la pose de Guardia; el bloqueo ya hecho queda pendiente).
+    if (clips.Guardia) {
+      clips.Idle = clips.Guardia; clips.Walking = clips.Guardia;
+      clips.Blocking = clips.Guardia; clips.Victory = clips.Guardia;
+      clips.Punching = clips.PunoDirecto; clips.CrossFlowLeft = clips.PunoDirecto;
+      clips.CrossFlow = clips.PunoCruzado; clips.Hook = clips.Gancho;
+      clips.HookLeft = clips.Gancho; clips.Uppercut = clips.Gancho;
+      clips.Kicking = clips.PatadaLado; clips.KickRight = clips.PatadaLado;
+      clips['Hit Reaction'] = clips.GolpePecho;
+      clips.Death = clips.CaidaC; clips.Fall = clips.CaidaC;
+      clips.Roll = clips.EsquivaAtras; clips.BackJump = clips.EsquivaAtras;
+    }
     const entry = {
       id: def.id, root: root, mixer: mixer, clips: clips,
       current: null, act: null, state: 'Idle', dead: false,
@@ -2007,7 +2029,7 @@ function f3dLoadCharacter(def, done, fileOverride) {
       // reintentó con el viejo, file es el viejo y pilot es false).
       pilot: file !== def.file,
     };
-    if (clips.Walking) f3dSetupLocomotion(entry, hips, clips.Walking);
+    if (clips.Walking && !clips.Guardia) f3dSetupLocomotion(entry, hips, clips.Walking);
     // Al terminar un clip de un solo disparo, vuelve a Idle si
     // nadie tocó otro botón entretanto.
     mixer.addEventListener('finished', function (e) {
@@ -2015,15 +2037,17 @@ function f3dLoadCharacter(def, done, fileOverride) {
       if (!f || f.dead) return;
       const name = e.action.getClip().name;
       if (f.state === name && F3D_ONESHOT[name]) {
-        f3dPlayClip(f, 'Idle');
+        if (name === 'CaidaC' && !f.ko && f.hp > 0 && f.entry.clips.Levantarse) f3dPlayClip(f, 'Levantarse');
+        else if (name === 'Empujon' && !f.ko && f.hp > 0 && f.entry.clips.CaidaC) f3dPlayClip(f, 'CaidaC');
+        else f3dPlayClip(f, 'Idle');
       }
     });
     f3dCache[def.id] = entry;
     done();
   }, ccProgresoCarga(def.name), function () { ccCargaBatalla(100);
-    if (fileOverride && file !== def.file) {
+    if (file.indexOf('-nuevo-v2.glb') >= 0 && def.id !== 'elfo') {
       f3dInfo('El modelo nuevo de ' + def.name + ' no cargó; usando el modelo anterior.');
-      f3dLoadCharacter(def, done);
+      f3dLoadCharacter(def, done, 'assets-3d/' + def.id + '-min.glb');
       return;
     }
     f3dInfo('No se pudo cargar el modelo de ' + def.name + ' (' + file + ').');
