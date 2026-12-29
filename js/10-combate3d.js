@@ -2009,18 +2009,18 @@ function f3dFrameCamera() {
   // con los luchadores de buen tamano y aire sobre las cabezas.
   // En vertical se recorta la plataforma por los lados antes que
   // achicar a los luchadores (tope de media altura 2.9).
-  let halfH = Math.min(3.65, Math.max(2.95, 5.85 / aspect)); // ccCamaraLejosHongos (Yordi 13:35): alejar hasta ver hongos/techo y base completa
+  let halfH = Math.min(4.35, Math.max(3.55, 6.9 / aspect)); // ccCamaraEspesorCompleto: frente inferior del espesor dentro de ventana y hongos visibles
   // Encuadre Azul 2026-12-26: con la caja real de la arena se sube
   // el objetivo a 1.15 y se abre halfH para incluir el techo
   // (+0.3 m), con tope 3.4 y sin achicar luchadores mas de ~15%
   // (el techo real Gnomo mide 6.5 m: incluirlo entero achicaria
   // a los luchadores a la mitad, no se hace).
-  let targetY = 1.38; // ccCamaraLejosHongos: centro entre fondo de base -1,91 y techo 4,77
+  let targetY = 1.18; // ccCamaraEspesorCompleto: subir encuadre relativo para que el frente inferior no se recorte
   if (f3dArenaTop) {
-    targetY = 1.38; // encuadre arena completa: base, luchadores y hongos
+    targetY = 1.18; // encuadre arena completa: espesor frente, luchadores y hongos
     const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(3.65, Math.max(halfH, need)); // incluir techo real medido sin recortar hongos
+    halfH = Math.min(4.35, Math.max(halfH, need)); // incluir techo real medido sin recortar hongos
   }
   // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
   // con ?cam=paralela para comparar, el angulo principal no cambia.
