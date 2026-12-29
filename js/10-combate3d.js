@@ -1604,8 +1604,12 @@ const F3D_ARENAS = [
   // ccArenaHongoSobrePiso (Yordi 2026-12-29 10:36): la arena de
   // hongo SI va, centrada ENCIMA de un piso grande y largo con
   // pasto bonito a izquierda y derecha, y bosque atras. No
-  // quitarla: solo fuera los hongos sueltos que tapan frente/
-  // luchadores (ccQuitarHongosSueltos).
+  // quitarla ni agregarle nada (ccArenaLimpiaEspesor, Yordi
+  // 2026-12-29 13:35). Bbox GLB medido con az=0.82: X 13,31 m,
+  // Z 11,20 m, alto total 6,68 m; superficie de pelea y=0,
+  // base/espesor bajo la superficie 1,91 m (fondo y=-1,91) y
+  // techo/hongos hasta y=4,77. Ese espesor completo va ARRIBA
+  // del piso: la cara superior del piso queda en y=-1,91.
   { id:'gnomo-piloto', file:'assets-3d/arenas-min/gnomo-arena-piloto-50k-v2.glb', scale:14.545, topZ:0.160, centerX:0.145, centerZ:1.396 },
 ];
 let f3dArena = null, f3dArenaFailed = false, f3dArenaDef = null;
@@ -1650,42 +1654,11 @@ function f3dShowArenaRoot(root) {
   });
 }
 
-// ccQuitarHongosSueltos: la arena de hongo se queda (casas del
-// fondo y plataforma de pelea), pero fuera los hongos sueltos
-// bajos de frente y lados que tapan a los luchadores. Vienen en
-// la misma malla del GLB: se filtran triangulos por centroide.
-function ccQuitarHongosSueltos(root) {
-  let quitados = 0, total = 0;
-  try {
-    root.updateMatrixWorld(true);
-    const v = new THREE.Vector3();
-    root.traverse(function (o) {
-      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
-      const geo = o.geometry, pos = geo.attributes.position;
-      const idx = geo.index ? geo.index.array : null;
-      if (!idx) return;
-      const keep = [];
-      for (let i = 0; i + 2 < idx.length; i += 3) {
-        total++;
-        let cx = 0, cy = 0, cz = 0;
-        for (let k = 0; k < 3; k++) {
-          v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(o.matrixWorld);
-          cx += v.x / 3; cy += v.y / 3; cz += v.z / 3;
-        }
-        const frente = cz > 0.35 && cy < 3.2;
-        const lado = Math.abs(cx) > 3.1 && cy < 3.4 && cz > -2.6;
-        if (frente || lado) { quitados++; continue; }
-        keep.push(idx[i], idx[i + 1], idx[i + 2]);
-      }
-      if (quitados) geo.setIndex(keep);
-    });
-  } catch (e) {}
-  return { quitados: quitados, total: total };
-}
+// ccArenaLimpiaEspesor: sin filtrar triangulos ni decorar la arena; se carga tal cual.
 function f3dLoadArena() {
-  // ccArenaHongoSobrePiso: arena de hongo centrada sobre el piso
-  // grande con pasto (f3dBuildScene), superficie de pelea en y=0
-  // (pies apoyados), bosque atras.
+  // ccArenaLimpiaEspesor: arena limpia centrada, superficie de
+  // pelea en y=0 (pies apoyados) y fondo de su base en y=-1,91,
+  // justo sobre la cara superior del piso (sin hundirla).
   if (!f3dScene) return;
   const def = f3dArenaDef || f3dPickArena();
   if (!def) return;
@@ -1707,7 +1680,6 @@ function f3dLoadArena() {
             m.side = THREE.DoubleSide;
             if (typeof m.metalness === 'number') m.metalness = 0;
             if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 0.15;
-            if (m.color) m.color.setRGB(0.90, 0.70, 0.50);
             if (typeof m.roughness === 'number') m.roughness = 0.82;
           });
         }
@@ -1718,7 +1690,7 @@ function f3dLoadArena() {
       root.position.x = -(def.centerX || 0) * az;
       root.position.z = -(def.centerZ || 0) * az;
       root.position.y = -def.topZ * def.scale * az;
-      const ccHongos = ccQuitarHongosSueltos(root); root.userData.ccHongosQuitados = ccHongos.quitados;
+      root.userData.ccArenaMedidas = { anchoX: 13.31, fondoZ: 11.20, alto: 6.68, espesorBase: 1.91, fondoY: -1.91, techoY: 4.77 };
       f3dArenaCache[def.id] = root;
       if (f3dArenaDef && f3dArenaDef.id === def.id) { f3dShowArenaRoot(root); f3dMeasureArenaTop(root); }
     }, ccProgresoCarga('arena'), function () { ccCargaBatalla(100);
@@ -1866,8 +1838,8 @@ function f3dBuildScene() {
       scene.add(grupo);
     }
     // Fila lejana clara y fila cercana grande, bien separadas.
-    [-10, -6.5, -3, 0.5, 4, 7.5, 10.5].forEach(function (x) { arbol3D(x, -8.8, 5.4 + arnd() * 0.9); });
-    [-9.5, -6.8, -4.2, 4.2, 6.8, 9.5].forEach(function (x) { arbol3D(x, -5.6, 7.0 + arnd() * 1.0); }); // ccArboles3D bosque atras, enmarcando la arena de hongo
+    [-10, -6.5, -3, 0.5, 4, 7.5, 10.5].forEach(function (x) { arbol3D(x, -10.8, 5.4 + arnd() * 0.9); }); // bosque detras de la huella de la arena (z -5,6)
+    [-9.5, -6.8, -4.2, 4.2, 6.8, 9.5].forEach(function (x) { arbol3D(x, -7.6, 7.0 + arnd() * 1.0); }); // ccArboles3D bosque atras, fuera de la arena limpia
   } catch (bgErr) {}
   // Plataforma de piedra de pelea + pasto VERDE abajo/alrededor
   // (Yordi 2026-12-29): cima de piedra sin pasto; anillo, faldon y
@@ -1925,7 +1897,7 @@ function f3dBuildScene() {
     // grande a la izquierda y a la derecha; encima, centrada, la
     // arena de hongo; en el piso, pasto bonito a izquierda y
     // derecha de la arena. Superficie de pelea sin pasto (y=0).
-    const PISO_W = 13.5, PISO_D = 7.6, PISO_TOP = -1.32; // piso bajo la arena, pasto a los lados sin tapar la pelea
+    const PISO_W = 17.0, PISO_D = 13.0, PISO_TOP = -1.91; // ccArenaLimpiaEspesor: cara superior del piso = fondo de la base de la arena; sobra 1,85 m de pasto a cada lado en X
     const piso = new THREE.Mesh(new THREE.BoxGeometry(PISO_W, 0.55, PISO_D),
       [tierraMat, tierraMat, pastoMat, tierraMat, tierraMat, tierraMat]);
     piso.name = 'cc-piso-grande-pasto';
@@ -1956,9 +1928,9 @@ function f3dBuildScene() {
       // ccPisoGrandePasto: matas de pasto bonito SOLO a izquierda
       // y derecha de la arena, sobre el piso grande.
       const lado = i % 2 ? 1 : -1;
-      const x = lado * (3.7 + rnd2() * 2.7);
-      const z = -3.3 + rnd2() * 6.6;
-      dummy.position.set(x, -1.18, z);
+      const x = lado * (6.85 + rnd2() * 1.35); // fuera de la huella X de la arena (±6,65)
+      const z = -5.9 + rnd2() * 11.8;
+      dummy.position.set(x, PISO_TOP + 0.14, z);
       dummy.scale.set(1 + rnd2() * 0.7, 0.9 + rnd2() * 0.9, 1 + rnd2() * 0.7);
       dummy.rotation.set((rnd2() - 0.5) * 0.45, rnd2() * 3, (rnd2() - 0.5) * 0.45);
       dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
@@ -1969,7 +1941,7 @@ function f3dBuildScene() {
       new THREE.MeshStandardMaterial({ color: 0x8a8f7d, roughness: 1 }), 70);
     for (let i = 0; i < 70; i++) {
       const ladoP = i % 2 ? 1 : -1;
-      dummy.position.set(ladoP * (3.8 + rnd2() * 2.5), -1.26, -3.2 + rnd2() * 6.4); // piedras en el pasto izquierda/derecha
+      dummy.position.set(ladoP * (6.9 + rnd2() * 1.25), PISO_TOP + 0.05, -5.8 + rnd2() * 11.6); // piedras solo en el pasto del piso, fuera de la arena
       dummy.scale.setScalar(0.7 + rnd2() * 1.5);
       dummy.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
       dummy.updateMatrix(); piedras.setMatrixAt(i, dummy.matrix);
@@ -1981,7 +1953,7 @@ function f3dBuildScene() {
     const florCol = [new THREE.Color(0xffd93b), new THREE.Color(0xff8fc7), new THREE.Color(0xffffff), new THREE.Color(0xb18cff)];
     for (let i = 0; i < 260; i++) {
       const ladoF = i % 2 ? 1 : -1;
-      dummy.position.set(ladoF * (3.75 + rnd2() * 2.6), -1.22 + rnd2() * 0.1, -3.3 + rnd2() * 6.6);
+      dummy.position.set(ladoF * (6.9 + rnd2() * 1.3), PISO_TOP + 0.09 + rnd2() * 0.1, -5.9 + rnd2() * 11.8);
       dummy.scale.setScalar(0.8 + rnd2() * 1.1);
       dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix(); flores.setMatrixAt(i, dummy.matrix);
@@ -1995,7 +1967,7 @@ function f3dBuildScene() {
   );
   ground.name = 'f3d-ground';
   ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
+  ground.receiveShadow = true; ground.visible = false;
   scene.add(ground);
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(4.68, 4.78, 64),
@@ -2003,11 +1975,11 @@ function f3dBuildScene() {
   );
   ring.name = 'f3d-ring';
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.01;
+  ring.position.y = 0.01; ring.visible = false;
   scene.add(ring);
   const grid = new THREE.GridHelper(10.8, 22, 0x55638a, 0x333d55);
   grid.name = 'f3d-grid';
-  grid.position.y = 0.005;
+  grid.position.y = 0.005; grid.visible = false;
   scene.add(grid);
   f3dScene = scene; f3dCamera = camera; f3dRenderer = renderer;
   f3dFrameCamera();
@@ -2037,18 +2009,18 @@ function f3dFrameCamera() {
   // con los luchadores de buen tamano y aire sobre las cabezas.
   // En vertical se recorta la plataforma por los lados antes que
   // achicar a los luchadores (tope de media altura 2.9).
-  let halfH = Math.min(2.35, Math.max(1.95, 3.75 / aspect)); // ccPisoGrandePasto: luchadores grandes y piso con pasto a los lados en cuadro
+  let halfH = Math.min(3.65, Math.max(2.95, 5.85 / aspect)); // ccCamaraLejosHongos (Yordi 13:35): alejar hasta ver hongos/techo y base completa
   // Encuadre Azul 2026-12-26: con la caja real de la arena se sube
   // el objetivo a 1.15 y se abre halfH para incluir el techo
   // (+0.3 m), con tope 3.4 y sin achicar luchadores mas de ~15%
   // (el techo real Gnomo mide 6.5 m: incluirlo entero achicaria
   // a los luchadores a la mitad, no se hace).
-  let targetY = 0.78; // ccPisoGrandePasto
+  let targetY = 1.38; // ccCamaraLejosHongos: centro entre fondo de base -1,91 y techo 4,77
   if (f3dArenaTop) {
-    targetY = 0.95; // encuadre en luchadores + piso, no en techo
+    targetY = 1.38; // encuadre arena completa: base, luchadores y hongos
     const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(2.35, halfH);
+    halfH = Math.min(3.65, Math.max(halfH, need)); // incluir techo real medido sin recortar hongos
   }
   // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
   // con ?cam=paralela para comparar, el angulo principal no cambia.
