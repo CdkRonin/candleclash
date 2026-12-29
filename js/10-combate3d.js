@@ -1712,7 +1712,7 @@ function f3dLoadArena() {
           });
         }
       });
-      const az = 1.12;
+      const az = 0.82; // ccArenaHongoSobrePiso: arena centrada sobre el piso, pasto visible a izquierda/derecha y bosque atras
       root.rotation.y = def.rotY || 0;
       root.scale.setScalar(def.scale * az);
       root.position.x = -(def.centerX || 0) * az;
@@ -1866,8 +1866,8 @@ function f3dBuildScene() {
       scene.add(grupo);
     }
     // Fila lejana clara y fila cercana grande, bien separadas.
-    [-8.5, -5.2, -1.8, 1.8, 5.2, 8.5].forEach(function (x) { arbol3D(x, -8.6, 4.6 + arnd() * 0.7); });
-    [-7.2, -3.9, -0.6, 2.8, 6.2].forEach(function (x) { arbol3D(x, -6.4, 5.6 + arnd() * 0.8); }); // ccArboles3D
+    [-10, -6.5, -3, 0.5, 4, 7.5, 10.5].forEach(function (x) { arbol3D(x, -8.8, 5.4 + arnd() * 0.9); });
+    [-8.8, -5.4, -1.6, 2.2, 5.8, 9].forEach(function (x) { arbol3D(x, -6.6, 6.2 + arnd() * 0.9); }); // ccArboles3D bosque atras
   } catch (bgErr) {}
   // Plataforma de piedra de pelea + pasto VERDE abajo/alrededor
   // (Yordi 2026-12-29): cima de piedra sin pasto; anillo, faldon y
@@ -1925,7 +1925,7 @@ function f3dBuildScene() {
     // grande a la izquierda y a la derecha; encima, centrada, la
     // arena de hongo; en el piso, pasto bonito a izquierda y
     // derecha de la arena. Superficie de pelea sin pasto (y=0).
-    const PISO_W = 17, PISO_D = 7.6, PISO_TOP = -0.92;
+    const PISO_W = 13.5, PISO_D = 7.6, PISO_TOP = -0.92;
     const piso = new THREE.Mesh(new THREE.BoxGeometry(PISO_W, 0.55, PISO_D),
       [tierraMat, tierraMat, pastoMat, tierraMat, tierraMat, tierraMat]);
     piso.name = 'cc-piso-grande-pasto';
@@ -1940,10 +1940,8 @@ function f3dBuildScene() {
     bordePiso.layers.enable(1); scene.add(bordePiso);
     // Respaldo de piedra bajo los pies (solo se ve si el GLB de la
     // arena no carga; con la arena encima queda tapado).
-    const plataforma = new THREE.Mesh(new THREE.CylinderGeometry(3.55, 4.05, 0.52, 72), [tierraMat, cima, tierraMat]);
-    plataforma.name = 'cc-plataforma-piedra';
-    plataforma.position.y = -0.28; plataforma.receiveShadow = true;
-    plataforma.layers.enable(1); scene.add(plataforma);
+    // Sin disco de piedra: la superficie de pelea es la arena de
+    // hongo encima del piso; si el GLB falla, queda el piso.
     // Pasto lejano bajo el piso, hacia el bosque de atras.
     const sueloLejos = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), pastoMat);
     sueloLejos.name = 'cc-pasto-verde-lejos'; sueloLejos.rotation.x = -Math.PI / 2;
@@ -1958,7 +1956,7 @@ function f3dBuildScene() {
       // ccPisoGrandePasto: matas de pasto bonito SOLO a izquierda
       // y derecha de la arena, sobre el piso grande.
       const lado = i % 2 ? 1 : -1;
-      const x = lado * (4.35 + rnd2() * 3.9);
+      const x = lado * (3.7 + rnd2() * 2.7);
       const z = -3.3 + rnd2() * 6.6;
       dummy.position.set(x, -0.78, z);
       dummy.scale.set(1 + rnd2(), 1.1 + rnd2() * 1.7, 1 + rnd2());
@@ -1971,7 +1969,7 @@ function f3dBuildScene() {
       new THREE.MeshStandardMaterial({ color: 0x8a8f7d, roughness: 1 }), 70);
     for (let i = 0; i < 70; i++) {
       const ladoP = i % 2 ? 1 : -1;
-      dummy.position.set(ladoP * (4.5 + rnd2() * 3.6), -0.86, -3.2 + rnd2() * 6.4); // piedras en el pasto izquierda/derecha
+      dummy.position.set(ladoP * (3.8 + rnd2() * 2.5), -0.86, -3.2 + rnd2() * 6.4); // piedras en el pasto izquierda/derecha
       dummy.scale.setScalar(0.7 + rnd2() * 1.5);
       dummy.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
       dummy.updateMatrix(); piedras.setMatrixAt(i, dummy.matrix);
@@ -1983,7 +1981,7 @@ function f3dBuildScene() {
     const florCol = [new THREE.Color(0xffd93b), new THREE.Color(0xff8fc7), new THREE.Color(0xffffff), new THREE.Color(0xb18cff)];
     for (let i = 0; i < 260; i++) {
       const ladoF = i % 2 ? 1 : -1;
-      dummy.position.set(ladoF * (4.4 + rnd2() * 3.8), -0.82 + rnd2() * 0.12, -3.3 + rnd2() * 6.6);
+      dummy.position.set(ladoF * (3.75 + rnd2() * 2.6), -0.82 + rnd2() * 0.12, -3.3 + rnd2() * 6.6);
       dummy.scale.setScalar(0.8 + rnd2() * 1.1);
       dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix(); flores.setMatrixAt(i, dummy.matrix);
@@ -2039,18 +2037,18 @@ function f3dFrameCamera() {
   // con los luchadores de buen tamano y aire sobre las cabezas.
   // En vertical se recorta la plataforma por los lados antes que
   // achicar a los luchadores (tope de media altura 2.9).
-  let halfH = Math.min(2.2, Math.max(1.85, 3.6 / aspect)); // Yordi 2026-12-29: personajes grandes en pantalla
+  let halfH = Math.min(2.45, Math.max(2.0, 3.9 / aspect)); // ccPisoGrandePasto: luchadores grandes y piso con pasto a los lados en cuadro
   // Encuadre Azul 2026-12-26: con la caja real de la arena se sube
   // el objetivo a 1.15 y se abre halfH para incluir el techo
   // (+0.3 m), con tope 3.4 y sin achicar luchadores mas de ~15%
   // (el techo real Gnomo mide 6.5 m: incluirlo entero achicaria
   // a los luchadores a la mitad, no se hace).
-  let targetY = 0.72; // ccPastoAbajoVisible: mismo tamano de luchadores, mas plataforma/pasto abajo en cuadro
+  let targetY = 0.78; // ccPisoGrandePasto
   if (f3dArenaTop) {
-    targetY = 1.05; // Yordi 2026-12-29: encuadre en luchadores, no en techo
+    targetY = 0.85; // encuadre en luchadores + piso, no en techo
     const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(2.2, halfH); // sin abrir por la arena: luchadores ~27% del alto
+    halfH = Math.min(2.45, halfH);
   }
   // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
   // con ?cam=paralela para comparar, el angulo principal no cambia.
