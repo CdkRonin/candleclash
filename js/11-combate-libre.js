@@ -125,6 +125,7 @@ function ccMostrarBotonPruebaDefinitiva() {
     btn.disabled = false;
     btn.style.cssText = 'position:fixed;left:50%;top:13%;transform:translateX(-50%);z-index:99998;display:block;padding:16px 30px;border:3px solid #7a2ea0;border-radius:20px;background:linear-gradient(180deg,#ffe66d,#ffb703);color:#2a1500;font:900 clamp(24px,6.5vw,42px)/1.1 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;pointer-events:auto;white-space:nowrap';
     btn.onclick = function () { ccActivarDefinitivaPrueba(); };
+    if (typeof ccPrecargarAlce === 'function') ccPrecargarAlce(); // ccBotonDefinitivaGarantizada
     return true;
   } catch (btnErr) { return false; }
 }
@@ -145,14 +146,31 @@ function ccActivarDefinitivaPrueba() {
   const golpear = function (kind) { fr.cd[0][kind] = 0; return f3dFreeAttack(0, kind, true, true); };
   const serie = function () {
     if (f3dReal !== r || f3dFree !== fr || r.over) { fr.ccPruebaSerieEnCurso = false; return; }
+    // Garantia prueba (Yordi 2026-12-29): si el contacto del puno
+    // inicial no dejo Mareado activo, se entra directo; el boton
+    // ejecuta TODO solo, sin teclas ni depender del contacto.
+    if (!(fr.mareado && fr.mareado.slot === 1 && performance.now() < fr.mareado.until)) {
+      if (!r.ccMareadoDone) r.ccMareadoDone = [false, false];
+      r.ccMareadoDone[1] = false; fr.mareadoDone = r.ccMareadoDone;
+      af.hp = Math.min(af.hp, Math.floor(af.maxHp * 0.295)); f3dUpdateHP();
+      ccCheckMareado(af); // ccBotonDefinitivaGarantizada
+    }
     if (fr.mareado && fr.mareado.slot === 1) fr.mareado.seq = [];
     golpear('Punching');
     setTimeout(function () { golpear('Kicking'); }, 650);
+    setTimeout(function () { golpear('Punching'); }, 1400);
+    // Si la serie animada no disparo la definitiva (contacto/latencia),
+    // se dispara aqui mismo: alce lento e impacto garantizados.
     setTimeout(function () {
-      golpear('Punching');
+      if (f3dReal === r && f3dFree === fr && !r.over && !fr.ccPruebaUltDone) {
+        fr.mareado = { slot: 1, until: performance.now() + 120000, seq: [] };
+        f3dFreeAttack(0, 'Punching', true, true);
+        f3dFreeAttack(0, 'Kicking', true, true);
+        f3dFreeAttack(0, 'Punching', true, true); // ccBotonDefinitivaGarantizada
+      }
       fr.ccPruebaSerieEnCurso = false;
       if (btn) btn.style.display = 'none';
-    }, 1400);
+    }, 2200);
   };
   if (fr.mareado && fr.mareado.slot === 1 && performance.now() < fr.mareado.until) {
     setTimeout(serie, 150);
