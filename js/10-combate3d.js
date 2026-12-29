@@ -1736,44 +1736,60 @@ function f3dBuildScene() {
     // nada de pinos cono planos. Canvas propio 2048, sin assets externos.
     const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
     const g = cv.getContext('2d');
+    // Cielo claro arriba, colinas lejos y arboles SEPARADOS con
+    // tronco grueso oscuro y copa propia: se tienen que distinguir
+    // uno por uno, no una pared verde (Yordi 2026-12-29).
     const gr = g.createLinearGradient(0, 0, 0, 1024);
-    gr.addColorStop(0, '#bff3ff'); gr.addColorStop(0.30, '#57b98d');
-    gr.addColorStop(0.65, '#1d5c38'); gr.addColorStop(1, '#0c2f1c');
+    gr.addColorStop(0, '#aee6ff'); gr.addColorStop(0.42, '#d8f3d0');
+    gr.addColorStop(0.72, '#8fce7e'); gr.addColorStop(1, '#2e7d3b');
     g.fillStyle = gr; g.fillRect(0, 0, 2048, 1024);
     let seed = 7; const rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const sol = g.createRadialGradient(1320, 210, 10, 1320, 210, 260);
-    sol.addColorStop(0, 'rgba(255,246,205,0.95)'); sol.addColorStop(0.25, 'rgba(255,240,190,0.45)'); sol.addColorStop(1, 'rgba(255,240,190,0)');
-    g.fillStyle = sol; g.fillRect(900, 0, 900, 620);
-    function arbol(x, base, alto, tono, copa) {
-      const ancho = alto * 0.075;
-      g.strokeStyle = tono; g.lineCap = 'round';
-      g.lineWidth = ancho; g.beginPath(); g.moveTo(x, base);
-      g.quadraticCurveTo(x + ancho * 1.4, base - alto * 0.55, x + ancho * 0.4, base - alto * 0.82); g.stroke();
-      for (let i = 0; i < 9; i++) {
-        const y = base - alto * (0.45 + i * 0.07), dir = i % 2 ? 1 : -1;
-        g.lineWidth = ancho * (0.42 - i * 0.035); g.beginPath(); g.moveTo(x + ancho * 0.6, y);
-        g.quadraticCurveTo(x + dir * alto * 0.16, y - alto * 0.08, x + dir * alto * (0.22 + rnd() * 0.1), y - alto * (0.14 + rnd() * 0.08)); g.stroke();
+    const sol = g.createRadialGradient(1560, 170, 10, 1560, 170, 300);
+    sol.addColorStop(0, 'rgba(255,248,205,0.98)'); sol.addColorStop(0.25, 'rgba(255,240,190,0.5)'); sol.addColorStop(1, 'rgba(255,240,190,0)');
+    g.fillStyle = sol; g.fillRect(1100, 0, 948, 620);
+    // Colinas lejanas suaves (detras de los arboles).
+    g.fillStyle = 'rgba(70,150,90,0.55)';
+    g.beginPath(); g.moveTo(0, 760);
+    for (let x = 0; x <= 2048; x += 128) g.quadraticCurveTo(x + 64, 660 + rnd() * 70, x + 128, 740 + rnd() * 40);
+    g.lineTo(2048, 1024); g.lineTo(0, 1024); g.closePath(); g.fill();
+    function arbol(x, base, alto, copaClara, copaOscura) {
+      const ancho = alto * 0.055;
+      // Tronco grueso casi negro, con raices y ramas visibles.
+      g.fillStyle = '#160d06';
+      g.beginPath();
+      g.moveTo(x - ancho * 1.7, base); g.lineTo(x - ancho * 0.55, base - alto * 0.62);
+      g.lineTo(x + ancho * 0.55, base - alto * 0.62); g.lineTo(x + ancho * 1.7, base);
+      g.closePath(); g.fill();
+      g.strokeStyle = '#160d06'; g.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const y = base - alto * (0.42 + i * 0.075), dir = i % 2 ? 1 : -1;
+        g.lineWidth = ancho * (0.62 - i * 0.07); g.beginPath(); g.moveTo(x, y);
+        g.quadraticCurveTo(x + dir * alto * 0.15, y - alto * 0.07, x + dir * alto * (0.24 + rnd() * 0.06), y - alto * (0.16 + rnd() * 0.05)); g.stroke();
       }
-      for (let i = 0; i < 64; i++) {
-        const a = rnd() * Math.PI * 2, d = Math.pow(rnd(), 0.6);
-        const cx = x + Math.cos(a) * alto * 0.34 * d, cy = base - alto * 0.88 + Math.sin(a) * alto * 0.20 * d;
-        const r = alto * (0.07 + rnd() * 0.10);
-        const rg = g.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r);
-        rg.addColorStop(0, copa[0]); rg.addColorStop(0.65, copa[1]); rg.addColorStop(1, copa[2]);
+      // Copa: racimos redondos con borde oscuro y luz arriba; el
+      // hueco de cielo entre arboles es lo que los distingue.
+      for (let i = 0; i < 26; i++) {
+        const a = rnd() * Math.PI * 2, d = Math.pow(rnd(), 0.55);
+        const cx = x + Math.cos(a) * alto * 0.30 * d, cy = base - alto * 0.82 + Math.sin(a) * alto * 0.17 * d;
+        const r = alto * (0.085 + rnd() * 0.075);
+        const rg = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+        rg.addColorStop(0, copaClara); rg.addColorStop(0.62, copaOscura); rg.addColorStop(1, 'rgba(6,46,20,0.92)');
         g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
       }
     }
-    for (let x = -80; x < 2150; x += 120 + rnd() * 90) arbol(x, 930, 620 + rnd() * 220, 'rgba(10,32,18,0.95)', ['rgba(235,255,180,0.98)','rgba(46,170,84,0.98)','rgba(10,70,34,0.0)']);
-    for (let x = -60; x < 2150; x += 115 + rnd() * 95) arbol(x, 1060, 880 + rnd() * 260, '#031207', ['#f2ffb0','#35c759','rgba(4,50,20,0)']);
-    for (let i = 0; i < 130; i++) {
-      g.fillStyle = 'rgba(255,232,150,' + (0.25 + rnd() * 0.65) + ')';
-      g.beginPath(); g.arc(rnd() * 2048, 120 + rnd() * 700, 1.4 + rnd() * 2.2, 0, 7); g.fill();
-    }
+    // Lejos: mas pequenos y claros. Cerca: grandes, separados, con
+    // dos arboles en el centro del encuadre vertical del telefono.
+    [180, 560, 940, 1320, 1700, 1980].forEach(function (x) { arbol(x, 900, 560 + rnd() * 90, '#c9f79b', '#4da85e'); });
+    [60, 430, 820, 1230, 1620, 1990].forEach(function (x) { arbol(x, 1030, 830 + rnd() * 110, '#eaffb0', '#1f9d4d'); });
+    // Suelo del fondo solo en la franja baja.
+    g.fillStyle = 'rgba(18,92,38,0.92)'; g.fillRect(0, 965, 2048, 59);
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(42, 21),
+    // Plano acorde al encuadre real (ccFondoArboles): el de antes
+    // (42x21 en y=5) solo mostraba la franja baja ampliada.
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(17, 8.5),
       new THREE.MeshBasicMaterial({ map: tex, depthWrite: false, toneMapped: false }));
-    bg.name = 'f3d-backdrop-bosque'; bg.position.set(0, 5.0, -10.5);
+    bg.name = 'f3d-backdrop-bosque'; bg.position.set(0, -0.9, -9.5);
     scene.add(bg);
   } catch (bgErr) {}
   // Plataforma de piedra de pelea + pasto VERDE abajo/alrededor
@@ -1827,20 +1843,22 @@ function f3dBuildScene() {
     const pastoMat = new THREE.MeshStandardMaterial({ map: ptex, color: 0x7dff6a, emissive: 0x145c22, emissiveIntensity: 0.75, roughness: 1, side: THREE.DoubleSide });
     const borde = pastoMat;
     const cima = new THREE.MeshStandardMaterial({ map: stex, color: 0xffffff, roughness: 0.95 }); // piedra de pelea SIN pasto
-    const plataforma = new THREE.Mesh(new THREE.CylinderGeometry(4.7, 5.35, 0.52, 72), [borde, cima, borde]);
+    // Piedra mas chica (r 3.55): el anillo de pasto de abajo entra
+    // en el encuadre bajo la plataforma (ccPastoAbajoVisible).
+    const plataforma = new THREE.Mesh(new THREE.CylinderGeometry(3.55, 4.05, 0.52, 72), [borde, cima, borde]);
     plataforma.name = 'cc-plataforma-piedra';
     plataforma.position.y = -0.28; plataforma.receiveShadow = true;
     plataforma.layers.enable(1); scene.add(plataforma);
     // Anillo de pasto verde pegado a la piedra y faldon verde bajo
     // la plataforma: se tiene que leer VERDE en captura, no beige.
-    const anilloPasto = new THREE.Mesh(new THREE.RingGeometry(4.5, 11.5, 72), pastoMat);
+    const anilloPasto = new THREE.Mesh(new THREE.RingGeometry(3.3, 11.5, 72), pastoMat); // ccPastoAbajoVisible
     anilloPasto.name = 'cc-anillo-pasto-verde'; anilloPasto.rotation.x = -Math.PI / 2;
     anilloPasto.position.y = -0.06; anilloPasto.receiveShadow = true; anilloPasto.layers.enable(1);
     scene.add(anilloPasto);
-    const faldonPasto = new THREE.Mesh(new THREE.CylinderGeometry(5.35, 6.2, 1.25, 72, 1, true), pastoMat);
+    const faldonPasto = new THREE.Mesh(new THREE.CylinderGeometry(4.05, 4.85, 1.25, 72, 1, true), pastoMat); // ccPastoAbajoVisible
     faldonPasto.name = 'cc-faldon-pasto-verde'; faldonPasto.position.y = -0.85;
     faldonPasto.layers.enable(1); scene.add(faldonPasto);
-    const sueloLejos = new THREE.Mesh(new THREE.RingGeometry(4.45, 48, 64), pastoMat);
+    const sueloLejos = new THREE.Mesh(new THREE.RingGeometry(3.3, 48, 64), pastoMat); // ccPastoAbajoVisible
     sueloLejos.name = 'cc-pasto-verde-lejos'; sueloLejos.rotation.x = -Math.PI / 2;
     sueloLejos.position.y = -0.14; sueloLejos.receiveShadow = true; sueloLejos.layers.enable(1);
     scene.add(sueloLejos);
@@ -1850,9 +1868,9 @@ function f3dBuildScene() {
     const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 0.62, 5),
       new THREE.MeshStandardMaterial({ color: 0x2fd653, emissive: 0x0d5c22, emissiveIntensity: 0.55, roughness: 1 }), M);
     for (let i = 0; i < M; i++) {
-      const ang = rnd2() * Math.PI * 2, rad = 4.9 + rnd2() * 3.4;
+      const ang = rnd2() * Math.PI * 2, rad = 3.85 + rnd2() * 3.4;
       let x = Math.cos(ang) * rad, z = Math.sin(ang) * rad * 0.72;
-      if (z > 1.2 && Math.abs(x) < 4.2) x = (x < 0 ? -1 : 1) * (4.2 + rnd2() * 1.6); // matas verdes a los lados, sin tapar el centro
+      if (z > 1.2 && Math.abs(x) < 3.4) x = (x < 0 ? -1 : 1) * (3.4 + rnd2() * 1.6); // matas verdes a los lados, sin tapar el centro
       dummy.position.set(x, -0.12, z);
       dummy.scale.set(1 + rnd2(), 1.1 + rnd2() * 1.7, 1 + rnd2());
       dummy.rotation.set((rnd2() - 0.5) * 0.45, rnd2() * 3, (rnd2() - 0.5) * 0.45);
@@ -1863,7 +1881,7 @@ function f3dBuildScene() {
     const piedras = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.16, 0),
       new THREE.MeshStandardMaterial({ color: 0x8a8f7d, roughness: 1 }), 70);
     for (let i = 0; i < 70; i++) {
-      const ang = Math.PI * (0.05 + rnd2() * 0.9), rad = 4.9 + rnd2() * 0.7;
+      const ang = Math.PI * (0.05 + rnd2() * 0.9), rad = 3.85 + rnd2() * 0.7;
       dummy.position.set(Math.cos(ang) * rad, -0.08, -Math.abs(Math.sin(ang) * rad * 0.72));
       dummy.scale.setScalar(0.7 + rnd2() * 1.5);
       dummy.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
@@ -1925,7 +1943,7 @@ function f3dFrameCamera() {
   // (+0.3 m), con tope 3.4 y sin achicar luchadores mas de ~15%
   // (el techo real Gnomo mide 6.5 m: incluirlo entero achicaria
   // a los luchadores a la mitad, no se hace).
-  let targetY = 0.85;
+  let targetY = 0.72; // ccPastoAbajoVisible: mismo tamano de luchadores, mas plataforma/pasto abajo en cuadro
   if (f3dArenaTop) {
     targetY = 1.05; // Yordi 2026-12-29: encuadre en luchadores, no en techo
     const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
@@ -2818,14 +2836,17 @@ function ccAlceUlt(att, def, onImpact) {
   mesh.renderOrder = 22;
   f3dScene.add(mesh);
   if (ccAlceActivo) { f3dScene.remove(ccAlceActivo.mesh); }
-  ccAlceActivo = { mesh: mesh, tex: tex, v: v, t: 0, impactoHecho: false, onImpact: onImpact || null };
+  // En ?prueba=definitiva el alce va lento (x3.5, ~13-15 s) para
+  // poder capturarlo/grabarlo; en juego normal dura lo de siempre.
+  const ccDurAlce = v.dur * ((typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva()) ? 3.5 : 1); // ccAlcePruebaLento
+  ccAlceActivo = { mesh: mesh, tex: tex, v: v, dur: ccDurAlce, t: 0, impactoHecho: false, onImpact: onImpact || null };
   return v.nombre;
 }
 function ccAlceUpdate(dt) {
   const a = ccAlceActivo;
   if (!a) return;
   a.t += dt;
-  const k = a.t / a.v.dur;
+  const k = a.t / (a.dur || a.v.dur); // ccAlcePruebaLento
   if (k >= 1) { f3dScene.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh.material.dispose(); ccAlceActivo = null; return; }
   const fr = Math.min(a.v.frames - 1, Math.floor(k * a.v.frames));
   const col = fr % a.v.cols, row = Math.floor(fr / a.v.cols);
