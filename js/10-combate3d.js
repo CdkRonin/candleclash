@@ -356,7 +356,7 @@ function ccPerfSave() {
     const arr = ccPerfFrames.slice().sort(function (a, b) { return a - b; });
     const sum = arr.reduce(function (a, b) { return a + b; }, 0);
     if (!ccGpuName) { try { const gl = f3dRenderer && f3dRenderer.getContext(); const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); ccGpuName = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : ''; } catch (e) {} }
-    localStorage.setItem('cc-perf', JSON.stringify({ fecha: Date.now(), fpsMedio: Math.round(1000 / (sum / arr.length) * 10) / 10, p95FrameMs: Math.round(arr[Math.floor(arr.length * 0.95)] * 10) / 10, primerFrameMs: ccPerfFirst ? Math.round(ccPerfFirst - ccPerfStart) : null, dpr: Math.min(window.devicePixelRatio || 1, ccLightMode ? 1.25 : 1.5), ligero: ccLightMode, gpu: ccGpuName }));
+    localStorage.setItem('cc-perf', JSON.stringify({ fecha: Date.now(), fpsMedio: Math.round(1000 / (sum / arr.length) * 10) / 10, p95FrameMs: Math.round(arr[Math.floor(arr.length * 0.95)] * 10) / 10, primerFrameMs: ccPerfFirst ? Math.round(ccPerfFirst - ccPerfStart) : null, dpr: Math.min(window.devicePixelRatio || 1, ccLightMode ? 1.25 : 1.5), ligero: ccLightMode, gpu: ccGpuName, render: window.ccPerfInfo || null })); // ccRendimiento20261229 draw calls/tris reales en cc-perf
   } catch (e) {}
 }
 function ccFpsProbe(t) {
@@ -1728,7 +1728,7 @@ function f3dBuildScene() {
   camera.lookAt(target);
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false }); // ccRendimiento20261229: misma calidad, GPU preferida y sin buffer stencil no usado
   } catch (err) {
     f3dInfo('Este navegador no pudo iniciar WebGL, necesario para ver los personajes en 3D.');
     return false;
@@ -1736,6 +1736,8 @@ function f3dBuildScene() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ccLightMode ? 1.25 : 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // ccRendimiento20261229: sombra 1024 intacta, se redibuja cada 2 cuadros (mitad del pase de ~1M tris)
+  renderer.shadowMap.needsUpdate = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12; // Azul 2026-12-26: menos lavado
@@ -1806,7 +1808,7 @@ function f3dBuildScene() {
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const bg = new THREE.Mesh(new THREE.PlaneGeometry(34, 17),
       new THREE.MeshBasicMaterial({ map: tex, depthWrite: false, toneMapped: false }));
-    bg.name = 'f3d-backdrop-cielo'; bg.position.set(0, 2.2, -13);
+    bg.name = 'f3d-backdrop-cielo'; bg.position.set(0, 2.2, -13); bg.matrixAutoUpdate = false; bg.updateMatrix(); // ccRendimiento20261229 estatico
     scene.add(bg);
     // Arboles 3D (ccArboles3D): dos filas separadas; troncos
     // cilindricos casi negros, ramas y copas de esferas verdes
@@ -1816,31 +1818,34 @@ function f3dBuildScene() {
       return new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true, emissive: 0x0a3d18, emissiveIntensity: 0.35 });
     });
     let aseed = 31; const arnd = function () { aseed = (aseed * 16807) % 2147483647; return aseed / 2147483647; };
+    // ccRendimiento20261229: mismos 13 arboles/posiciones/colores, pero
+    // InstancedMesh: 169 draw calls -> 2 (troncos+ramas y copas).
+    const ccTroncos = [], ccCopas = [];
     function arbol3D(x, z, alto) {
-      const grupo = new THREE.Group(); grupo.name = 'cc-arbol-3d';
-      const tronco = new THREE.Mesh(new THREE.CylinderGeometry(alto * 0.035, alto * 0.075, alto * 0.62, 8), troncoMat);
-      tronco.position.y = alto * 0.31; grupo.add(tronco);
+      const gy = -0.55;
+      ccTroncos.push({ x: x, y: gy + alto * 0.31, z: z, sx: alto * 0.075, sy: alto * 0.62, sz: alto * 0.075, rz: 0 });
       for (let i = 0; i < 4; i++) {
-        const rama = new THREE.Mesh(new THREE.CylinderGeometry(alto * 0.014, alto * 0.03, alto * 0.34, 6), troncoMat);
         const dir = i % 2 ? 1 : -1;
-        rama.position.set(dir * alto * 0.11, alto * (0.52 + i * 0.07), 0);
-        rama.rotation.z = dir * 0.85; grupo.add(rama);
+        ccTroncos.push({ x: x + dir * alto * 0.11, y: gy + alto * (0.52 + i * 0.07), z: z, sx: alto * 0.03, sy: alto * 0.34, sz: alto * 0.03, rz: dir * 0.85 });
       }
+      const cols = [0x1f9d4d, 0x35c759, 0x178a3c, 0x57d977];
       for (let i = 0; i < 7; i++) {
         const r = alto * (0.17 + arnd() * 0.10);
-        const copa = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), copaMats[i % copaMats.length]);
         const ang = (i / 7) * Math.PI * 2;
-        copa.position.set(Math.cos(ang) * alto * 0.17, alto * (0.78 + arnd() * 0.16), Math.sin(ang) * alto * 0.10);
-        copa.scale.y = 0.82; grupo.add(copa);
+        ccCopas.push({ x: x + Math.cos(ang) * alto * 0.17, y: gy + alto * (0.78 + arnd() * 0.16), z: z + Math.sin(ang) * alto * 0.10, r: r, c: cols[i % 4] });
       }
-      const cima = new THREE.Mesh(new THREE.IcosahedronGeometry(alto * 0.24, 1), copaMats[1]);
-      cima.position.y = alto * 0.98; cima.scale.y = 0.85; grupo.add(cima);
-      grupo.position.set(x, -0.55, z);
-      scene.add(grupo);
+      ccCopas.push({ x: x, y: gy + alto * 0.98, z: z, r: alto * 0.24, c: cols[1], sy: 0.85 });
     }
-    // Fila lejana clara y fila cercana grande, bien separadas.
-    [-10, -6.5, -3, 0.5, 4, 7.5, 10.5].forEach(function (x) { arbol3D(x, -10.8, 5.4 + arnd() * 0.9); }); // bosque detras de la huella de la arena (z -5,6)
-    [-9.5, -6.8, -4.2, 4.2, 6.8, 9.5].forEach(function (x) { arbol3D(x, -7.6, 7.0 + arnd() * 1.0); }); // ccArboles3D bosque atras, fuera de la arena limpia
+    [-10, -6.5, -3, 0.5, 4, 7.5, 10.5].forEach(function (x) { arbol3D(x, -10.8, 5.4 + arnd() * 0.9); });
+    [-9.5, -6.8, -4.2, 4.2, 6.8, 9.5].forEach(function (x) { arbol3D(x, -7.6, 7.0 + arnd() * 1.0); });
+    const ccDummy = new THREE.Object3D();
+    const ccTroncoIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.467, 1, 1, 8), troncoMat, ccTroncos.length);
+    ccTroncos.forEach(function (t, i) { ccDummy.position.set(t.x, t.y, t.z); ccDummy.rotation.set(0, 0, t.rz); ccDummy.scale.set(t.sx, t.sy, t.sz); ccDummy.updateMatrix(); ccTroncoIM.setMatrixAt(i, ccDummy.matrix); });
+    ccTroncoIM.name = 'cc-arboles-troncos-instanced'; ccTroncoIM.frustumCulled = false; ccTroncoIM.matrixAutoUpdate = false; scene.add(ccTroncoIM);
+    const ccCopaMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true, emissive: 0x0a3d18, emissiveIntensity: 0.35 });
+    const ccCopaIM = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), ccCopaMat, ccCopas.length);
+    ccCopas.forEach(function (t, i) { ccDummy.position.set(t.x, t.y, t.z); ccDummy.rotation.set(0, 0, 0); ccDummy.scale.set(t.r, t.r * (t.sy || 0.82), t.r); ccDummy.updateMatrix(); ccCopaIM.setMatrixAt(i, ccDummy.matrix); if (ccCopaIM.setColorAt) ccCopaIM.setColorAt(i, new THREE.Color(t.c)); });
+    ccCopaIM.name = 'cc-arboles-copas-instanced'; ccCopaIM.frustumCulled = false; ccCopaIM.matrixAutoUpdate = false; scene.add(ccCopaIM);
   } catch (bgErr) {}
   // Plataforma de piedra de pelea + pasto VERDE abajo/alrededor
   // (Yordi 2026-12-29): cima de piedra sin pasto; anillo, faldon y
@@ -1902,14 +1907,14 @@ function f3dBuildScene() {
     const piso = new THREE.Mesh(new THREE.BoxGeometry(PISO_W, 0.55, PISO_D),
       [tierraMat, tierraMat, pastoMat, tierraMat, tierraMat, tierraMat]);
     piso.name = 'cc-piso-grande-pasto';
-    piso.position.y = PISO_TOP - 0.275; piso.receiveShadow = true;
+    piso.position.y = PISO_TOP - 0.275; piso.receiveShadow = true; piso.matrixAutoUpdate = false; piso.updateMatrix(); // ccRendimiento20261229 estatico
     piso.layers.enable(1); scene.add(piso);
     // Borde de madera/tierra del frente del piso, para que se lea
     // como piso y no como suelo infinito.
     const bordePiso = new THREE.Mesh(new THREE.BoxGeometry(PISO_W, 0.18, 0.22),
       new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 0.9 }));
     bordePiso.name = 'cc-piso-borde';
-    bordePiso.position.set(0, PISO_TOP - 0.09, PISO_D / 2);
+    bordePiso.position.set(0, PISO_TOP - 0.09, PISO_D / 2); bordePiso.matrixAutoUpdate = false; bordePiso.updateMatrix(); // ccRendimiento20261229 estatico
     bordePiso.layers.enable(1); scene.add(bordePiso);
     // Respaldo de piedra bajo los pies (solo se ve si el GLB de la
     // arena no carga; con la arena encima queda tapado).
@@ -1918,7 +1923,7 @@ function f3dBuildScene() {
     // Pasto lejano bajo el piso, hacia el bosque de atras.
     const sueloLejos = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), pastoMat);
     sueloLejos.name = 'cc-pasto-verde-lejos'; sueloLejos.rotation.x = -Math.PI / 2;
-    sueloLejos.position.set(0, PISO_TOP - 0.58, -14); sueloLejos.receiveShadow = true; sueloLejos.layers.enable(1);
+    sueloLejos.position.set(0, PISO_TOP - 0.58, -14); sueloLejos.receiveShadow = true; sueloLejos.layers.enable(1); sueloLejos.matrixAutoUpdate = false; sueloLejos.updateMatrix(); // ccRendimiento20261229 estatico
     scene.add(sueloLejos);
     let seed2 = 31; const rnd2 = function () { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
     const dummy = new THREE.Object3D();
@@ -1936,7 +1941,7 @@ function f3dBuildScene() {
       dummy.rotation.set((rnd2() - 0.5) * 0.45, rnd2() * 3, (rnd2() - 0.5) * 0.45);
       dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
     }
-    matas.name = 'f3d-matas-pasto'; matas.layers.enable(1); scene.add(matas);
+    matas.name = 'f3d-matas-pasto'; matas.layers.enable(1); scene.add(matas); matas.matrixAutoUpdate = false; matas.updateMatrix(); // ccRendimiento20261229 estatico
     // Piedras del borde, atras y lados.
     const piedras = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.16, 0),
       new THREE.MeshStandardMaterial({ color: 0x8a8f7d, roughness: 1 }), 70);
@@ -1947,7 +1952,7 @@ function f3dBuildScene() {
       dummy.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
       dummy.updateMatrix(); piedras.setMatrixAt(i, dummy.matrix);
     }
-    piedras.name = 'f3d-piedras-borde'; piedras.layers.enable(1); scene.add(piedras);
+    piedras.name = 'f3d-piedras-borde'; piedras.layers.enable(1); scene.add(piedras); piedras.matrixAutoUpdate = false; piedras.updateMatrix(); // ccRendimiento20261229 estatico
     // Flores del pasto bonito, izquierda y derecha (ccPisoGrandePasto).
     const flores = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 8, 6),
       new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x886622, emissiveIntensity: 0.35, roughness: 0.8 }), 260);
@@ -1960,7 +1965,7 @@ function f3dBuildScene() {
       dummy.updateMatrix(); flores.setMatrixAt(i, dummy.matrix);
       if (flores.setColorAt) flores.setColorAt(i, florCol[i % 4]);
     }
-    flores.name = 'cc-flores-pasto'; flores.layers.enable(1); scene.add(flores);
+    flores.name = 'cc-flores-pasto'; flores.layers.enable(1); scene.add(flores); flores.matrixAutoUpdate = false; flores.updateMatrix(); // ccRendimiento20261229 estatico
   } catch (pastoErr) {}
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(5.4, 48),
@@ -2101,7 +2106,7 @@ function ccGroundOffset(entry) {
           v.z += (e[2]*tmp.x+e[6]*tmp.y+e[10]*tmp.z+e[14])*wt; }
         v.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld);
         ys.push(v.y);
-        muestras.push({ o: o, i: i, bx: tmp.x, by: tmp.y, bz: tmp.z, ly: v.y }); // ccColisionPiso: candidato planta
+        muestras.push({ o: o, i: i, bx: tmp.x, by: tmp.y, bz: tmp.z, ly: v.y, si: [si.getComponent(i,0),si.getComponent(i,1),si.getComponent(i,2),si.getComponent(i,3)], sw: [sw.getComponent(i,0),sw.getComponent(i,1),sw.getComponent(i,2),sw.getComponent(i,3)] }); // ccRendimiento20261229 pesos precalculados
       }
     });
     if (act) act.stop();
@@ -2113,9 +2118,9 @@ function ccGroundOffset(entry) {
     // 2400 muestras, para medir el punto bajo animado cada cuadro
     // sin recorrer los 500k vertices en el telefono.
     let banda = muestras.filter(function (m) { return m.ly <= minY + 0.10; });
-    if (banda.length > 2400) {
-      const paso = banda.length / 2400, recorte = [];
-      for (let i = 0; i < 2400; i++) recorte.push(banda[Math.floor(i * paso)]);
+    if (banda.length > 700) { // ccRendimiento20261229: 2400->700 muestras/luchador, misma planta percentil 2
+      const paso = banda.length / 700, recorte = [];
+      for (let i = 0; i < 700; i++) recorte.push(banda[Math.floor(i * paso)]);
       banda = recorte;
     }
     const grupos = [];
@@ -2171,29 +2176,29 @@ function ccColisionPiso(f, dt) {
   }
   try {
     root.updateMatrixWorld(true);
-    const bajos = [];
+    if (!entry.ccBajos) entry.ccBajos = new Float32Array(700);
+    let nb = 0; const bajos = entry.ccBajos; // ccRendimiento20261229 sin asignar/ordenar objetos cada cuadro
     entry.ccGroundGroups.forEach(function (g) {
       const o = g.o;
       if (!o.skeleton) return;
       o.skeleton.update();
       const bm = o.skeleton.boneMatrices, bi = o.bindMatrixInverse.elements;
-      const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
       g.muestras.forEach(function (m) {
         let vx = 0, vy = 0, vz = 0;
         for (let k = 0; k < 4; k++) {
-          const wt = sw.getComponent(m.i, k); if (!wt) continue;
-          const e = si.getComponent(m.i, k) * 16;
+          const wt = m.sw[k]; if (!wt) continue;
+          const e = m.si[k] * 16;
           vx += (bm[e] * m.bx + bm[e + 4] * m.by + bm[e + 8] * m.bz + bm[e + 12]) * wt;
           vy += (bm[e + 1] * m.bx + bm[e + 5] * m.by + bm[e + 9] * m.bz + bm[e + 13]) * wt;
           vz += (bm[e + 2] * m.bx + bm[e + 6] * m.by + bm[e + 10] * m.bz + bm[e + 14]) * wt;
         }
-        bajos.push(bi[1] * vx + bi[5] * vy + bi[9] * vz + bi[13]); // y local raiz
+        bajos[nb++] = bi[1] * vx + bi[5] * vy + bi[9] * vz + bi[13]; // y local raiz
       });
     });
-    if (bajos.length < 20) { mover(baseY); return; }
-    bajos.sort(function (a, b) { return a - b; });
+    if (nb < 20) { mover(baseY); return; }
+    const orden = bajos.subarray(0, nb); orden.sort();
     // Percentil 2: planta real, sin vertices sueltos bajo la suela.
-    const minLocalY = bajos[Math.floor(bajos.length * 0.02)];
+    const minLocalY = orden[Math.floor(nb * 0.02)];
     const pisoY = ccPisoArenaY(f);
     let destino = pisoY - esc * minLocalY;
     // Tope de correccion: no tirar del cuerpo si la pose despega
@@ -2635,7 +2640,12 @@ function f3dTick(t) {
       ccColisionPiso(f3dFighters[1], dtMs / 1000);
     }
     ccVfxUpdate(dtMs / 1000);
-    if (f3dRenderer && f3dScene && f3dCamera) f3dRenderer.render(f3dScene, f3dCamera);
+    if (f3dRenderer && f3dScene && f3dCamera) {
+      f3dRenderer.userData.ccFrame = (f3dRenderer.userData.ccFrame || 0) + 1;
+      f3dRenderer.shadowMap.needsUpdate = (f3dRenderer.userData.ccFrame % 2 === 0); // ccRendimiento20261229
+      f3dRenderer.render(f3dScene, f3dCamera);
+      if (f3dRenderer.userData.ccFrame % 60 === 0) { const ri = f3dRenderer.info.render; window.ccPerfInfo = { calls: ri.calls, triangles: ri.triangles, geometries: f3dRenderer.info.memory.geometries, textures: f3dRenderer.info.memory.textures }; }
+    }
   } catch (e) {
     if (e && e.message !== f3dLastErr) { f3dLastErr = e.message; console.error('[fight3d]', e); }
   } finally {
