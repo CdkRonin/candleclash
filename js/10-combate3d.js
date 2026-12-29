@@ -2371,6 +2371,7 @@ function f3dTick(t) {
         f3dCamera.position.y = f3dCamBase.y;
       }
     }
+    ccVfxUpdate(dtMs / 1000);
     if (f3dRenderer && f3dScene && f3dCamera) f3dRenderer.render(f3dScene, f3dCamera);
   } catch (e) {
     if (e && e.message !== f3dLastErr) { f3dLastErr = e.message; console.error('[fight3d]', e); }
@@ -2614,6 +2615,178 @@ function f3dFlash(kind) {
   setTimeout(function () { el.classList.remove(on); }, kind === 'hit' ? 400 : 950);
 }
 
+
+// ===== Efectos VFX de combate (Yordi 2026-12-28: «Vamos con los
+// efectos») — primera tanda, procedural propio en Three.js, sin
+// texturas pesadas: arco de golpe (slash) + chispas de impacto +
+// aura/estela de color por raza en habilidad y definitiva.
+// Ligero para Galaxy A05: objetos en pool reutilizados, sin crear
+// geometrias por golpe; en modo ligero, mitad de particulas.
+const CC_VFX_RACE_COLOR = { enano:0xff8c42, draconido:0xff3b30, tiefling:0xb04dff, tabaxi:0xffd23f, minotauro:0xc97b3f, mediano:0x7ee06b, gnomo:0x38e1ff, lagarto:0x3fd97e, forjado:0xffa726, ciborg:0x29b6f6, humano:0xffe082, elfo:0x69f0ae, orco:0x9ccc3c, goblin:0xd4e157, alienigena:0x64ffda };
+let ccVfxPool = null;
+function ccVfxColor(f) {
+  const id = f && f.def && f.def.id;
+  return CC_VFX_RACE_COLOR[id] || 0xffd23f;
+}
+function ccVfxInit() {
+  if (ccVfxPool || typeof THREE === 'undefined' || !f3dScene) return ccVfxPool;
+  const slashGeo = new THREE.RingGeometry(0.55, 1.0, 24, 1, 0, Math.PI * 0.85);
+  const ringGeo = new THREE.RingGeometry(0.42, 0.55, 32);
+  const auraGeo = new THREE.CylinderGeometry(0.55, 0.72, 1.9, 20, 1, true);
+  function mat(color, op) {
+    return new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  }
+  const pool = { slashes: [], sparks: [], auras: [], rings: [] };
+  for (let i = 0; i < 6; i++) {
+    const m = new THREE.Mesh(slashGeo, mat(0xffffff, 0));
+    m.visible = false; m.renderOrder = 20; f3dScene.add(m);
+    pool.slashes.push({ mesh: m, t: 0, dur: 0.22, spin: 0 });
+  }
+  for (let i = 0; i < 8; i++) {
+    const N = 48;
+    const pos = new Float32Array(N * 3);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pm = new THREE.PointsMaterial({ color: 0xffd23f, size: 0.055, transparent: true,
+      opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const pts = new THREE.Points(geo, pm);
+    pts.visible = false; pts.renderOrder = 21; pts.frustumCulled = false;
+    f3dScene.add(pts);
+    pool.sparks.push({ pts: pts, pos: pos, vel: new Float32Array(N * 3), n: 0, t: 0, dur: 0.45, grav: -3.2 });
+  }
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(auraGeo, mat(0xffffff, 0));
+    m.visible = false; m.renderOrder = 19; f3dScene.add(m);
+    pool.auras.push({ mesh: m, t: 0, dur: 1.2, fighter: null, big: false, trailT: 0 });
+  }
+  for (let i = 0; i < 10; i++) {
+    const m = new THREE.Mesh(ringGeo, mat(0xffffff, 0));
+    m.rotation.x = -Math.PI / 2; m.visible = false; m.renderOrder = 19;
+    f3dScene.add(m);
+    pool.rings.push({ mesh: m, t: 0, dur: 0.5 });
+  }
+  ccVfxPool = pool;
+  return pool;
+}
+function ccVfxNext(list) {
+  for (let i = 0; i < list.length; i++) if (list[i].t <= 0) return list[i];
+  return list[0];
+}
+function ccVfxSparks(x, y, z, color, count, speed, up) {
+  const pool = ccVfxInit(); if (!pool) return;
+  const sp = ccVfxNext(pool.sparks);
+  const n = Math.min(48, Math.max(6, Math.round(count * (ccLightMode ? 0.5 : 1))));
+  sp.n = n; sp.t = sp.dur = up ? 0.8 : 0.45; sp.grav = up ? 1.6 : -3.2;
+  sp.pts.material.color.setHex(color);
+  sp.pts.material.size = up ? 0.045 : 0.055;
+  for (let i = 0; i < n; i++) {
+    sp.pos[i * 3] = x; sp.pos[i * 3 + 1] = y; sp.pos[i * 3 + 2] = z;
+    const a = Math.random() * Math.PI * 2;
+    const v = speed * (0.35 + Math.random() * 0.85);
+    sp.vel[i * 3] = Math.cos(a) * v;
+    sp.vel[i * 3 + 1] = (up ? 0.7 + Math.random() * 0.9 : (Math.random() - 0.25) * 1.4) * speed * 0.55;
+    sp.vel[i * 3 + 2] = Math.sin(a) * v * 0.45;
+  }
+  sp.pts.geometry.setDrawRange(0, n);
+  sp.pts.geometry.attributes.position.needsUpdate = true;
+  sp.pts.visible = true;
+}
+// Impacto: arco orientado segun el golpe + chispas en el defensor.
+// Gancho/patada girando/critico = arco y chispas mas grandes (ahi
+// tambien cae por combo). Color: el de la raza del atacante.
+function ccVfxImpact(att, def, kind, crit) {
+  const pool = ccVfxInit(); if (!pool || !def) return;
+  const big = crit || kind === 'Gancho' || kind === 'PatadaGirando' || kind === 'Uppercut';
+  const kick = kind && (kind.indexOf('Patada') === 0 || kind === 'Kicking' || kind === 'KickRight');
+  const sc = def.scale || 1;
+  const x = def.x, z = (def.z || 0) + 0.25;
+  const y = (kick ? 0.85 : 1.25) * sc;
+  const dir = att && att.x > def.x ? -1 : 1;
+  const sl = ccVfxNext(pool.slashes);
+  sl.t = sl.dur = big ? 0.3 : 0.22;
+  sl.spin = (kind === 'PatadaGirando' ? 9 : kind === 'Gancho' ? -7 : 5) * dir;
+  sl.mesh.material.color.setHex(ccVfxColor(att));
+  sl.mesh.position.set(x, y, z);
+  sl.mesh.rotation.set(0, 0, kind === 'Gancho' ? -0.9 * dir : kick ? 0.5 * dir : -0.25 * dir);
+  const s0 = (big ? 1.25 : 0.85) * sc;
+  sl.mesh.scale.set(s0 * dir, s0, 1);
+  sl.mesh.visible = true;
+  ccVfxSparks(x, y, z, big ? 0xffffff : ccVfxColor(att), big ? 44 : 24, big ? 2.6 : 1.7, false);
+}
+// Aura de habilidad/definitiva: cilindro de luz del color de la
+// raza + anillo en los pies + chispas que suben; deja estela de
+// anillos al moverse. Definitiva (big) = mas grande y duradera.
+function ccVfxAura(f, big) {
+  const pool = ccVfxInit(); if (!pool || !f) return;
+  const au = ccVfxNext(pool.auras);
+  au.t = au.dur = big ? 1.8 : 1.1;
+  au.fighter = f; au.big = !!big; au.trailT = 0;
+  au.mesh.material.color.setHex(ccVfxColor(f));
+  au.mesh.visible = true;
+  ccVfxSparks(f.x, 0.25, (f.z || 0) + 0.15, ccVfxColor(f), big ? 44 : 28, 0.9, true);
+}
+function ccVfxRing(x, z, color, scale) {
+  const pool = ccVfxInit(); if (!pool) return;
+  const r = ccVfxNext(pool.rings);
+  r.t = r.dur = 0.5;
+  r.mesh.material.color.setHex(color);
+  r.mesh.position.set(x, 0.04, z);
+  r.mesh.scale.setScalar(scale || 1);
+  r.mesh.visible = true;
+}
+function ccVfxUpdate(dt) {
+  const pool = ccVfxPool; if (!pool || !(dt > 0)) return;
+  dt = Math.min(dt, 0.05);
+  pool.slashes.forEach(function (sl) {
+    if (sl.t <= 0) return;
+    sl.t -= dt;
+    if (sl.t <= 0) { sl.mesh.visible = false; sl.mesh.material.opacity = 0; return; }
+    const k = sl.t / sl.dur;
+    sl.mesh.material.opacity = 0.9 * k;
+    sl.mesh.rotation.z += sl.spin * dt;
+    const g = 1 + (1 - k) * 0.55;
+    sl.mesh.scale.y = Math.abs(sl.mesh.scale.y) / (sl._g || 1) * g;
+    sl.mesh.scale.x = Math.sign(sl.mesh.scale.x || 1) * Math.abs(sl.mesh.scale.y);
+    sl._g = g;
+  });
+  pool.sparks.forEach(function (sp) {
+    if (sp.t <= 0) return;
+    sp.t -= dt;
+    if (sp.t <= 0) { sp.pts.visible = false; sp.pts.material.opacity = 0; return; }
+    sp.pts.material.opacity = Math.min(1, sp.t / sp.dur * 1.6);
+    for (let i = 0; i < sp.n; i++) {
+      sp.vel[i * 3 + 1] += sp.grav * dt;
+      sp.pos[i * 3] += sp.vel[i * 3] * dt;
+      sp.pos[i * 3 + 1] = Math.max(0.03, sp.pos[i * 3 + 1] + sp.vel[i * 3 + 1] * dt);
+      sp.pos[i * 3 + 2] += sp.vel[i * 3 + 2] * dt;
+    }
+    sp.pts.geometry.attributes.position.needsUpdate = true;
+  });
+  pool.auras.forEach(function (au) {
+    if (au.t <= 0) return;
+    au.t -= dt;
+    if (au.t <= 0 || !au.fighter) { au.mesh.visible = false; au.mesh.material.opacity = 0; au.fighter = null; return; }
+    const f = au.fighter, sc = f.scale || 1;
+    const k = au.t / au.dur;
+    const pulse = 1 + Math.sin(performance.now() / 90) * 0.08;
+    au.mesh.position.set(f.x, 0.95 * sc, f.z || 0);
+    au.mesh.scale.set(sc * pulse * (au.big ? 1.35 : 1), sc, sc * pulse * (au.big ? 1.35 : 1));
+    au.mesh.rotation.y += dt * (au.big ? 5 : 3);
+    au.mesh.material.opacity = (au.big ? 0.34 : 0.24) * Math.min(1, k * 2.5);
+    au.trailT -= dt;
+    if (au.trailT <= 0) { au.trailT = 0.09; ccVfxRing(f.x, f.z || 0, ccVfxColor(f), sc * (au.big ? 1.5 : 1.1)); }
+  });
+  pool.rings.forEach(function (r) {
+    if (r.t <= 0) return;
+    r.t -= dt;
+    if (r.t <= 0) { r.mesh.visible = false; r.mesh.material.opacity = 0; return; }
+    const k = r.t / r.dur;
+    r.mesh.material.opacity = 0.55 * k;
+    r.mesh.scale.multiplyScalar(1 + dt * 1.8);
+  });
+}
+
 // Número de daño flotando en 3D, del lado del luchador que lo recibe
 // (slot 0 a la izquierda, 1 a la derecha). Reusa .dmg-num y sus
 // colores de la escena 2D.
@@ -2678,6 +2851,7 @@ function f3dApplyContact(ctx) {
     def.vx = dir * spec.kb * (ctx.guarded ? 0.5 : 1);
   }
   f3dFlash('hit');
+  ccVfxImpact(att, def, ctx.kind, ctx.crit);
   if (ctx.dmg) f3dFloat(def ? def.slot : 1, (ctx.crit ? '💥 CRÍTICO −' : '−') + Math.round(ctx.dmg).toLocaleString() + ' HP', ctx.crit ? 'dmg-crit' : 'dmg-normal');
   if (ctx.reflected) {
     // El reflejo duele al ATACANTE y se ve sobre él, no sobre el
