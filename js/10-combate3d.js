@@ -2177,10 +2177,14 @@ function f3dLoadCharacter(def, done, fileOverride) {
     // usa la pose de Guardia; el bloqueo ya hecho queda pendiente).
     if (clips.Guardia) {
       clips.Idle = clips.Guardia;
-      // Caminar de combate (Yordi 2026-12-28): adelante =
-      // CaminarGrande en prueba; si no se ve bien, se cambia
-      // por PasoIzquierda/PasoDerecha. Sin trotar.
-      clips.Walking = clips.CaminarGrande || clips.Guardia;
+      // ccCaminarIgualTodos (Yordi 2026-12-29 10:47): misma forma
+      // de caminar para TODOS, sin distincion grandes/pequenas
+      // (el Gnomo tenia el caminar de razas grandes). Adelante =
+      // paso lateral segun direccion (PasoDerecha/PasoIzquierda
+      // en f3dPlayClip), atras CaminarAtras, lateral en
+      // profundidad PasoIzquierda/PasoDerecha. Sin trotar y
+      // mismas animaciones normales para todos.
+      clips.Walking = clips.PasoDerecha || clips.PasoIzquierda || clips.Guardia;
       clips.Blocking = clips.Guardia; clips.Victory = clips.Guardia;
       clips.Punching = clips.PunoDirecto; clips.CrossFlowLeft = clips.PunoDirecto;
       clips.CrossFlow = clips.PunoCruzado; clips.Hook = clips.Gancho;
@@ -2269,6 +2273,26 @@ function f3dSetupLocomotion(entry, hips, walkClip) {
 
 function f3dPlayClip(f, clipName, fade, tsMul) {
   if (!f.entry) return;
+  // ccCaminarIgualTodos: caminar adelante es paso lateral segun
+  // hacia donde mira (derecha/izquierda), igual para todos; el
+  // estado sigue siendo Walking para la maquinaria de marcha.
+  if ((clipName === 'Walking' || clipName === 'CaminarGrande') &&
+      (f.entry.clips.PasoDerecha || f.entry.clips.PasoIzquierda)) {
+    const lat = (f.facing >= 0 && f.entry.clips.PasoDerecha) ? 'PasoDerecha'
+      : (f.entry.clips.PasoIzquierda ? 'PasoIzquierda' : 'PasoDerecha');
+    const clipLat = f.entry.clips[lat];
+    const nextLat = f.entry.mixer.clipAction(clipLat);
+    const prevLat = f.entry.act;
+    f.entry.act = nextLat; f.entry.current = nextLat;
+    const tsLat = F3D_TS[lat] || 1;
+    if (prevLat && prevLat !== nextLat) { nextLat.reset().setEffectiveTimeScale(tsLat).setEffectiveWeight(1); nextLat.crossFadeFrom(prevLat, 0.2, true); }
+    else nextLat.reset().setEffectiveTimeScale(tsLat);
+    nextLat.clampWhenFinished = false;
+    nextLat.setLoop(THREE.LoopRepeat, Infinity);
+    nextLat.play();
+    f.state = 'Walking'; f.entry.state = 'Walking'; f.dead = false;
+    return;
+  }
   const clip = f.entry.clips[clipName];
   if (!clip) return;
   const next = f.entry.mixer.clipAction(clip);
