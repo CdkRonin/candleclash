@@ -85,12 +85,34 @@ function ccCheckMareado(def) {
   if (!(def.maxHp > 0) || def.hp > def.maxHp * 0.3) return false;
   r.ccMareadoDone[def.slot] = true;
   const now = performance.now();
-  if (fr) { fr.mareadoDone = r.ccMareadoDone; fr.mareado = { slot: def.slot, until: now + ((typeof ccEsPruebaDefinitiva==='function' && ccEsPruebaDefinitiva()) ? 120000 : 6000), seq: [] }; }
-  def.ccMareadoUntil = now + 2375;
-  def.hitstunT = Math.max(def.hitstunT || 0, 2375);
-  // Pausa visible en todos los modos: nadie remata mientras se ve.
-  r.ccMareadoPauseUntil = now + 2375;
-  r.animBusyUntil = Math.max(r.animBusyUntil || 0, now + 2375);
+  // ccMareo10sCaida (Yordi 2026-12-29): vida baja (<30%, no muerto),
+  // mareo dura 10 s; si no se activa la definitiva en ese tiempo,
+  // el personaje se cae (CaidaC -> Levantarse automatico en 10).
+  const ccMareoMs = 10000;
+  if (fr) { fr.mareadoDone = r.ccMareadoDone; fr.mareado = { slot: def.slot, until: now + ccMareoMs, seq: [] }; }
+  def.ccMareadoUntil = now + ccMareoMs;
+  def.hitstunT = Math.max(def.hitstunT || 0, ccMareoMs);
+  r.ccMareadoPauseUntil = now + ccMareoMs;
+  r.animBusyUntil = Math.max(r.animBusyUntil || 0, now + ccMareoMs);
+  const ccMareoToken = (def.ccMareoToken = (def.ccMareoToken || 0) + 1);
+  const ccRepetirMareado = function () {
+    if (f3dReal !== r || def.ccMareoToken !== ccMareoToken || r.over || def.ko || def.dead || !(def.hp > 0)) return;
+    if (performance.now() >= def.ccMareadoUntil) return;
+    if (def.entry && def.entry.clips && def.entry.clips.Mareado) f3dPlayClip(def, 'Mareado');
+    setTimeout(ccRepetirMareado, 2375);
+  };
+  setTimeout(ccRepetirMareado, 2375);
+  setTimeout(function () {
+    if (f3dReal !== r || def.ccMareoToken !== ccMareoToken || r.over || def.ko || def.dead || !(def.hp > 0)) return;
+    if (fr && fr.mareado && fr.mareado.slot === def.slot && performance.now() < fr.mareado.until) return;
+    if (fr && fr.mareado && fr.mareado.slot === def.slot) fr.mareado = null;
+    def.ccMareadoUntil = 0; def.hitstunT = Math.max(def.hitstunT || 0, 2600);
+    r.ccMareadoPauseUntil = 0; r.animBusyUntil = Math.max(r.animBusyUntil || 0, performance.now() + 2600);
+    ccOcultarCartelMareado();
+    if (def.entry && def.entry.clips && def.entry.clips.CaidaC) f3dPlayClip(def, 'CaidaC');
+    else if (typeof f3dPlayKOClip === 'function') f3dPlayKOClip(def);
+    f3dInfo('💫 Mareado terminado: se cae');
+  }, ccMareoMs);
   if (def.entry && def.entry.clips && def.entry.clips.Mareado) f3dPlayClip(def, 'Mareado');
   else if (def.entry && def.entry.clips && def.entry.clips['Hit Reaction']) f3dPlayClip(def, 'Hit Reaction');
   // ccSinEfectosCuerpo: Mareado sin aura corporal; cartel y animacion se quedan.
@@ -99,9 +121,9 @@ function ccCheckMareado(def) {
     if (!cartel) { cartel = document.createElement('div'); cartel.id = 'cc-mareado-cartel'; document.body.appendChild(cartel); }
     cartel.textContent = '💫 ¡MAREADO!';
     cartel.style.cssText = 'position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:99999;display:block;padding:18px 34px;border-radius:22px;background:rgba(20,10,40,.82);color:#ffe66d;font:900 clamp(42px,11vw,96px)/1.05 system-ui,sans-serif;letter-spacing:2px;text-shadow:0 4px 0 #7a2ea0,0 0 28px #ffd23f;pointer-events:none;text-align:center;white-space:nowrap';
-    const ccCartelToken = ++ccMareadoCartelToken; setTimeout(function () { if (ccMareadoCartelToken === ccCartelToken) cartel.style.display = 'none'; }, 4500); // ccMareadoCartelExpira reloj real
+    const ccCartelToken = ++ccMareadoCartelToken; setTimeout(function () { if (ccMareadoCartelToken === ccCartelToken) cartel.style.display = 'none'; }, 10000); // ccMareo10sCaida cartel durante la ventana
   } catch (cartelErr) {}
-  if (typeof f3dShowKOBanner === 'function') f3dShowKOBanner('💫 ¡MAREADO!', 4500) // ccMareadoCartelExpira;
+  if (typeof f3dShowKOBanner === 'function') f3dShowKOBanner('💫 ¡MAREADO!', 10000) // ccMareadoCartelExpira;
   f3dInfo('💫 ¡MAREADO! Serie puño-patada-puño para la definitiva');
   return true;
 }
@@ -112,8 +134,8 @@ function ccPruebaDefinitiva() {
   af.hp = Math.ceil(af.maxHp * 0.31); pf.hp = pf.maxHp;
   if (f3dFree) { f3dFree.cd[0].Ability = 0; f3dFree.flags[0].critNext = false; }
   f3dUpdateHP();
-  ccMostrarBotonPruebaDefinitiva();
-  f3dInfo('🧪 Prueba definitiva: energía llena, rival al 31% y pausado. Toca «Activar definitiva»');
+  const ccBtnViejo = document.getElementById('cc-btn-activar-definitiva'); if (ccBtnViejo) ccBtnViejo.remove(); // ccSinAvisos20261229
+  f3dInfo('🧪 Prueba definitiva: energía llena, rival al 31% y pausado');
   return true;
 }
 
@@ -121,7 +143,7 @@ function ccPruebaDefinitiva() {
 // deja al rival mareado si aun no lo esta (cruza el 30%) y ejecuta
 // solo la serie puno-patada-puno que activa la definitiva (alce en
 // el Elfo). En juego normal no se crea nunca.
-function ccMostrarBotonPruebaDefinitiva() {
+function ccMostrarBotonPruebaDefinitiva() { return false; // ccSinAvisos20261229: sin aviso ni boton
   if (!/[?&]prueba=definitiva(?:&|$)/.test(location.search)) return false;
   try {
     let btn = document.getElementById('cc-btn-activar-definitiva');
@@ -131,7 +153,7 @@ function ccMostrarBotonPruebaDefinitiva() {
       btn.type = 'button';
       document.body.appendChild(btn);
     }
-    btn.textContent = 'Activar definitiva';
+    btn.textContent = ''; // ccSinAvisos20261229
     btn.disabled = false;
     btn.style.cssText = 'position:fixed;left:50%;top:13%;transform:translateX(-50%);z-index:99998;display:block;padding:16px 30px;border:3px solid #7a2ea0;border-radius:20px;background:linear-gradient(180deg,#ffe66d,#ffb703);color:#2a1500;font:900 clamp(24px,6.5vw,42px)/1.1 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;pointer-events:auto;white-space:nowrap';
     btn.onclick = function () { ccActivarDefinitivaPrueba(); };
@@ -148,7 +170,7 @@ function ccActivarDefinitivaPrueba() {
   if (fr.ccPruebaSerieEnCurso) return false;
   fr.ccPruebaSerieEnCurso = true;
   const btn = document.getElementById('cc-btn-activar-definitiva');
-  if (btn) { btn.disabled = true; btn.textContent = 'Activando definitiva…'; }
+  if (btn) { btn.disabled = true; btn.textContent = ''; }
   // A alcance de golpe y sin cola que meta otro golpe en la serie.
   pf.x = af.x - 1.15; pf.z = af.z || 0; pf.facing = 1; pf.hitstunT = 0;
   if (fr.inputQ) fr.inputQ.length = 0;
@@ -173,7 +195,7 @@ function ccActivarDefinitivaPrueba() {
     // se dispara aqui mismo: alce lento e impacto garantizados.
     setTimeout(function () {
       if (f3dReal === r && f3dFree === fr && !r.over && !fr.ccPruebaUltDone) {
-        fr.mareado = { slot: 1, until: performance.now() + 120000, seq: [] };
+        fr.mareado = { slot: 1, until: performance.now() + 10000, seq: [] }; // ccMareo10sCaida
         f3dFreeAttack(0, 'Punching', true, true);
         f3dFreeAttack(0, 'Kicking', true, true);
         f3dFreeAttack(0, 'Punching', true, true); // ccBotonDefinitivaGarantizada
@@ -388,7 +410,7 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
     fr.mareado.seq.push(kind);
     const seq = fr.mareado.seq.join(',');
     if (seq === 'Punching,Kicking,Punching') {
-      fr.mareado = null; fr.ccPruebaUltDone = true; ccOcultarCartelMareado(); // ccMareadoCartelExpira tras ventana
+      fr.mareado = null; fr.ccPruebaUltDone = true; ccOcultarCartelMareado(); if (f3dFighters[1]) { f3dFighters[1].ccMareoToken = (f3dFighters[1].ccMareoToken || 0) + 1; f3dFighters[1].ccMareadoUntil = 0; } if (r) r.ccMareadoPauseUntil = 0; // ccMareo10sCaida definitiva cancela caida
       const att0 = f3dFighters[0], def0 = f3dFighters[1];
       const esp = { gnomo:'ConsumirPoder', tiefling:'Levitacion', minotauro:'GolpeSuelo', forjado:'CargarPoder', ciborg:'ExplosionPoder' };
       const clipEsp = att0 && att0.def && esp[att0.def.id];
