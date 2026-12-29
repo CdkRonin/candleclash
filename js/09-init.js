@@ -83,19 +83,19 @@ for(const n of ['buyBox','claimStarterPack','buyTick','sellTick','sellTickWindow
   // Yordi); se descargan al cargar la batalla y la precarga
   // sigue con arena + Elfo como antes.
   var MANIFIESTO_PERSONAJES = {
-    'assets-3d/af/enano-nuevo-v2.glb': 'df55b21115b77b3cee0d29aae7d62a560df35a602d17d3c2e7542f69a4e5798e',
-    'assets-3d/af/goblin-nuevo-v2.glb': '201b912877c01597e39dcd961552835dc3d44d51a4191bf85983917498c64008',
-    'assets-3d/af/mediano-nuevo-v2.glb': 'fff8cb0a409700e5a7aaab4bec253c12f1c7dc0e61a4a9df3f095f8fda8daea7',
-    'assets-3d/af/gnomo-nuevo-v2.glb': 'b6e96876b9229b6d2b0f11dd1d630071895079c19162c2f37ba3efe3aab74406',
-    'assets-3d/af/humano-nuevo-v2.glb': '4e1c1c212e6980fc496f6ea57abda98cc02b0bb1158937221b67cd9f6f642f08',
-    'assets-3d/af/orco-nuevo-v2.glb': '496a020b2584ced7f1520173bb16160e21087024f315e18ec55b40a39da2e893',
-    'assets-3d/af/draconido-nuevo-v2.glb': '5e134c597739a8e85976f754aa1077524c0b3acd97011b767f914aab64f0b87a',
-    'assets-3d/af/tiefling-nuevo-v2.glb': '0560186c5a187f2ceaf0843e0a7146791dacfec4700b228cde4112076e77ba8d',
-    'assets-3d/af/lagarto-nuevo-v2.glb': 'e3e0b16b4a1c8e61f5b0e1af2feafaa818abeda9bbf3b4e0b3cb051b9309908d',
-    'assets-3d/af/tabaxi-nuevo-v2.glb': '826c25a802f80718fa603ecf2c199a68dc11b7d4ca8b7a2fcb22cf178082063a',
-    'assets-3d/af/minotauro-nuevo-v2.glb': '02cce075d8816a5d4067da012a6c2cfe995e192a9696fdf6ae3f23b3b7c3c8fa',
-    'assets-3d/af/forjado-nuevo-v2.glb': '4f8d8b2ee483f98c79326c9b6acaeb8ced02a98abc06ddbbae68f828d4e4814b',
-    'assets-3d/af/ciborg-nuevo-v2.glb': '62626c2e879c15a305594cc7bd4f9353639a2a602000004b136cecc170d79f08',
+    'assets-3d/af/enano-nuevo-v2.glb': 'b8d1a67678efcfb2f6dd7062a91016b7399cf4b88bbce7650b311eb3d9fcec51',
+    'assets-3d/af/goblin-nuevo-v2.glb': '913b8525ebdcd717cd2c4ba9d5ac64eb2d441a4675b832f065ba0970a5838541',
+    'assets-3d/af/mediano-nuevo-v2.glb': 'f03ad4f256ceb80cda23cf78774aceedd4b2a06886fdb17faf3405110eac3a51',
+    'assets-3d/af/gnomo-nuevo-v2.glb': '9459dfc3fb458b4b4b57d2eee6ba2b40b64e18b858e38dad3135fdeeb1173ef9',
+    'assets-3d/af/humano-nuevo-v2.glb': '3eebc3fe408589b70657f7906556ebf36a999f2b4f1a447dee4438ca61b5febe',
+    'assets-3d/af/orco-nuevo-v2.glb': '696682c299b7fce15bee3b3eaa57cef1d949aa6090f19c0e5719a0cde68e58bb',
+    'assets-3d/af/draconido-nuevo-v2.glb': '21b144697440416b07e3431c9005ec58b005faf79cf464387f8140e1340be9fa',
+    'assets-3d/af/tiefling-nuevo-v2.glb': '80a05d64196849a82fc1efd32d50fc77738b2602274d7e71fe9e49db4b651d2e',
+    'assets-3d/af/lagarto-nuevo-v2.glb': 'cf6c9fdf99218f23efdf5bdcd6854a1c93480f04d9491feffd73e41d6ec3ec34',
+    'assets-3d/af/tabaxi-nuevo-v2.glb': '2270c802bdd58df963c132ccbad682c142990a0be8179c244c7ff3f44b367057',
+    'assets-3d/af/minotauro-nuevo-v2.glb': '76466b654157389369952ff7343cc95bcd0884d9b90f136bef2e1ca5863e2ae9',
+    'assets-3d/af/forjado-nuevo-v2.glb': 'd8639e8781d36ab086cd7892baa30c84b075705b322f2efc155abc6292b9a66e',
+    'assets-3d/af/ciborg-nuevo-v2.glb': '7e53794b0734604557a78d0303dafe05e831e60e6f1d1d103ac7987824eda508',
     'assets-3d/af/alienigena-nuevo-v2.glb': '825bfa0718975d768734fce0c234927d35e42f4019d362d3e4ec490dc0a34aed'
   };
   window.CC_MANIFIESTO_PERSONAJES = MANIFIESTO_PERSONAJES;
