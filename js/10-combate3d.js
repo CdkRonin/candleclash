@@ -1722,8 +1722,8 @@ function f3dBuildScene() {
   // de peleas. Va por el lado del puente de entrada y algo elevada
   // (~16°) para ver por encima de las gradas (1 m de alto): a la
   // altura de los ojos los pies quedarían tapados por la grada.
-  camera.position.set(0, 4.6, 15); // inclinacion leve: se ve la plataforma bajo los pies y la arena completa
-  f3dCamBase = { x: 0, y: 4.6, z: 15 };
+  camera.position.set(0, 2.4, 15); // ccVistaHorizontalPersonajesGrandes: vista mas horizontal/baja (Yordi 2026-12-29 14:34)
+  f3dCamBase = { x: 0, y: 2.4, z: 15 };
   camera.lookAt(target);
   let renderer;
   try {
@@ -2009,18 +2009,18 @@ function f3dFrameCamera() {
   // con los luchadores de buen tamano y aire sobre las cabezas.
   // En vertical se recorta la plataforma por los lados antes que
   // achicar a los luchadores (tope de media altura 2.9).
-  let halfH = Math.min(4.35, Math.max(3.55, 6.9 / aspect)); // ccCamaraEspesorCompleto: frente inferior del espesor dentro de ventana y hongos visibles
+  let halfH = Math.min(3.05, Math.max(2.55, 5.4 / aspect)); // ccVistaHorizontalPersonajesGrandes: acercar sin perder espesor frente; hongos en lo posible
   // Encuadre Azul 2026-12-26: con la caja real de la arena se sube
   // el objetivo a 1.15 y se abre halfH para incluir el techo
   // (+0.3 m), con tope 3.4 y sin achicar luchadores mas de ~15%
   // (el techo real Gnomo mide 6.5 m: incluirlo entero achicaria
   // a los luchadores a la mitad, no se hace).
-  let targetY = 1.18; // ccCamaraEspesorCompleto: subir encuadre relativo para que el frente inferior no se recorte
+  let targetY = 0.95; // ccVistaHorizontalPersonajesGrandes: eje casi horizontal a altura luchadores
   if (f3dArenaTop) {
-    targetY = 1.18; // encuadre arena completa: espesor frente, luchadores y hongos
-    const axisY = 4.6 + (targetY - 4.6) * ((15 - f3dArenaTop.z) / 15);
+    targetY = 0.95; // espesor frente dentro; no abrir para techo si achica luchadores
+    const axisY = f3dCamBase.y + (targetY - f3dCamBase.y) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(4.35, Math.max(halfH, need)); // incluir techo real medido sin recortar hongos
+    halfH = Math.min(3.05, Math.max(halfH, Math.min(need, 3.05))); // hongos visibles en lo posible sin achicar luchadores
   }
   // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
   // con ?cam=paralela para comparar, el angulo principal no cambia.
@@ -2044,11 +2044,11 @@ function f3dNewFighter(slot, def, maxHp) {
     // Dirección de marcha en combate libre: 1 hacia el rival, -1
     // alejándose (la pone el jugador o la IA; por defecto, 1).
     moveDir: 1,
-    // Escala visual por raza: Enano/Mediano/Gnomo 0.68 (~1.29 m),
-    // el resto 1 (1.9037 m). La escala se aplica a la raíz de la
-    // escena (gltf.scene), que multiplica la escala interna de la
-    // armadura sin tocarla: los pies quedan en y=0.
-    scale: (def && def.h) || 1,
+    // ccVistaHorizontalPersonajesGrandes (Yordi 2026-12-29 14:34):
+    // personajes x1.65 en combate, conservando proporcion entre
+    // razas (pequenas 0.68 y Elfo 0.62 siguen mas bajas que altas).
+    // groundY tambien se multiplica por f.scale: pies en y=0.
+    scale: ((def && def.h) || 1) * 1.65,
   };
 }
 
