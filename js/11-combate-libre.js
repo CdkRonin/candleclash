@@ -211,6 +211,10 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
       } else if (dmg > 0 && !f3dFreeIsRolling(def)) {
         def.hp = Math.max(0, def.hp - dmg);
         if (typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva() && att.slot === 0 && def.slot === 1 && def.hp > def.maxHp * 0.3) def.hp = Math.floor(def.maxHp * 0.295);
+        // Prueba (Yordi 2026-12-29): el rival NO muere durante la
+        // serie puno-patada-puno; vida minima 15% hasta el impacto
+        // de la definitiva, para que el alce se vea salir e impactar.
+        if (typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva() && att.slot === 0 && def.slot === 1 && !(fr && fr.ccPruebaUltImpacto)) def.hp = Math.max(def.hp, Math.ceil(def.maxHp * 0.15)); // ccPruebaVidaMinima
         // Combos Yordi 2026-12-28: contar lo RECIBIDO.
         fr.combo = fr.combo || [{p:0,k:0,ps:0,ks:0},{p:0,k:0,ps:0,ks:0}];
         const cb = fr.combo[att.slot];
@@ -365,8 +369,11 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
       else if (esElfo && att0.entry && att0.entry.clips.SwordA) f3dPlayClip(att0, 'SwordA');
       else if (att0) f3dPlayClip(att0, 'Gancho');
       const aplicarDanoDef = function () {
+        if (fr) fr.ccPruebaUltImpacto = true; // ccPruebaVidaMinima: desde el impacto ya puede morir
         if (def0 && def0.hp > 0) {
-          def0.hp = Math.max(1, def0.hp - Math.round(def0.maxHp * 0.12));
+          const ccDanoUlt = Math.round(def0.maxHp * 0.12);
+          def0.hp = Math.max(1, def0.hp - ccDanoUlt);
+          if (typeof f3dFloat === 'function') f3dFloat(def0.slot, '🌟 −' + ccDanoUlt.toLocaleString() + ' HP', 'dmg-crit'); // dano del impacto visible
           def0.hitstunT = Math.max(def0.hitstunT, 2600);
           if (def0.entry && def0.entry.clips.Empujon) f3dPlayClip(def0, 'Empujon');
           f3dUpdateHP();
