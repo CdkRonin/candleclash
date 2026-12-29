@@ -93,7 +93,7 @@ function ccCheckMareado(def) {
   r.animBusyUntil = Math.max(r.animBusyUntil || 0, now + 2375);
   if (def.entry && def.entry.clips && def.entry.clips.Mareado) f3dPlayClip(def, 'Mareado');
   else if (def.entry && def.entry.clips && def.entry.clips['Hit Reaction']) f3dPlayClip(def, 'Hit Reaction');
-  if (typeof ccVfxAura === 'function') ccVfxAura(def, false);
+  // ccSinEfectosCuerpo: Mareado sin aura corporal; cartel y animacion se quedan.
   try {
     let cartel = document.getElementById('cc-mareado-cartel');
     if (!cartel) { cartel = document.createElement('div'); cartel.id = 'cc-mareado-cartel'; document.body.appendChild(cartel); }
