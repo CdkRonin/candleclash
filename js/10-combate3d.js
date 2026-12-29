@@ -2893,8 +2893,9 @@ function f3dApplyContact(ctx) {
   const isFreePunch = r && r.kind === 'free' && (ctx.kind === 'CrossFlow' || ctx.kind === 'CrossFlowLeft' || ctx.kind === 'Uppercut');
   f3dHitstopT = isFreePunch ? 30 : spec.hitstop;
   f3dShakeT = 130;
+  const ccMareadoHold = !!(def && def.ccMareadoUntil && performance.now() < def.ccMareadoUntil);
   if (def && !def.ko && !def.dead) {
-    def.hitstunT = spec.hitstun;
+    def.hitstunT = ccMareadoHold ? Math.max(def.hitstunT, spec.hitstun) : spec.hitstun;
     const dir = (def.x - (att ? att.x : 0)) >= 0 ? 1 : -1;
     // Con guardia (el servidor mando guarded:true: daño a la mitad):
     // el retroceso es la mitad; el aturdimiento es el mismo y lo
@@ -2903,7 +2904,7 @@ function f3dApplyContact(ctx) {
     def.vx = dir * spec.kb * (ctx.guarded ? 0.5 : 1);
   }
   f3dFlash('hit');
-  ccVfxImpact(att, def, ctx.kind, ctx.crit);
+  // Efectos de puño/patada quitados por orden de Yordi 2026-12-29.
   if (ctx.dmg) f3dFloat(def ? def.slot : 1, (ctx.crit ? '💥 CRÍTICO −' : '−') + Math.round(ctx.dmg).toLocaleString() + ' HP', ctx.crit ? 'dmg-crit' : 'dmg-normal');
   if (ctx.reflected) {
     // El reflejo duele al ATACANTE y se ve sobre él, no sobre el
@@ -2916,9 +2917,10 @@ function f3dApplyContact(ctx) {
     f3dApplyKO(r, -1, false);
   } else if (ctx.koSlot != null && ctx.koSlot >= 0) {
     f3dApplyKO(r, ctx.koSlot, ctx.reflectKill);
-  } else if (def && !def.ko && !def.dead) {
+  } else if (def && !def.ko && !def.dead && !ccMareadoHold) {
     // Con guardia (el servidor mando guarded:true, daño a la mitad):
-    // el defensor BLOQUEA en vez de tambalearse.
+    // el defensor BLOQUEA en vez de tambalearse. En Mareado no se
+    // pisa su animación (antes Hit Reaction la tapaba al instante).
     f3dPlayClip(def, ctx.guarded ? 'Blocking' : 'Hit Reaction');
   }
 }
