@@ -102,7 +102,70 @@ function ccPruebaDefinitiva() {
   af.hp = Math.ceil(af.maxHp * 0.31); pf.hp = pf.maxHp;
   if (f3dFree) { f3dFree.cd[0].Ability = 0; f3dFree.flags[0].critNext = false; }
   f3dUpdateHP();
-  f3dInfo('🧪 Prueba definitiva: energía llena, rival al 31% y pausado. Un golpe, ¡MAREADO!, serie puño-patada-puño');
+  ccMostrarBotonPruebaDefinitiva();
+  f3dInfo('🧪 Prueba definitiva: energía llena, rival al 31% y pausado. Toca «Activar definitiva»');
+  return true;
+}
+
+// Boton SOLO en ?prueba=definitiva (Yordi 2026-12-29): un toque
+// deja al rival mareado si aun no lo esta (cruza el 30%) y ejecuta
+// solo la serie puno-patada-puno que activa la definitiva (alce en
+// el Elfo). En juego normal no se crea nunca.
+function ccMostrarBotonPruebaDefinitiva() {
+  if (!/[?&]prueba=definitiva(?:&|$)/.test(location.search)) return false;
+  try {
+    let btn = document.getElementById('cc-btn-activar-definitiva');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'cc-btn-activar-definitiva';
+      btn.type = 'button';
+      document.body.appendChild(btn);
+    }
+    btn.textContent = 'Activar definitiva';
+    btn.disabled = false;
+    btn.style.cssText = 'position:fixed;left:50%;top:13%;transform:translateX(-50%);z-index:99998;display:block;padding:16px 30px;border:3px solid #7a2ea0;border-radius:20px;background:linear-gradient(180deg,#ffe66d,#ffb703);color:#2a1500;font:900 clamp(24px,6.5vw,42px)/1.1 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;pointer-events:auto;white-space:nowrap';
+    btn.onclick = function () { ccActivarDefinitivaPrueba(); };
+    return true;
+  } catch (btnErr) { return false; }
+}
+function ccActivarDefinitivaPrueba() {
+  if (!/[?&]prueba=definitiva(?:&|$)/.test(location.search)) return false;
+  const r = f3dReal, fr = f3dFree;
+  if (!r || !fr || r.over || fr.ended || fr.paused) return false;
+  const pf = f3dFighters[0], af = f3dFighters[1];
+  if (!pf || !af || pf.ko || pf.dead || af.ko || af.dead || !(af.hp > 0)) return false;
+  if (fr.ccPruebaSerieEnCurso) return false;
+  fr.ccPruebaSerieEnCurso = true;
+  const btn = document.getElementById('cc-btn-activar-definitiva');
+  if (btn) { btn.disabled = true; btn.textContent = 'Activando definitiva…'; }
+  // A alcance de golpe y sin cola que meta otro golpe en la serie.
+  pf.x = af.x - 1.15; pf.z = af.z || 0; pf.facing = 1; pf.hitstunT = 0;
+  if (fr.inputQ) fr.inputQ.length = 0;
+  if (r.pendingQ) r.pendingQ = r.pendingQ.filter(function (p) { return p.att !== pf; });
+  const golpear = function (kind) { fr.cd[0][kind] = 0; return f3dFreeAttack(0, kind, true, true); };
+  const serie = function () {
+    if (f3dReal !== r || f3dFree !== fr || r.over) { fr.ccPruebaSerieEnCurso = false; return; }
+    if (fr.mareado && fr.mareado.slot === 1) fr.mareado.seq = [];
+    golpear('Punching');
+    setTimeout(function () { golpear('Kicking'); }, 650);
+    setTimeout(function () {
+      golpear('Punching');
+      fr.ccPruebaSerieEnCurso = false;
+      if (btn) btn.style.display = 'none';
+    }, 1400);
+  };
+  if (fr.mareado && fr.mareado.slot === 1 && performance.now() < fr.mareado.until) {
+    setTimeout(serie, 150);
+  } else {
+    // Primero marearlo: rival al 31% y un puno; el contacto de
+    // prueba lo deja en 29,5% y entra Mareado. La serie va despues
+    // del cartel/clip (2.375 s), con margen.
+    if (!r.ccMareadoDone) r.ccMareadoDone = [false, false];
+    r.ccMareadoDone[1] = false; fr.mareadoDone = r.ccMareadoDone;
+    af.hp = Math.ceil(af.maxHp * 0.31); f3dUpdateHP();
+    golpear('Punching');
+    setTimeout(serie, 2600);
+  }
   return true;
 }
 
@@ -1045,6 +1108,8 @@ function f3dFreeStop() {
   f3dFree = null;
   if (fr && fr.returnTimer) clearTimeout(fr.returnTimer);
   f3dFreeShowQueued(); // quita el borde dorado de la cola si quedó
+  const ccBtnDef = document.getElementById('cc-btn-activar-definitiva');
+  if (ccBtnDef) ccBtnDef.style.display = 'none';
   f3dFreeHideControls();
   const m = document.getElementById('f3-keys-modal');
   if (m) m.classList.add('hidden');
