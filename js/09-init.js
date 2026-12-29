@@ -150,7 +150,7 @@ for(const n of ['buyBox','claimStarterPack','buyTick','sellTick','sellTickWindow
       verificar(url).then(function () {
         hechos++;
         var pct = Math.round(hechos / urls.length * 100);
-        badge(pct >= 100 ? 'Batalla lista' : 'Preparando batalla ' + pct + '%');
+        if (pct >= 100) { var el = document.getElementById('cc-precarga'); if (el) el.remove(); } else badge('Preparando batalla ' + pct + '%'); // ccSinAvisos20261229
       });
     });
   }
