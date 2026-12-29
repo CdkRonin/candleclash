@@ -47,7 +47,7 @@ const F3D_CHARS = [
   { id: 'forjado',   name: 'Forjado',   file: 'assets-3d/af/forjado-nuevo-v2.glb' },
   { id: 'ciborg',    name: 'Cíborg',    file: 'assets-3d/af/ciborg-nuevo-v2.glb' },
   { id: 'humano',    name: 'Humano',    file: 'assets-3d/af/humano-nuevo-v2.glb' },
-  { id: 'elfo',      name: 'Elfo',      file: 'assets-3d/af/elfo-nuevo-v2.glb' },
+  { id: 'elfo',      name: 'Elfo',      file: 'assets-3d/af/elfo-nuevo-v2.glb', h: 0.62 }, // Yordi 2026-12-29: GLB Elfo mide 1.9037 m en vivo vs Humano 1.1796/Draconido 1.0873; 0.62 lo deja en 1.18 m, acorde a los altos
   { id: 'orco',      name: 'Orco',      file: 'assets-3d/af/orco-nuevo-v2.glb' },
   { id: 'goblin',    name: 'Goblin',    file: 'assets-3d/af/goblin-nuevo-v2.glb',    h: 0.68 },
   { id: 'alienigena', name: 'Alienígena', file: 'assets-3d/af/alienigena-nuevo-v2.glb' },
