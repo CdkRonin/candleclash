@@ -67,14 +67,13 @@ function f3dFreeDamage(attSlot, defSlot, kind) {
 // por personaje, visible, con ventana de serie para definitiva.
 // Antes applyChanges ponia Mareado y f3dApplyContact lo pisaba al
 // instante con Hit Reaction y hitstun corto: nunca se veia.
-let ccMareadoCartelToken = 0; // ccMareadoCartelExpira
+let ccMareadoCartelToken = 0; // ccSinCartelMareado20261229
 function ccOcultarCartelMareado() {
   ccMareadoCartelToken++;
   try {
     const cartel = document.getElementById('cc-mareado-cartel');
     if (cartel) cartel.style.display = 'none';
-    const banner = document.getElementById('f3-ko-banner');
-    if (banner && banner.textContent.indexOf('MAREADO') >= 0 && typeof f3dHideKOBanner === 'function') f3dHideKOBanner();
+    const banner = document.getElementById('f3-ko-banner'); if (banner) banner.style.display='none'; // ccSinCartelMareado20261229 tambien limpia cartel viejo cacheado
   } catch (e) {}
 }
 function ccCheckMareado(def) {
@@ -111,20 +110,11 @@ function ccCheckMareado(def) {
     ccOcultarCartelMareado();
     if (def.entry && def.entry.clips && def.entry.clips.CaidaC) f3dPlayClip(def, 'CaidaC');
     else if (typeof f3dPlayKOClip === 'function') f3dPlayKOClip(def);
-    f3dInfo('💫 Mareado terminado: se cae');
+    /* ccSinCartelMareado20261229 sin aviso */
   }, ccMareoMs);
   if (def.entry && def.entry.clips && def.entry.clips.Mareado) f3dPlayClip(def, 'Mareado');
   else if (def.entry && def.entry.clips && def.entry.clips['Hit Reaction']) f3dPlayClip(def, 'Hit Reaction');
-  // ccSinEfectosCuerpo: Mareado sin aura corporal; cartel y animacion se quedan.
-  try {
-    let cartel = document.getElementById('cc-mareado-cartel');
-    if (!cartel) { cartel = document.createElement('div'); cartel.id = 'cc-mareado-cartel'; document.body.appendChild(cartel); }
-    cartel.textContent = '💫 ¡MAREADO!';
-    cartel.style.cssText = 'position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:99999;display:block;padding:18px 34px;border-radius:22px;background:rgba(20,10,40,.82);color:#ffe66d;font:900 clamp(42px,11vw,96px)/1.05 system-ui,sans-serif;letter-spacing:2px;text-shadow:0 4px 0 #7a2ea0,0 0 28px #ffd23f;pointer-events:none;text-align:center;white-space:nowrap';
-    const ccCartelToken = ++ccMareadoCartelToken; setTimeout(function () { if (ccMareadoCartelToken === ccCartelToken) cartel.style.display = 'none'; }, 10000); // ccMareo10sCaida cartel durante la ventana
-  } catch (cartelErr) {}
-  if (typeof f3dShowKOBanner === 'function') f3dShowKOBanner('💫 ¡MAREADO!', 10000) // ccMareadoCartelExpira;
-  f3dInfo('💫 ¡MAREADO! Serie puño-patada-puño para la definitiva');
+  ccOcultarCartelMareado(); // ccSinCartelMareado20261229: sin cartel grande ni chico; solo estado/clip 10s/caida
   return true;
 }
 function ccPruebaDefinitiva() {
