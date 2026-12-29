@@ -211,6 +211,7 @@ function startBattle() {
     if(!selectedFighter) selectedFighter=squadMembers()[0];
   }
   if(!selectedFighter) return;
+  if(typeof ccEsPruebaDefinitiva==='function' && ccEsPruebaDefinitiva()){ energyState={energy:ENERGY_MAX,nextInMin:0}; updateHeader(); updateFightButton(); }
   if(energyState.energy<1){ alert('Sin energía. Próxima energía en '+Math.max(1,energyState.nextInMin||0)+' min.'); return; }
   // Con sesión, un gladiador de demostración (de una caja simulada) no
   // puede pelear: su batalla simulada no gastaba energía de ningún
