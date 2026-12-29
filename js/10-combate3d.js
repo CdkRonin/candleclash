@@ -1600,12 +1600,18 @@ function f3dEnsureThree(cb) {
 // cara superior en y=0, centrada en x=0. Nombres versionados por
 // la caché immutable. Si una arena no carga, la pelea sigue 3D
 // sobre el suelo plano.
-const F3D_ARENAS = []; // ccSinArenaGLB (Yordi 2026-12-29): no se carga ningun modelo de arena; fondo bosque + plataforma de piedra procedural, sin ningun elemento del modelo anterior frente/lados/fondo
+const F3D_ARENAS = [
+  // ccArenaHongoSobrePiso (Yordi 2026-12-29 10:36): la arena de
+  // hongo SI va, centrada ENCIMA de un piso grande y largo con
+  // pasto bonito a izquierda y derecha, y bosque atras. No
+  // quitarla: solo fuera los hongos sueltos que tapan frente/
+  // luchadores (ccQuitarHongosSueltos).
+  { id:'gnomo-piloto', file:'assets-3d/arenas-min/gnomo-arena-piloto-50k-v2.glb', scale:14.545, topZ:0.160, centerX:0.145, centerZ:1.396 },
+];
 let f3dArena = null, f3dArenaFailed = false, f3dArenaDef = null;
 let f3dArenaTop = null; // {y,z} vertice mas alto real de la arena cargada
 const f3dArenaCache = {};
 function f3dPickArena() {
-  if (!F3D_ARENAS.length) { f3dArenaDef = null; f3dArenaFailed = false; f3dArenaTop = null; if (f3dScene) f3dLoadArena(); return null; } // ccSinArenaGLB
   // Al azar, sin repetir la anterior si hay más de una.
   let def = F3D_ARENAS[Math.floor(Math.random() * F3D_ARENAS.length)];
   if (f3dArenaDef && def.id === f3dArenaDef.id && F3D_ARENAS.length > 1) {
@@ -1644,17 +1650,88 @@ function f3dShowArenaRoot(root) {
   });
 }
 
+// ccQuitarHongosSueltos: la arena de hongo se queda (casas del
+// fondo y plataforma de pelea), pero fuera los hongos sueltos
+// bajos de frente y lados que tapan a los luchadores. Vienen en
+// la misma malla del GLB: se filtran triangulos por centroide.
+function ccQuitarHongosSueltos(root) {
+  let quitados = 0, total = 0;
+  try {
+    root.updateMatrixWorld(true);
+    const v = new THREE.Vector3();
+    root.traverse(function (o) {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      const geo = o.geometry, pos = geo.attributes.position;
+      const idx = geo.index ? geo.index.array : null;
+      if (!idx) return;
+      const keep = [];
+      for (let i = 0; i + 2 < idx.length; i += 3) {
+        total++;
+        let cx = 0, cy = 0, cz = 0;
+        for (let k = 0; k < 3; k++) {
+          v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(o.matrixWorld);
+          cx += v.x / 3; cy += v.y / 3; cz += v.z / 3;
+        }
+        const frente = cz > 0.35 && cy < 3.2;
+        const lado = Math.abs(cx) > 3.1 && cy < 3.4 && cz > -2.6;
+        if (frente || lado) { quitados++; continue; }
+        keep.push(idx[i], idx[i + 1], idx[i + 2]);
+      }
+      if (quitados) geo.setIndex(keep);
+    });
+  } catch (e) {}
+  return { quitados: quitados, total: total };
+}
 function f3dLoadArena() {
-  // ccSinArenaGLB: la arena es el bosque de fondo + plataforma de
-  // piedra con pasto verde alrededor (f3dBuildScene). No se descarga
-  // ni se muestra ningun modelo de arena.
+  // ccArenaHongoSobrePiso: arena de hongo centrada sobre el piso
+  // grande con pasto (f3dBuildScene), superficie de pelea en y=0
+  // (pies apoyados), bosque atras.
   if (!f3dScene) return;
-  f3dArena = null; f3dArenaDef = null; f3dArenaFailed = false; f3dArenaTop = null;
-  ['f3d-ground', 'f3d-ring', 'f3d-grid'].forEach(function (n) {
-    const o = f3dScene.getObjectByName(n);
-    if (o) o.visible = false;
-  });
-  f3dFrameCamera();
+  const def = f3dArenaDef || f3dPickArena();
+  if (!def) return;
+  if (f3dArenaCache[def.id] && f3dArenaCache[def.id] !== 'loading') { f3dShowArenaRoot(f3dArenaCache[def.id]); if (!f3dArenaTop) f3dMeasureArenaTop(f3dArenaCache[def.id]); return; }
+  if (f3dArenaCache[def.id] === false) { f3dArenaFailed = true; return; }
+  if (f3dArenaCache[def.id] === 'loading') return;
+  f3dArenaCache[def.id] = 'loading';
+  try {
+    const loader = f3dNewLoader();
+    ccCargaBatalla(5,'Cargando arena'); loader.load(def.file, function (gltf) { ccCargaBatalla(100);
+      const root = gltf.scene;
+      root.traverse(function (o) {
+        if (o.isMesh) {
+          o.castShadow = false; o.receiveShadow = true;
+          o.layers.enable(1);
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach(function (m) {
+            if (!m) return;
+            m.side = THREE.DoubleSide;
+            if (typeof m.metalness === 'number') m.metalness = 0;
+            if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 0.15;
+            if (m.color) m.color.setRGB(0.90, 0.70, 0.50);
+            if (typeof m.roughness === 'number') m.roughness = 0.82;
+          });
+        }
+      });
+      const az = 1.12;
+      root.rotation.y = def.rotY || 0;
+      root.scale.setScalar(def.scale * az);
+      root.position.x = -(def.centerX || 0) * az;
+      root.position.z = -(def.centerZ || 0) * az;
+      root.position.y = -def.topZ * def.scale * az;
+      const ccHongos = ccQuitarHongosSueltos(root); root.userData.ccHongosQuitados = ccHongos.quitados;
+      f3dArenaCache[def.id] = root;
+      if (f3dArenaDef && f3dArenaDef.id === def.id) { f3dShowArenaRoot(root); f3dMeasureArenaTop(root); }
+    }, ccProgresoCarga('arena'), function () { ccCargaBatalla(100);
+      f3dArenaCache[def.id] = false;
+      if (f3dArenaDef && f3dArenaDef.id === def.id) {
+        f3dArenaFailed = true;
+        f3dInfo('La arena 3D no cargó; la pelea sigue sobre el piso.');
+      }
+    });
+  } catch (err) {
+    f3dArenaCache[def.id] = false;
+    f3dArenaFailed = true;
+  }
 }
 function f3dBuildScene() {
   const stage = document.getElementById('f3-stage');
@@ -1840,27 +1917,37 @@ function f3dBuildScene() {
     const stex = new THREE.CanvasTexture(scv);
     stex.colorSpace = THREE.SRGBColorSpace; stex.anisotropy = 8;
     stex.wrapS = stex.wrapT = THREE.RepeatWrapping; stex.repeat.set(2, 2);
-    const pastoMat = new THREE.MeshStandardMaterial({ map: ptex, color: 0x7dff6a, emissive: 0x145c22, emissiveIntensity: 0.75, roughness: 1, side: THREE.DoubleSide });
-    const borde = pastoMat;
-    const cima = new THREE.MeshStandardMaterial({ map: stex, color: 0xffffff, roughness: 0.95 }); // piedra de pelea SIN pasto
-    // Piedra mas chica (r 3.55): el anillo de pasto de abajo entra
-    // en el encuadre bajo la plataforma (ccPastoAbajoVisible).
-    const plataforma = new THREE.Mesh(new THREE.CylinderGeometry(3.55, 4.05, 0.52, 72), [borde, cima, borde]);
+    const pastoMat = new THREE.MeshStandardMaterial({ map: ptex, color: 0x8dff70, emissive: 0x145c22, emissiveIntensity: 0.55, roughness: 1, side: THREE.DoubleSide });
+    const tierraMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 1 });
+    const cima = new THREE.MeshStandardMaterial({ map: stex, color: 0xffffff, roughness: 0.95 }); // respaldo piedra SIN pasto si el GLB falla
+    // ccPisoGrandePasto (Yordi 2026-12-29 10:36, como el piso del
+    // inventario): piso GRANDE y LARGO horizontal, un poco mas
+    // grande a la izquierda y a la derecha; encima, centrada, la
+    // arena de hongo; en el piso, pasto bonito a izquierda y
+    // derecha de la arena. Superficie de pelea sin pasto (y=0).
+    const PISO_W = 17, PISO_D = 7.6, PISO_TOP = -0.92;
+    const piso = new THREE.Mesh(new THREE.BoxGeometry(PISO_W, 0.55, PISO_D),
+      [tierraMat, tierraMat, pastoMat, tierraMat, tierraMat, tierraMat]);
+    piso.name = 'cc-piso-grande-pasto';
+    piso.position.y = PISO_TOP - 0.275; piso.receiveShadow = true;
+    piso.layers.enable(1); scene.add(piso);
+    // Borde de madera/tierra del frente del piso, para que se lea
+    // como piso y no como suelo infinito.
+    const bordePiso = new THREE.Mesh(new THREE.BoxGeometry(PISO_W, 0.18, 0.22),
+      new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 0.9 }));
+    bordePiso.name = 'cc-piso-borde';
+    bordePiso.position.set(0, PISO_TOP - 0.09, PISO_D / 2);
+    bordePiso.layers.enable(1); scene.add(bordePiso);
+    // Respaldo de piedra bajo los pies (solo se ve si el GLB de la
+    // arena no carga; con la arena encima queda tapado).
+    const plataforma = new THREE.Mesh(new THREE.CylinderGeometry(3.55, 4.05, 0.52, 72), [tierraMat, cima, tierraMat]);
     plataforma.name = 'cc-plataforma-piedra';
     plataforma.position.y = -0.28; plataforma.receiveShadow = true;
     plataforma.layers.enable(1); scene.add(plataforma);
-    // Anillo de pasto verde pegado a la piedra y faldon verde bajo
-    // la plataforma: se tiene que leer VERDE en captura, no beige.
-    const anilloPasto = new THREE.Mesh(new THREE.RingGeometry(3.3, 11.5, 72), pastoMat); // ccPastoAbajoVisible
-    anilloPasto.name = 'cc-anillo-pasto-verde'; anilloPasto.rotation.x = -Math.PI / 2;
-    anilloPasto.position.y = -0.06; anilloPasto.receiveShadow = true; anilloPasto.layers.enable(1);
-    scene.add(anilloPasto);
-    const faldonPasto = new THREE.Mesh(new THREE.CylinderGeometry(4.05, 4.85, 1.25, 72, 1, true), pastoMat); // ccPastoAbajoVisible
-    faldonPasto.name = 'cc-faldon-pasto-verde'; faldonPasto.position.y = -0.85;
-    faldonPasto.layers.enable(1); scene.add(faldonPasto);
-    const sueloLejos = new THREE.Mesh(new THREE.RingGeometry(3.3, 48, 64), pastoMat); // ccPastoAbajoVisible
+    // Pasto lejano bajo el piso, hacia el bosque de atras.
+    const sueloLejos = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), pastoMat);
     sueloLejos.name = 'cc-pasto-verde-lejos'; sueloLejos.rotation.x = -Math.PI / 2;
-    sueloLejos.position.y = -0.14; sueloLejos.receiveShadow = true; sueloLejos.layers.enable(1);
+    sueloLejos.position.set(0, PISO_TOP - 0.58, -14); sueloLejos.receiveShadow = true; sueloLejos.layers.enable(1);
     scene.add(sueloLejos);
     let seed2 = 31; const rnd2 = function () { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
     const dummy = new THREE.Object3D();
@@ -1868,10 +1955,12 @@ function f3dBuildScene() {
     const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 0.62, 5),
       new THREE.MeshStandardMaterial({ color: 0x2fd653, emissive: 0x0d5c22, emissiveIntensity: 0.55, roughness: 1 }), M);
     for (let i = 0; i < M; i++) {
-      const ang = rnd2() * Math.PI * 2, rad = 3.85 + rnd2() * 3.4;
-      let x = Math.cos(ang) * rad, z = Math.sin(ang) * rad * 0.72;
-      if (z > 1.2 && Math.abs(x) < 3.4) x = (x < 0 ? -1 : 1) * (3.4 + rnd2() * 1.6); // matas verdes a los lados, sin tapar el centro
-      dummy.position.set(x, -0.12, z);
+      // ccPisoGrandePasto: matas de pasto bonito SOLO a izquierda
+      // y derecha de la arena, sobre el piso grande.
+      const lado = i % 2 ? 1 : -1;
+      const x = lado * (4.35 + rnd2() * 3.9);
+      const z = -3.3 + rnd2() * 6.6;
+      dummy.position.set(x, -0.78, z);
       dummy.scale.set(1 + rnd2(), 1.1 + rnd2() * 1.7, 1 + rnd2());
       dummy.rotation.set((rnd2() - 0.5) * 0.45, rnd2() * 3, (rnd2() - 0.5) * 0.45);
       dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
@@ -1881,13 +1970,26 @@ function f3dBuildScene() {
     const piedras = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.16, 0),
       new THREE.MeshStandardMaterial({ color: 0x8a8f7d, roughness: 1 }), 70);
     for (let i = 0; i < 70; i++) {
-      const ang = Math.PI * (0.05 + rnd2() * 0.9), rad = 3.85 + rnd2() * 0.7;
-      dummy.position.set(Math.cos(ang) * rad, -0.08, -Math.abs(Math.sin(ang) * rad * 0.72));
+      const ladoP = i % 2 ? 1 : -1;
+      dummy.position.set(ladoP * (4.5 + rnd2() * 3.6), -0.86, -3.2 + rnd2() * 6.4); // piedras en el pasto izquierda/derecha
       dummy.scale.setScalar(0.7 + rnd2() * 1.5);
       dummy.rotation.set(rnd2() * 3, rnd2() * 3, rnd2() * 3);
       dummy.updateMatrix(); piedras.setMatrixAt(i, dummy.matrix);
     }
     piedras.name = 'f3d-piedras-borde'; piedras.layers.enable(1); scene.add(piedras);
+    // Flores del pasto bonito, izquierda y derecha (ccPisoGrandePasto).
+    const flores = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 8, 6),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x886622, emissiveIntensity: 0.35, roughness: 0.8 }), 260);
+    const florCol = [new THREE.Color(0xffd93b), new THREE.Color(0xff8fc7), new THREE.Color(0xffffff), new THREE.Color(0xb18cff)];
+    for (let i = 0; i < 260; i++) {
+      const ladoF = i % 2 ? 1 : -1;
+      dummy.position.set(ladoF * (4.4 + rnd2() * 3.8), -0.82 + rnd2() * 0.12, -3.3 + rnd2() * 6.6);
+      dummy.scale.setScalar(0.8 + rnd2() * 1.1);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix(); flores.setMatrixAt(i, dummy.matrix);
+      if (flores.setColorAt) flores.setColorAt(i, florCol[i % 4]);
+    }
+    flores.name = 'cc-flores-pasto'; flores.layers.enable(1); scene.add(flores);
   } catch (pastoErr) {}
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(5.4, 48),
@@ -2762,7 +2864,7 @@ function ccVfxSparks(x, y, z, color, count, speed, up) {
 // Impacto: arco orientado segun el golpe + chispas en el defensor.
 // Gancho/patada girando/critico = arco y chispas mas grandes (ahi
 // tambien cae por combo). Color: el de la raza del atacante.
-function ccVfxImpact(att, def, kind, crit) {
+function ccVfxImpact(att, def, kind, crit) { return; // ccSinEfectosCuerpo (Yordi 2026-12-29 10:37): sin chispas ni arco en golpes
   const pool = ccVfxInit(); if (!pool || !def) return;
   const big = crit || kind === 'Gancho' || kind === 'PatadaGirando' || kind === 'Uppercut';
   const kick = kind && (kind.indexOf('Patada') === 0 || kind === 'Kicking' || kind === 'KickRight');
@@ -2784,7 +2886,7 @@ function ccVfxImpact(att, def, kind, crit) {
 // Aura de habilidad/definitiva: cilindro de luz del color de la
 // raza + anillo en los pies + chispas que suben; deja estela de
 // anillos al moverse. Definitiva (big) = mas grande y duradera.
-function ccVfxAura(f, big) {
+function ccVfxAura(f, big) { return; // ccSinEfectosCuerpo: sin aura/anillos/columna de luz en el cuerpo; solo efectos de habilidad/definitiva (clip/alce)
   const pool = ccVfxInit(); if (!pool || !f) return;
   const au = ccVfxNext(pool.auras);
   au.t = au.dur = big ? 1.8 : 1.1;
@@ -2800,7 +2902,7 @@ function ccVfxAura(f, big) {
   }, ccAuraDur * 1000);
   ccVfxSparks(f.x, 0.25, (f.z || 0) + 0.15, ccVfxColor(f), big ? 44 : 28, 0.9, true);
 }
-function ccVfxRing(x, z, color, scale) {
+function ccVfxRing(x, z, color, scale) { return; // ccSinEfectosCuerpo: sin anillos
   const pool = ccVfxInit(); if (!pool) return;
   const r = ccVfxNext(pool.rings);
   r.t = r.dur = 0.5;
