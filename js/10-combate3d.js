@@ -1867,7 +1867,7 @@ function f3dBuildScene() {
     }
     // Fila lejana clara y fila cercana grande, bien separadas.
     [-10, -6.5, -3, 0.5, 4, 7.5, 10.5].forEach(function (x) { arbol3D(x, -8.8, 5.4 + arnd() * 0.9); });
-    [-8.8, -5.4, -1.6, 2.2, 5.8, 9].forEach(function (x) { arbol3D(x, -6.6, 6.2 + arnd() * 0.9); }); // ccArboles3D bosque atras
+    [-9.5, -6.8, -4.2, 4.2, 6.8, 9.5].forEach(function (x) { arbol3D(x, -5.6, 7.0 + arnd() * 1.0); }); // ccArboles3D bosque atras, enmarcando la arena de hongo
   } catch (bgErr) {}
   // Plataforma de piedra de pelea + pasto VERDE abajo/alrededor
   // (Yordi 2026-12-29): cima de piedra sin pasto; anillo, faldon y
