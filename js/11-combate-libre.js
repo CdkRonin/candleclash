@@ -67,6 +67,16 @@ function f3dFreeDamage(attSlot, defSlot, kind) {
 // por personaje, visible, con ventana de serie para definitiva.
 // Antes applyChanges ponia Mareado y f3dApplyContact lo pisaba al
 // instante con Hit Reaction y hitstun corto: nunca se veia.
+let ccMareadoCartelToken = 0; // ccMareadoCartelExpira
+function ccOcultarCartelMareado() {
+  ccMareadoCartelToken++;
+  try {
+    const cartel = document.getElementById('cc-mareado-cartel');
+    if (cartel) cartel.style.display = 'none';
+    const banner = document.getElementById('f3-ko-banner');
+    if (banner && banner.textContent.indexOf('MAREADO') >= 0 && typeof f3dHideKOBanner === 'function') f3dHideKOBanner();
+  } catch (e) {}
+}
 function ccCheckMareado(def) {
   const r = f3dReal, fr = f3dFree;
   if (!r || !def || def.ko || def.dead || !(def.hp > 0)) return false;
@@ -89,9 +99,9 @@ function ccCheckMareado(def) {
     if (!cartel) { cartel = document.createElement('div'); cartel.id = 'cc-mareado-cartel'; document.body.appendChild(cartel); }
     cartel.textContent = '💫 ¡MAREADO!';
     cartel.style.cssText = 'position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:99999;display:block;padding:18px 34px;border-radius:22px;background:rgba(20,10,40,.82);color:#ffe66d;font:900 clamp(42px,11vw,96px)/1.05 system-ui,sans-serif;letter-spacing:2px;text-shadow:0 4px 0 #7a2ea0,0 0 28px #ffd23f;pointer-events:none;text-align:center;white-space:nowrap';
-    setTimeout(function () { cartel.style.display = 'none'; }, 4500);
+    const ccCartelToken = ++ccMareadoCartelToken; setTimeout(function () { if (ccMareadoCartelToken === ccCartelToken) cartel.style.display = 'none'; }, 4500); // ccMareadoCartelExpira reloj real
   } catch (cartelErr) {}
-  if (typeof f3dShowKOBanner === 'function') f3dShowKOBanner('💫 ¡MAREADO!');
+  if (typeof f3dShowKOBanner === 'function') f3dShowKOBanner('💫 ¡MAREADO!', 4500) // ccMareadoCartelExpira;
   f3dInfo('💫 ¡MAREADO! Serie puño-patada-puño para la definitiva');
   return true;
 }
@@ -378,7 +388,7 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
     fr.mareado.seq.push(kind);
     const seq = fr.mareado.seq.join(',');
     if (seq === 'Punching,Kicking,Punching') {
-      fr.mareado = null; fr.ccPruebaUltDone = true;
+      fr.mareado = null; fr.ccPruebaUltDone = true; ccOcultarCartelMareado(); // ccMareadoCartelExpira tras ventana
       const att0 = f3dFighters[0], def0 = f3dFighters[1];
       const esp = { gnomo:'ConsumirPoder', tiefling:'Levitacion', minotauro:'GolpeSuelo', forjado:'CargarPoder', ciborg:'ExplosionPoder' };
       const clipEsp = att0 && att0.def && esp[att0.def.id];
