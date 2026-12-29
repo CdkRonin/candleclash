@@ -2785,6 +2785,13 @@ function ccVfxAura(f, big) {
   au.fighter = f; au.big = !!big; au.trailT = 0;
   au.mesh.material.color.setHex(ccVfxColor(f));
   au.mesh.visible = true;
+  // ccAlceAcordeLimpio: expiracion por reloj real; con render lento
+  // el dt capado dejaba el cilindro del aura como resto visible.
+  au._ccToken = (au._ccToken || 0) + 1;
+  const ccAuraRef = au, ccAuraDur = au.dur, ccAuraToken = au._ccToken;
+  setTimeout(function () {
+    if (ccAuraRef._ccToken === ccAuraToken) { ccAuraRef.t = 0; ccAuraRef.mesh.visible = false; ccAuraRef.mesh.material.opacity = 0; ccAuraRef.fighter = null; }
+  }, ccAuraDur * 1000);
   ccVfxSparks(f.x, 0.25, (f.z || 0) + 0.15, ccVfxColor(f), big ? 44 : 28, 0.9, true);
 }
 function ccVfxRing(x, z, color, scale) {
@@ -2843,7 +2850,7 @@ function ccAlceUlt(att, def, onImpact) {
   // ccAlceAlfaReal: atlas WebP con alfa real recortado al animal;
   // material basico sin shader de silueta (ese deformaba/estiraba).
   tex.repeat.set(1 / v.cols, 1 / v.rows);
-  tex.offset.set(0, 1 - 1 / v.rows);
+  tex.offset.set(0, 1 - 1 / v.rows); // se ajusta abajo en prueba
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.03,
     depthWrite: false, depthTest: false, side: THREE.DoubleSide }); // ccAlceAlfaReal
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
@@ -2855,15 +2862,16 @@ function ccAlceUlt(att, def, onImpact) {
   // ccAlceVisible: el alce ocupa solo parte del cuadro del atlas;
   // plano 2,4-3,0 m lo dejaba pequeno (solo cuernos en capturas).
   // Prueba 4,4 m y normal 3,6-4,0 m, al frente z+0,55.
-  const ancho = ccEsPruebaAlce ? 2.4 : 2.2; // ccAlceAlfaReal: tamano acorde luchadores 1,2 m, sin estirar
+  const ancho = ccEsPruebaAlce ? 1.85 : 1.75; // ccAlceAcordeLimpio: alto ~1,31/1,24 m Flow, algo mayor que luchadores ~1,2 m, no gigante
   mesh.scale.set(ancho * dir, ancho * v.ratio, 1);
+  if (ccEsPruebaAlce) { const ccFr0 = v.cuadroClaro || 0; tex.offset.set((ccFr0 % v.cols) / v.cols, 1 - (Math.floor(ccFr0 / v.cols) + 1) / v.rows); } // ccAlceAcordeLimpio: primer render ya en galope claro detenido
   // ccAlceVisible: en Flow el alce ocupa la mitad izquierda del
   // cuadro (centroX 0,27); desplazar el plano para centrar el
   // ANIMAL entre luchadores, no el cuadro vacio.
   mesh.position.set((att.x + def.x) / 2, ancho * v.ratio / 2, Math.max(att.z || 0, def.z || 0) + 0.35); // ccAlceAlfaReal: centrado, pies en suelo
   mesh.renderOrder = 30; // ccAlceVisible
   f3dScene.add(mesh);
-  if (ccAlceActivo) { f3dScene.remove(ccAlceActivo.mesh); }
+  if (ccAlceActivo) { ccAlceLimpiar(ccAlceActivo); } // ccAlceAcordeLimpio: sin restos del anterior
   // En ?prueba=definitiva el alce va lento (x3.5, ~13-15 s) para
   // poder capturarlo/grabarlo; en juego normal dura lo de siempre.
   const ccDurAlce = v.dur * (ccEsPruebaAlce ? 3.5 : 1); // ccAlcePruebaLento
@@ -2885,8 +2893,20 @@ function ccAlceUlt(att, def, onImpact) {
       ccActivoRef.impactoHecho = true;
       if (ccActivoRef.onImpact) ccActivoRef.onImpact();
     }
-  }, (ccEsPruebaAlce ? (2.2 + ccHoldAlce + Math.max(0, v.impacto - ccKClaro) / Math.max(0.01, 1 - ccKClaro) * 2.5) : ccDurAlce * v.impacto) * 1000); // ccAlceLimpio: impacto tras detencion real
+  }, (ccEsPruebaAlce ? (ccHoldAlce + Math.max(0, v.impacto - ccKClaro) / Math.max(0.01, 1 - ccKClaro) * 2.5) : ccDurAlce * v.impacto) * 1000); // ccAlceAcordeLimpio: impacto tras detencion 6 s desde el inicio
+  // ccAlceAcordeLimpio: limpieza garantizada por reloj aunque el
+  // render/batalla se detenga (antes quedaba resto de cornamenta).
+  setTimeout(function () {
+    if (ccAlceActivo === ccActivoRef) { ccAlceLimpiar(ccActivoRef); ccAlceActivo = null; }
+  }, (ccEsPruebaAlce ? (ccHoldAlce + 2.5) : ccDurAlce) * 1000 + 100);
   return v.nombre;
+}
+function ccAlceLimpiar(a) { // ccAlceAcordeLimpio
+  if (!a || !a.mesh) return;
+  a.mesh.visible = false;
+  if (typeof f3dScene !== 'undefined' && f3dScene) f3dScene.remove(a.mesh);
+  if (a.mesh.geometry) a.mesh.geometry.dispose();
+  if (a.mesh.material) a.mesh.material.dispose();
 }
 function ccAlceUpdate(dt) {
   const a = ccAlceActivo;
@@ -2904,13 +2924,14 @@ function ccAlceUpdate(dt) {
   // 7,9 s en llegar al cuadro claro y la captura lo perdia.
   let k;
   if (a.prueba && a.hold > 0) {
-    if (transcurrido < 2.2) k = a.kClaro * (transcurrido / 2.2);
-    else if (transcurrido < 2.2 + a.hold) k = a.kClaro;
-    else k = a.kClaro + (1 - a.kClaro) * ((transcurrido - 2.2 - a.hold) / 2.5);
+    // ccAlceAcordeLimpio: detenido limpio 6 s reales desde el
+    // primer render en el cuadro claro, luego termina en 2,5 s.
+    if (transcurrido < a.hold) k = a.kClaro;
+    else k = a.kClaro + (1 - a.kClaro) * ((transcurrido - a.hold) / 2.5);
   } else {
     k = transcurrido / (a.dur || a.v.dur);
   }
-  if (k >= 1) { f3dScene.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh.material.dispose(); ccAlceActivo = null; return; }
+  if (k >= 1) { ccAlceLimpiar(a); ccAlceActivo = null; return; } // ccAlceAcordeLimpio
   const fr = Math.min((a.v.fin || a.v.frames) - 1, (a.v.inicio || 0) + Math.floor(k * Math.max(1, (a.v.fin || a.v.frames) - (a.v.inicio || 0)))); // ccAlceLimpio: solo rango galope
   const col = fr % a.v.cols, row = Math.floor(fr / a.v.cols);
   a.tex.offset.set(col / a.v.cols, 1 - (row + 1) / a.v.rows); // ccAlceAlfaReal un cuadro
