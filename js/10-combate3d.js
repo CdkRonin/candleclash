@@ -2830,15 +2830,44 @@ function ccAlceUlt(att, def, onImpact) {
   const tex = ccAlceTex[v.nombre];
   tex.repeat.set(1 / v.cols, 1 / v.rows);
   tex.offset.set(0, 1 - 1 / v.rows);
-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.96,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  // ccAlceSilueta: el atlas trae escena oscura de fondo, no negro
+  // puro; con mezcla aditiva y plano gigante se veia masa/rectangulo
+  // verde pixelado tapando al rival (navegador 2026-12-29). Shader
+  // propio: alfa solo donde hay color saturado/verde del alce, fondo
+  // de la escena fuera, bordes del cuadro desvanecidos.
+  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: tex } },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: [
+      'uniform sampler2D map; varying vec2 vUv;',
+      'void main(){',
+      '  vec4 c = texture2D(map, vUv);',
+      '  float mx = max(c.r, max(c.g, c.b));',
+      '  float mn = min(c.r, min(c.g, c.b));',
+      '  float sat = (mx - mn) / max(mx, 0.001);',
+      '  float verde = c.g - max(c.r, c.b) * 0.8;',
+      '  float a = clamp((sat - 0.35) * 2.2, 0.0, 1.0) * clamp((mx - 0.12) * 3.0, 0.0, 1.0);',
+      '  a = max(a, clamp((verde - 0.05) * 3.5, 0.0, 1.0));',
+      '  a = max(a, clamp((mx - 0.82) * 5.0, 0.0, 1.0) * clamp((sat - 0.2) * 3.0, 0.0, 1.0));',
+      '  vec2 e = smoothstep(0.0, 0.06, vUv) * smoothstep(1.0, 0.94, vUv);',
+      '  a *= e.x * e.y;',
+      '  if (a < 0.02) discard;',
+      '  vec3 col = mix(vec3(dot(c.rgb, vec3(0.333))), c.rgb, 1.35) * 1.25;',
+      '  gl_FragColor = vec4(col, a * 0.97);',
+      '}'
+    ].join('\n')
+  }); // ccAlceSilueta
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
   const dir = def.x >= att.x ? 1 : -1;
   const ccEsPruebaAlce = (typeof ccEsPruebaDefinitiva === 'function' && ccEsPruebaDefinitiva());
-  // En prueba mas grande y al frente: se tiene que ver salir.
-  const ancho = Math.max(ccEsPruebaAlce ? 4.6 : 3.2, Math.abs(def.x - att.x) + 2.4);
+  // Tamano acorde a los luchadores (~1,2 m): el alce ocupa parte del
+  // cuadro del atlas, plano de 2,7 m de ancho lo deja legible sin
+  // tapar al rival ni la arena (antes 4,6 m al frente = masa verde).
+  const ancho = Math.min(3.0, Math.max(2.4, Math.abs(def.x - att.x) + 1.2)); // ccAlceSilueta
   mesh.scale.set(ancho * dir, ancho * v.ratio, 1);
-  mesh.position.set((att.x + def.x) / 2, ancho * v.ratio * 0.42, Math.max(att.z || 0, def.z || 0) + (ccEsPruebaAlce ? 1.1 : 0.35)); // ccBotonDefinitivaGarantizada
+  mesh.position.set((att.x + def.x) / 2, ancho * v.ratio * 0.5, Math.max(att.z || 0, def.z || 0) + 0.18); // ccAlceSilueta
   mesh.renderOrder = 22;
   f3dScene.add(mesh);
   if (ccAlceActivo) { f3dScene.remove(ccAlceActivo.mesh); }
