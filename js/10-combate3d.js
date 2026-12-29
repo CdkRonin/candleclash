@@ -1648,6 +1648,7 @@ function f3dShowArenaRoot(root) {
   if (f3dArena && f3dArena !== root) f3dScene.remove(f3dArena);
   if (root.parent !== f3dScene) f3dScene.add(root);
   f3dArena = root;
+  ccPisoCache = {}; // ccColisionPiso: superficie nueva, fuera cache de raycast
   ['f3d-ground', 'f3d-ring', 'f3d-grid'].forEach(function (n) {
     const o = f3dScene.getObjectByName(n);
     if (o) o.visible = false;
@@ -2009,7 +2010,7 @@ function f3dFrameCamera() {
   // con los luchadores de buen tamano y aire sobre las cabezas.
   // En vertical se recorta la plataforma por los lados antes que
   // achicar a los luchadores (tope de media altura 2.9).
-  let halfH = Math.min(3.05, Math.max(2.55, 5.4 / aspect)); // ccVistaHorizontalPersonajesGrandes: acercar sin perder espesor frente; hongos en lo posible
+  let halfH = Math.min(3.30, Math.max(2.75, 5.8 / aspect)); // ccCamaraUnPocoMasLejos (Yordi 2026-12-29 15:01): alejar un poco, personajes siguen grandes
   // Encuadre Azul 2026-12-26: con la caja real de la arena se sube
   // el objetivo a 1.15 y se abre halfH para incluir el techo
   // (+0.3 m), con tope 3.4 y sin achicar luchadores mas de ~15%
@@ -2020,7 +2021,7 @@ function f3dFrameCamera() {
     targetY = 0.95; // espesor frente dentro; no abrir para techo si achica luchadores
     const axisY = f3dCamBase.y + (targetY - f3dCamBase.y) * ((15 - f3dArenaTop.z) / 15);
     const need = Math.max(0, (f3dArenaTop.y + 0.3 - axisY) * 15.5 / Math.max(5, 15 - f3dArenaTop.z));
-    halfH = Math.min(3.05, Math.max(halfH, Math.min(need, 3.05))); // hongos visibles en lo posible sin achicar luchadores
+    halfH = Math.min(3.30, Math.max(halfH, Math.min(need, 3.30))); // ccCamaraUnPocoMasLejos: hongos en lo posible
   }
   // Camara paralela 90 grados a la pared (idea Yordi 22:33): solo
   // con ?cam=paralela para comparar, el angulo principal no cambia.
@@ -2083,7 +2084,7 @@ function ccGroundOffset(entry) {
     let act = null;
     if (clip) { act = entry.mixer.clipAction(clip); act.reset(); act.play(); entry.mixer.update(0); }
     entry.root.updateMatrixWorld(true);
-    const ys = [], v = new THREE.Vector3(), tmp = new THREE.Vector3();
+    const ys = [], muestras = [], v = new THREE.Vector3(), tmp = new THREE.Vector3(); // ccColisionPiso
     entry.root.traverse(function (o) {
       if (!o.isSkinnedMesh || !o.skeleton) return;
       const pos = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
@@ -2100,15 +2101,108 @@ function ccGroundOffset(entry) {
           v.z += (e[2]*tmp.x+e[6]*tmp.y+e[10]*tmp.z+e[14])*wt; }
         v.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld);
         ys.push(v.y);
+        muestras.push({ o: o, i: i, bx: tmp.x, by: tmp.y, bz: tmp.z, ly: v.y }); // ccColisionPiso: candidato planta
       }
     });
     if (act) act.stop();
     if (ys.length < 50) return 0;
     ys.sort(function (a, b) { return a - b; });
     const minY = ys[Math.floor(ys.length * 0.001)];
+    // ccColisionPiso (Yordi 2026-12-29 15:01): guardar solo la banda
+    // baja (planta/tobillo, minY+0,10 m) agrupada por malla, tope
+    // 2400 muestras, para medir el punto bajo animado cada cuadro
+    // sin recorrer los 500k vertices en el telefono.
+    let banda = muestras.filter(function (m) { return m.ly <= minY + 0.10; });
+    if (banda.length > 2400) {
+      const paso = banda.length / 2400, recorte = [];
+      for (let i = 0; i < 2400; i++) recorte.push(banda[Math.floor(i * paso)]);
+      banda = recorte;
+    }
+    const grupos = [];
+    banda.forEach(function (m) {
+      let g = grupos[grupos.length - 1];
+      if (!g || g.o !== m.o) { g = { o: m.o, muestras: [] }; grupos.push(g); }
+      g.muestras.push(m);
+    });
+    entry.ccGroundGroups = grupos;
     return Math.max(-0.30, Math.min(0.30, -minY));
   } catch (e) { return 0; }
 }
+
+// ccColisionPiso (Yordi 2026-12-29 15:01): fisica/colision con el
+// piso de la arena. Cada cuadro se mide el punto bajo ANIMADO de la
+// planta (muestras guardadas en ccGroundOffset) y la raiz se ajusta
+// para contacto exacto con la superficie real (raycast a la arena,
+// cache por celda de 0,25 m): ni flotando ni hundido, en todos los
+// modos. Salto/caida/levitacion intencionales NO se fuerzan: en esos
+// estados la raiz vuelve suave a su base y la animacion manda.
+let ccPisoCache = {};
+const ccPisoRay = (typeof THREE !== 'undefined') ? new THREE.Raycaster() : null;
+const CC_SIN_PISO = { Levitacion: 1, EsquivaAtras: 1, Roll: 1, BackJump: 1,
+  CaidaC: 1, Levantarse: 1, Empujon: 1, Death: 1, Fall: 1, ExplosionPoder: 1 };
+function ccPisoArenaY(f) {
+  if (!f3dArena || !ccPisoRay) return 0;
+  const clave = Math.round(f.x * 4) + ':' + Math.round((f.z || 0) * 4);
+  if (clave in ccPisoCache) return ccPisoCache[clave];
+  let y = 0;
+  try {
+    ccPisoRay.set(new THREE.Vector3(f.x, 3, f.z || 0), new THREE.Vector3(0, -1, 0));
+    const hits = ccPisoRay.intersectObject(f3dArena, true);
+    for (let i = 0; i < hits.length; i++) {
+      // Superficie de pelea: cerca de y=0; hongos/techo quedan fuera.
+      if (hits[i].point.y >= -0.6 && hits[i].point.y <= 0.6) { y = hits[i].point.y; break; }
+    }
+  } catch (e) { y = 0; }
+  ccPisoCache[clave] = y;
+  return y;
+}
+function ccColisionPiso(f, dt) {
+  if (!f || !f.entry || !f.entry.root) return;
+  const entry = f.entry, root = entry.root, esc = f.scale || 1;
+  const baseY = (entry.groundY || 0) * esc;
+  const pasoMax = Math.max(0.001, (dt || 0.016)) * 1.4 * esc;
+  const mover = function (destino) {
+    const d = destino - root.position.y;
+    root.position.y += Math.max(-pasoMax, Math.min(pasoMax, d));
+  };
+  if (f.ko || f.dead || CC_SIN_PISO[f.state] || !entry.ccGroundGroups || !entry.ccGroundGroups.length) {
+    mover(baseY); // base intacta; la animacion eleva/cae sola
+    return;
+  }
+  try {
+    root.updateMatrixWorld(true);
+    const bajos = [];
+    entry.ccGroundGroups.forEach(function (g) {
+      const o = g.o;
+      if (!o.skeleton) return;
+      o.skeleton.update();
+      const bm = o.skeleton.boneMatrices, bi = o.bindMatrixInverse.elements;
+      const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+      g.muestras.forEach(function (m) {
+        let vx = 0, vy = 0, vz = 0;
+        for (let k = 0; k < 4; k++) {
+          const wt = sw.getComponent(m.i, k); if (!wt) continue;
+          const e = si.getComponent(m.i, k) * 16;
+          vx += (bm[e] * m.bx + bm[e + 4] * m.by + bm[e + 8] * m.bz + bm[e + 12]) * wt;
+          vy += (bm[e + 1] * m.bx + bm[e + 5] * m.by + bm[e + 9] * m.bz + bm[e + 13]) * wt;
+          vz += (bm[e + 2] * m.bx + bm[e + 6] * m.by + bm[e + 10] * m.bz + bm[e + 14]) * wt;
+        }
+        bajos.push(bi[1] * vx + bi[5] * vy + bi[9] * vz + bi[13]); // y local raiz
+      });
+    });
+    if (bajos.length < 20) { mover(baseY); return; }
+    bajos.sort(function (a, b) { return a - b; });
+    // Percentil 2: planta real, sin vertices sueltos bajo la suela.
+    const minLocalY = bajos[Math.floor(bajos.length * 0.02)];
+    const pisoY = ccPisoArenaY(f);
+    let destino = pisoY - esc * minLocalY;
+    // Tope de correccion: no tirar del cuerpo si la pose despega
+    // ambos pies (salto dentro de un clip de suelo) ni hundirlo.
+    destino = Math.max(baseY - 0.22 * esc, Math.min(baseY + 0.22 * esc, destino));
+    mover(destino);
+  } catch (e) { mover(baseY); }
+}
+
 function f3dLoadCharacter(def, done, fileOverride) {
   // fileOverride: GLB piloto (assets-3d/af/<raza>.glb). Si falla, se
   // reintenta UNA vez con el GLB viejo (def.file) antes de rendirse;
@@ -2338,6 +2432,7 @@ function f3dSetFighters() {
     f3dScene.add(entry.root);
     f3dFace(f);
     f3dPlayClip(f, 'Idle');
+    entry.mixer.update(0); ccColisionPiso(f, 10); // ccColisionPiso: nace pegado al piso
     // Equipo en combate: el casco equipado en el inventario aparece
     // puesto en el Elfo del jugador (slot 0), adaptado solo a su
     // cabeza y colgando del hueso Head, asi sigue cada golpe.
@@ -2533,6 +2628,11 @@ function f3dTick(t) {
         f3dCamera.position.x = f3dCamBase.x;
         f3dCamera.position.y = f3dCamBase.y;
       }
+    }
+    // ccColisionPiso: contacto exacto planta-arena cada cuadro.
+    if (f3dFighters[0] && f3dFighters[1] && f3dHitstopT <= 0) {
+      ccColisionPiso(f3dFighters[0], dtMs / 1000);
+      ccColisionPiso(f3dFighters[1], dtMs / 1000);
     }
     ccVfxUpdate(dtMs / 1000);
     if (f3dRenderer && f3dScene && f3dCamera) f3dRenderer.render(f3dScene, f3dCamera);
