@@ -2802,8 +2802,8 @@ function ccVfxRing(x, z, color, scale) {
 // para comparar. Fondo negro + mezcla aditiva = transparencia.
 // Carga perezosa: el atlas solo se descarga al usar la definitiva.
 const CC_ALCE_VERSIONES = [
-  { nombre: 'Flow',  url: 'assets-3d/vfx/elfo-alce-flow.webp',  cols: 16, rows: 12, frames: 192, dur: 3.6, impacto: 0.80, ratio: 144 / 256, cuadroClaro: 120, centroX: 0.27 },
-  { nombre: 'Ronin', url: 'assets-3d/vfx/elfo-alce-ronin.webp', cols: 16, rows: 15, frames: 240, dur: 4.2, impacto: 0.60, ratio: 158 / 256, cuadroClaro: 130, centroX: 0.50 }
+  { nombre: 'Flow',  url: 'assets-3d/vfx/elfo-alce-flow.webp',  cols: 16, rows: 12, frames: 192, dur: 3.6, impacto: 0.80, ratio: 144 / 256, cuadroClaro: 120, centroX: 0.27, inicio: 104, fin: 148 }, // ccAlceLimpio: solo galope limpio, sin formacion llama ni explosion
+  { nombre: 'Ronin', url: 'assets-3d/vfx/elfo-alce-ronin.webp', cols: 16, rows: 15, frames: 240, dur: 4.2, impacto: 0.60, ratio: 158 / 256, cuadroClaro: 110, centroX: 0.50, inicio: 84, fin: 138 } // ccAlceLimpio
 ];
 let ccAlceTurno = 0;
 let ccAlceActivo = null;
@@ -2842,7 +2842,7 @@ function ccAlceUlt(att, def, onImpact) {
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; // ccAlceUnCuadro: sin mipmaps no sangra el cuadro vecino
   const mat = new THREE.ShaderMaterial({
     uniforms: { map: { value: tex },
-      uOffset: { value: new THREE.Vector2(0, 1 - 1 / v.rows) },
+      uOffset: { value: new THREE.Vector2(((v.inicio || 0) % v.cols) / v.cols, 1 - (Math.floor((v.inicio || 0) / v.cols) + 1) / v.rows) }, // ccAlceLimpio: primer render ya en galope
       uRepeat: { value: new THREE.Vector2(1 / v.cols, 1 / v.rows) } },
     transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, // ccAlceVisible: al frente, luchadores no lo tapan
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -2857,11 +2857,13 @@ function ccAlceUlt(att, def, onImpact) {
       '  float a = clamp((sat - 0.35) * 2.2, 0.0, 1.0) * clamp((mx - 0.12) * 3.0, 0.0, 1.0);',
       '  a = max(a, clamp((verde - 0.05) * 3.5, 0.0, 1.0));',
       '  a = max(a, clamp((mx - 0.82) * 5.0, 0.0, 1.0) * clamp((sat - 0.2) * 3.0, 0.0, 1.0));',
+      '  a = smoothstep(0.18, 0.55, a);', // ccAlceLimpio: umbral firme, fuera estela tenue, cuerpo solido
       '  vec2 e = smoothstep(0.0, 0.06, vUv) * smoothstep(1.0, 0.94, vUv);',
       '  a *= e.x * e.y;',
-      '  if (a < 0.02) discard;',
-      '  vec3 col = mix(vec3(dot(c.rgb, vec3(0.333))), c.rgb, 1.35) * 1.25;',
-      '  gl_FragColor = vec4(col, a * 0.97);',
+      '  if (a < 0.03) discard;', // ccAlceLimpio
+      '  vec3 col = mix(vec3(dot(c.rgb, vec3(0.333))), c.rgb, 1.55) * 1.08;', // ccAlceLimpio: color profundo, no lavado blanco
+      '  col = mix(col, vec3(0.05, 0.85, 0.25), 0.18 * a);', // ccAlceLimpio: tinte verde espiritu
+      '  gl_FragColor = vec4(col, a * 0.98);', // ccAlceLimpio opacidad mayor
       '}'
     ].join('\n')
   }); // ccAlceSilueta
@@ -2892,7 +2894,7 @@ function ccAlceUlt(att, def, onImpact) {
   // En prueba: llega al cuadro claro de galope y se DETIENE 6 s
   // antes del impacto para poder capturarlo/grabarlo.
   const ccHoldAlce = ccEsPruebaAlce ? 6 : 0; // ccAlceDetenidoPrueba
-  const ccKClaro = (v.cuadroClaro || Math.floor(v.frames * 0.6)) / v.frames;
+  const ccKClaro = ((v.cuadroClaro || 0) - (v.inicio || 0)) / Math.max(1, (v.fin || v.frames) - (v.inicio || 0)); // ccAlceLimpio
   ccAlceActivo = { mesh: mesh, tex: tex, mat: mat, v: v, dur: ccDurAlce, t: 0, impactoHecho: false, onImpact: onImpact || null,
     inicio: (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(),
     hold: ccHoldAlce, kClaro: ccKClaro, prueba: ccEsPruebaAlce }; // ccAlceVisible
@@ -2904,7 +2906,7 @@ function ccAlceUlt(att, def, onImpact) {
       ccActivoRef.impactoHecho = true;
       if (ccActivoRef.onImpact) ccActivoRef.onImpact();
     }
-  }, (ccDurAlce * v.impacto + ccHoldAlce) * 1000); // ccAlceDetenidoPrueba: impacto tras la detencion
+  }, (ccEsPruebaAlce ? (2.2 + ccHoldAlce + Math.max(0, v.impacto - ccKClaro) / Math.max(0.01, 1 - ccKClaro) * 2.5) : ccDurAlce * v.impacto) * 1000); // ccAlceLimpio: impacto tras detencion real
   return v.nombre;
 }
 function ccAlceUpdate(dt) {
@@ -2918,14 +2920,19 @@ function ccAlceUpdate(dt) {
   a.t = transcurrido;
   // ccAlceDetenidoPrueba: en prueba, al llegar al cuadro claro de
   // galope se congela hold segundos y luego sigue hasta impacto.
-  let tAnim = transcurrido;
-  if (a.hold > 0) {
-    const tClaro = a.dur * a.kClaro;
-    if (transcurrido > tClaro) tAnim = tClaro + Math.max(0, transcurrido - tClaro - a.hold);
+  // ccAlceLimpio: en prueba llega al galope claro en 2,2 s, se
+  // DETIENE 6 s de reloj visible y termina en 2,5 s. Antes tardaba
+  // 7,9 s en llegar al cuadro claro y la captura lo perdia.
+  let k;
+  if (a.prueba && a.hold > 0) {
+    if (transcurrido < 2.2) k = a.kClaro * (transcurrido / 2.2);
+    else if (transcurrido < 2.2 + a.hold) k = a.kClaro;
+    else k = a.kClaro + (1 - a.kClaro) * ((transcurrido - 2.2 - a.hold) / 2.5);
+  } else {
+    k = transcurrido / (a.dur || a.v.dur);
   }
-  const k = tAnim / (a.dur || a.v.dur); // ccAlceVisible
   if (k >= 1) { f3dScene.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh.material.dispose(); ccAlceActivo = null; return; }
-  const fr = Math.min(a.v.frames - 1, Math.floor(k * a.v.frames));
+  const fr = Math.min((a.v.fin || a.v.frames) - 1, (a.v.inicio || 0) + Math.floor(k * Math.max(1, (a.v.fin || a.v.frames) - (a.v.inicio || 0)))); // ccAlceLimpio: solo rango galope
   const col = fr % a.v.cols, row = Math.floor(fr / a.v.cols);
   a.mat.uniforms.uOffset.value.set(col / a.v.cols, 1 - (row + 1) / a.v.rows); // ccAlceUnCuadro
   if (!a.impactoHecho && k >= a.v.impacto) {
