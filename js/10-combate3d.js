@@ -1667,8 +1667,8 @@ function ccQuitarHongosArena(root) {
           v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(o.matrixWorld);
           cx += v.x / 3; cy += v.y / 3; cz += v.z / 3;
         }
-        const frente = cz > 0.85 && cy < 2.2;
-        const lado = Math.abs(cx) > 4.2 && cy < 1.6 && cz > -1.5;
+        const frente = cz > 0.35 && cy < 3.2;
+        const lado = Math.abs(cx) > 3.1 && cy < 3.4 && cz > -2.6;
         if (frente || lado) { quitados++; continue; }
         keep.push(idx[i], idx[i + 1], idx[i + 2]);
       }
@@ -1819,7 +1819,7 @@ function f3dBuildScene() {
     const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
     const g = cv.getContext('2d');
     const gr = g.createLinearGradient(0, 0, 0, 1024);
-    gr.addColorStop(0, '#9fd3d8'); gr.addColorStop(0.32, '#4f9a86');
+    gr.addColorStop(0, '#c8f2f2'); gr.addColorStop(0.32, '#6fc7a8');
     gr.addColorStop(0.68, '#2e6b4c'); gr.addColorStop(1, '#173f28');
     g.fillStyle = gr; g.fillRect(0, 0, 2048, 1024);
     let seed = 7; const rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -1845,10 +1845,10 @@ function f3dBuildScene() {
         g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
       }
     }
-    for (let x = -80; x < 2150; x += 150 + rnd() * 130) arbol(x, 900, 520 + rnd() * 180, 'rgba(70,92,78,0.75)', ['rgba(126,190,140,0.82)','rgba(72,140,96,0.85)','rgba(45,105,72,0.0)']);
-    g.fillStyle = 'rgba(220,245,230,0.16)'; g.fillRect(0, 610, 2048, 150);
-    for (let x = -60; x < 2150; x += 150 + rnd() * 120) arbol(x, 1024, 760 + rnd() * 240, '#17281c', ['#9ed47e','#2f6b3e','rgba(12,42,24,0)']);
-    g.fillStyle = 'rgba(210,240,220,0.10)'; g.fillRect(0, 790, 2048, 110);
+    for (let x = -80; x < 2150; x += 150 + rnd() * 130) arbol(x, 900, 520 + rnd() * 180, 'rgba(38,62,44,0.92)', ['rgba(190,255,170,0.95)','rgba(62,160,92,0.95)','rgba(20,90,52,0.0)']);
+    g.fillStyle = 'rgba(220,245,230,0.05)'; g.fillRect(0, 610, 2048, 150);
+    for (let x = -60; x < 2150; x += 150 + rnd() * 120) arbol(x, 1024, 760 + rnd() * 240, '#0a1f12', ['#d8ff9e','#2f9e4e','rgba(8,60,28,0)']);
+    g.fillStyle = 'rgba(210,240,220,0.03)'; g.fillRect(0, 790, 2048, 110);
     for (let i = 0; i < 130; i++) {
       g.fillStyle = 'rgba(255,232,150,' + (0.25 + rnd() * 0.65) + ')';
       g.beginPath(); g.arc(rnd() * 2048, 120 + rnd() * 700, 1.4 + rnd() * 2.2, 0, 7); g.fill();
@@ -1889,27 +1889,27 @@ function f3dBuildScene() {
     const ptex = new THREE.CanvasTexture(pcv);
     ptex.colorSpace = THREE.SRGBColorSpace; ptex.anisotropy = 8;
     ptex.wrapS = ptex.wrapT = THREE.RepeatWrapping; ptex.repeat.set(3, 3);
-    const borde = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 1 });
+    const borde = new THREE.MeshStandardMaterial({ map: ptex, color: 0xbfff9a, roughness: 1 });
     const cima = new THREE.MeshStandardMaterial({ color: 0x9a7d5c, roughness: 1 }); // superficie pelea SIN pasto (Yordi 2026-12-29)
     const plataforma = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 8.1, 0.55, 72), [borde, cima, borde]);
     plataforma.name = 'f3d-plataforma-pasto';
     plataforma.position.y = -0.30; plataforma.receiveShadow = true;
     plataforma.layers.enable(1); scene.add(plataforma);
-    const sueloLejos = new THREE.Mesh(new THREE.RingGeometry(5.0, 48, 64),
+    const sueloLejos = new THREE.Mesh(new THREE.RingGeometry(3.6, 48, 64),
       new THREE.MeshStandardMaterial({ map: ptex, roughness: 1 })); // pasto SOLO abajo alrededor
     sueloLejos.name = 'f3d-pasto-lejos'; sueloLejos.rotation.x = -Math.PI / 2;
-    sueloLejos.position.y = -0.58; sueloLejos.receiveShadow = true; sueloLejos.layers.enable(1);
+    sueloLejos.position.y = -0.20; sueloLejos.receiveShadow = true; sueloLejos.layers.enable(1);
     scene.add(sueloLejos);
     let seed2 = 31; const rnd2 = function () { seed2 = (seed2 * 16807) % 2147483647; return seed2 / 2147483647; };
     const dummy = new THREE.Object3D();
-    const M = 420;
-    const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.075, 0.38, 5),
+    const M = 900;
+    const matas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 0.62, 5),
       new THREE.MeshStandardMaterial({ color: 0x3f9e4d, roughness: 1 }), M);
     for (let i = 0; i < M; i++) {
       const ang = rnd2() * Math.PI * 2, rad = 5.6 + rnd2() * 3.2;
       let x = Math.cos(ang) * rad, z = Math.sin(ang) * rad * 0.72;
       if (z > 0.9 && Math.abs(x) < 3.4) z = -z; // nada frente tapando
-      dummy.position.set(x, -0.42, z);
+      dummy.position.set(x, -0.18, z);
       dummy.scale.set(1 + rnd2(), 1.1 + rnd2() * 1.7, 1 + rnd2());
       dummy.rotation.set((rnd2() - 0.5) * 0.45, rnd2() * 3, (rnd2() - 0.5) * 0.45);
       dummy.updateMatrix(); matas.setMatrixAt(i, dummy.matrix);
