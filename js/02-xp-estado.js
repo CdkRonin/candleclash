@@ -191,7 +191,9 @@ let selectedP2PNFT = null;
 const ENERGY_MAX = 10, ENERGY_REGEN_MS = 30*60*1000;
 let energyState = {energy: ENERGY_MAX, nextInMin: 0};
 let starterPackClaimed = false; // Paquete Recluta: 1 por cuenta (lo dice el servidor, en /api/auth/me)
+function ccEsPruebaDefinitiva(){ return /[?&]prueba=definitiva(?:&|$)/.test(location.search); }
 function guestEnergyState(){
+  if(ccEsPruebaDefinitiva()){ localStorage.setItem('cc_energy',String(ENERGY_MAX)); localStorage.setItem('cc_energy_ts',String(Date.now())); return {energy:ENERGY_MAX,nextInMin:0}; }
   let e=parseInt(localStorage.getItem('cc_energy')||String(ENERGY_MAX),10);
   let ts=parseInt(localStorage.getItem('cc_energy_ts')||String(Date.now()),10);
   const now=Date.now();
@@ -205,6 +207,7 @@ function guestEnergyState(){
   return {energy:e,nextInMin};
 }
 function guestConsumeEnergy(){
+  if(ccEsPruebaDefinitiva()) return {energy:ENERGY_MAX,nextInMin:0}; // prueba: no gasta
   const s=guestEnergyState();
   if(s.energy<1) return s;
   const wasFull = s.energy>=ENERGY_MAX;
