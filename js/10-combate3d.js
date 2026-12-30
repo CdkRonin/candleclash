@@ -2323,10 +2323,16 @@ function f3dLoadCharacter(def, done, fileOverride) {
       const f = entry.fighter;
       if (!f || f.dead) return;
       const name = e.action.getClip().name;
-      if (f.state === name && F3D_ONESHOT[name]) {
-        if (name === 'CaidaC' && !f.ko && f.hp > 0 && f.entry.clips.Levantarse) f3dPlayClip(f, 'Levantarse');
+      // ccComboCaidaC20261229: alias clip->estado (Roll usa clip
+      // EsquivaAtras, Hit Reaction usa GolpePecho, Blocking usa
+      // Guardia): sin esto el estado nunca salia y el personaje
+      // quedaba estatico tras apretar C.
+      const ccAliasEstado = { Guardia:['Blocking'], GolpePecho:['Hit Reaction'], CaidaC:['CaidaC','Death','Fall'], EsquivaAtras:['Roll','BackJump'], PunoDirecto:['Punching','CrossFlowLeft'], PunoCruzado:['CrossFlow'], Gancho:['Hook','HookLeft','Uppercut'], PatadaLado:['Kicking','KickRight'] };
+      const ccEstados = ccAliasEstado[name] || [name];
+      if (ccEstados.indexOf(f.state) >= 0 && F3D_ONESHOT[f.state]) {
+        if ((name === 'CaidaC' && f.state === 'CaidaC') && !f.ko && f.hp > 0 && f.entry.clips.Levantarse) f3dPlayClip(f, 'Levantarse');
         else if (name === 'Empujon' && !f.ko && f.hp > 0 && f.entry.clips.CaidaC) f3dPlayClip(f, 'CaidaC');
-        else f3dPlayClip(f, 'Idle');
+        else if (!f.ko && f.hp > 0) f3dPlayClip(f, 'Idle');
       }
     });
     f3dCache[def.id] = entry;
@@ -2559,9 +2565,8 @@ function f3dStepF(f) {
     // Voltereta: avanza hacia el rival a velocidad de esquive (el
     // clip no trae root motion: lo mueve el motor). Se detiene en
     // la separación mínima, como el caminar: no atraviesa al rival.
-    targetVx = f.facing * F3D_ROLL_SPEED * ((f && f.scale) || 1);
+    targetVx = -f.facing * F3D_ROLL_SPEED * ((f && f.scale) || 1); // ccComboCaidaC20261229: C esquiva hacia atras, como el clip EsquivaAtras
     acc = F3D_WALK_ACC;
-    if (Math.abs(other.x - f.x) <= f3dPairMinSep() && Math.sign(other.x - f.x) === f.facing) targetVx = 0;
   } else if (f.state === 'BackJump') {
     // Salto hacia atras (solo combate libre): se aleja del rival
     // mirandolo; el limite de la arena lo pone el clamp de abajo,
@@ -3391,7 +3396,7 @@ function f3dApplyContact(ctx) {
   f3dShakeT = 130;
   const ccMareadoHold = !!(def && def.ccMareadoUntil && performance.now() < def.ccMareadoUntil);
   if (def && !def.ko && !def.dead) {
-    def.hitstunT = ccMareadoHold ? Math.max(def.hitstunT, spec.hitstun) : spec.hitstun;
+    def.hitstunT = Math.max(def.hitstunT || 0, spec.hitstun); // ccComboCaidaC20261229: no pisar hitstun largo de CaidaC/Mareado
     const dir = (def.x - (att ? att.x : 0)) >= 0 ? 1 : -1;
     // Con guardia (el servidor mando guarded:true: daño a la mitad):
     // el retroceso es la mitad; el aturdimiento es el mismo y lo
@@ -3413,7 +3418,7 @@ function f3dApplyContact(ctx) {
     f3dApplyKO(r, -1, false);
   } else if (ctx.koSlot != null && ctx.koSlot >= 0) {
     f3dApplyKO(r, ctx.koSlot, ctx.reflectKill);
-  } else if (def && !def.ko && !def.dead && !ccMareadoHold) {
+  } else if (def && !def.ko && !def.dead && !ccMareadoHold && def.state !== 'CaidaC' && def.state !== 'Levantarse' && def.state !== 'Mareado') { // ccComboCaidaC20261229: Hit Reaction no pisa la caida del combo
     // Con guardia (el servidor mando guarded:true, daño a la mitad):
     // el defensor BLOQUEA en vez de tambalearse. En Mareado no se
     // pisa su animación (antes Hit Reaction la tapaba al instante).
