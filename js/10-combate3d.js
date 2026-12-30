@@ -3294,6 +3294,15 @@ function ccSegDist2(px,py,pz, ax,ay,az, bx,by,bz) {
   const dx=px-(ax+abx*t), dy=py-(ay+aby*t), dz=pz-(az+abz*t);
   return dx*dx+dy*dy+dz*dz;
 }
+// ccHitboxes3-20261229 (Yordi 18:29): elipsoide justo, estrecho en
+// lateral z, con alcance frontal y tolerancia vertical conservados.
+function ccSegElipsoide(px,py,pz, ax,ay,az, bx,by,bz, rx,ry,rz) {
+  const abx=bx-ax, aby=by-ay, abz=bz-az;
+  const den=abx*abx+aby*aby+abz*abz || 1e-9;
+  let t=((px-ax)*abx+(py-ay)*aby+(pz-az)*abz)/den; t=t<0?0:(t>1?1:t);
+  const dx=(px-(ax+abx*t))/rx, dy=(py-(ay+aby*t))/ry, dz=(pz-(az+abz*t))/rz;
+  return dx*dx+dy*dy+dz*dz <= 1;
+}
 // true si la extremidad activa toca el cuerpo del defensor.
 // factor>1 expande hurtbox (solo para declarar ESQUIVADO sin dano).
 function ccHitboxToca(att, def, kind, factor) {
@@ -3319,21 +3328,24 @@ function ccHitboxToca(att, def, kind, factor) {
     }
     if (!best) return false;
     const as=att.scale||1, ds=def.scale||1, fx=factor||1;
-    const rHit=(kick?0.20:0.17)*as; // ccHitboxes2-20261229 Yordi 18:23 caja un poco mas grande
-    best.x += dir*(kick?0.20:0.12)*as; // extension hacia rival: patada Mediano llega, puno alto alcanza pequeno
+    // Radios por eje: frontal x conserva alcance, vertical y conserva
+    // tolerancia, lateral z queda apenas sobre el original (justa).
+    const hitX=(kick?0.17:0.14)*as, hitY=(kick?0.20:0.17)*as, hitZ=(kick?0.14:0.12)*as;
+    best.x += dir*(kick?0.20:0.06)*as; // extension frontal: patada Mediano llega
     const pos=function(bone,fbx,fby,fbz){ if(bone){bone.getWorldPosition(ccHitV.c);return{x:ccHitV.c.x,y:ccHitV.c.y,z:ccHitV.c.z};} return{x:fbx,y:fby,z:fbz}; };
     const pelvis=pos(hd.pelvis,def.x,0.95*ds,def.z||0);
     const chest=pos(hd.chest,def.x,1.35*ds,def.z||0);
     const head=pos(hd.head,def.x,1.72*ds,def.z||0);
     const suelo={x:pelvis.x,y:0.12*ds,z:pelvis.z};
-    const caps=[
-      [pelvis,chest,0.30*ds],   // torso ampliado
-      [chest,{x:head.x,y:head.y+0.38*ds,z:head.z},0.24*ds], // cabeza + tolerancia vertical alto vs pequeno
-      [pelvis,suelo,0.27*ds],   // piernas ampliadas
+    const caps=[ // [A,B,radioX,radioY,radioZ]
+      [pelvis,chest,0.26*ds,0.27*ds,0.25*ds],   // torso justo
+      [chest,{x:head.x,y:head.y+0.38*ds,z:head.z},0.21*ds,0.24*ds,0.19*ds], // cabeza + tolerancia vertical
+      [pelvis,suelo,0.24*ds,0.24*ds,0.22*ds],   // piernas justas
     ];
     for (let i=0;i<caps.length;i++) {
-      const A=caps[i][0], Bp=caps[i][1], rr=rHit+caps[i][2]*fx;
-      if (ccSegDist2(best.x,best.y,best.z,A.x,A.y,A.z,Bp.x,Bp.y,Bp.z) <= rr*rr) return true;
+      const A=caps[i][0], Bp=caps[i][1];
+      if (ccSegElipsoide(best.x,best.y,best.z,A.x,A.y,A.z,Bp.x,Bp.y,Bp.z,
+        hitX+caps[i][2]*fx, hitY+caps[i][3]*fx, hitZ+caps[i][4]*fx)) return true;
     }
     return false;
   } catch (e) { return false; }
