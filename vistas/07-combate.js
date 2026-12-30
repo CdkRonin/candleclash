@@ -18,6 +18,8 @@ document.currentScript.outerHTML = `  <!-- COMBATE 3D 1v1 REAL (Yordi 2026-12-05
       <div id="f3-ko-banner" class="f3d-ko-banner"></div>
       <div id="f3-impact" class="stage-flash"></div>
       <div id="f3-floats" class="float-layer"></div>
+      <div id="cc-energia-p1" class="cc-energia left"><span class="cc-energia-label">HABILIDAD</span><div class="cc-energia-track"><div id="cc-energia-p1-bar" class="cc-energia-fill"></div></div><span id="cc-energia-p1-num" class="cc-energia-num">0%</span></div>
+      <div id="cc-energia-p2" class="cc-energia right"><span class="cc-energia-label">HABILIDAD</span><div class="cc-energia-track"><div id="cc-energia-p2-bar" class="cc-energia-fill"></div></div><span id="cc-energia-p2-num" class="cc-energia-num">0%</span></div>
       <div id="f3-rotate-hint">📱 Gira tu teléfono<br>para pelear en horizontal</div>
       <!-- Controles Libre táctiles (Yordi 2026-12-12): joystick
            cristal + ABCD en rombo sobre el escenario.
