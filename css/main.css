@@ -579,3 +579,16 @@ body{background:#0E0E0E!important;color:var(--cc-cream)}
 .cc-light-switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#EAECEF;transition:left .2s}
 .cc-light-switch.on{background:#00C853}
 .cc-light-switch.on::after{left:25px}
+
+/* ccBarraHabilidad20261229: abajo en cada esquina, sobre joystick/botones */
+.cc-energia{position:absolute;bottom:calc(clamp(74px,23vh,102px) + 18px);z-index:8;width:min(31vw,220px);pointer-events:none;color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);font-weight:900}
+.cc-energia.left{left:max(10px,env(safe-area-inset-left))}
+.cc-energia.right{right:max(10px,env(safe-area-inset-right));text-align:right}
+.cc-energia-label{display:block;font-size:clamp(9px,1.8vh,11px);letter-spacing:.08em}
+.cc-energia-track{height:clamp(9px,2.2vh,13px);border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);overflow:hidden;margin:2px 0}
+.cc-energia.right .cc-energia-fill{margin-left:auto}
+.cc-energia-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#e879f9,#facc15);transition:width .18s ease}
+.cc-energia-num{display:block;font-size:clamp(10px,2vh,12px)}
+.cc-energia.lista .cc-energia-track{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.75)}
+.cc-energia.lista .cc-energia-num{color:#fde68a}
+@media (pointer:fine){.cc-energia{bottom:12px}}
