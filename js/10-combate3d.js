@@ -2389,6 +2389,28 @@ function f3dSetupLocomotion(entry, hips, walkClip) {
 
 function f3dPlayClip(f, clipName, fade, tsMul) {
   if (!f.entry) return;
+  // ccPatadaPiernaAdelante20261229: PatadaLado usa pierna derecha,
+  // que es la adelantada en Guardia. Si al salir la patada la
+  // adelantada es la izquierda (tras puno), se espeja la raiz
+  // (scale.x negativo) para que patee la pierna de adelante.
+  if (clipName === 'PatadaLado' && f.entry.clips.PatadaLado && typeof ccHuesosHit === 'function') {
+    try {
+      const hb = ccHuesosHit(f.entry);
+      if (hb && hb.footL && hb.footR && typeof THREE !== 'undefined') {
+        f.entry.root.updateMatrixWorld(true);
+        const vl = new THREE.Vector3(), vr = new THREE.Vector3();
+        hb.footL.getWorldPosition(vl); hb.footR.getWorldPosition(vr);
+        const dir = f.facing >= 0 ? 1 : -1;
+        const frenteL = (vl.x - f.x) * dir, frenteR = (vr.x - f.x) * dir;
+        f.ccPiernaAdelante = frenteL > frenteR ? 'izquierda' : 'derecha';
+        f.ccEspejoPatada = frenteL > frenteR + 0.02;
+        f.entry.root.scale.x = (f.ccEspejoPatada ? -1 : 1) * Math.abs(f.entry.root.scale.x || f.scale || 1);
+      }
+    } catch (e) {}
+  } else if (f.ccEspejoPatada && clipName !== 'PatadaLado') {
+    f.ccEspejoPatada = false;
+    if (f.entry.root) f.entry.root.scale.x = Math.abs(f.entry.root.scale.x || f.scale || 1);
+  }
   // ccCaminarIgualTodos: caminar adelante es paso lateral segun
   // hacia donde mira (derecha/izquierda), igual para todos; el
   // estado sigue siendo Walking para la maquinaria de marcha.
@@ -2459,7 +2481,17 @@ function f3dFace(f) {
   if (!f.entry) return;
   const thetaFwd = (f.entry.walk && typeof f.entry.walk.thetaFwd === 'number')
     ? f.entry.walk.thetaFwd : Math.PI / 2;
-  f.entry.root.rotation.y = thetaFwd + (f.facing === 1 ? 0 : Math.PI);
+  // ccGuardiaFrenteCamara20261229: la Guardia viene de perfil
+  // (pecho local +30 grados); con la rotacion base el jugador
+  // (facing=1) mostraba la espalda a camara y el rival el pecho.
+  // En Guardia/Idle se gira suave hacia camara sin dejar de mirar
+  // al rival; en ataques vuelve a la orientacion base.
+  const enGuardia = (f.state === 'Idle' || f.state === 'Blocking' || f.state === 'Guardia');
+  const yawObj = enGuardia && f.facing === 1 ? -0.68 : 0; // solo facing=1 mostraba espalda; rival ya da pecho a camara
+  if (typeof f.ccYawGuardia !== 'number') f.ccYawGuardia = yawObj;
+  f.ccYawGuardia += (yawObj - f.ccYawGuardia) * 0.12;
+  if (Math.abs(yawObj - f.ccYawGuardia) < 0.002) f.ccYawGuardia = yawObj;
+  f.entry.root.rotation.y = thetaFwd + (f.facing === 1 ? 0 : Math.PI) + f.ccYawGuardia;
 }
 
 function f3dSetFighters() {
