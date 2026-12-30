@@ -12,8 +12,51 @@
 // localStorage). La detección es automática, sin elegir nada.
 const F3D_FREE_CD = { Punching: 150, Kicking: 550, Roll: 1500, BackJump: 750 }; // Kicking 550: clip real 310 ms y la cadena Kicking->KickRight->remate cabe en su ventana // BackJump: clip 0.60 s + pausa de aterrizaje; mantener atras encadena saltos // ms entre golpes (y entre volteretas). El puño libre a 150 ms sigue el toque (machacar en el teléfono son ~5-7 toques/s): el contacto del puño más lento (CrossFlow pesado, 79 ms al nuevo TS) ya cayó antes de que el siguiente corte el clip. La tecla 'Punching' es el enfriamiento COMPARTIDO del puño; el clip alterna CrossFlowLeft/CrossFlow dentro de f3dFreeAttack.
 // Solo Libre (Yordi 2026-12-09): con el puño rápido las peleas machacando duraban 7–13 s; para que duren ~el doble, la vida se duplica y el ataque baja un 15% (golpes para noquear ×2.35). Los stats base globales y battleState NO se tocan: la vida se escala al pasar p1Max/p2Max en la rama libre de runDemoBattle y el ataque al copiar los stats en f3dFreeStart. Auto, duelo, demo y replay no cambian.
-const F3D_FREE_HP_MUL = 2.0;
-const F3D_FREE_ATK_MUL = 0.85;
+// ccPeleaLarga20261229 (Yordi: acaba muy rapido): vida x5 y
+// ataque x0.75; frente a x2/x0.85 anterior dura ~2.8x mas.
+const F3D_FREE_HP_MUL = 5.0;
+const F3D_FREE_ATK_MUL = 0.75;
+// ccBarraHabilidad20261229: barra 0-100 por luchador. Se llena
+// dando golpes que TOCAN y un poco mas recibiendo; al aire nada.
+// Puno dado +8 / recibido +12; patada dada +11 / recibida +15;
+// remate combo dado +14 / recibido +18; bloqueado +3/+5.
+const CC_ENERGIA = { punoDado: 8, punoRecibido: 12, patadaDada: 11, patadaRecibida: 15, comboDado: 14, comboRecibido: 18, bloqueadoDado: 3, bloqueadoRecibido: 5 };
+function ccEnergiaUI() {
+  [0, 1].forEach(function (i) {
+    const v = (f3dFree && f3dFree.energia) ? Math.round(f3dFree.energia[i]) : 0;
+    const bar = document.getElementById('cc-energia-p' + (i + 1) + '-bar');
+    const num = document.getElementById('cc-energia-p' + (i + 1) + '-num');
+    const wrap = document.getElementById('cc-energia-p' + (i + 1));
+    if (bar) bar.style.width = Math.max(0, Math.min(100, v)) + '%';
+    if (num) num.textContent = v >= 100 ? 'HABILIDAD LISTA' : v + '%';
+    if (wrap) wrap.classList.toggle('lista', v >= 100);
+  });
+}
+function ccCargarEnergia(slot, amt) {
+  if (!f3dFree || !f3dFree.energia) return;
+  f3dFree.energia[slot] = Math.max(0, Math.min(100, f3dFree.energia[slot] + amt));
+  ccEnergiaUI();
+}
+// Animacion de habilidad por raza (clips que trae cada GLB en
+// vivo; efectos despues). Faltan clips especiales en Enano,
+// Humano, Elfo (hechizo/arco 10-13 no incrustado), Orco (lodo),
+// Goblin, Mediano, Draconido (fuego), Lagarto, Tabaxi y
+// Alienigena (explosion dos manos no incrustada): usan el clip
+// coherente existente indicado, sin inventar.
+const CC_CLIP_HABILIDAD = {
+  enano: 'Blocking', humano: 'Gancho', elfo: 'SwordA', orco: 'Gancho',
+  goblin: 'PunoDirecto', mediano: 'Blocking', gnomo: 'ConsumirPoder',
+  draconido: 'Gancho', tiefling: 'Levitacion', lagarto: 'Blocking',
+  tabaxi: 'Gancho', minotauro: 'GolpeSuelo', forjado: 'CargarPoder',
+  ciborg: 'ExplosionPoder', alienigena: 'SwordA',
+};
+function ccClipHabilidad(f) {
+  const clip = f && f.def && CC_CLIP_HABILIDAD[f.def.id];
+  if (clip && f.entry && f.entry.clips && f.entry.clips[clip]) return clip;
+  if (f && f.entry && f.entry.clips && f.entry.clips.Gancho) return 'Gancho';
+  if (f && f.entry && f.entry.clips && f.entry.clips.Blocking) return 'Blocking';
+  return null;
+}
 // Velocidad del puño en combate libre (Yordi 2026-12-09 22:42: el puño debe ir a la velocidad del toque): el clip del puño corre 1.5x más rápido SOLO en Libre (jugador e IA), sobre la velocidad de cadena por raza. CrossFlow 1.000 s y CrossFlowLeft 0.867 s (medidos en el GLB piloto) a TS 2.8x1.5 = 4.2x tardan 238/206 ms (normal) y el contacto cae a 71/40 ms. La repetición NO usa esto (F3D_TS intacto, 2.8x) ni las patadas.
 const F3D_FREE_PUNCH_TS = 1.5;
 const F3D_FREE_AI_CD = { Punching: 350, Kicking: 1100 };
@@ -247,6 +290,8 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
       // habilidad de bloqueo si era ella y no la guardia mantenida.
       ctx._blocked = f3dFreeIsBlocking(def);
       if (ctx._blocked) {
+        ccCargarEnergia(att.slot, CC_ENERGIA.bloqueadoDado);
+        ccCargarEnergia(def.slot, CC_ENERGIA.bloqueadoRecibido);
         if (fr.flags[def.slot].blockNext) fr.flags[def.slot].blockNext = false;
       } else if (dmg > 0 && !f3dFreeIsRolling(def)) {
         def.hp = Math.max(0, def.hp - dmg);
@@ -267,6 +312,9 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
         else if (kind === 'PatadaFrente' && cb.ks === 0 && cb.k >= 2) { cb.ks = 2; cb.k = 0; }
         else if (kind === 'PatadaCircular' && cb.ks === 2) cb.ks = 3;
         const finalCombo = (kind === 'Gancho' && cb.ps === 2) || (kind === 'PatadaGirando' && cb.ks === 3);
+        const esPatada = kind.indexOf('Patada') === 0 || kind === 'Kicking' || kind === 'KickRight';
+        ccCargarEnergia(att.slot, finalCombo ? CC_ENERGIA.comboDado : esPatada ? CC_ENERGIA.patadaDada : CC_ENERGIA.punoDado);
+        ccCargarEnergia(def.slot, finalCombo ? CC_ENERGIA.comboRecibido : esPatada ? CC_ENERGIA.patadaRecibida : CC_ENERGIA.punoRecibido);
         if (def.hp > 0 && !def.ko) {
           const ccEntraMareado = !((fr.mareadoDone || [])[def.slot]) && def.maxHp > 0 && def.hp <= def.maxHp * 0.3;
           if (ccEntraMareado) {
@@ -407,12 +455,10 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
     if (seq === 'Punching,Kicking,Punching') {
       fr.mareado = null; fr.ccPruebaUltDone = true; ccOcultarCartelMareado(); if (f3dFighters[1]) { f3dFighters[1].ccMareoToken = (f3dFighters[1].ccMareoToken || 0) + 1; f3dFighters[1].ccMareadoUntil = 0; } if (r) r.ccMareadoPauseUntil = 0; // ccMareo10sCaida definitiva cancela caida
       const att0 = f3dFighters[0], def0 = f3dFighters[1];
-      const esp = { gnomo:'ConsumirPoder', tiefling:'Levitacion', minotauro:'GolpeSuelo', forjado:'CargarPoder', ciborg:'ExplosionPoder' };
-      const clipEsp = att0 && att0.def && esp[att0.def.id];
+      const clipEsp = ccClipHabilidad(att0);
       const esElfo = !!(att0 && att0.def && att0.def.id === 'elfo' && typeof ccAlceUlt === 'function');
       if (att0 && clipEsp && att0.entry && att0.entry.clips[clipEsp]) f3dPlayClip(att0, clipEsp);
-      else if (esElfo && att0.entry && att0.entry.clips.SwordA) f3dPlayClip(att0, 'SwordA');
-      else if (att0) f3dPlayClip(att0, 'Gancho');
+      else if (att0 && att0.entry && att0.entry.clips.Gancho) f3dPlayClip(att0, 'Gancho');
       const aplicarDanoDef = function () {
         if (fr) fr.ccPruebaUltImpacto = true; // ccPruebaVidaMinima: desde el impacto ya puede morir
         if (def0 && def0.hp > 0) {
@@ -512,10 +558,12 @@ function f3dFreeAbility(slot) {
   if (f.state === 'Roll' || f.state === 'BackJump') return false; // rodando/en el salto: no se usa habilidad
   if (f.attack && !f.attack.hitDone) return false; // en pleno golpe no se usa habilidad (no romper el contacto pendiente)
   const now = performance.now();
-  if (now < fr.cd[slot].Ability) return false;
+  fr.energia = fr.energia || [0, 0];
+  if (fr.energia[slot] < 100) { if (slot === 0) f3dInfo('Habilidad ' + Math.round(fr.energia[slot]) + '% · pega y recibe para llenarla'); return false; }
   const race = slot === 0 ? r.p1Race : r.p2Race;
   const ab = RACE_ABILITIES[race] || RACE_ABILITIES['Humano'];
-  fr.cd[slot].Ability = now + (ab.cooldown || 4) * 2000;
+  fr.energia[slot] = 0; ccEnergiaUI();
+  fr.cd[slot].Ability = now + 800; // respiro corto; manda la barra
   const fl = fr.flags[slot];
   f3dFlash('ability');
   if (typeof ccVfxAura === 'function') ccVfxAura(f, false);
@@ -525,12 +573,10 @@ function f3dFreeAbility(slot) {
   // sustituye a la pose de guardia; el efecto (blockNext) sigue
   // funcionando igual. Sin el clip (GLB viejo), la habilidad
   // sigue con su efecto y su pose de siempre.
-  const espMap = { gnomo:'ConsumirPoder', tiefling:'Levitacion', minotauro:'GolpeSuelo', forjado:'CargarPoder', ciborg:'ExplosionPoder' };
-  const clipEsp = f.def && espMap[f.def.id];
-  const hasEsp = !!(clipEsp && f.entry && f.entry.clips && f.entry.clips[clipEsp]);
+  const clipEsp = ccClipHabilidad(f);
+  const hasEsp = !!clipEsp;
   if (hasEsp) f3dPlayClip(f, clipEsp);
-  const hasSwordA = !hasEsp && slot === 0 && f.entry && f.entry.clips && !!f.entry.clips.SwordA;
-  if (hasSwordA) f3dPlayClip(f, 'SwordA');
+  const hasSwordA = clipEsp === 'SwordA';
   if (ab.kind === 'heal') {
     const amount = Math.min(Math.floor(f.maxHp * ab.value), f.maxHp - f.hp);
     if (amount > 0) { f.hp += amount; f3dUpdateHP(); f3dFloat(slot, '+' + amount.toLocaleString() + ' HP', 'dmg-heal'); }
@@ -741,6 +787,7 @@ function f3dFreeStart() {
     stats: [fs1, fs2],
     flags: [{}, {}],
     cd: [{ Punching: 0, Kicking: 0, Ability: 0, Roll: 0, BackJump: 0 }, { Punching: 0, Kicking: 0, Ability: 0, Roll: 0, BackJump: 0 }],
+    energia: [0, 0], // ccBarraHabilidad20261229
     punchAlt: [0, 0], // alternancia de brazos (Yordi 2026-12-08): 0 = CrossFlowLeft (izquierda), 1 = CrossFlow (derecha)
     kickAlt: [0, 0], // alternancia de pierna de la IA: 0 = Kicking, 1 = KickRight
     punchChain: [0, 0], punchChainAt: [0, 0], // cadena de puños (Yordi 2026-12-09): etapa 0..2 y contacto esperado del último golpe
@@ -766,6 +813,7 @@ function f3dFreeStart() {
   const kEl = document.getElementById('f3-free-kb');
   if (kEl) kEl.classList.toggle('hidden', touch);
   if (!touch) f3dFreeUpdateKbHints();
+  ccEnergiaUI();
   f3dInfo('Combate libre · muévete y pega cuando quieras');
   ccPruebaDefinitiva();
   f3dFreeBind();
@@ -968,7 +1016,7 @@ function f3dFreeTick() {
   const kb = document.getElementById('f3-btn-kick');
   if (kb) kb.classList.toggle('cd', now < fr.cd[0].Kicking);
   const ab = document.getElementById('f3-btn-ability');
-  if (ab) ab.classList.toggle('cd', now < fr.cd[0].Ability);
+  if (ab) ab.classList.toggle('cd', !fr.energia || fr.energia[0] < 100);
   const rb = document.getElementById('f3-btn-roll');
   if (rb) rb.classList.toggle('cd', now < fr.cd[0].Roll);
 }
@@ -1049,10 +1097,7 @@ function f3dFreeAI(now) {
   // de vez en cuando). Se revisa cada medio segundo, no cada cuadro.
   if (now >= ai.abilityAt) {
     ai.abilityAt = now + 500;
-    if (now >= fr.cd[1].Ability) {
-      const ab = RACE_ABILITIES[r.p2Race] || RACE_ABILITIES['Humano'];
-      if ((ab.kind === 'heal' && af.hp < af.maxHp * 0.6) || Math.random() < 0.02) f3dFreeAbility(1);
-    }
+    if (fr.energia && fr.energia[1] >= 100) f3dFreeAbility(1); // ccBarraHabilidad20261229 IA usa al llenar
   }
 }
 
