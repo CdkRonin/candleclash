@@ -258,8 +258,14 @@ function f3dFreeContact(att, def, kind, dmg, crit) {
         // Combos Yordi 2026-12-28: contar lo RECIBIDO.
         fr.combo = fr.combo || [{p:0,k:0,ps:0,ks:0},{p:0,k:0,ps:0,ks:0}];
         const cb = fr.combo[att.slot];
-        if (kind === 'PunoDirecto' && !cb.ps) cb.p++;
+        // ccComboCaidaC20261229: la etapa avanza SOLO si toco de
+        // verdad (applyChanges = contacto hitbox). Si el golpe del
+        // combo va al aire, se reintenta la misma etapa, no se pierde.
+        if (kind === 'PunoDirecto' && cb.ps === 0) { if (cb.p >= 3) { cb.ps = 1; cb.p = 0; } else cb.p++; }
+        else if (kind === 'PunoCruzado' && cb.ps === 1) cb.ps = 2;
         if (kind === 'PatadaLado' && !cb.ks) cb.k++;
+        else if (kind === 'PatadaFrente' && cb.ks === 0 && cb.k >= 2) { cb.ks = 2; cb.k = 0; }
+        else if (kind === 'PatadaCircular' && cb.ks === 2) cb.ks = 3;
         const finalCombo = (kind === 'Gancho' && cb.ps === 2) || (kind === 'PatadaGirando' && cb.ks === 3);
         if (def.hp > 0 && !def.ko) {
           const ccEntraMareado = !((fr.mareadoDone || [])[def.slot]) && def.maxHp > 0 && def.hp <= def.maxHp * 0.3;
@@ -332,9 +338,9 @@ function f3dFreePunchChain(slot, att) {
   // Combo puños (Yordi): solo si el rival recibió 3 directos;
   // entonces directo -> cruzado -> gancho y el rival cae.
   let kind = 'PunoDirecto', step = 0;
-  if (cb.ps === 1) { kind = 'PunoCruzado'; cb.ps = 2; }
+  if (cb.ps === 1) { kind = 'PunoCruzado'; step = 0.28; }
   else if (cb.ps === 2) { kind = 'Gancho'; step = spec.finStep; }
-  else if (cb.p >= 3) { kind = 'PunoDirecto'; cb.ps = 1; cb.p = 0; }
+  else if (cb.p >= 3) { kind = 'PunoDirecto'; step = 0.28; } // ccComboCaidaC20261229 paso para no perder alcance por knockback
   return { kind: kind, step: step, tsMul: spec.speed * F3D_FREE_PUNCH_TS };
 }
 
@@ -351,10 +357,9 @@ function f3dFreeKickChain(slot, att) {
   // Combo patadas (Yordi): lado -> lado (recibidas) -> frente ->
   // circular -> girando y el rival cae. Sin 2 de lado no se activa.
   let kind = 'PatadaLado', step = spec.kickStep;
-  if (cb.ks === 1) { kind = 'PatadaFrente'; cb.ks = 2; }
-  else if (cb.ks === 2) { kind = 'PatadaCircular'; cb.ks = 3; }
+  if (cb.ks === 2) { kind = 'PatadaCircular'; step = spec.kickStep + 0.15; }
   else if (cb.ks === 3) { kind = 'PatadaGirando'; step = spec.finStep; }
-  else if (cb.k >= 2) { kind = 'PatadaFrente'; cb.ks = 2; cb.k = 0; }
+  else if (cb.k >= 2) { kind = 'PatadaFrente'; step = spec.kickStep + 0.15; }
   return { kind: kind, step: step, tsMul: spec.speed };
 }
 
