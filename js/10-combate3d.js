@@ -3319,16 +3319,17 @@ function ccHitboxToca(att, def, kind, factor) {
     }
     if (!best) return false;
     const as=att.scale||1, ds=def.scale||1, fx=factor||1;
-    const rHit=(kick?0.13:0.11)*as; // ccHitboxes20261229 esfera puno/pie ajustada
+    const rHit=(kick?0.20:0.17)*as; // ccHitboxes2-20261229 Yordi 18:23 caja un poco mas grande
+    best.x += dir*(kick?0.20:0.12)*as; // extension hacia rival: patada Mediano llega, puno alto alcanza pequeno
     const pos=function(bone,fbx,fby,fbz){ if(bone){bone.getWorldPosition(ccHitV.c);return{x:ccHitV.c.x,y:ccHitV.c.y,z:ccHitV.c.z};} return{x:fbx,y:fby,z:fbz}; };
     const pelvis=pos(hd.pelvis,def.x,0.95*ds,def.z||0);
     const chest=pos(hd.chest,def.x,1.35*ds,def.z||0);
     const head=pos(hd.head,def.x,1.72*ds,def.z||0);
     const suelo={x:pelvis.x,y:0.12*ds,z:pelvis.z};
     const caps=[
-      [pelvis,chest,0.24*ds],   // torso
-      [chest,head,0.18*ds],     // cuello/cabeza
-      [pelvis,suelo,0.21*ds],   // piernas
+      [pelvis,chest,0.30*ds],   // torso ampliado
+      [chest,{x:head.x,y:head.y+0.38*ds,z:head.z},0.24*ds], // cabeza + tolerancia vertical alto vs pequeno
+      [pelvis,suelo,0.27*ds],   // piernas ampliadas
     ];
     for (let i=0;i<caps.length;i++) {
       const A=caps[i][0], Bp=caps[i][1], rr=rHit+caps[i][2]*fx;
