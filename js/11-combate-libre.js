@@ -423,9 +423,11 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
       if (esElfo) {
         const versionAlce = ccAlceUlt(att0, def0, aplicarDanoDef);
         f3dInfo('🌟 Definitiva Elfo: ' + versionAlce);
-      } else {
-        aplicarDanoDef();
+      } else if (att0 && def0 && Math.abs(def0.x - att0.x) <= f3dAtkRange('Gancho', att0, def0) + 0.35 && Math.abs((def0.z||0) - (att0.z||0)) <= 0.8) {
+        aplicarDanoDef(); // ccHitboxes20261229 definitiva melee solo pegado al cuerpo
         f3dInfo('🌟 ¡Habilidad definitiva!');
+      } else {
+        f3dInfo('🌟 Definitiva al aire: no tocó el cuerpo'); // ccHitboxes20261229 sin dano de lejos
       }
       return true;
     }
