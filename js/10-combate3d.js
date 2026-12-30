@@ -280,12 +280,13 @@ try {
 let ccLightOfferShown = false, ccPendingLightOffer = false;
 // ccAdaptativo20261229: niveles 0..3 por FPS real. Baja DPR/sombra/
  // luces/particulas/colision si lento, sube si fluido. Sin diezmar.
-let ccNivelRend = ccLightMode ? 2 : 0, ccRendFrames = 0, ccRendTime = 0, ccRendWarm = 0, ccRendGood = 0;
-const CC_REND = [
- { dpr: 1.5, sombra: 1024, sombraCada: 2, lucesExtra: 4, particulas: 1, colisionCada: 1 },
- { dpr: 1.25, sombra: 512, sombraCada: 3, lucesExtra: 2, particulas: 0.6, colisionCada: 2 },
- { dpr: 1.0, sombra: 512, sombraCada: 4, lucesExtra: 1, particulas: 0.35, colisionCada: 2 },
- { dpr: 0.85, sombra: 0, sombraCada: 999, lucesExtra: 0, particulas: 0.2, colisionCada: 3 }
+const ccEsMovilDebil = (typeof window !== 'undefined') && ((window.matchMedia && window.matchMedia('(pointer:coarse)').matches) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4)); // ccHitboxesRend20261229 perfil inicial A05
+let ccNivelRend = ccLightMode ? 3 : (ccEsMovilDebil ? 2 : 0), ccRendFrames = 0, ccRendTime = 0, ccRendWarm = 0, ccRendGood = 0;
+const CC_REND = [ // ccHitboxesRend20261229: arranque movil nivel2 (DPR0.95/sombra256 cada6/1 luz extra), baja a 3 si <32fps
+ { dpr: 1.25, sombra: 512, sombraCada: 3, lucesExtra: 2, particulas: 0.7, colisionCada: 2 },
+ { dpr: 1.1, sombra: 512, sombraCada: 4, lucesExtra: 1, particulas: 0.5, colisionCada: 2 },
+ { dpr: 0.95, sombra: 256, sombraCada: 6, lucesExtra: 1, particulas: 0.3, colisionCada: 3 },
+ { dpr: 0.8, sombra: 0, sombraCada: 999, lucesExtra: 0, particulas: 0.15, colisionCada: 4 }
 ];
 function ccAplicarNivelRend() {
   const cfg = CC_REND[ccNivelRend]; window.ccNivelRend = ccNivelRend;
@@ -301,13 +302,13 @@ function ccAplicarNivelRend() {
 }
 function ccMonitorRend(d) {
   if (!(d > 0 && d < 1000)) return;
-  if (ccRendWarm < 45) { ccRendWarm++; return; }
+  if (ccRendWarm < 20) { ccRendWarm++; return; } // ccHitboxesRend20261229 reacciona antes
   ccRendFrames++; ccRendTime += d;
-  if (ccRendFrames < 75) return;
+  if (ccRendFrames < 45) return; // ccHitboxesRend20261229 ventana corta
   const fps = ccRendFrames / (ccRendTime / 1000);
   ccRendFrames = 0; ccRendTime = 0; window.ccFpsRend = Math.round(fps * 10) / 10;
-  if (fps < 28 && ccNivelRend < 3) { ccNivelRend++; ccRendGood = 0; ccAplicarNivelRend(); }
-  else if (fps > 52 && ccNivelRend > (ccLightMode ? 2 : 0)) { if (++ccRendGood >= 3) { ccNivelRend--; ccRendGood = 0; ccAplicarNivelRend(); } }
+  if (fps < 32 && ccNivelRend < 3) { ccNivelRend++; ccRendGood = 0; ccAplicarNivelRend(); } // ccHitboxesRend20261229
+  else if (fps > 55 && ccNivelRend > (ccLightMode ? 3 : (ccEsMovilDebil ? 2 : 0))) { if (++ccRendGood >= 4) { ccNivelRend--; ccRendGood = 0; ccAplicarNivelRend(); } }
   else ccRendGood = 0;
 }
 let ccFpsLast = 0, ccFpsWarm = 0, ccFpsFrames = 0, ccFpsTime = 0;
@@ -316,7 +317,7 @@ function ccSyncLightToggle() {
   const b = document.getElementById('cc-light-toggle');
   if (b) b.classList.toggle('on', ccLightMode);
 }
-function ccApplyLightToFight() { ccNivelRend = ccLightMode ? Math.max(ccNivelRend, 2) : ccNivelRend; ccAplicarNivelRend(); } // ccAdaptativo20261229
+function ccApplyLightToFight() { ccNivelRend = ccLightMode ? 3 : Math.max(ccNivelRend, ccEsMovilDebil ? 2 : 0); ccAplicarNivelRend(); } // ccHitboxesRend20261229 // ccAdaptativo20261229
 function ccSetLightMode(on) {
   ccLightMode = !!on;
   ccLightDecided = true;
@@ -1756,7 +1757,7 @@ function f3dBuildScene() {
   camera.lookAt(target);
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false }); // ccRendimiento20261229: misma calidad, GPU preferida y sin buffer stencil no usado
+    renderer = new THREE.WebGLRenderer({ antialias: !ccEsMovilDebil, powerPreference: 'high-performance', stencil: false }); // ccHitboxesRend20261229 sin MSAA en movil debil, DPR adaptativo manda // ccRendimiento20261229: misma calidad, GPU preferida y sin buffer stencil no usado
   } catch (err) {
     f3dInfo('Este navegador no pudo iniciar WebGL, necesario para ver los personajes en 3D.');
     return false;
@@ -1773,6 +1774,7 @@ function f3dBuildScene() {
   // Ambiente de estudio (igual que arena-3d): sin mapa de entorno
   // los materiales PBR se ven casi negros aunque haya luces.
   setTimeout(function () {
+    if (ccEsMovilDebil) return; // ccHitboxesRend20261229 sin entorno PMREM en movil: luces bastan
     try {
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
@@ -2624,9 +2626,13 @@ function f3dTick(t) {
       // Hitstop: congela a AMBOS (física y animación) con reloj real.
       f3dHitstopT -= dtMs;
     } else {
-      if (f3dMixers.length) {
+      { // ccHitboxesRend20261229: solo mezcladores de los 2 luchadores en escena, no toda la cache
         const dt = Math.min(dtMs, 50) / 1000;
-        for (let i = 0; i < f3dMixers.length; i++) f3dMixers[i].update(dt);
+        const m0 = f3dFighters[0] && f3dFighters[0].entry && f3dFighters[0].entry.mixer;
+        const m1 = f3dFighters[1] && f3dFighters[1].entry && f3dFighters[1].entry.mixer;
+        if (m0) m0.update(dt);
+        if (m1 && m1 !== m0) m1.update(dt);
+        if (!m0 && !m1 && f3dMixers.length) for (let i = 0; i < f3dMixers.length; i++) f3dMixers[i].update(dt);
       }
       // Contacto por reloj del clip (ver f3dFireAttack): tras
       // actualizar los mezcladores, el tiempo de cada acción es el
@@ -3257,6 +3263,82 @@ function f3dFloat(slot, text, cls) {
 // aplica SOLO los cambios de vida de SU entrada (ver
 // f3dApplyServerEntry): la barra del atacante nunca baja en su
 // propio golpe, salvo el reflejo, que se ve aparte.
+
+// ccHitboxes20261229 (Yordi 18:05): cajas/esferas de colision REALES.
+// Hitbox = esfera en la mano/pie que mas se extiende hacia el rival
+// durante la ventana activa del golpe; hurtbox = capsulas torso
+// (pelvis->pecho), cabeza y piernas (pelvis->suelo) del defensor,
+// radios por escala/raza. Dano/reaccion SOLO si intersectan de
+// verdad; si no, golpe al aire (whiff) sin dano ni reaccion, una
+// sola resolucion por golpe. Sin dano por distancia ni temporizador:
+// el temporizador de seguridad solo RESUELVE mirando la hitbox.
+const CC_HIT_KICK = { Kicking:1, KickRight:1, PatadaLado:1, PatadaFrente:1, PatadaCircular:1, PatadaGirando:1 };
+function ccHuesosHit(entry) {
+  if (!entry || !entry.root) return null;
+  if (entry.ccHitBones) return entry.ccHitBones;
+  const B = function (names) { return (typeof ccFindBone === 'function') ? ccFindBone(entry.root, names) : null; };
+  const hb = {
+    handL: B(['hand_l','LeftHand']), handR: B(['hand_r','RightHand']),
+    footL: B(['foot_l','LeftFoot']), footR: B(['foot_r','RightFoot']),
+    head: B(['head','Head']), chest: B(['spine_03','spine_02','Chest','chest','Spine2','Spine1']),
+    pelvis: B(['pelvis','Hips','hips']),
+  };
+  entry.ccHitBones = hb;
+  return hb;
+}
+const ccHitV = { a:null, b:null, c:null, d:null };
+function ccSegDist2(px,py,pz, ax,ay,az, bx,by,bz) {
+  const abx=bx-ax, aby=by-ay, abz=bz-az;
+  const den=abx*abx+aby*aby+abz*abz || 1e-9;
+  let t=((px-ax)*abx+(py-ay)*aby+(pz-az)*abz)/den; t=t<0?0:(t>1?1:t);
+  const dx=px-(ax+abx*t), dy=py-(ay+aby*t), dz=pz-(az+abz*t);
+  return dx*dx+dy*dy+dz*dz;
+}
+// true si la extremidad activa toca el cuerpo del defensor.
+// factor>1 expande hurtbox (solo para declarar ESQUIVADO sin dano).
+function ccHitboxToca(att, def, kind, factor) {
+  try {
+    if (!att || !def || !att.entry || !def.entry) return false;
+    if (typeof THREE === 'undefined') return false;
+    if (!ccHitV.a) { ccHitV.a=new THREE.Vector3(); ccHitV.b=new THREE.Vector3(); ccHitV.c=new THREE.Vector3(); ccHitV.d=new THREE.Vector3(); }
+    const ha=ccHuesosHit(att.entry), hd=ccHuesosHit(def.entry);
+    if (!ha || !hd) return false;
+    att.entry.root.updateMatrixWorld(true); def.entry.root.updateMatrixWorld(true);
+    const kick=!!CC_HIT_KICK[kind];
+    const limbs=kick?[ha.footL,ha.footR]:[ha.handL,ha.handR];
+    // Extremidad que mas se extiende hacia el defensor (la que golpea).
+    let best=null, bestProj=-1e9;
+    const dir=(def.x-att.x)>=0?1:-1;
+    for (let i=0;i<limbs.length;i++) { const b=limbs[i]; if(!b) continue;
+      b.getWorldPosition(ccHitV.a);
+      // Punta: hijo del hueso (dedos/punta pie) si va mas lejos.
+      if (b.children && b.children[0] && b.children[0].isBone) { b.children[0].getWorldPosition(ccHitV.b);
+        if ((ccHitV.b.x-att.x)*dir>(ccHitV.a.x-att.x)*dir) ccHitV.a.copy(ccHitV.b); }
+      const proj=(ccHitV.a.x-def.x)*dir; // mayor = mas metida hacia el rival
+      if (proj>bestProj) { bestProj=proj; best={x:ccHitV.a.x,y:ccHitV.a.y,z:ccHitV.a.z}; }
+    }
+    if (!best) return false;
+    const as=att.scale||1, ds=def.scale||1, fx=factor||1;
+    const rHit=(kick?0.13:0.11)*as; // ccHitboxes20261229 esfera puno/pie ajustada
+    const pos=function(bone,fbx,fby,fbz){ if(bone){bone.getWorldPosition(ccHitV.c);return{x:ccHitV.c.x,y:ccHitV.c.y,z:ccHitV.c.z};} return{x:fbx,y:fby,z:fbz}; };
+    const pelvis=pos(hd.pelvis,def.x,0.95*ds,def.z||0);
+    const chest=pos(hd.chest,def.x,1.35*ds,def.z||0);
+    const head=pos(hd.head,def.x,1.72*ds,def.z||0);
+    const suelo={x:pelvis.x,y:0.12*ds,z:pelvis.z};
+    const caps=[
+      [pelvis,chest,0.24*ds],   // torso
+      [chest,head,0.18*ds],     // cuello/cabeza
+      [pelvis,suelo,0.21*ds],   // piernas
+    ];
+    for (let i=0;i<caps.length;i++) {
+      const A=caps[i][0], Bp=caps[i][1], rr=rHit+caps[i][2]*fx;
+      if (ccSegDist2(best.x,best.y,best.z,A.x,A.y,A.z,Bp.x,Bp.y,Bp.z) <= rr*rr) return true;
+    }
+    return false;
+  } catch (e) { return false; }
+}
+window.ccHitboxToca = ccHitboxToca; // ccHitboxes20261229 verificable
+
 function f3dApplyContact(ctx) {
   const r = f3dReal; if (!r || !ctx || ctx.seq <= r.hpSeq) return;
   ctx.applyChanges();
@@ -3526,6 +3608,10 @@ function f3dRealAttack(att, def, kind, contact) {
   // en espera hasta que se le pasa el hitstun (lo baja
   // f3dUpdateTimers en cada paso fijo; lo dispara f3dRealPendingStep).
   const stunned = att.hitstunT > 0;
+  // ccHitboxes20261229: en Libre el golpe sale YA donde estes; si el
+  // puno/pie no toca el cuerpo, es al aire. Nada de caminar solo
+  // hasta el rival para impactar desde lejos.
+  if (!stunned && r.kind === 'free') { f3dFireAttack(att, def, kind, contact); return true; }
   if (!stunned && Math.abs(def.x - att.x) <= f3dAtkRange(kind, att, def)) {
     f3dFireAttack(att, def, kind, contact);
     return true;
@@ -3554,11 +3640,40 @@ function f3dCheckClipContact(f) {
   const atk = f && f.attack;
   if (!atk || !atk.contact || atk.hitDone) return;
   if (!f.entry || !f.entry.act) return;
-  // Solo vale si el clip actual sigue siendo el golpe: si otra
-  // animación lo interrumpió, la red de seguridad se encarga.
-  if (f.state !== atk.kind) return;
+  if (f.state !== atk.kind) return; // interrumpido: resuelve ccResolverContacto mirando hitbox
   const t = f.entry.act.time;
-  if (typeof t === 'number' && t >= atk.impactT) f3dFireContact(f);
+  if (typeof t !== 'number') return;
+  // ccHitboxes20261229: ventana activa alrededor del impacto medido.
+  const spec = F3D_ATK[atk.kind] || F3D_ATK.Punching;
+  const ini = Math.max(0, atk.impactT - 0.07), fin = atk.impactT + (spec.active || 0.25) * 0.9;
+  if (t < ini) return;
+  if (t <= fin) {
+    const ctx = atk.contact;
+    const toca = ccHitboxToca(f, ctx.def, atk.kind, ctx.dodged ? 1.7 : 1);
+    if (toca) f3dFireContact(f);
+    return;
+  }
+  ccWhiffContact(f); // paso la ventana sin tocar: al aire, sin dano
+}
+// ccHitboxes20261229: golpe al aire. No aplica cambios de vida, ni
+// reaccion, ni texto de dano; solo cierra el contacto una vez.
+function ccWhiffContact(f) {
+  const atk = f && f.attack;
+  if (!atk || !atk.contact || atk.hitDone) return;
+  atk.hitDone = true; atk.contact.ccWhiff = true;
+  if (atk.fallbackTo) { clearTimeout(atk.fallbackTo); atk.fallbackTo = null; }
+  const r = f3dReal;
+  if (r && r.contactsPending) r.contactsPending = Math.max(0, r.contactsPending - 1);
+  window.ccUltimoWhiff = { kind: atk.kind, at: performance.now() };
+}
+// ccHitboxes20261229: resolucion forzada (temporizador/interrupcion)
+// SOLO aplica si la extremidad esta tocando el cuerpo ahora mismo.
+function ccResolverContacto(f) {
+  const atk = f && f.attack;
+  if (!atk || !atk.contact || atk.hitDone) return;
+  const ctx = atk.contact;
+  if (ccHitboxToca(f, ctx.def, atk.kind, ctx.dodged ? 1.7 : 1)) f3dFireContact(f);
+  else ccWhiffContact(f);
 }
 
 // Dispara el contacto de un golpe (una sola vez): aquí bajan la
@@ -3600,7 +3715,7 @@ function f3dFireAttack(att, def, kind, contact) {
   // Si el golpe anterior aún no había llegado a su contacto (lo
   // interrumpió algo), que caiga ya antes de empezar el nuevo: el
   // daño del log nunca se pierde por un cambio de clip.
-  if (att.attack && att.attack.contact && !att.attack.hitDone) f3dFireContact(att);
+  if (att.attack && att.attack.contact && !att.attack.hitDone) ccResolverContacto(att); // ccHitboxes20261229 interrumpido sin tocar = al aire
   // Velocidad de cadena por raza (la pone f3dFreeAttack en
   // att.chainTsMul; 1 fuera de la cadena): el contacto se calcula
   // con esa misma velocidad, así que el daño sigue cayendo en el
@@ -3626,7 +3741,7 @@ function f3dFireAttack(att, def, kind, contact) {
     // (fin de batalla, cambio de clip) o el mezclador se atasca
     // mucho, el contacto cae igual, tarde pero cae. El margen es
     // amplio para que en un teléfono lento gane el reloj del clip.
-    const to = setTimeout(function () { f3dFireContact(att); }, delay + 600);
+    const to = setTimeout(function () { ccResolverContacto(att); }, delay + 900); // ccHitboxes20261229 el temporizador solo resuelve mirando la hitbox, nunca dana solo
     att.attack.fallbackTo = to;
   } else {
     att.attack = { kind: kind, contact: null, hitDone: true, impactT: 0, fallbackTo: null, battle: r };
@@ -3652,7 +3767,13 @@ function f3dRealPendingStep() {
   // El golpe sale SOLO dentro del alcance. El tope por edad es solo
   // un seguro (5 s, no 1.2 s: con razas pequeñas el acercamiento
   // tarda más y a 1.2 s el puño salía al aire a 0.8 m del rival).
-  if (dist <= f3dAtkRange(p.kind, att, def) || age > 5000) {
+  if (age > 8000 && dist > f3dAtkRange(p.kind, att, def)) {
+    // ccHitboxes20261229: atascado lejos = golpe al aire, nunca dano de lejos.
+    r.pendingQ.shift(); r.pending = r.pendingQ[0] || null;
+    if (p.contact) { p.contact.ccWhiff = true; if (r.contactsPending) r.contactsPending = Math.max(0, r.contactsPending - 1); }
+    return;
+  }
+  if (dist <= f3dAtkRange(p.kind, att, def)) {
     r.pendingQ.shift();
     r.pending = r.pendingQ[0] || null;
     f3dFireAttack(att, def, p.kind, p.contact);
