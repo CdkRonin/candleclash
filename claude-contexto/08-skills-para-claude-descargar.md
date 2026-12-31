@@ -132,3 +132,27 @@ de Roblox, campeonato Asmongold (descartado por Yordi), VFX de Godot
 (motor no usado), BI Ascendants (pack ajeno), tinyasr (GPL, riesgo al
 distribuir), ZGen (pago), Steamac (solo Mac), AnviLLM (Windows/GPU),
 APIs de SEO y listas genéricas de IA sin uso directo.
+
+## Revisión 2026-12-31 propuesta otra IA (guizang / openmotion / godot)
+
+- **guizang-game-skill (op7418, AGPL-3.0) — DESCARTADA para CandleClash.**
+  Existe, skill Three.js/WebGL juego acción 3D navegador, se clona a
+  ~/.claude/skills, Node 18+, scripts de servidor/empaquetado. Riesgo no
+  es virus: es licencia. Docs/scripts AGPL-3.0; copiar/modificar su código
+  en juego web que cobra y se sirve por red puede obligar a ofrecer el
+  código fuente correspondiente. Demo y sus assets © autor, sin uso
+  comercial. Además empuja Tripo/Jimeng/Suno (pago/claves). Solo leer
+  ideas generales sin copiar código/texto; no instalar para el juego.
+- **openmotion-game (nexu-io/openmotion, Apache-2.0) — DUDOSA, no usar
+  en CandleClash.** Existe, skill 2D/3D con Cloud MCP, plantillas,
+  assets y generación media. Instalación propuesta `npx alyn-cli add`
+  es instalador de terceros; repo enorme con install.sh, MCP local/nube,
+  OAuth/PAT y BYOK (claves), descarga assets/plantillas cuyas licencias
+  hay que verificar pieza por pieza. Superficie de riesgo grande para un
+  juego que ya existe. Si algún día se prueba, proyecto desechable
+  aislado, sin claves de Yordi, Claude descarga él mismo tras escaneo.
+- **godot-gdscript-patterns (wshobson/agents, MIT) — SEGURA pero NO
+  APLICA.** Solo texto/patrones GDScript Godot 4, sin herramientas ni
+  setup. Motor Godot no decidido y Godot MCP cerrado: no instalar ahora.
+  Queda guardada para futuro solo si Yordi decide Godot; entonces Claude
+  la descarga él mismo de la fuente oficial.
