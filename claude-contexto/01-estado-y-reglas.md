@@ -86,3 +86,6 @@ nada: en rama/preview, un cambio por vez, con respaldo, sin tocar lo aprobado
 ni lo cerrado con «déjalo así», sin bajar calidad visual por rendimiento,
 verificando y esperando veredicto A05 antes de producción. Mejoras que toquen
 economía, balance, precios o diseño cerrado: proponer, no aplicar.
+Alcance: desde lo más mínimo hasta lo más grande. Solo si la mejora
+contradice algo aprobado/cerrado (incluido economía/balance/precios/diseño
+cerrado) se propone en vez de aplicarse.
