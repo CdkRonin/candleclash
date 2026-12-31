@@ -165,7 +165,7 @@ function ccPruebaDefinitiva() {
   const pf = f3dFighters[0], af = f3dFighters[1];
   if (!pf || !af || !(af.maxHp > 0)) return false;
   af.hp = Math.ceil(af.maxHp * 0.31); pf.hp = pf.maxHp;
-  if (f3dFree) { f3dFree.cd[0].Ability = 0; f3dFree.flags[0].critNext = false; }
+  if (f3dFree) { f3dFree.cd[0].Ability = 0; f3dFree.flags[0].critNext = false; f3dFree.energia = [100, 0]; ccEnergiaUI(); } // la barra llena de verdad para probar D
   f3dUpdateHP();
   const ccBtnViejo = document.getElementById('cc-btn-activar-definitiva'); if (ccBtnViejo) ccBtnViejo.remove(); // ccSinAvisos20261229
   f3dInfo('🧪 Prueba definitiva: energía llena, rival al 31% y pausado');
@@ -459,6 +459,8 @@ function f3dFreeAttack(slot, kind, force, fromQueue) {
       const esElfo = !!(att0 && att0.def && att0.def.id === 'elfo' && typeof ccAlceUlt === 'function');
       if (att0 && clipEsp && att0.entry && att0.entry.clips[clipEsp]) f3dPlayClip(att0, clipEsp);
       else if (att0 && att0.entry && att0.entry.clips.Gancho) f3dPlayClip(att0, 'Gancho');
+      // ccClipHabilidadVisible: solo si de verdad salió un clip
+      if (att0 && att0.entry && (att0.entry.clips[clipEsp] || att0.entry.clips.Gancho)) att0.ccHabClip = att0.state;
       const aplicarDanoDef = function () {
         if (fr) fr.ccPruebaUltImpacto = true; // ccPruebaVidaMinima: desde el impacto ya puede morir
         if (def0 && def0.hp > 0) {
@@ -575,7 +577,7 @@ function f3dFreeAbility(slot) {
   // sigue con su efecto y su pose de siempre.
   const clipEsp = ccClipHabilidad(f);
   const hasEsp = !!clipEsp;
-  if (hasEsp) f3dPlayClip(f, clipEsp);
+  if (hasEsp) { f3dPlayClip(f, clipEsp); f.ccHabClip = clipEsp; }
   const hasSwordA = clipEsp === 'SwordA';
   if (ab.kind === 'heal') {
     const amount = Math.min(Math.floor(f.maxHp * ab.value), f.maxHp - f.hp);
@@ -601,7 +603,21 @@ function f3dFreeIsRolling(f) {
 // act.time contra la duración del clip. Cuando el clip termina (o
 // lo interrumpe otra cosa: reacción al golpe, KO), ya no está en
 // pleno golpe y la marcha puede retomar.
+// ccClipHabilidadVisible: la marcha (joystick o IA) pisaba el clip
+// de habilidad/definitiva al cuadro siguiente. Mientras suena, con
+// tope de 1 s reales, cuenta como pleno golpe. Un golpe recibido,
+// un ataque o la voltereta lo cortan igual (cambian f.state).
+const CC_HAB_MAX_S = 1.0;
+function ccEnClipHabilidad(f) {
+  if (!f || !f.ccHabClip || f.state !== f.ccHabClip || !f.entry || !f.entry.act) return false;
+  const clip = f.entry.clips && f.entry.clips[f.state];
+  if (!clip) return false;
+  const ts = (typeof F3D_TS !== 'undefined' && F3D_TS[f.state]) || 1;
+  return f.entry.act.time < Math.min(clip.duration, CC_HAB_MAX_S * ts);
+}
+
 function f3dFreeIsMidAttack(f) {
+  if (ccEnClipHabilidad(f)) return true;
   if (!f || !f.attack || f.state !== f.attack.kind) return false;
   if (!f.entry || !f.entry.act) return false;
   const clip = f.entry.clips && f.entry.clips[f.state];
