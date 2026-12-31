@@ -1650,6 +1650,9 @@ function f3dPickArena() {
   if (f3dArenaDef && def.id === f3dArenaDef.id && F3D_ARENAS.length > 1) {
     def = F3D_ARENAS[(F3D_ARENAS.indexOf(def) + 1) % F3D_ARENAS.length];
   }
+  // T4: ?arena=<raza> prueba la arena de esa raza (js/15-arenas.js).
+  const prueba = typeof ccArenaPrueba === 'function' ? ccArenaPrueba(location.search) : null;
+  if (prueba) def = prueba;
   f3dArenaDef = def;
   f3dArenaFailed = false;
   if (f3dScene) f3dLoadArena();
@@ -1720,6 +1723,7 @@ function f3dLoadArena() {
       root.position.x = -(def.centerX || 0) * az;
       root.position.z = -(def.centerZ || 0) * az;
       root.position.y = -def.topZ * def.scale * az;
+      if (def.auto) ccArenaAjustar(root); // T4: solo arenas de prueba
       root.userData.ccArenaMedidas = { anchoX: 13.31, fondoZ: 11.20, alto: 6.68, espesorBase: 1.91, fondoY: -1.91, techoY: 4.77 };
       f3dArenaCache[def.id] = root;
       if (f3dArenaDef && f3dArenaDef.id === def.id) { f3dShowArenaRoot(root); f3dMeasureArenaTop(root); }
@@ -2389,6 +2393,7 @@ function f3dSetupLocomotion(entry, hips, walkClip) {
 
 function f3dPlayClip(f, clipName, fade, tsMul) {
   if (!f.entry) return;
+  f.ccHabClip = null; // un clip nuevo (p. ej. un Gancho normal) ya no es la habilidad
   // ccPatadaPiernaAdelante20261229: PatadaLado usa pierna derecha,
   // que es la adelantada en Guardia. Si al salir la patada la
   // adelantada es la izquierda (tras puno), se espeja la raiz
