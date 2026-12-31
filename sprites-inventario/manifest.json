@@ -1,0 +1,5246 @@
+{
+ "total": 543,
+ "sprites": [
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "hoja",
+   "rareza": "cobre",
+   "id": "material-elfo-hoja-cobre",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-hoja-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "madera",
+   "rareza": "cobre",
+   "id": "material-elfo-madera-cobre",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-madera-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "cristal",
+   "rareza": "cobre",
+   "id": "material-elfo-cristal-cobre",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-cristal-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "pluma",
+   "rareza": "cobre",
+   "id": "material-elfo-pluma-cobre",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-pluma-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "hoja",
+   "rareza": "bronce",
+   "id": "material-elfo-hoja-bronce",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-hoja-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "madera",
+   "rareza": "bronce",
+   "id": "material-elfo-madera-bronce",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-madera-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "cristal",
+   "rareza": "bronce",
+   "id": "material-elfo-cristal-bronce",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-cristal-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "pluma",
+   "rareza": "bronce",
+   "id": "material-elfo-pluma-bronce",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-pluma-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "hoja",
+   "rareza": "plata",
+   "id": "material-elfo-hoja-plata",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-hoja-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "madera",
+   "rareza": "plata",
+   "id": "material-elfo-madera-plata",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-madera-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "cristal",
+   "rareza": "plata",
+   "id": "material-elfo-cristal-plata",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-cristal-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "pluma",
+   "rareza": "plata",
+   "id": "material-elfo-pluma-plata",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-pluma-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "hoja",
+   "rareza": "oro",
+   "id": "material-elfo-hoja-oro",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-hoja-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "madera",
+   "rareza": "oro",
+   "id": "material-elfo-madera-oro",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-madera-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "cristal",
+   "rareza": "oro",
+   "id": "material-elfo-cristal-oro",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-cristal-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "pluma",
+   "rareza": "oro",
+   "id": "material-elfo-pluma-oro",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-pluma-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "hoja",
+   "rareza": "diamante",
+   "id": "material-elfo-hoja-diamante",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-hoja-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "madera",
+   "rareza": "diamante",
+   "id": "material-elfo-madera-diamante",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-madera-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "cristal",
+   "rareza": "diamante",
+   "id": "material-elfo-cristal-diamante",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-cristal-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "pluma",
+   "rareza": "diamante",
+   "id": "material-elfo-pluma-diamante",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-pluma-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "hoja",
+   "rareza": "legendario",
+   "id": "material-elfo-hoja-legendario",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-hoja-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "madera",
+   "rareza": "legendario",
+   "id": "material-elfo-madera-legendario",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-madera-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "cristal",
+   "rareza": "legendario",
+   "id": "material-elfo-cristal-legendario",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-cristal-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "elfo",
+   "material": "pluma",
+   "rareza": "legendario",
+   "id": "material-elfo-pluma-legendario",
+   "ruta": "sprites-inventario/materiales/elfo/material-elfo-pluma-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "mineral",
+   "rareza": "cobre",
+   "id": "material-enano-mineral-cobre",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-mineral-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "lingote",
+   "rareza": "cobre",
+   "id": "material-enano-lingote-cobre",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-lingote-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "gema",
+   "rareza": "cobre",
+   "id": "material-enano-gema-cobre",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-gema-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "cuero",
+   "rareza": "cobre",
+   "id": "material-enano-cuero-cobre",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-cuero-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "mineral",
+   "rareza": "bronce",
+   "id": "material-enano-mineral-bronce",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-mineral-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "lingote",
+   "rareza": "bronce",
+   "id": "material-enano-lingote-bronce",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-lingote-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "gema",
+   "rareza": "bronce",
+   "id": "material-enano-gema-bronce",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-gema-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "cuero",
+   "rareza": "bronce",
+   "id": "material-enano-cuero-bronce",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-cuero-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "mineral",
+   "rareza": "plata",
+   "id": "material-enano-mineral-plata",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-mineral-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "lingote",
+   "rareza": "plata",
+   "id": "material-enano-lingote-plata",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-lingote-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "gema",
+   "rareza": "plata",
+   "id": "material-enano-gema-plata",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-gema-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "cuero",
+   "rareza": "plata",
+   "id": "material-enano-cuero-plata",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-cuero-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "mineral",
+   "rareza": "oro",
+   "id": "material-enano-mineral-oro",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-mineral-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "lingote",
+   "rareza": "oro",
+   "id": "material-enano-lingote-oro",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-lingote-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "gema",
+   "rareza": "oro",
+   "id": "material-enano-gema-oro",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-gema-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "cuero",
+   "rareza": "oro",
+   "id": "material-enano-cuero-oro",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-cuero-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "mineral",
+   "rareza": "diamante",
+   "id": "material-enano-mineral-diamante",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-mineral-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "lingote",
+   "rareza": "diamante",
+   "id": "material-enano-lingote-diamante",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-lingote-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "gema",
+   "rareza": "diamante",
+   "id": "material-enano-gema-diamante",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-gema-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "cuero",
+   "rareza": "diamante",
+   "id": "material-enano-cuero-diamante",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-cuero-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "mineral",
+   "rareza": "legendario",
+   "id": "material-enano-mineral-legendario",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-mineral-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "lingote",
+   "rareza": "legendario",
+   "id": "material-enano-lingote-legendario",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-lingote-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "gema",
+   "rareza": "legendario",
+   "id": "material-enano-gema-legendario",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-gema-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "enano",
+   "material": "cuero",
+   "rareza": "legendario",
+   "id": "material-enano-cuero-legendario",
+   "ruta": "sprites-inventario/materiales/enano/material-enano-cuero-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "acero",
+   "rareza": "cobre",
+   "id": "material-humano-acero-cobre",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-acero-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "tela-noble",
+   "rareza": "cobre",
+   "id": "material-humano-tela-noble-cobre",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-tela-noble-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "gema-reino",
+   "rareza": "cobre",
+   "id": "material-humano-gema-reino-cobre",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-gema-reino-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "cuero-caballero",
+   "rareza": "cobre",
+   "id": "material-humano-cuero-caballero-cobre",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-cuero-caballero-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "acero",
+   "rareza": "bronce",
+   "id": "material-humano-acero-bronce",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-acero-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "tela-noble",
+   "rareza": "bronce",
+   "id": "material-humano-tela-noble-bronce",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-tela-noble-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "gema-reino",
+   "rareza": "bronce",
+   "id": "material-humano-gema-reino-bronce",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-gema-reino-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "cuero-caballero",
+   "rareza": "bronce",
+   "id": "material-humano-cuero-caballero-bronce",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-cuero-caballero-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "acero",
+   "rareza": "plata",
+   "id": "material-humano-acero-plata",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-acero-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "tela-noble",
+   "rareza": "plata",
+   "id": "material-humano-tela-noble-plata",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-tela-noble-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "gema-reino",
+   "rareza": "plata",
+   "id": "material-humano-gema-reino-plata",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-gema-reino-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "cuero-caballero",
+   "rareza": "plata",
+   "id": "material-humano-cuero-caballero-plata",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-cuero-caballero-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "acero",
+   "rareza": "oro",
+   "id": "material-humano-acero-oro",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-acero-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "tela-noble",
+   "rareza": "oro",
+   "id": "material-humano-tela-noble-oro",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-tela-noble-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "gema-reino",
+   "rareza": "oro",
+   "id": "material-humano-gema-reino-oro",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-gema-reino-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "cuero-caballero",
+   "rareza": "oro",
+   "id": "material-humano-cuero-caballero-oro",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-cuero-caballero-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "acero",
+   "rareza": "diamante",
+   "id": "material-humano-acero-diamante",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-acero-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "tela-noble",
+   "rareza": "diamante",
+   "id": "material-humano-tela-noble-diamante",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-tela-noble-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "gema-reino",
+   "rareza": "diamante",
+   "id": "material-humano-gema-reino-diamante",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-gema-reino-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "cuero-caballero",
+   "rareza": "diamante",
+   "id": "material-humano-cuero-caballero-diamante",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-cuero-caballero-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "acero",
+   "rareza": "legendario",
+   "id": "material-humano-acero-legendario",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-acero-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "tela-noble",
+   "rareza": "legendario",
+   "id": "material-humano-tela-noble-legendario",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-tela-noble-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "gema-reino",
+   "rareza": "legendario",
+   "id": "material-humano-gema-reino-legendario",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-gema-reino-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "humano",
+   "material": "cuero-caballero",
+   "rareza": "legendario",
+   "id": "material-humano-cuero-caballero-legendario",
+   "ruta": "sprites-inventario/materiales/humano/material-humano-cuero-caballero-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hierro-negro",
+   "rareza": "cobre",
+   "id": "material-orco-hierro-negro-cobre",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hierro-negro-cobre.webp",
+   "ancho": 298,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hueso-bestia",
+   "rareza": "cobre",
+   "id": "material-orco-hueso-bestia-cobre",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hueso-bestia-cobre.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "piel-gruesa",
+   "rareza": "cobre",
+   "id": "material-orco-piel-gruesa-cobre",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-piel-gruesa-cobre.webp",
+   "ancho": 298,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "colmillo-totem",
+   "rareza": "cobre",
+   "id": "material-orco-colmillo-totem-cobre",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-colmillo-totem-cobre.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hierro-negro",
+   "rareza": "bronce",
+   "id": "material-orco-hierro-negro-bronce",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hierro-negro-bronce.webp",
+   "ancho": 298,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hueso-bestia",
+   "rareza": "bronce",
+   "id": "material-orco-hueso-bestia-bronce",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hueso-bestia-bronce.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "piel-gruesa",
+   "rareza": "bronce",
+   "id": "material-orco-piel-gruesa-bronce",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-piel-gruesa-bronce.webp",
+   "ancho": 298,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "colmillo-totem",
+   "rareza": "bronce",
+   "id": "material-orco-colmillo-totem-bronce",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-colmillo-totem-bronce.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hierro-negro",
+   "rareza": "plata",
+   "id": "material-orco-hierro-negro-plata",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hierro-negro-plata.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hueso-bestia",
+   "rareza": "plata",
+   "id": "material-orco-hueso-bestia-plata",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hueso-bestia-plata.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "piel-gruesa",
+   "rareza": "plata",
+   "id": "material-orco-piel-gruesa-plata",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-piel-gruesa-plata.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "colmillo-totem",
+   "rareza": "plata",
+   "id": "material-orco-colmillo-totem-plata",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-colmillo-totem-plata.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hierro-negro",
+   "rareza": "oro",
+   "id": "material-orco-hierro-negro-oro",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hierro-negro-oro.webp",
+   "ancho": 298,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hueso-bestia",
+   "rareza": "oro",
+   "id": "material-orco-hueso-bestia-oro",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hueso-bestia-oro.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "piel-gruesa",
+   "rareza": "oro",
+   "id": "material-orco-piel-gruesa-oro",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-piel-gruesa-oro.webp",
+   "ancho": 298,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "colmillo-totem",
+   "rareza": "oro",
+   "id": "material-orco-colmillo-totem-oro",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-colmillo-totem-oro.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hierro-negro",
+   "rareza": "diamante",
+   "id": "material-orco-hierro-negro-diamante",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hierro-negro-diamante.webp",
+   "ancho": 298,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hueso-bestia",
+   "rareza": "diamante",
+   "id": "material-orco-hueso-bestia-diamante",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hueso-bestia-diamante.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "piel-gruesa",
+   "rareza": "diamante",
+   "id": "material-orco-piel-gruesa-diamante",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-piel-gruesa-diamante.webp",
+   "ancho": 298,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "colmillo-totem",
+   "rareza": "diamante",
+   "id": "material-orco-colmillo-totem-diamante",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-colmillo-totem-diamante.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hierro-negro",
+   "rareza": "legendario",
+   "id": "material-orco-hierro-negro-legendario",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hierro-negro-legendario.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "hueso-bestia",
+   "rareza": "legendario",
+   "id": "material-orco-hueso-bestia-legendario",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-hueso-bestia-legendario.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "piel-gruesa",
+   "rareza": "legendario",
+   "id": "material-orco-piel-gruesa-legendario",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-piel-gruesa-legendario.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "orco",
+   "material": "colmillo-totem",
+   "rareza": "legendario",
+   "id": "material-orco-colmillo-totem-legendario",
+   "ruta": "sprites-inventario/materiales/orco/material-orco-colmillo-totem-legendario.webp",
+   "ancho": 299,
+   "alto": 336
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "escama",
+   "rareza": "cobre",
+   "id": "material-draconido-escama-cobre",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-escama-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "garra",
+   "rareza": "cobre",
+   "id": "material-draconido-garra-cobre",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-garra-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "cristal-volcanico",
+   "rareza": "cobre",
+   "id": "material-draconido-cristal-volcanico-cobre",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-cristal-volcanico-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "membrana-ala",
+   "rareza": "cobre",
+   "id": "material-draconido-membrana-ala-cobre",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-membrana-ala-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "escama",
+   "rareza": "bronce",
+   "id": "material-draconido-escama-bronce",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-escama-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "garra",
+   "rareza": "bronce",
+   "id": "material-draconido-garra-bronce",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-garra-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "cristal-volcanico",
+   "rareza": "bronce",
+   "id": "material-draconido-cristal-volcanico-bronce",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-cristal-volcanico-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "membrana-ala",
+   "rareza": "bronce",
+   "id": "material-draconido-membrana-ala-bronce",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-membrana-ala-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "escama",
+   "rareza": "plata",
+   "id": "material-draconido-escama-plata",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-escama-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "garra",
+   "rareza": "plata",
+   "id": "material-draconido-garra-plata",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-garra-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "cristal-volcanico",
+   "rareza": "plata",
+   "id": "material-draconido-cristal-volcanico-plata",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-cristal-volcanico-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "membrana-ala",
+   "rareza": "plata",
+   "id": "material-draconido-membrana-ala-plata",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-membrana-ala-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "escama",
+   "rareza": "oro",
+   "id": "material-draconido-escama-oro",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-escama-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "garra",
+   "rareza": "oro",
+   "id": "material-draconido-garra-oro",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-garra-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "cristal-volcanico",
+   "rareza": "oro",
+   "id": "material-draconido-cristal-volcanico-oro",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-cristal-volcanico-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "membrana-ala",
+   "rareza": "oro",
+   "id": "material-draconido-membrana-ala-oro",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-membrana-ala-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "escama",
+   "rareza": "diamante",
+   "id": "material-draconido-escama-diamante",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-escama-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "garra",
+   "rareza": "diamante",
+   "id": "material-draconido-garra-diamante",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-garra-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "cristal-volcanico",
+   "rareza": "diamante",
+   "id": "material-draconido-cristal-volcanico-diamante",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-cristal-volcanico-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "membrana-ala",
+   "rareza": "diamante",
+   "id": "material-draconido-membrana-ala-diamante",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-membrana-ala-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "escama",
+   "rareza": "legendario",
+   "id": "material-draconido-escama-legendario",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-escama-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "garra",
+   "rareza": "legendario",
+   "id": "material-draconido-garra-legendario",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-garra-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "cristal-volcanico",
+   "rareza": "legendario",
+   "id": "material-draconido-cristal-volcanico-legendario",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-cristal-volcanico-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "draconido",
+   "material": "membrana-ala",
+   "rareza": "legendario",
+   "id": "material-draconido-membrana-ala-legendario",
+   "ruta": "sprites-inventario/materiales/draconido/material-draconido-membrana-ala-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "chatarra",
+   "rareza": "cobre",
+   "id": "material-goblin-chatarra-cobre",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-chatarra-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "engranaje",
+   "rareza": "cobre",
+   "id": "material-goblin-engranaje-cobre",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-engranaje-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "cristal-robado",
+   "rareza": "cobre",
+   "id": "material-goblin-cristal-robado-cobre",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-cristal-robado-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "bolsa-botin",
+   "rareza": "cobre",
+   "id": "material-goblin-bolsa-botin-cobre",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-bolsa-botin-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "chatarra",
+   "rareza": "bronce",
+   "id": "material-goblin-chatarra-bronce",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-chatarra-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "engranaje",
+   "rareza": "bronce",
+   "id": "material-goblin-engranaje-bronce",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-engranaje-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "cristal-robado",
+   "rareza": "bronce",
+   "id": "material-goblin-cristal-robado-bronce",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-cristal-robado-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "bolsa-botin",
+   "rareza": "bronce",
+   "id": "material-goblin-bolsa-botin-bronce",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-bolsa-botin-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "chatarra",
+   "rareza": "plata",
+   "id": "material-goblin-chatarra-plata",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-chatarra-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "engranaje",
+   "rareza": "plata",
+   "id": "material-goblin-engranaje-plata",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-engranaje-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "cristal-robado",
+   "rareza": "plata",
+   "id": "material-goblin-cristal-robado-plata",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-cristal-robado-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "bolsa-botin",
+   "rareza": "plata",
+   "id": "material-goblin-bolsa-botin-plata",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-bolsa-botin-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "chatarra",
+   "rareza": "oro",
+   "id": "material-goblin-chatarra-oro",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-chatarra-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "engranaje",
+   "rareza": "oro",
+   "id": "material-goblin-engranaje-oro",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-engranaje-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "cristal-robado",
+   "rareza": "oro",
+   "id": "material-goblin-cristal-robado-oro",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-cristal-robado-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "bolsa-botin",
+   "rareza": "oro",
+   "id": "material-goblin-bolsa-botin-oro",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-bolsa-botin-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "chatarra",
+   "rareza": "diamante",
+   "id": "material-goblin-chatarra-diamante",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-chatarra-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "engranaje",
+   "rareza": "diamante",
+   "id": "material-goblin-engranaje-diamante",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-engranaje-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "cristal-robado",
+   "rareza": "diamante",
+   "id": "material-goblin-cristal-robado-diamante",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-cristal-robado-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "bolsa-botin",
+   "rareza": "diamante",
+   "id": "material-goblin-bolsa-botin-diamante",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-bolsa-botin-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "chatarra",
+   "rareza": "legendario",
+   "id": "material-goblin-chatarra-legendario",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-chatarra-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "engranaje",
+   "rareza": "legendario",
+   "id": "material-goblin-engranaje-legendario",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-engranaje-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "cristal-robado",
+   "rareza": "legendario",
+   "id": "material-goblin-cristal-robado-legendario",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-cristal-robado-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "goblin",
+   "material": "bolsa-botin",
+   "rareza": "legendario",
+   "id": "material-goblin-bolsa-botin-legendario",
+   "ruta": "sprites-inventario/materiales/goblin/material-goblin-bolsa-botin-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "lana-tela-campo",
+   "rareza": "cobre",
+   "id": "material-mediano-lana-tela-campo-cobre",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-lana-tela-campo-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "madera-roble",
+   "rareza": "cobre",
+   "id": "material-mediano-madera-roble-cobre",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-madera-roble-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "hierba-medicinal",
+   "rareza": "cobre",
+   "id": "material-mediano-hierba-medicinal-cobre",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-hierba-medicinal-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "bolsa-semillas",
+   "rareza": "cobre",
+   "id": "material-mediano-bolsa-semillas-cobre",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-bolsa-semillas-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "lana-tela-campo",
+   "rareza": "bronce",
+   "id": "material-mediano-lana-tela-campo-bronce",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-lana-tela-campo-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "madera-roble",
+   "rareza": "bronce",
+   "id": "material-mediano-madera-roble-bronce",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-madera-roble-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "hierba-medicinal",
+   "rareza": "bronce",
+   "id": "material-mediano-hierba-medicinal-bronce",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-hierba-medicinal-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "bolsa-semillas",
+   "rareza": "bronce",
+   "id": "material-mediano-bolsa-semillas-bronce",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-bolsa-semillas-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "lana-tela-campo",
+   "rareza": "plata",
+   "id": "material-mediano-lana-tela-campo-plata",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-lana-tela-campo-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "madera-roble",
+   "rareza": "plata",
+   "id": "material-mediano-madera-roble-plata",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-madera-roble-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "hierba-medicinal",
+   "rareza": "plata",
+   "id": "material-mediano-hierba-medicinal-plata",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-hierba-medicinal-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "bolsa-semillas",
+   "rareza": "plata",
+   "id": "material-mediano-bolsa-semillas-plata",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-bolsa-semillas-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "lana-tela-campo",
+   "rareza": "oro",
+   "id": "material-mediano-lana-tela-campo-oro",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-lana-tela-campo-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "madera-roble",
+   "rareza": "oro",
+   "id": "material-mediano-madera-roble-oro",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-madera-roble-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "hierba-medicinal",
+   "rareza": "oro",
+   "id": "material-mediano-hierba-medicinal-oro",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-hierba-medicinal-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "bolsa-semillas",
+   "rareza": "oro",
+   "id": "material-mediano-bolsa-semillas-oro",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-bolsa-semillas-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "lana-tela-campo",
+   "rareza": "diamante",
+   "id": "material-mediano-lana-tela-campo-diamante",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-lana-tela-campo-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "madera-roble",
+   "rareza": "diamante",
+   "id": "material-mediano-madera-roble-diamante",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-madera-roble-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "hierba-medicinal",
+   "rareza": "diamante",
+   "id": "material-mediano-hierba-medicinal-diamante",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-hierba-medicinal-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "bolsa-semillas",
+   "rareza": "diamante",
+   "id": "material-mediano-bolsa-semillas-diamante",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-bolsa-semillas-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "lana-tela-campo",
+   "rareza": "legendario",
+   "id": "material-mediano-lana-tela-campo-legendario",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-lana-tela-campo-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "madera-roble",
+   "rareza": "legendario",
+   "id": "material-mediano-madera-roble-legendario",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-madera-roble-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "hierba-medicinal",
+   "rareza": "legendario",
+   "id": "material-mediano-hierba-medicinal-legendario",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-hierba-medicinal-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "mediano",
+   "material": "bolsa-semillas",
+   "rareza": "legendario",
+   "id": "material-mediano-bolsa-semillas-legendario",
+   "ruta": "sprites-inventario/materiales/mediano/material-mediano-bolsa-semillas-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mecanismo",
+   "rareza": "cobre",
+   "id": "material-gnomo-mecanismo-cobre",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mecanismo-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "cristal-energia",
+   "rareza": "cobre",
+   "id": "material-gnomo-cristal-energia-cobre",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-cristal-energia-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "tela-gorro",
+   "rareza": "cobre",
+   "id": "material-gnomo-tela-gorro-cobre",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-tela-gorro-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mineral-luminoso",
+   "rareza": "cobre",
+   "id": "material-gnomo-mineral-luminoso-cobre",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mineral-luminoso-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mecanismo",
+   "rareza": "bronce",
+   "id": "material-gnomo-mecanismo-bronce",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mecanismo-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "cristal-energia",
+   "rareza": "bronce",
+   "id": "material-gnomo-cristal-energia-bronce",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-cristal-energia-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "tela-gorro",
+   "rareza": "bronce",
+   "id": "material-gnomo-tela-gorro-bronce",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-tela-gorro-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mineral-luminoso",
+   "rareza": "bronce",
+   "id": "material-gnomo-mineral-luminoso-bronce",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mineral-luminoso-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mecanismo",
+   "rareza": "plata",
+   "id": "material-gnomo-mecanismo-plata",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mecanismo-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "cristal-energia",
+   "rareza": "plata",
+   "id": "material-gnomo-cristal-energia-plata",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-cristal-energia-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "tela-gorro",
+   "rareza": "plata",
+   "id": "material-gnomo-tela-gorro-plata",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-tela-gorro-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mineral-luminoso",
+   "rareza": "plata",
+   "id": "material-gnomo-mineral-luminoso-plata",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mineral-luminoso-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mecanismo",
+   "rareza": "oro",
+   "id": "material-gnomo-mecanismo-oro",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mecanismo-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "cristal-energia",
+   "rareza": "oro",
+   "id": "material-gnomo-cristal-energia-oro",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-cristal-energia-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "tela-gorro",
+   "rareza": "oro",
+   "id": "material-gnomo-tela-gorro-oro",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-tela-gorro-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mineral-luminoso",
+   "rareza": "oro",
+   "id": "material-gnomo-mineral-luminoso-oro",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mineral-luminoso-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mecanismo",
+   "rareza": "diamante",
+   "id": "material-gnomo-mecanismo-diamante",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mecanismo-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "cristal-energia",
+   "rareza": "diamante",
+   "id": "material-gnomo-cristal-energia-diamante",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-cristal-energia-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "tela-gorro",
+   "rareza": "diamante",
+   "id": "material-gnomo-tela-gorro-diamante",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-tela-gorro-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mineral-luminoso",
+   "rareza": "diamante",
+   "id": "material-gnomo-mineral-luminoso-diamante",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mineral-luminoso-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mecanismo",
+   "rareza": "legendario",
+   "id": "material-gnomo-mecanismo-legendario",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mecanismo-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "cristal-energia",
+   "rareza": "legendario",
+   "id": "material-gnomo-cristal-energia-legendario",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-cristal-energia-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "tela-gorro",
+   "rareza": "legendario",
+   "id": "material-gnomo-tela-gorro-legendario",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-tela-gorro-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "gnomo",
+   "material": "mineral-luminoso",
+   "rareza": "legendario",
+   "id": "material-gnomo-mineral-luminoso-legendario",
+   "ruta": "sprites-inventario/materiales/gnomo/material-gnomo-mineral-luminoso-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cuerno",
+   "rareza": "cobre",
+   "id": "material-tiefling-cuerno-cobre",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cuerno-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "obsidiana",
+   "rareza": "cobre",
+   "id": "material-tiefling-obsidiana-cobre",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-obsidiana-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "tela-oscura",
+   "rareza": "cobre",
+   "id": "material-tiefling-tela-oscura-cobre",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-tela-oscura-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cristal-alma",
+   "rareza": "cobre",
+   "id": "material-tiefling-cristal-alma-cobre",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cristal-alma-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cuerno",
+   "rareza": "bronce",
+   "id": "material-tiefling-cuerno-bronce",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cuerno-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "obsidiana",
+   "rareza": "bronce",
+   "id": "material-tiefling-obsidiana-bronce",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-obsidiana-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "tela-oscura",
+   "rareza": "bronce",
+   "id": "material-tiefling-tela-oscura-bronce",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-tela-oscura-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cristal-alma",
+   "rareza": "bronce",
+   "id": "material-tiefling-cristal-alma-bronce",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cristal-alma-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cuerno",
+   "rareza": "plata",
+   "id": "material-tiefling-cuerno-plata",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cuerno-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "obsidiana",
+   "rareza": "plata",
+   "id": "material-tiefling-obsidiana-plata",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-obsidiana-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "tela-oscura",
+   "rareza": "plata",
+   "id": "material-tiefling-tela-oscura-plata",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-tela-oscura-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cristal-alma",
+   "rareza": "plata",
+   "id": "material-tiefling-cristal-alma-plata",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cristal-alma-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cuerno",
+   "rareza": "oro",
+   "id": "material-tiefling-cuerno-oro",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cuerno-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "obsidiana",
+   "rareza": "oro",
+   "id": "material-tiefling-obsidiana-oro",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-obsidiana-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "tela-oscura",
+   "rareza": "oro",
+   "id": "material-tiefling-tela-oscura-oro",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-tela-oscura-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cristal-alma",
+   "rareza": "oro",
+   "id": "material-tiefling-cristal-alma-oro",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cristal-alma-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cuerno",
+   "rareza": "diamante",
+   "id": "material-tiefling-cuerno-diamante",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cuerno-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "obsidiana",
+   "rareza": "diamante",
+   "id": "material-tiefling-obsidiana-diamante",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-obsidiana-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "tela-oscura",
+   "rareza": "diamante",
+   "id": "material-tiefling-tela-oscura-diamante",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-tela-oscura-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cristal-alma",
+   "rareza": "diamante",
+   "id": "material-tiefling-cristal-alma-diamante",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cristal-alma-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cuerno",
+   "rareza": "legendario",
+   "id": "material-tiefling-cuerno-legendario",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cuerno-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "obsidiana",
+   "rareza": "legendario",
+   "id": "material-tiefling-obsidiana-legendario",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-obsidiana-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "tela-oscura",
+   "rareza": "legendario",
+   "id": "material-tiefling-tela-oscura-legendario",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-tela-oscura-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tiefling",
+   "material": "cristal-alma",
+   "rareza": "legendario",
+   "id": "material-tiefling-cristal-alma-legendario",
+   "ruta": "sprites-inventario/materiales/tiefling/material-tiefling-cristal-alma-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "cuerno-toro",
+   "rareza": "cobre",
+   "id": "material-minotauro-cuerno-toro-cobre",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-cuerno-toro-cobre.webp",
+   "ancho": 133,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piedra-laberinto",
+   "rareza": "cobre",
+   "id": "material-minotauro-piedra-laberinto-cobre",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piedra-laberinto-cobre.webp",
+   "ancho": 133,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piel",
+   "rareza": "cobre",
+   "id": "material-minotauro-piel-cobre",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piel-cobre.webp",
+   "ancho": 133,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "placa-griega",
+   "rareza": "cobre",
+   "id": "material-minotauro-placa-griega-cobre",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-placa-griega-cobre.webp",
+   "ancho": 134,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "cuerno-toro",
+   "rareza": "bronce",
+   "id": "material-minotauro-cuerno-toro-bronce",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-cuerno-toro-bronce.webp",
+   "ancho": 133,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piedra-laberinto",
+   "rareza": "bronce",
+   "id": "material-minotauro-piedra-laberinto-bronce",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piedra-laberinto-bronce.webp",
+   "ancho": 133,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piel",
+   "rareza": "bronce",
+   "id": "material-minotauro-piel-bronce",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piel-bronce.webp",
+   "ancho": 133,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "placa-griega",
+   "rareza": "bronce",
+   "id": "material-minotauro-placa-griega-bronce",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-placa-griega-bronce.webp",
+   "ancho": 134,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "cuerno-toro",
+   "rareza": "plata",
+   "id": "material-minotauro-cuerno-toro-plata",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-cuerno-toro-plata.webp",
+   "ancho": 133,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piedra-laberinto",
+   "rareza": "plata",
+   "id": "material-minotauro-piedra-laberinto-plata",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piedra-laberinto-plata.webp",
+   "ancho": 134,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piel",
+   "rareza": "plata",
+   "id": "material-minotauro-piel-plata",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piel-plata.webp",
+   "ancho": 133,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "placa-griega",
+   "rareza": "plata",
+   "id": "material-minotauro-placa-griega-plata",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-placa-griega-plata.webp",
+   "ancho": 134,
+   "alto": 524
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "cuerno-toro",
+   "rareza": "oro",
+   "id": "material-minotauro-cuerno-toro-oro",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-cuerno-toro-oro.webp",
+   "ancho": 133,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piedra-laberinto",
+   "rareza": "oro",
+   "id": "material-minotauro-piedra-laberinto-oro",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piedra-laberinto-oro.webp",
+   "ancho": 133,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piel",
+   "rareza": "oro",
+   "id": "material-minotauro-piel-oro",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piel-oro.webp",
+   "ancho": 133,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "placa-griega",
+   "rareza": "oro",
+   "id": "material-minotauro-placa-griega-oro",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-placa-griega-oro.webp",
+   "ancho": 134,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "cuerno-toro",
+   "rareza": "diamante",
+   "id": "material-minotauro-cuerno-toro-diamante",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-cuerno-toro-diamante.webp",
+   "ancho": 133,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piedra-laberinto",
+   "rareza": "diamante",
+   "id": "material-minotauro-piedra-laberinto-diamante",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piedra-laberinto-diamante.webp",
+   "ancho": 133,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piel",
+   "rareza": "diamante",
+   "id": "material-minotauro-piel-diamante",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piel-diamante.webp",
+   "ancho": 133,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "placa-griega",
+   "rareza": "diamante",
+   "id": "material-minotauro-placa-griega-diamante",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-placa-griega-diamante.webp",
+   "ancho": 134,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "cuerno-toro",
+   "rareza": "legendario",
+   "id": "material-minotauro-cuerno-toro-legendario",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-cuerno-toro-legendario.webp",
+   "ancho": 133,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piedra-laberinto",
+   "rareza": "legendario",
+   "id": "material-minotauro-piedra-laberinto-legendario",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piedra-laberinto-legendario.webp",
+   "ancho": 134,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "piel",
+   "rareza": "legendario",
+   "id": "material-minotauro-piel-legendario",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-piel-legendario.webp",
+   "ancho": 133,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "minotauro",
+   "material": "placa-griega",
+   "rareza": "legendario",
+   "id": "material-minotauro-placa-griega-legendario",
+   "ruta": "sprites-inventario/materiales/minotauro/material-minotauro-placa-griega-legendario.webp",
+   "ancho": 134,
+   "alto": 525
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "garra-felina",
+   "rareza": "cobre",
+   "id": "material-tabaxi-garra-felina-cobre",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-garra-felina-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "tela-viajera",
+   "rareza": "cobre",
+   "id": "material-tabaxi-tela-viajera-cobre",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-tela-viajera-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "gema-desierto",
+   "rareza": "cobre",
+   "id": "material-tabaxi-gema-desierto-cobre",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-gema-desierto-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "cascabel",
+   "rareza": "cobre",
+   "id": "material-tabaxi-cascabel-cobre",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-cascabel-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "garra-felina",
+   "rareza": "bronce",
+   "id": "material-tabaxi-garra-felina-bronce",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-garra-felina-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "tela-viajera",
+   "rareza": "bronce",
+   "id": "material-tabaxi-tela-viajera-bronce",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-tela-viajera-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "gema-desierto",
+   "rareza": "bronce",
+   "id": "material-tabaxi-gema-desierto-bronce",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-gema-desierto-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "cascabel",
+   "rareza": "bronce",
+   "id": "material-tabaxi-cascabel-bronce",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-cascabel-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "garra-felina",
+   "rareza": "plata",
+   "id": "material-tabaxi-garra-felina-plata",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-garra-felina-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "tela-viajera",
+   "rareza": "plata",
+   "id": "material-tabaxi-tela-viajera-plata",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-tela-viajera-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "gema-desierto",
+   "rareza": "plata",
+   "id": "material-tabaxi-gema-desierto-plata",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-gema-desierto-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "cascabel",
+   "rareza": "plata",
+   "id": "material-tabaxi-cascabel-plata",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-cascabel-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "garra-felina",
+   "rareza": "oro",
+   "id": "material-tabaxi-garra-felina-oro",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-garra-felina-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "tela-viajera",
+   "rareza": "oro",
+   "id": "material-tabaxi-tela-viajera-oro",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-tela-viajera-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "gema-desierto",
+   "rareza": "oro",
+   "id": "material-tabaxi-gema-desierto-oro",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-gema-desierto-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "cascabel",
+   "rareza": "oro",
+   "id": "material-tabaxi-cascabel-oro",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-cascabel-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "garra-felina",
+   "rareza": "diamante",
+   "id": "material-tabaxi-garra-felina-diamante",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-garra-felina-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "tela-viajera",
+   "rareza": "diamante",
+   "id": "material-tabaxi-tela-viajera-diamante",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-tela-viajera-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "gema-desierto",
+   "rareza": "diamante",
+   "id": "material-tabaxi-gema-desierto-diamante",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-gema-desierto-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "cascabel",
+   "rareza": "diamante",
+   "id": "material-tabaxi-cascabel-diamante",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-cascabel-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "garra-felina",
+   "rareza": "legendario",
+   "id": "material-tabaxi-garra-felina-legendario",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-garra-felina-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "tela-viajera",
+   "rareza": "legendario",
+   "id": "material-tabaxi-tela-viajera-legendario",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-tela-viajera-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "gema-desierto",
+   "rareza": "legendario",
+   "id": "material-tabaxi-gema-desierto-legendario",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-gema-desierto-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "tabaxi",
+   "material": "cascabel",
+   "rareza": "legendario",
+   "id": "material-tabaxi-cascabel-legendario",
+   "ruta": "sprites-inventario/materiales/tabaxi/material-tabaxi-cascabel-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "placa-constructo",
+   "rareza": "cobre",
+   "id": "material-forjado-placa-constructo-cobre",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-placa-constructo-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "nucleo-energia",
+   "rareza": "cobre",
+   "id": "material-forjado-nucleo-energia-cobre",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-nucleo-energia-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "fibra-viva",
+   "rareza": "cobre",
+   "id": "material-forjado-fibra-viva-cobre",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-fibra-viva-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "cristal-runico",
+   "rareza": "cobre",
+   "id": "material-forjado-cristal-runico-cobre",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-cristal-runico-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "placa-constructo",
+   "rareza": "bronce",
+   "id": "material-forjado-placa-constructo-bronce",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-placa-constructo-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "nucleo-energia",
+   "rareza": "bronce",
+   "id": "material-forjado-nucleo-energia-bronce",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-nucleo-energia-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "fibra-viva",
+   "rareza": "bronce",
+   "id": "material-forjado-fibra-viva-bronce",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-fibra-viva-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "cristal-runico",
+   "rareza": "bronce",
+   "id": "material-forjado-cristal-runico-bronce",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-cristal-runico-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "placa-constructo",
+   "rareza": "plata",
+   "id": "material-forjado-placa-constructo-plata",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-placa-constructo-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "nucleo-energia",
+   "rareza": "plata",
+   "id": "material-forjado-nucleo-energia-plata",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-nucleo-energia-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "fibra-viva",
+   "rareza": "plata",
+   "id": "material-forjado-fibra-viva-plata",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-fibra-viva-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "cristal-runico",
+   "rareza": "plata",
+   "id": "material-forjado-cristal-runico-plata",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-cristal-runico-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "placa-constructo",
+   "rareza": "oro",
+   "id": "material-forjado-placa-constructo-oro",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-placa-constructo-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "nucleo-energia",
+   "rareza": "oro",
+   "id": "material-forjado-nucleo-energia-oro",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-nucleo-energia-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "fibra-viva",
+   "rareza": "oro",
+   "id": "material-forjado-fibra-viva-oro",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-fibra-viva-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "cristal-runico",
+   "rareza": "oro",
+   "id": "material-forjado-cristal-runico-oro",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-cristal-runico-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "placa-constructo",
+   "rareza": "diamante",
+   "id": "material-forjado-placa-constructo-diamante",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-placa-constructo-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "nucleo-energia",
+   "rareza": "diamante",
+   "id": "material-forjado-nucleo-energia-diamante",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-nucleo-energia-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "fibra-viva",
+   "rareza": "diamante",
+   "id": "material-forjado-fibra-viva-diamante",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-fibra-viva-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "cristal-runico",
+   "rareza": "diamante",
+   "id": "material-forjado-cristal-runico-diamante",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-cristal-runico-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "placa-constructo",
+   "rareza": "legendario",
+   "id": "material-forjado-placa-constructo-legendario",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-placa-constructo-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "nucleo-energia",
+   "rareza": "legendario",
+   "id": "material-forjado-nucleo-energia-legendario",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-nucleo-energia-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "fibra-viva",
+   "rareza": "legendario",
+   "id": "material-forjado-fibra-viva-legendario",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-fibra-viva-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "forjado",
+   "material": "cristal-runico",
+   "rareza": "legendario",
+   "id": "material-forjado-cristal-runico-legendario",
+   "ruta": "sprites-inventario/materiales/forjado/material-forjado-cristal-runico-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "circuito",
+   "rareza": "cobre",
+   "id": "material-ciborg-circuito-cobre",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-circuito-cobre.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "bateria",
+   "rareza": "cobre",
+   "id": "material-ciborg-bateria-cobre",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-bateria-cobre.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "aleacion",
+   "rareza": "cobre",
+   "id": "material-ciborg-aleacion-cobre",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-aleacion-cobre.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "cable-neon",
+   "rareza": "cobre",
+   "id": "material-ciborg-cable-neon-cobre",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-cable-neon-cobre.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "circuito",
+   "rareza": "bronce",
+   "id": "material-ciborg-circuito-bronce",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-circuito-bronce.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "bateria",
+   "rareza": "bronce",
+   "id": "material-ciborg-bateria-bronce",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-bateria-bronce.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "aleacion",
+   "rareza": "bronce",
+   "id": "material-ciborg-aleacion-bronce",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-aleacion-bronce.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "cable-neon",
+   "rareza": "bronce",
+   "id": "material-ciborg-cable-neon-bronce",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-cable-neon-bronce.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "circuito",
+   "rareza": "plata",
+   "id": "material-ciborg-circuito-plata",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-circuito-plata.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "bateria",
+   "rareza": "plata",
+   "id": "material-ciborg-bateria-plata",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-bateria-plata.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "aleacion",
+   "rareza": "plata",
+   "id": "material-ciborg-aleacion-plata",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-aleacion-plata.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "cable-neon",
+   "rareza": "plata",
+   "id": "material-ciborg-cable-neon-plata",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-cable-neon-plata.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "circuito",
+   "rareza": "oro",
+   "id": "material-ciborg-circuito-oro",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-circuito-oro.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "bateria",
+   "rareza": "oro",
+   "id": "material-ciborg-bateria-oro",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-bateria-oro.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "aleacion",
+   "rareza": "oro",
+   "id": "material-ciborg-aleacion-oro",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-aleacion-oro.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "cable-neon",
+   "rareza": "oro",
+   "id": "material-ciborg-cable-neon-oro",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-cable-neon-oro.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "circuito",
+   "rareza": "diamante",
+   "id": "material-ciborg-circuito-diamante",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-circuito-diamante.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "bateria",
+   "rareza": "diamante",
+   "id": "material-ciborg-bateria-diamante",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-bateria-diamante.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "aleacion",
+   "rareza": "diamante",
+   "id": "material-ciborg-aleacion-diamante",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-aleacion-diamante.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "cable-neon",
+   "rareza": "diamante",
+   "id": "material-ciborg-cable-neon-diamante",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-cable-neon-diamante.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "circuito",
+   "rareza": "legendario",
+   "id": "material-ciborg-circuito-legendario",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-circuito-legendario.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "bateria",
+   "rareza": "legendario",
+   "id": "material-ciborg-bateria-legendario",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-bateria-legendario.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "aleacion",
+   "rareza": "legendario",
+   "id": "material-ciborg-aleacion-legendario",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-aleacion-legendario.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "ciborg",
+   "material": "cable-neon",
+   "rareza": "legendario",
+   "id": "material-ciborg-cable-neon-legendario",
+   "ruta": "sprites-inventario/materiales/ciborg/material-ciborg-cable-neon-legendario.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "escama-pantano",
+   "rareza": "cobre",
+   "id": "material-lagarto-escama-pantano-cobre",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-escama-pantano-cobre.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "colmillo",
+   "rareza": "cobre",
+   "id": "material-lagarto-colmillo-cobre",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-colmillo-cobre.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "hierba-venenosa",
+   "rareza": "cobre",
+   "id": "material-lagarto-hierba-venenosa-cobre",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-hierba-venenosa-cobre.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "cuero-reptil",
+   "rareza": "cobre",
+   "id": "material-lagarto-cuero-reptil-cobre",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-cuero-reptil-cobre.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "escama-pantano",
+   "rareza": "bronce",
+   "id": "material-lagarto-escama-pantano-bronce",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-escama-pantano-bronce.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "colmillo",
+   "rareza": "bronce",
+   "id": "material-lagarto-colmillo-bronce",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-colmillo-bronce.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "hierba-venenosa",
+   "rareza": "bronce",
+   "id": "material-lagarto-hierba-venenosa-bronce",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-hierba-venenosa-bronce.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "cuero-reptil",
+   "rareza": "bronce",
+   "id": "material-lagarto-cuero-reptil-bronce",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-cuero-reptil-bronce.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "escama-pantano",
+   "rareza": "plata",
+   "id": "material-lagarto-escama-pantano-plata",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-escama-pantano-plata.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "colmillo",
+   "rareza": "plata",
+   "id": "material-lagarto-colmillo-plata",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-colmillo-plata.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "hierba-venenosa",
+   "rareza": "plata",
+   "id": "material-lagarto-hierba-venenosa-plata",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-hierba-venenosa-plata.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "cuero-reptil",
+   "rareza": "plata",
+   "id": "material-lagarto-cuero-reptil-plata",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-cuero-reptil-plata.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "escama-pantano",
+   "rareza": "oro",
+   "id": "material-lagarto-escama-pantano-oro",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-escama-pantano-oro.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "colmillo",
+   "rareza": "oro",
+   "id": "material-lagarto-colmillo-oro",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-colmillo-oro.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "hierba-venenosa",
+   "rareza": "oro",
+   "id": "material-lagarto-hierba-venenosa-oro",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-hierba-venenosa-oro.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "cuero-reptil",
+   "rareza": "oro",
+   "id": "material-lagarto-cuero-reptil-oro",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-cuero-reptil-oro.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "escama-pantano",
+   "rareza": "diamante",
+   "id": "material-lagarto-escama-pantano-diamante",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-escama-pantano-diamante.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "colmillo",
+   "rareza": "diamante",
+   "id": "material-lagarto-colmillo-diamante",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-colmillo-diamante.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "hierba-venenosa",
+   "rareza": "diamante",
+   "id": "material-lagarto-hierba-venenosa-diamante",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-hierba-venenosa-diamante.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "cuero-reptil",
+   "rareza": "diamante",
+   "id": "material-lagarto-cuero-reptil-diamante",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-cuero-reptil-diamante.webp",
+   "ancho": 352,
+   "alto": 293
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "escama-pantano",
+   "rareza": "legendario",
+   "id": "material-lagarto-escama-pantano-legendario",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-escama-pantano-legendario.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "colmillo",
+   "rareza": "legendario",
+   "id": "material-lagarto-colmillo-legendario",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-colmillo-legendario.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "hierba-venenosa",
+   "rareza": "legendario",
+   "id": "material-lagarto-hierba-venenosa-legendario",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-hierba-venenosa-legendario.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "lagarto",
+   "material": "cuero-reptil",
+   "rareza": "legendario",
+   "id": "material-lagarto-cuero-reptil-legendario",
+   "ruta": "sprites-inventario/materiales/lagarto/material-lagarto-cuero-reptil-legendario.webp",
+   "ancho": 352,
+   "alto": 294
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "cristal-espacial",
+   "rareza": "cobre",
+   "id": "material-alienigena-cristal-espacial-cobre",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-cristal-espacial-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "membrana-organica",
+   "rareza": "cobre",
+   "id": "material-alienigena-membrana-organica-cobre",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-membrana-organica-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "aleacion-nave",
+   "rareza": "cobre",
+   "id": "material-alienigena-aleacion-nave-cobre",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-aleacion-nave-cobre.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "nucleo-plasma",
+   "rareza": "cobre",
+   "id": "material-alienigena-nucleo-plasma-cobre",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-nucleo-plasma-cobre.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "cristal-espacial",
+   "rareza": "bronce",
+   "id": "material-alienigena-cristal-espacial-bronce",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-cristal-espacial-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "membrana-organica",
+   "rareza": "bronce",
+   "id": "material-alienigena-membrana-organica-bronce",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-membrana-organica-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "aleacion-nave",
+   "rareza": "bronce",
+   "id": "material-alienigena-aleacion-nave-bronce",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-aleacion-nave-bronce.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "nucleo-plasma",
+   "rareza": "bronce",
+   "id": "material-alienigena-nucleo-plasma-bronce",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-nucleo-plasma-bronce.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "cristal-espacial",
+   "rareza": "plata",
+   "id": "material-alienigena-cristal-espacial-plata",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-cristal-espacial-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "membrana-organica",
+   "rareza": "plata",
+   "id": "material-alienigena-membrana-organica-plata",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-membrana-organica-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "aleacion-nave",
+   "rareza": "plata",
+   "id": "material-alienigena-aleacion-nave-plata",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-aleacion-nave-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "nucleo-plasma",
+   "rareza": "plata",
+   "id": "material-alienigena-nucleo-plasma-plata",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-nucleo-plasma-plata.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "cristal-espacial",
+   "rareza": "oro",
+   "id": "material-alienigena-cristal-espacial-oro",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-cristal-espacial-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "membrana-organica",
+   "rareza": "oro",
+   "id": "material-alienigena-membrana-organica-oro",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-membrana-organica-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "aleacion-nave",
+   "rareza": "oro",
+   "id": "material-alienigena-aleacion-nave-oro",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-aleacion-nave-oro.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "nucleo-plasma",
+   "rareza": "oro",
+   "id": "material-alienigena-nucleo-plasma-oro",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-nucleo-plasma-oro.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "cristal-espacial",
+   "rareza": "diamante",
+   "id": "material-alienigena-cristal-espacial-diamante",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-cristal-espacial-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "membrana-organica",
+   "rareza": "diamante",
+   "id": "material-alienigena-membrana-organica-diamante",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-membrana-organica-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "aleacion-nave",
+   "rareza": "diamante",
+   "id": "material-alienigena-aleacion-nave-diamante",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-aleacion-nave-diamante.webp",
+   "ancho": 266,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "nucleo-plasma",
+   "rareza": "diamante",
+   "id": "material-alienigena-nucleo-plasma-diamante",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-nucleo-plasma-diamante.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "cristal-espacial",
+   "rareza": "legendario",
+   "id": "material-alienigena-cristal-espacial-legendario",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-cristal-espacial-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "membrana-organica",
+   "rareza": "legendario",
+   "id": "material-alienigena-membrana-organica-legendario",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-membrana-organica-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "aleacion-nave",
+   "rareza": "legendario",
+   "id": "material-alienigena-aleacion-nave-legendario",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-aleacion-nave-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "material",
+   "raza": "alienigena",
+   "material": "nucleo-plasma",
+   "rareza": "legendario",
+   "id": "material-alienigena-nucleo-plasma-legendario",
+   "ruta": "sprites-inventario/materiales/alienigena/material-alienigena-nucleo-plasma-legendario.webp",
+   "ancho": 267,
+   "alto": 400
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "elfo",
+   "rareza": "cobre",
+   "id": "gema-exp-elfo-cobre",
+   "ruta": "sprites-inventario/gemas-exp/elfo/gema-exp-elfo-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "elfo",
+   "rareza": "bronce",
+   "id": "gema-exp-elfo-bronce",
+   "ruta": "sprites-inventario/gemas-exp/elfo/gema-exp-elfo-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "elfo",
+   "rareza": "plata",
+   "id": "gema-exp-elfo-plata",
+   "ruta": "sprites-inventario/gemas-exp/elfo/gema-exp-elfo-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "elfo",
+   "rareza": "oro",
+   "id": "gema-exp-elfo-oro",
+   "ruta": "sprites-inventario/gemas-exp/elfo/gema-exp-elfo-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "elfo",
+   "rareza": "diamante",
+   "id": "gema-exp-elfo-diamante",
+   "ruta": "sprites-inventario/gemas-exp/elfo/gema-exp-elfo-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "elfo",
+   "rareza": "legendario",
+   "id": "gema-exp-elfo-legendario",
+   "ruta": "sprites-inventario/gemas-exp/elfo/gema-exp-elfo-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "enano",
+   "rareza": "cobre",
+   "id": "gema-exp-enano-cobre",
+   "ruta": "sprites-inventario/gemas-exp/enano/gema-exp-enano-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "enano",
+   "rareza": "bronce",
+   "id": "gema-exp-enano-bronce",
+   "ruta": "sprites-inventario/gemas-exp/enano/gema-exp-enano-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "enano",
+   "rareza": "plata",
+   "id": "gema-exp-enano-plata",
+   "ruta": "sprites-inventario/gemas-exp/enano/gema-exp-enano-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "enano",
+   "rareza": "oro",
+   "id": "gema-exp-enano-oro",
+   "ruta": "sprites-inventario/gemas-exp/enano/gema-exp-enano-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "enano",
+   "rareza": "diamante",
+   "id": "gema-exp-enano-diamante",
+   "ruta": "sprites-inventario/gemas-exp/enano/gema-exp-enano-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "enano",
+   "rareza": "legendario",
+   "id": "gema-exp-enano-legendario",
+   "ruta": "sprites-inventario/gemas-exp/enano/gema-exp-enano-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "humano",
+   "rareza": "cobre",
+   "id": "gema-exp-humano-cobre",
+   "ruta": "sprites-inventario/gemas-exp/humano/gema-exp-humano-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "humano",
+   "rareza": "bronce",
+   "id": "gema-exp-humano-bronce",
+   "ruta": "sprites-inventario/gemas-exp/humano/gema-exp-humano-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "humano",
+   "rareza": "plata",
+   "id": "gema-exp-humano-plata",
+   "ruta": "sprites-inventario/gemas-exp/humano/gema-exp-humano-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "humano",
+   "rareza": "oro",
+   "id": "gema-exp-humano-oro",
+   "ruta": "sprites-inventario/gemas-exp/humano/gema-exp-humano-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "humano",
+   "rareza": "diamante",
+   "id": "gema-exp-humano-diamante",
+   "ruta": "sprites-inventario/gemas-exp/humano/gema-exp-humano-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "humano",
+   "rareza": "legendario",
+   "id": "gema-exp-humano-legendario",
+   "ruta": "sprites-inventario/gemas-exp/humano/gema-exp-humano-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "orco",
+   "rareza": "cobre",
+   "id": "gema-exp-orco-cobre",
+   "ruta": "sprites-inventario/gemas-exp/orco/gema-exp-orco-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "orco",
+   "rareza": "bronce",
+   "id": "gema-exp-orco-bronce",
+   "ruta": "sprites-inventario/gemas-exp/orco/gema-exp-orco-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "orco",
+   "rareza": "plata",
+   "id": "gema-exp-orco-plata",
+   "ruta": "sprites-inventario/gemas-exp/orco/gema-exp-orco-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "orco",
+   "rareza": "oro",
+   "id": "gema-exp-orco-oro",
+   "ruta": "sprites-inventario/gemas-exp/orco/gema-exp-orco-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "orco",
+   "rareza": "diamante",
+   "id": "gema-exp-orco-diamante",
+   "ruta": "sprites-inventario/gemas-exp/orco/gema-exp-orco-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "orco",
+   "rareza": "legendario",
+   "id": "gema-exp-orco-legendario",
+   "ruta": "sprites-inventario/gemas-exp/orco/gema-exp-orco-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "draconido",
+   "rareza": "cobre",
+   "id": "gema-exp-draconido-cobre",
+   "ruta": "sprites-inventario/gemas-exp/draconido/gema-exp-draconido-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "draconido",
+   "rareza": "bronce",
+   "id": "gema-exp-draconido-bronce",
+   "ruta": "sprites-inventario/gemas-exp/draconido/gema-exp-draconido-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "draconido",
+   "rareza": "plata",
+   "id": "gema-exp-draconido-plata",
+   "ruta": "sprites-inventario/gemas-exp/draconido/gema-exp-draconido-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "draconido",
+   "rareza": "oro",
+   "id": "gema-exp-draconido-oro",
+   "ruta": "sprites-inventario/gemas-exp/draconido/gema-exp-draconido-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "draconido",
+   "rareza": "diamante",
+   "id": "gema-exp-draconido-diamante",
+   "ruta": "sprites-inventario/gemas-exp/draconido/gema-exp-draconido-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "draconido",
+   "rareza": "legendario",
+   "id": "gema-exp-draconido-legendario",
+   "ruta": "sprites-inventario/gemas-exp/draconido/gema-exp-draconido-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "goblin",
+   "rareza": "cobre",
+   "id": "gema-exp-goblin-cobre",
+   "ruta": "sprites-inventario/gemas-exp/goblin/gema-exp-goblin-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "goblin",
+   "rareza": "bronce",
+   "id": "gema-exp-goblin-bronce",
+   "ruta": "sprites-inventario/gemas-exp/goblin/gema-exp-goblin-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "goblin",
+   "rareza": "plata",
+   "id": "gema-exp-goblin-plata",
+   "ruta": "sprites-inventario/gemas-exp/goblin/gema-exp-goblin-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "goblin",
+   "rareza": "oro",
+   "id": "gema-exp-goblin-oro",
+   "ruta": "sprites-inventario/gemas-exp/goblin/gema-exp-goblin-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "goblin",
+   "rareza": "diamante",
+   "id": "gema-exp-goblin-diamante",
+   "ruta": "sprites-inventario/gemas-exp/goblin/gema-exp-goblin-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "goblin",
+   "rareza": "legendario",
+   "id": "gema-exp-goblin-legendario",
+   "ruta": "sprites-inventario/gemas-exp/goblin/gema-exp-goblin-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "mediano",
+   "rareza": "cobre",
+   "id": "gema-exp-mediano-cobre",
+   "ruta": "sprites-inventario/gemas-exp/mediano/gema-exp-mediano-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "mediano",
+   "rareza": "bronce",
+   "id": "gema-exp-mediano-bronce",
+   "ruta": "sprites-inventario/gemas-exp/mediano/gema-exp-mediano-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "mediano",
+   "rareza": "plata",
+   "id": "gema-exp-mediano-plata",
+   "ruta": "sprites-inventario/gemas-exp/mediano/gema-exp-mediano-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "mediano",
+   "rareza": "oro",
+   "id": "gema-exp-mediano-oro",
+   "ruta": "sprites-inventario/gemas-exp/mediano/gema-exp-mediano-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "mediano",
+   "rareza": "diamante",
+   "id": "gema-exp-mediano-diamante",
+   "ruta": "sprites-inventario/gemas-exp/mediano/gema-exp-mediano-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "mediano",
+   "rareza": "legendario",
+   "id": "gema-exp-mediano-legendario",
+   "ruta": "sprites-inventario/gemas-exp/mediano/gema-exp-mediano-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "gnomo",
+   "rareza": "cobre",
+   "id": "gema-exp-gnomo-cobre",
+   "ruta": "sprites-inventario/gemas-exp/gnomo/gema-exp-gnomo-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "gnomo",
+   "rareza": "bronce",
+   "id": "gema-exp-gnomo-bronce",
+   "ruta": "sprites-inventario/gemas-exp/gnomo/gema-exp-gnomo-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "gnomo",
+   "rareza": "plata",
+   "id": "gema-exp-gnomo-plata",
+   "ruta": "sprites-inventario/gemas-exp/gnomo/gema-exp-gnomo-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "gnomo",
+   "rareza": "oro",
+   "id": "gema-exp-gnomo-oro",
+   "ruta": "sprites-inventario/gemas-exp/gnomo/gema-exp-gnomo-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "gnomo",
+   "rareza": "diamante",
+   "id": "gema-exp-gnomo-diamante",
+   "ruta": "sprites-inventario/gemas-exp/gnomo/gema-exp-gnomo-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "gnomo",
+   "rareza": "legendario",
+   "id": "gema-exp-gnomo-legendario",
+   "ruta": "sprites-inventario/gemas-exp/gnomo/gema-exp-gnomo-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tiefling",
+   "rareza": "cobre",
+   "id": "gema-exp-tiefling-cobre",
+   "ruta": "sprites-inventario/gemas-exp/tiefling/gema-exp-tiefling-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tiefling",
+   "rareza": "bronce",
+   "id": "gema-exp-tiefling-bronce",
+   "ruta": "sprites-inventario/gemas-exp/tiefling/gema-exp-tiefling-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tiefling",
+   "rareza": "plata",
+   "id": "gema-exp-tiefling-plata",
+   "ruta": "sprites-inventario/gemas-exp/tiefling/gema-exp-tiefling-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tiefling",
+   "rareza": "oro",
+   "id": "gema-exp-tiefling-oro",
+   "ruta": "sprites-inventario/gemas-exp/tiefling/gema-exp-tiefling-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tiefling",
+   "rareza": "diamante",
+   "id": "gema-exp-tiefling-diamante",
+   "ruta": "sprites-inventario/gemas-exp/tiefling/gema-exp-tiefling-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tiefling",
+   "rareza": "legendario",
+   "id": "gema-exp-tiefling-legendario",
+   "ruta": "sprites-inventario/gemas-exp/tiefling/gema-exp-tiefling-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "minotauro",
+   "rareza": "cobre",
+   "id": "gema-exp-minotauro-cobre",
+   "ruta": "sprites-inventario/gemas-exp/minotauro/gema-exp-minotauro-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "minotauro",
+   "rareza": "bronce",
+   "id": "gema-exp-minotauro-bronce",
+   "ruta": "sprites-inventario/gemas-exp/minotauro/gema-exp-minotauro-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "minotauro",
+   "rareza": "plata",
+   "id": "gema-exp-minotauro-plata",
+   "ruta": "sprites-inventario/gemas-exp/minotauro/gema-exp-minotauro-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "minotauro",
+   "rareza": "oro",
+   "id": "gema-exp-minotauro-oro",
+   "ruta": "sprites-inventario/gemas-exp/minotauro/gema-exp-minotauro-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "minotauro",
+   "rareza": "diamante",
+   "id": "gema-exp-minotauro-diamante",
+   "ruta": "sprites-inventario/gemas-exp/minotauro/gema-exp-minotauro-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "minotauro",
+   "rareza": "legendario",
+   "id": "gema-exp-minotauro-legendario",
+   "ruta": "sprites-inventario/gemas-exp/minotauro/gema-exp-minotauro-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tabaxi",
+   "rareza": "cobre",
+   "id": "gema-exp-tabaxi-cobre",
+   "ruta": "sprites-inventario/gemas-exp/tabaxi/gema-exp-tabaxi-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tabaxi",
+   "rareza": "bronce",
+   "id": "gema-exp-tabaxi-bronce",
+   "ruta": "sprites-inventario/gemas-exp/tabaxi/gema-exp-tabaxi-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tabaxi",
+   "rareza": "plata",
+   "id": "gema-exp-tabaxi-plata",
+   "ruta": "sprites-inventario/gemas-exp/tabaxi/gema-exp-tabaxi-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tabaxi",
+   "rareza": "oro",
+   "id": "gema-exp-tabaxi-oro",
+   "ruta": "sprites-inventario/gemas-exp/tabaxi/gema-exp-tabaxi-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tabaxi",
+   "rareza": "diamante",
+   "id": "gema-exp-tabaxi-diamante",
+   "ruta": "sprites-inventario/gemas-exp/tabaxi/gema-exp-tabaxi-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "tabaxi",
+   "rareza": "legendario",
+   "id": "gema-exp-tabaxi-legendario",
+   "ruta": "sprites-inventario/gemas-exp/tabaxi/gema-exp-tabaxi-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "forjado",
+   "rareza": "cobre",
+   "id": "gema-exp-forjado-cobre",
+   "ruta": "sprites-inventario/gemas-exp/forjado/gema-exp-forjado-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "forjado",
+   "rareza": "bronce",
+   "id": "gema-exp-forjado-bronce",
+   "ruta": "sprites-inventario/gemas-exp/forjado/gema-exp-forjado-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "forjado",
+   "rareza": "plata",
+   "id": "gema-exp-forjado-plata",
+   "ruta": "sprites-inventario/gemas-exp/forjado/gema-exp-forjado-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "forjado",
+   "rareza": "oro",
+   "id": "gema-exp-forjado-oro",
+   "ruta": "sprites-inventario/gemas-exp/forjado/gema-exp-forjado-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "forjado",
+   "rareza": "diamante",
+   "id": "gema-exp-forjado-diamante",
+   "ruta": "sprites-inventario/gemas-exp/forjado/gema-exp-forjado-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "forjado",
+   "rareza": "legendario",
+   "id": "gema-exp-forjado-legendario",
+   "ruta": "sprites-inventario/gemas-exp/forjado/gema-exp-forjado-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "ciborg",
+   "rareza": "cobre",
+   "id": "gema-exp-ciborg-cobre",
+   "ruta": "sprites-inventario/gemas-exp/ciborg/gema-exp-ciborg-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "ciborg",
+   "rareza": "bronce",
+   "id": "gema-exp-ciborg-bronce",
+   "ruta": "sprites-inventario/gemas-exp/ciborg/gema-exp-ciborg-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "ciborg",
+   "rareza": "plata",
+   "id": "gema-exp-ciborg-plata",
+   "ruta": "sprites-inventario/gemas-exp/ciborg/gema-exp-ciborg-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "ciborg",
+   "rareza": "oro",
+   "id": "gema-exp-ciborg-oro",
+   "ruta": "sprites-inventario/gemas-exp/ciborg/gema-exp-ciborg-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "ciborg",
+   "rareza": "diamante",
+   "id": "gema-exp-ciborg-diamante",
+   "ruta": "sprites-inventario/gemas-exp/ciborg/gema-exp-ciborg-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "ciborg",
+   "rareza": "legendario",
+   "id": "gema-exp-ciborg-legendario",
+   "ruta": "sprites-inventario/gemas-exp/ciborg/gema-exp-ciborg-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "lagarto",
+   "rareza": "cobre",
+   "id": "gema-exp-lagarto-cobre",
+   "ruta": "sprites-inventario/gemas-exp/lagarto/gema-exp-lagarto-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "lagarto",
+   "rareza": "bronce",
+   "id": "gema-exp-lagarto-bronce",
+   "ruta": "sprites-inventario/gemas-exp/lagarto/gema-exp-lagarto-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "lagarto",
+   "rareza": "plata",
+   "id": "gema-exp-lagarto-plata",
+   "ruta": "sprites-inventario/gemas-exp/lagarto/gema-exp-lagarto-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "lagarto",
+   "rareza": "oro",
+   "id": "gema-exp-lagarto-oro",
+   "ruta": "sprites-inventario/gemas-exp/lagarto/gema-exp-lagarto-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "lagarto",
+   "rareza": "diamante",
+   "id": "gema-exp-lagarto-diamante",
+   "ruta": "sprites-inventario/gemas-exp/lagarto/gema-exp-lagarto-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "lagarto",
+   "rareza": "legendario",
+   "id": "gema-exp-lagarto-legendario",
+   "ruta": "sprites-inventario/gemas-exp/lagarto/gema-exp-lagarto-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "alienigena",
+   "rareza": "cobre",
+   "id": "gema-exp-alienigena-cobre",
+   "ruta": "sprites-inventario/gemas-exp/alienigena/gema-exp-alienigena-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "alienigena",
+   "rareza": "bronce",
+   "id": "gema-exp-alienigena-bronce",
+   "ruta": "sprites-inventario/gemas-exp/alienigena/gema-exp-alienigena-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "alienigena",
+   "rareza": "plata",
+   "id": "gema-exp-alienigena-plata",
+   "ruta": "sprites-inventario/gemas-exp/alienigena/gema-exp-alienigena-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "alienigena",
+   "rareza": "oro",
+   "id": "gema-exp-alienigena-oro",
+   "ruta": "sprites-inventario/gemas-exp/alienigena/gema-exp-alienigena-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "alienigena",
+   "rareza": "diamante",
+   "id": "gema-exp-alienigena-diamante",
+   "ruta": "sprites-inventario/gemas-exp/alienigena/gema-exp-alienigena-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-exp",
+   "raza": "alienigena",
+   "rareza": "legendario",
+   "id": "gema-exp-alienigena-legendario",
+   "ruta": "sprites-inventario/gemas-exp/alienigena/gema-exp-alienigena-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "casco",
+   "rareza": "cobre",
+   "id": "gema-atributo-casco-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/casco/gema-atributo-casco-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "casco",
+   "rareza": "bronce",
+   "id": "gema-atributo-casco-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/casco/gema-atributo-casco-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "casco",
+   "rareza": "plata",
+   "id": "gema-atributo-casco-plata",
+   "ruta": "sprites-inventario/gemas-atributos/casco/gema-atributo-casco-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "casco",
+   "rareza": "oro",
+   "id": "gema-atributo-casco-oro",
+   "ruta": "sprites-inventario/gemas-atributos/casco/gema-atributo-casco-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "casco",
+   "rareza": "diamante",
+   "id": "gema-atributo-casco-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/casco/gema-atributo-casco-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "casco",
+   "rareza": "legendario",
+   "id": "gema-atributo-casco-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/casco/gema-atributo-casco-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pechera",
+   "rareza": "cobre",
+   "id": "gema-atributo-pechera-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/pechera/gema-atributo-pechera-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pechera",
+   "rareza": "bronce",
+   "id": "gema-atributo-pechera-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/pechera/gema-atributo-pechera-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pechera",
+   "rareza": "plata",
+   "id": "gema-atributo-pechera-plata",
+   "ruta": "sprites-inventario/gemas-atributos/pechera/gema-atributo-pechera-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pechera",
+   "rareza": "oro",
+   "id": "gema-atributo-pechera-oro",
+   "ruta": "sprites-inventario/gemas-atributos/pechera/gema-atributo-pechera-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pechera",
+   "rareza": "diamante",
+   "id": "gema-atributo-pechera-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/pechera/gema-atributo-pechera-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pechera",
+   "rareza": "legendario",
+   "id": "gema-atributo-pechera-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/pechera/gema-atributo-pechera-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "hombreras",
+   "rareza": "cobre",
+   "id": "gema-atributo-hombreras-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/hombreras/gema-atributo-hombreras-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "hombreras",
+   "rareza": "bronce",
+   "id": "gema-atributo-hombreras-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/hombreras/gema-atributo-hombreras-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "hombreras",
+   "rareza": "plata",
+   "id": "gema-atributo-hombreras-plata",
+   "ruta": "sprites-inventario/gemas-atributos/hombreras/gema-atributo-hombreras-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "hombreras",
+   "rareza": "oro",
+   "id": "gema-atributo-hombreras-oro",
+   "ruta": "sprites-inventario/gemas-atributos/hombreras/gema-atributo-hombreras-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "hombreras",
+   "rareza": "diamante",
+   "id": "gema-atributo-hombreras-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/hombreras/gema-atributo-hombreras-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "hombreras",
+   "rareza": "legendario",
+   "id": "gema-atributo-hombreras-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/hombreras/gema-atributo-hombreras-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "guantes",
+   "rareza": "cobre",
+   "id": "gema-atributo-guantes-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/guantes/gema-atributo-guantes-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "guantes",
+   "rareza": "bronce",
+   "id": "gema-atributo-guantes-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/guantes/gema-atributo-guantes-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "guantes",
+   "rareza": "plata",
+   "id": "gema-atributo-guantes-plata",
+   "ruta": "sprites-inventario/gemas-atributos/guantes/gema-atributo-guantes-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "guantes",
+   "rareza": "oro",
+   "id": "gema-atributo-guantes-oro",
+   "ruta": "sprites-inventario/gemas-atributos/guantes/gema-atributo-guantes-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "guantes",
+   "rareza": "diamante",
+   "id": "gema-atributo-guantes-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/guantes/gema-atributo-guantes-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "guantes",
+   "rareza": "legendario",
+   "id": "gema-atributo-guantes-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/guantes/gema-atributo-guantes-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "botas",
+   "rareza": "cobre",
+   "id": "gema-atributo-botas-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/botas/gema-atributo-botas-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "botas",
+   "rareza": "bronce",
+   "id": "gema-atributo-botas-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/botas/gema-atributo-botas-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "botas",
+   "rareza": "plata",
+   "id": "gema-atributo-botas-plata",
+   "ruta": "sprites-inventario/gemas-atributos/botas/gema-atributo-botas-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "botas",
+   "rareza": "oro",
+   "id": "gema-atributo-botas-oro",
+   "ruta": "sprites-inventario/gemas-atributos/botas/gema-atributo-botas-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "botas",
+   "rareza": "diamante",
+   "id": "gema-atributo-botas-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/botas/gema-atributo-botas-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "botas",
+   "rareza": "legendario",
+   "id": "gema-atributo-botas-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/botas/gema-atributo-botas-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "collar",
+   "rareza": "cobre",
+   "id": "gema-atributo-collar-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/collar/gema-atributo-collar-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "collar",
+   "rareza": "bronce",
+   "id": "gema-atributo-collar-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/collar/gema-atributo-collar-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "collar",
+   "rareza": "plata",
+   "id": "gema-atributo-collar-plata",
+   "ruta": "sprites-inventario/gemas-atributos/collar/gema-atributo-collar-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "collar",
+   "rareza": "oro",
+   "id": "gema-atributo-collar-oro",
+   "ruta": "sprites-inventario/gemas-atributos/collar/gema-atributo-collar-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "collar",
+   "rareza": "diamante",
+   "id": "gema-atributo-collar-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/collar/gema-atributo-collar-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "collar",
+   "rareza": "legendario",
+   "id": "gema-atributo-collar-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/collar/gema-atributo-collar-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazalete",
+   "rareza": "cobre",
+   "id": "gema-atributo-brazalete-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/brazalete/gema-atributo-brazalete-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazalete",
+   "rareza": "bronce",
+   "id": "gema-atributo-brazalete-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/brazalete/gema-atributo-brazalete-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazalete",
+   "rareza": "plata",
+   "id": "gema-atributo-brazalete-plata",
+   "ruta": "sprites-inventario/gemas-atributos/brazalete/gema-atributo-brazalete-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazalete",
+   "rareza": "oro",
+   "id": "gema-atributo-brazalete-oro",
+   "ruta": "sprites-inventario/gemas-atributos/brazalete/gema-atributo-brazalete-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazalete",
+   "rareza": "diamante",
+   "id": "gema-atributo-brazalete-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/brazalete/gema-atributo-brazalete-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazalete",
+   "rareza": "legendario",
+   "id": "gema-atributo-brazalete-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/brazalete/gema-atributo-brazalete-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "cinturon",
+   "rareza": "cobre",
+   "id": "gema-atributo-cinturon-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/cinturon/gema-atributo-cinturon-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "cinturon",
+   "rareza": "bronce",
+   "id": "gema-atributo-cinturon-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/cinturon/gema-atributo-cinturon-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "cinturon",
+   "rareza": "plata",
+   "id": "gema-atributo-cinturon-plata",
+   "ruta": "sprites-inventario/gemas-atributos/cinturon/gema-atributo-cinturon-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "cinturon",
+   "rareza": "oro",
+   "id": "gema-atributo-cinturon-oro",
+   "ruta": "sprites-inventario/gemas-atributos/cinturon/gema-atributo-cinturon-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "cinturon",
+   "rareza": "diamante",
+   "id": "gema-atributo-cinturon-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/cinturon/gema-atributo-cinturon-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "cinturon",
+   "rareza": "legendario",
+   "id": "gema-atributo-cinturon-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/cinturon/gema-atributo-cinturon-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "escudo",
+   "rareza": "cobre",
+   "id": "gema-atributo-escudo-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/escudo/gema-atributo-escudo-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "escudo",
+   "rareza": "bronce",
+   "id": "gema-atributo-escudo-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/escudo/gema-atributo-escudo-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "escudo",
+   "rareza": "plata",
+   "id": "gema-atributo-escudo-plata",
+   "ruta": "sprites-inventario/gemas-atributos/escudo/gema-atributo-escudo-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "escudo",
+   "rareza": "oro",
+   "id": "gema-atributo-escudo-oro",
+   "ruta": "sprites-inventario/gemas-atributos/escudo/gema-atributo-escudo-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "escudo",
+   "rareza": "diamante",
+   "id": "gema-atributo-escudo-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/escudo/gema-atributo-escudo-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "escudo",
+   "rareza": "legendario",
+   "id": "gema-atributo-escudo-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/escudo/gema-atributo-escudo-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "arma",
+   "rareza": "cobre",
+   "id": "gema-atributo-arma-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/arma/gema-atributo-arma-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "arma",
+   "rareza": "bronce",
+   "id": "gema-atributo-arma-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/arma/gema-atributo-arma-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "arma",
+   "rareza": "plata",
+   "id": "gema-atributo-arma-plata",
+   "ruta": "sprites-inventario/gemas-atributos/arma/gema-atributo-arma-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "arma",
+   "rareza": "oro",
+   "id": "gema-atributo-arma-oro",
+   "ruta": "sprites-inventario/gemas-atributos/arma/gema-atributo-arma-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "arma",
+   "rareza": "diamante",
+   "id": "gema-atributo-arma-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/arma/gema-atributo-arma-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "arma",
+   "rareza": "legendario",
+   "id": "gema-atributo-arma-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/arma/gema-atributo-arma-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pendientes",
+   "rareza": "cobre",
+   "id": "gema-atributo-pendientes-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/pendientes/gema-atributo-pendientes-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pendientes",
+   "rareza": "bronce",
+   "id": "gema-atributo-pendientes-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/pendientes/gema-atributo-pendientes-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pendientes",
+   "rareza": "plata",
+   "id": "gema-atributo-pendientes-plata",
+   "ruta": "sprites-inventario/gemas-atributos/pendientes/gema-atributo-pendientes-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pendientes",
+   "rareza": "oro",
+   "id": "gema-atributo-pendientes-oro",
+   "ruta": "sprites-inventario/gemas-atributos/pendientes/gema-atributo-pendientes-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pendientes",
+   "rareza": "diamante",
+   "id": "gema-atributo-pendientes-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/pendientes/gema-atributo-pendientes-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "pendientes",
+   "rareza": "legendario",
+   "id": "gema-atributo-pendientes-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/pendientes/gema-atributo-pendientes-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazales",
+   "rareza": "cobre",
+   "id": "gema-atributo-brazales-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/brazales/gema-atributo-brazales-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazales",
+   "rareza": "bronce",
+   "id": "gema-atributo-brazales-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/brazales/gema-atributo-brazales-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazales",
+   "rareza": "plata",
+   "id": "gema-atributo-brazales-plata",
+   "ruta": "sprites-inventario/gemas-atributos/brazales/gema-atributo-brazales-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazales",
+   "rareza": "oro",
+   "id": "gema-atributo-brazales-oro",
+   "ruta": "sprites-inventario/gemas-atributos/brazales/gema-atributo-brazales-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazales",
+   "rareza": "diamante",
+   "id": "gema-atributo-brazales-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/brazales/gema-atributo-brazales-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "brazales",
+   "rareza": "legendario",
+   "id": "gema-atributo-brazales-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/brazales/gema-atributo-brazales-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "anillo",
+   "rareza": "cobre",
+   "id": "gema-atributo-anillo-cobre",
+   "ruta": "sprites-inventario/gemas-atributos/anillo/gema-atributo-anillo-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "anillo",
+   "rareza": "bronce",
+   "id": "gema-atributo-anillo-bronce",
+   "ruta": "sprites-inventario/gemas-atributos/anillo/gema-atributo-anillo-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "anillo",
+   "rareza": "plata",
+   "id": "gema-atributo-anillo-plata",
+   "ruta": "sprites-inventario/gemas-atributos/anillo/gema-atributo-anillo-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "anillo",
+   "rareza": "oro",
+   "id": "gema-atributo-anillo-oro",
+   "ruta": "sprites-inventario/gemas-atributos/anillo/gema-atributo-anillo-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "anillo",
+   "rareza": "diamante",
+   "id": "gema-atributo-anillo-diamante",
+   "ruta": "sprites-inventario/gemas-atributos/anillo/gema-atributo-anillo-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "gema-atributo",
+   "pieza": "anillo",
+   "rareza": "legendario",
+   "id": "gema-atributo-anillo-legendario",
+   "ruta": "sprites-inventario/gemas-atributos/anillo/gema-atributo-anillo-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "pergamino-probabilidad",
+   "rareza": "cobre",
+   "id": "pergamino-probabilidad-cobre",
+   "ruta": "sprites-inventario/pergaminos/pergamino-probabilidad-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "pergamino-probabilidad",
+   "rareza": "bronce",
+   "id": "pergamino-probabilidad-bronce",
+   "ruta": "sprites-inventario/pergaminos/pergamino-probabilidad-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "pergamino-probabilidad",
+   "rareza": "plata",
+   "id": "pergamino-probabilidad-plata",
+   "ruta": "sprites-inventario/pergaminos/pergamino-probabilidad-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "pergamino-probabilidad",
+   "rareza": "oro",
+   "id": "pergamino-probabilidad-oro",
+   "ruta": "sprites-inventario/pergaminos/pergamino-probabilidad-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "pergamino-probabilidad",
+   "rareza": "diamante",
+   "id": "pergamino-probabilidad-diamante",
+   "ruta": "sprites-inventario/pergaminos/pergamino-probabilidad-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "pergamino-probabilidad",
+   "rareza": "legendario",
+   "id": "pergamino-probabilidad-legendario",
+   "ruta": "sprites-inventario/pergaminos/pergamino-probabilidad-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "pergamino-fusion-segura",
+   "rareza": null,
+   "nota": "sexto diseno elegido por Yordi",
+   "id": "pergamino-fusion-segura",
+   "ruta": "sprites-inventario/pergaminos/pergamino-fusion-segura.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "consumible",
+   "rareza": "cobre",
+   "nota": "universal, sin raza; sin pocion de vida extra",
+   "id": "consumible-cobre",
+   "ruta": "sprites-inventario/consumibles/consumible-cobre.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "consumible",
+   "rareza": "bronce",
+   "nota": "universal, sin raza; sin pocion de vida extra",
+   "id": "consumible-bronce",
+   "ruta": "sprites-inventario/consumibles/consumible-bronce.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "consumible",
+   "rareza": "plata",
+   "nota": "universal, sin raza; sin pocion de vida extra",
+   "id": "consumible-plata",
+   "ruta": "sprites-inventario/consumibles/consumible-plata.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "consumible",
+   "rareza": "oro",
+   "nota": "universal, sin raza; sin pocion de vida extra",
+   "id": "consumible-oro",
+   "ruta": "sprites-inventario/consumibles/consumible-oro.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "consumible",
+   "rareza": "diamante",
+   "nota": "universal, sin raza; sin pocion de vida extra",
+   "id": "consumible-diamante",
+   "ruta": "sprites-inventario/consumibles/consumible-diamante.webp",
+   "ancho": 355,
+   "alto": 533
+  },
+  {
+   "tipo": "consumible",
+   "rareza": "legendario",
+   "nota": "universal, sin raza; sin pocion de vida extra",
+   "id": "consumible-legendario",
+   "ruta": "sprites-inventario/consumibles/consumible-legendario.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "icono-energia",
+   "rareza": null,
+   "nota": "piedra/cristal elegida por Yordi",
+   "id": "icono-energia",
+   "ruta": "sprites-inventario/iconos/icono-energia.webp",
+   "ancho": 356,
+   "alto": 533
+  },
+  {
+   "tipo": "icono-tick",
+   "rareza": null,
+   "nota": "segunda moneda, centro abajo con vela, elegida por Yordi",
+   "id": "icono-tick",
+   "ruta": "sprites-inventario/iconos/icono-tick.webp",
+   "ancho": 355,
+   "alto": 533
+  }
+ ]
+}
