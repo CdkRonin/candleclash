@@ -21,3 +21,6 @@ preview, un cambio por vez, con respaldo, sin tocar lo aprobado ni lo que
 Yordi dijo «déjalo así», sin bajar calidad visual por rendimiento, verificando
 y con veredicto A05 antes de producción. Si la mejora toca economía, balance,
 precios o un diseño cerrado, se propone, no se aplica.
+Alcance del permiso: desde lo más mínimo hasta lo más grande, si Claude cree
+o piensa que puede mejorarlo, que lo haga, con las guardas de arriba. Solo si
+la mejora contradice algo aprobado/cerrado, se propone en vez de aplicarse.
