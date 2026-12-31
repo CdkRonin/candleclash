@@ -2,8 +2,11 @@
 
 Juego web en español de Yordi. Antes de tocar código, lee COMPLETOS, en orden:
 `claude-contexto/01-estado-y-reglas.md`, `02-sistemas-2026-12-31.md`,
-`03-sprites-inventario.md`, `04-tareas-claude.md`, `05-seguridad-y-limites.md`
-y `06-herramientas-y-procesos.md`. Lo marcado PROPUESTO no es decisión; lo
+`03-sprites-inventario.md`, `04-tareas-claude.md`, `05-seguridad-y-limites.md`,
+`06-herramientas-y-procesos.md` y `07-herramientas-claude-auditadas.md`
+(seguro/dudoso/prohibido de la auditoría TikTok 2026-12-31: instalar solo
+lo seguro, uno por uno en aislado; OmniRoute, PAL MCP, curl|sh, .exe
+sueltos y MCP falsos están prohibidos). Lo marcado PROPUESTO no es decisión; lo
 APROBADO no se cambia sin visto bueno de Yordi.
 
 Reglas duras: español corto; una tarea a la vez con tarjeta cerrada; rama y
