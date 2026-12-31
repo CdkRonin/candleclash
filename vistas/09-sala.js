@@ -1,7 +1,8 @@
 document.currentScript.outerHTML = `<div id="view-inventory" class="hidden">
 <link href="css/sala.css?v=20261224-equipar2" rel="stylesheet">
+<link href="css/catalogo.css?v=20261231-catalogo" rel="stylesheet">
 <div id="inv-scene"></div><div id="inv-vignette"></div>
-<div id="inv-top"><div><h2>SALA DE <span>EQUIPO</span></h2><p id="inv-status">Cargando la sala…</p><div id="inv-racebar"><label for="inv-race-select">Personaje:</label><select id="inv-race-select" onchange="invJumpRace(this.value)"></select></div></div><button id="inv-exit" onclick="showView('view-lobby')">✕ Salir</button></div>
+<div id="inv-top"><div><h2>SALA DE <span>EQUIPO</span></h2><p id="inv-status">Cargando la sala…</p><div id="inv-racebar"><label for="inv-race-select">Personaje:</label><select id="inv-race-select" onchange="invJumpRace(this.value)"></select></div><button id="cat-abrir" onclick="catAbrir()">🎒 Objetos</button></div><button id="inv-exit" onclick="showView('view-lobby')">✕ Salir</button></div>
 <div id="inv-hint">Camina con el joystick · toca un maniquí para acercarte · toca una pieza para verla</div>
 <div id="inv-rotate-hint">📱 Gira tu teléfono<br>para ver la sala en horizontal</div>
 <aside id="inv-panel"><svg id="inv-wings" viewBox="0 0 240 60" aria-hidden="true"><defs><linearGradient id="invWingG" x1="0" x2="1"><stop offset="0" stop-color="#64C8FF"/><stop offset=".55" stop-color="#C084FC"/><stop offset="1" stop-color="#F472B6"/></linearGradient></defs><g fill="url(#invWingG)"><path d="M118 34C86 6 44 2 6 14c26 4 40 12 50 24C40 30 24 36 12 48c34 6 74 2 106-6Z"/><path d="M122 34c32-28 74-32 112-20-26 4-40 12-50 24 16-8 32-2 44 10-34 6-74 2-106-6Z"/></g><path d="M120 22l9 12-9 14-9-14Z" fill="#FFD8A8"/></svg><div id="inv-panel-head"><h3 id="inv-panel-title">ELFO · LEGENDARIO</h3><button id="inv-toggle" onclick="invPanelToggle()">▾</button></div>

@@ -1,0 +1,29 @@
+/* Catálogo de objetos (dentro de la Sala; gira con ella en vertical) */
+#cat-abrir{pointer-events:auto;margin-top:6px;min-height:36px;padding:6px 14px;border-radius:6px;border:1px solid var(--cc-lilac);background:rgba(11,14,17,.88);color:var(--cc-cream);font-weight:900;font-size:13px;cursor:pointer}
+#cat-ov{display:none;position:absolute;inset:0;z-index:40;flex-direction:column;background:var(--cc-bg);color:var(--cc-cream);padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+#cat-ov button,#cat-ov select{background:rgba(110,79,200,.25);border:1px solid rgba(156,123,224,.65);border-radius:6px;color:var(--cc-cream);font-weight:800;font-size:12px;padding:8px 10px;min-height:36px;cursor:pointer}
+#cat-ov select{background:#1b1630}
+#cat-head{display:flex;gap:6px;align-items:flex-start}
+#cat-tabs{flex:1;display:flex;gap:4px;overflow-x:auto}
+#cat-tabs button{flex:none}
+#cat-ov #cat-tabs button.on{background:var(--cc-grad);color:#fff;border-color:transparent}
+#cat-filtros{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+#cat-info{font-size:11px;color:var(--cc-mut)}
+#cat-body{flex:1;min-height:0;overflow-y:auto}
+#cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+#cat-ov .cat-celda{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px}
+.cat-celda img{width:100%;height:78px;object-fit:contain}
+.cat-celda b{font-size:11px;line-height:1.2}
+.cat-celda small{font-size:10px;color:var(--cc-mut)}
+#cat-ov #cat-mas{display:block;margin:8px auto}
+#cat-det{display:none;position:absolute;inset:0;background:var(--cc-bg);flex-wrap:wrap;gap:12px;align-items:flex-start;align-content:flex-start;padding:10px;overflow-y:auto}
+#cat-ov #cat-det-x{flex-basis:100%;text-align:left}
+#cat-det-img{width:34%;max-height:70%;object-fit:contain}
+#cat-det-info{flex:1;font-size:13px;line-height:1.45}
+#cat-det-info h4{margin:0 0 4px;font-size:15px;color:var(--cc-peach2)}
+#cat-det-info p{margin:5px 0}
+.cat-niv{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+.cat-niv b{font-size:22px;min-width:52px;text-align:center}
+#cat-ov .cat-niv button{width:44px;font-size:20px}
+#cat-prob{font-size:17px;font-weight:900}
+.cat-nota{font-size:11px;color:var(--cc-mut)}
